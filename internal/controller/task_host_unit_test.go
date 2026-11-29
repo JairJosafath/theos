@@ -145,9 +145,9 @@ func TestTaskHostOpensThePullRequestAsTheAgent336(t *testing.T) {
 }
 
 // #336: the reconciler leaves the engine a pull request opened, checks run
-// again and a failure, where the engine acts on the run the reconciler
-// would (endsAsTheEngine), noting whether the Task had a pull request; a
-// round no agent judged drops an earlier verdict first, as apply does.
+// again and a failure: told the step decided, it notes whether the Task had a
+// pull request; a round no agent judged drops an earlier verdict first, as
+// apply does.
 func TestTaskTurnLeavesTheEngineTheHostSteps336(t *testing.T) {
 	for action, engines := range map[model.TaskAction]bool{
 		model.ActionOpenPR: true, model.ActionRerunChecks: true, model.ActionFail: true,
@@ -164,10 +164,7 @@ func TestTaskTurnLeavesTheEngineTheHostSteps336(t *testing.T) {
 	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskChecking, Round: 1, PullRequest: 7,
 		Review: &c4v1beta1.TaskReview{Verdict: model.VerdictApprove}}
 	turn := &taskTurn{r: &TaskReconciler{}, task: task, status: status}
-	carried, err := turn.carry(ctx, model.TaskFacts{}, model.TaskStep{Action: model.ActionFail, Unreviewed: true})
-	if err != nil || carried {
-		t.Fatalf("carry() = %v, %v; want the failure left to the engine", carried, err)
-	}
+	turn.decided(ctx, model.TaskFacts{}, model.TaskStep{Action: model.ActionFail, Unreviewed: true})
 	if !turn.byHost || !turn.reopened || status.Review != nil {
 		t.Errorf("byHost %v, reopened %v, review %+v; want the host's step, the pull request noted, the "+
 			"verdict dropped", turn.byHost, turn.reopened, status.Review)

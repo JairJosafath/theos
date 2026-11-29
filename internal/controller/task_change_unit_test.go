@@ -28,10 +28,11 @@ import (
 )
 
 // #336: the reconciler leaves the engine a Task's own ends, the Standard
-// change and a pull request put up for a person, where the engine acts on
-// the run the reconciler would (endsAsTheEngine): in Implementing, Reviewing
-// and Verifying on the status's Sandbox, and Blocked or AwaitingApproval
-// with none named.
+// change and a pull request put up for a person: told the step decided, it
+// notes the step's kind for what it says after the tick, in Implementing,
+// Reviewing and Verifying, Blocked or AwaitingApproval. (Before slice 8 it
+// was asked to carry each out, and declined where the engine acted on the
+// run the reconciler would.)
 func TestTaskTurnLeavesTheEngineTheTasksOwnEnds336(t *testing.T) {
 	for action, engines := range map[model.TaskAction]bool{
 		model.ActionPropose: true, model.ActionResume: true, model.ActionDoneByStandardChange: true,
@@ -63,10 +64,10 @@ func TestTaskTurnLeavesTheEngineTheTasksOwnEnds336(t *testing.T) {
 			status.Sandbox = sandboxName(task, status, tc.role)
 		}
 		turn := &taskTurn{r: &TaskReconciler{}, task: task, status: status}
-		carried, err := turn.carry(ctx, model.TaskFacts{}, model.TaskStep{Action: tc.action})
-		if err != nil || carried || !turn.changes {
-			t.Errorf("%s in %s: carry() = %v, %v, changes %v; want it left to the engine", tc.action, tc.phase,
-				carried, err, turn.changes)
+		turn.decided(ctx, model.TaskFacts{}, model.TaskStep{Action: tc.action})
+		if !turn.changes || turn.step.Action != tc.action {
+			t.Errorf("%s in %s: changes %v, step %s; want the engine's change step noted", tc.action, tc.phase,
+				turn.changes, turn.step.Action)
 		}
 	}
 }

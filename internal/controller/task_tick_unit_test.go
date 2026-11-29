@@ -150,38 +150,26 @@ func TestTaskTurnLeavesTheEngineTheStarts336(t *testing.T) {
 	}
 }
 
-// #336: a turn's end and restart (engine.TurnEnd) are the engine's where it
-// ends the run the reconciler's endRun would end: the phase's turn is the
-// status's current Sandbox, or the phase has no run and the status names
-// none. A status that forgot its Sandbox, or names another, is apply's.
+// #336: a turn's end and restart (engine.TurnEnd) are the engine's, which
+// the reconciler, told the step decided, notes for what it says after the
+// tick, whatever Sandbox the status names: a status that forgot its
+// Sandbox, or names another, is the Workers' to settle
+// (TestSandboxWorkersSettleAStatusThatNamesAnotherSandbox336). Before slice
+// 8 such a status was apply's (endsAsTheEngine), and these rows said so.
 func TestTaskTurnLeavesTheEngineATurnsEnd336(t *testing.T) {
+	ctx := context.Background()
 	task := workersTask("apps")
 	implementing := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskImplementing, Round: 1, Reruns: 1}
 	current := sandboxName(task, implementing, model.RoleImplementer)
-	for _, tc := range []struct {
-		name    string
-		phase   c4v1beta1.TaskPhase
-		sandbox string
-		engines bool
-	}{
-		{"the phase's turn is the status's sandbox", c4v1beta1.TaskImplementing, current, true},
-		{"the status forgot its sandbox", c4v1beta1.TaskImplementing, "", false},
-		{"the status names another sandbox", c4v1beta1.TaskImplementing,
-			sandboxName(task, &c4v1beta1.TaskStatus{Round: 1}, model.RoleImplementer), false},
-		{"no run, and no sandbox named", c4v1beta1.TaskChecking, "", true},
-		// Slice 6: a phase with no run of its own ends the judging run kept
-		// past its turn for the merge (sandboxWorkers.Kept), as endRun ends
-		// the Sandbox the status names; one the counters don't name is apply's.
-		{"no run, the judging run kept for the merge", c4v1beta1.TaskChecking,
-			sandboxName(task, implementing, model.RoleReviewer), true},
-		{"no run, but a sandbox the counters don't name", c4v1beta1.TaskChecking,
-			sandboxName(task, &c4v1beta1.TaskStatus{Round: 1}, model.RoleImplementer), false},
-	} {
+	for _, sandbox := range []string{current, "", sandboxName(task, &c4v1beta1.TaskStatus{Round: 1},
+		model.RoleImplementer)} {
 		status := implementing.DeepCopy()
-		status.Phase, status.Sandbox = tc.phase, tc.sandbox
+		status.Sandbox = sandbox
 		turn := &taskTurn{task: task, status: status}
-		if got := turn.endsAsTheEngine(); got != tc.engines {
-			t.Errorf("%s: endsAsTheEngine() = %v, want %v", tc.name, got, tc.engines)
+		turn.decided(ctx, model.TaskFacts{}, model.TaskStep{Action: model.ActionRerun})
+		if !turn.endsTurn || turn.inPlace || turn.byHost || turn.merges || turn.changes {
+			t.Errorf("sandbox %q: endsTurn %v (inPlace %v, byHost %v, merges %v, changes %v); want a turn's end",
+				sandbox, turn.endsTurn, turn.inPlace, turn.byHost, turn.merges, turn.changes)
 		}
 	}
 	for action, ends := range map[model.TaskAction]bool{
@@ -249,10 +237,63 @@ func TestTaskTurnSaysWhatATurnsEndSays336(t *testing.T) {
 			t.Errorf("%s: Progressing = %+v, want True, %s, with the step's message", action, cond, reason)
 		}
 	}
-	status = &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskImplementing, Round: 1}
-	turn = &taskTurn{r: &TaskReconciler{}, task: task, status: status, step: model.TaskStep{Action: model.ActionRerun}}
-	turn.ended(ctx, turn.step)
-	if len(status.Conditions) != 0 {
-		t.Errorf("conditions = %+v, want none for a turn's end apply carried out", status.Conditions)
+}
+
+// #336 (slice 8): a wait is the engine's, which does nothing; what it says
+// and when the reconcile looks again is the reconciler's, after the tick, as
+// apply's wait said it: the reason (Waiting, the step's own, OverBudget
+// among them, WaitingForStandardChange while Blocked), and the requeue (the
+// checks' recheck in Checking or for a step that rechecks, the Standard
+// change's while Blocked, none for a reason the Crew's watch wakes). A round
+// no agent judged drops an earlier verdict, told the wait. Nothing is said
+// for a wait the tick turned another step into (an offer held), which says
+// its own.
+func TestTaskTurnSaysWhatAWaitSays336(t *testing.T) {
+	ctx := context.Background()
+	task := workersTask("apps")
+	r := &TaskReconciler{}
+	for _, tc := range []struct {
+		name    string
+		phase   c4v1beta1.TaskPhase
+		step    model.TaskStep
+		reason  string
+		requeue time.Duration
+	}{
+		{"working", c4v1beta1.TaskImplementing, model.TaskStep{Action: model.ActionWait,
+			Message: "The agent is working on round 1"}, "Waiting", 0},
+		{"for the checks", c4v1beta1.TaskChecking, model.TaskStep{Action: model.ActionWait,
+			Message: "Waiting for checks"}, "Waiting", r.checksRecheck()},
+		{"over budget", c4v1beta1.TaskPending, model.TaskStep{Action: model.ActionWait,
+			Reason: model.ReasonOverBudget, Message: "at the cap"}, model.ReasonOverBudget, 0},
+		{"for a slot", c4v1beta1.TaskPending, model.TaskStep{Action: model.ActionWait, SlotWait: true,
+			Message: "Waiting for a free agent slot"}, "WaitingForSlot", 0},
+		{"on the Standard change", c4v1beta1.TaskBlocked, model.TaskStep{Action: model.ActionWait,
+			Message: "Waiting for the Standard change"}, "WaitingForStandardChange", r.standardChangeRecheck()},
+		{"for the host to find it merges", c4v1beta1.TaskReviewing, model.TaskStep{Action: model.ActionWait,
+			Recheck: true, Unreviewed: true, Message: "waiting"}, "Waiting", r.checksRecheck()},
+	} {
+		status := &c4v1beta1.TaskStatus{Phase: tc.phase, Round: 1,
+			Review: &c4v1beta1.TaskReview{Verdict: model.VerdictApprove}}
+		turn := &taskTurn{r: r, task: task, status: status}
+		turn.decided(ctx, model.TaskFacts{}, tc.step)
+		turn.waited(ctx, tc.step)
+		cond := apimeta.FindStatusCondition(status.Conditions, ConditionProgressing)
+		if cond == nil || cond.Reason != tc.reason || cond.Message != tc.step.Message {
+			t.Errorf("%s: Progressing = %+v, want %s: %q", tc.name, cond, tc.reason, tc.step.Message)
+		}
+		if turn.result.RequeueAfter != tc.requeue {
+			t.Errorf("%s: requeue after %v, want %v", tc.name, turn.result.RequeueAfter, tc.requeue)
+		}
+		if (status.Review == nil) != tc.step.Unreviewed {
+			t.Errorf("%s: review %+v, want it dropped only for a round no agent judged", tc.name, status.Review)
+		}
+	}
+	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskPending, Round: 1}
+	turn := &taskTurn{r: r, task: task, status: status}
+	turn.decided(ctx, model.TaskFacts{}, model.TaskStep{Action: model.ActionStartImplement})
+	turn.waited(ctx, model.TaskStep{Action: model.ActionWait, Reason: engine.ReasonOfferHeld})
+	if len(status.Conditions) != 0 || turn.result.RequeueAfter != 0 {
+		t.Errorf("conditions %+v, requeue %v; want nothing said for an offer held", status.Conditions,
+			turn.result.RequeueAfter)
 	}
 }

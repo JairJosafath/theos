@@ -1231,6 +1231,99 @@ What the remaining slices of #336 must do:
 - `slotHolders` still counts a Sandbox marked `ended-run`; no slice lets
   one last past its tick yet.
 
+**Step 12 as built (slice 8: the waits on the tick, and `Carry` removed)** (`internal/engine/task.go`,
+`internal/controller/task_tick.go`, `internal/controller/task_workers.go`, `model.SandboxRound`).
+The engine carries out every step of a build's and a Spec Task's reconcile,
+its waits among them: `TaskInput.Carry` is gone, and the reconciler carries out
+none. Every Task envtest spec passes unchanged. Choices the plan left open:
+- **What a wait says is the reconciler's, after the tick** (`taskTurn.waited`):
+  the engine's wait does nothing, and where the step decided was a wait the
+  reconciler writes `r.wait`'s reason and requeue, as `apply` did (`Waiting`,
+  `WaitingForSlot`, a step's own reason such as `BaseRed` and `OverBudget`,
+  `WaitingForStandardChange` while Blocked, an agent due back), and
+  `queueForSlot` and `setPaused` follow as before. A wait the tick turned
+  another step into (an offer or a resume held, a merge held for a release)
+  says its own, as before.
+- **The step decided is told, not asked** (`TaskInput.Decided`): the
+  runtime's words for what a step did read the step decided (a failure
+  decided keeps the review's verdict and the step's feedback, where one the
+  engine turns a refused rerun into does not; the wait's words; the slot's
+  queue), which the tick's result may no longer be. `Decided` is called once
+  the step is decided, after the run's pause is brought up to date, and
+  returns nothing: it carries out nothing and changes no record. The
+  operator's (`taskTurn.decided`) logs the step, notes its kind for what it
+  says after the tick, whether the Task had a pull request, and drops an
+  earlier round's verdict for a round no agent judged, as `apply` did for
+  every step. The engine reads the record back after the pause where the
+  Workers were asked to pause (`pause` now reports it), in place of the read
+  back after `Carry`; the lead runtime's Workers keep no run in place, so it
+  reads nothing more, and its behaviour is unchanged (docs/no-cluster.md is
+  unchanged).
+- **The fallback for a status that names a Sandbox the counters don't name
+  is the Workers', not a step of `apply`'s.** An envtest run with every such
+  step logged reached none (every Task spec), so the fallback served only
+  states a failed write or a status written before the counters named
+  Sandboxes so leave. The Workers settle them as `endRun` would have:
+  - the current turn's Sandbox a status lost (the status write after its
+    offer failed) is named again when the tick reads its run
+    (`sandboxWorkers.adopt`), as an offer that finds it made names it, so the
+    engine's end counts, records and deletes it, where `apply`'s `endRun`
+    ended nothing and the Sandbox was left; a run the status names instead,
+    which the counters don't, is ended first, as `endRun` ends whatever the
+    status names; a Sandbox being deleted, or of another round or role than
+    the phase's, is not named;
+  - in a phase with no run, the run kept past its turn is the Sandbox the
+    status names, whatever the counters say (`keptRole`, its round read from
+    the name, `model.SandboxRound`), and `End` ends that Sandbox
+    (`sandboxWorkers.turn`), so a merge, a next round, a review again or a
+    failure ends it where `apply`'s `endRun` did;
+  - left as it was: a role's phase whose status names another Sandbox while
+    the counters' is not there reads the turn not started, and its offer
+    names the new Sandbox, forgetting the old one, as since slice 2; and a
+    Sandbox name no turn of the Task could have (named by hand) is kept by
+    no one, so nothing ends it, where `apply` ended it.
+- **`Facts` and `Ending` stay** for the next slice: removing them needs ports
+  for what only the operator reads and says, which is more than this slice.
+  `Facts` gives the operator's own reads (`TaskReconciler.facts`): the
+  Crew's pause, budget and approval rules, the agent slots (its Sandboxes and
+  other Tasks, `slotHolders`), the runner pod's fate, the base's and the
+  round's checks with the host's deliveries, the pull request's mergeability,
+  a spec's state, an earlier try, the Standard change's outcome. `Ending`
+  posts as each Agent's own account (a review as the reviewer's, the
+  verifier's approval as the verifier's) and keeps the verdict in the status
+  (`status.review`, `status.verification`), which no record field holds. A
+  port for a role's own voice on the host and record fields for the verdict
+  would let the engine say them; ports for the Crew's rules and the slots
+  would let it read them.
+- **`slotHolders` and `ended-run`: still unreachable.** The engine ends a
+  run for its claim only where the run's markers say an end is due
+  (`EndDue`), and the operator's `Run` never says one: a Sandbox has no
+  claim. Only an outside agent on a cluster (#260) would; the fix and its
+  test belong with it.
+- Tests: tier 1, `TestTaskTickTellsTheRuntimeTheStepDecided336` in the
+  engine (in place of `TestTaskTickLeavesTheRuntimeItsSteps336`, which
+  tested `Carry`); `TestTaskTurnSaysWhatAWaitSays336`,
+  `TestSandboxWorkersSettleAStatusThatNamesAnotherSandbox336` (which failed
+  before: the lost Sandbox's run not recorded, the stray one not ended, the
+  kept one not kept) and `TestSandboxRound336` on the operator's adapters and
+  the model. The tier-1 tests that asked `carry` to leave a step to the
+  engine (`TestTaskTurnLeavesTheEngineATurnsEnd336`, `...TheHostSteps336`,
+  `...TheMerge336`, `...TheTasksOwnEnds336`) now tell `decided` the step,
+  and their rows for a status that names another Sandbox went with
+  `endsAsTheEngine`; the rows of `TestTaskTurnSaysWhatATurnsEndSays336` and
+  `TestTaskTurnSaysWhatARunKeptInPlaceSays336` for a step `apply` carried out
+  went, as none is now. Tier 4: every Task envtest spec, unchanged, now
+  waits through the engine.
+
+What the remaining slices of #336 must do:
+- **`Facts` and `Ending`** go once ports carry what only the operator reads
+  and says, as listed above; `Decided` and the reconciler's words after the
+  tick stay, as the status vocabulary is the operator's.
+- **The Plan, Triage and Score reconciles** go on the tick last; they still
+  run on `apply`.
+- `slotHolders` leaves out a Sandbox marked `ended-run` once a runtime on a
+  cluster ends a run for its claim (#260).
+
 **Step 13 as built** (`internal/engine/triage.go`, `internal/engine/task_roles.go`,
 `internal/model/answers.go`, `internal/model/lead_roles.go`). All three
 roles are built; none is left `RoleNotBuilt`. Choices the plan left open:

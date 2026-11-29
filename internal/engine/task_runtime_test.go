@@ -18,6 +18,7 @@ package engine_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -27,10 +28,10 @@ import (
 	"github.com/JairJosafath/theos/internal/ports/fake"
 )
 
-// The parts of the Task tick a runtime that reads and carries out more than
-// the engine does yet gives it (#336): its own facts (TaskInput.Facts), the
-// steps it carries out itself (TaskInput.Carry), and Workers that ready a
-// turn before it is offered (ports.Preparer), as the operator's do.
+// The parts of the Task tick a runtime that reads and says more than the
+// engine does yet gives it (#336): its own facts (TaskInput.Facts), a hook
+// told the step decided (TaskInput.Decided), and Workers that ready a turn
+// before it is offered (ports.Preparer), as the operator's do.
 
 // preparingWorkers are fake Workers that ready each turn first: ready says
 // whether a turn is, and prepared are the orders asked about.
@@ -179,40 +180,65 @@ func TestTaskTickDecidesOnTheRuntimesFacts336(t *testing.T) {
 	}
 }
 
-// #336: Carry is asked first: a step it carries out is the runtime's alone,
-// and the engine reads its record back; a step it leaves is the engine's.
-func TestTaskTickLeavesTheRuntimeItsSteps336(t *testing.T) {
+// #336: the runtime is told each step decided, before the engine carries it
+// out, and carries out none itself: the engine opens the pull request, ends
+// the turn and saves the record; a step the Workers turn into another (an
+// offer held) is told as decided, and the result is the step carried out.
+// Before slice 8 a runtime's Carry carried out the steps it took (its
+// waits); the waits' words are the runtime's now, after the tick.
+func TestTaskTickTellsTheRuntimeTheStepDecided336(t *testing.T) {
 	w := newTaskWorld(t)
-	var asked []model.TaskAction
-	w.in.Carry = func(ctx context.Context, _ model.TaskFacts, step model.TaskStep) (bool, error) {
-		asked = append(asked, step.Action)
-		if step.Action != model.ActionOpenPR {
-			return false, nil
-		}
-		// The runtime opens the pull request its own way, and keeps it.
+	ctx := context.Background()
+	type told struct {
+		action model.TaskAction
+		phase  string
+	}
+	var decided []told
+	w.in.Decided = func(ctx context.Context, facts model.TaskFacts, step model.TaskStep) {
 		rec, err := w.rt.TaskStore.Progress(ctx, w.in.Task)
 		if err != nil {
-			return true, err
+			t.Fatal(err)
 		}
-		rec.Progress = model.OpenedPR(rec.Progress, "abc1234")
-		rec.PullRequest = 42
-		return true, w.rt.TaskStore.SaveProgress(ctx, w.in.Task, rec)
+		if rec.Progress.Phase != facts.Phase {
+			t.Errorf("told %s with the record in %s, want it told before the step, in %s", step.Action,
+				rec.Progress.Phase, facts.Phase)
+		}
+		decided = append(decided, told{step.Action, facts.Phase})
 	}
-	w.want(w.tick(), model.ActionStartImplement, model.TaskImplementing) // left to the engine
-	w.answer()
+	w.want(w.tick(), model.ActionStartImplement, model.TaskImplementing)
+	w.implement(1)
 	res := w.tick()
 	w.want(res, model.ActionOpenPR, model.TaskChecking)
-	if res.Record.PullRequest != 42 {
-		t.Errorf("record = %+v, want the runtime's pull request", res.Record)
+	if res.Record.PullRequest == 0 {
+		t.Errorf("record = %+v, want the pull request the engine opened", res.Record)
 	}
-	if pulls := w.g.PullComments(owner, container, 1); len(pulls) != 0 {
-		t.Errorf("the engine commented %q on a pull request the runtime keeps", pulls)
+	if ends := w.rt.Work.Ends(); len(ends) != 1 || ends[0].Role != model.RoleImplementer {
+		t.Errorf("ends = %+v, want the engine to end the implementer's turn", ends)
 	}
-	if ends := w.rt.Work.Ends(); len(ends) != 0 {
-		t.Errorf("ends = %+v, want the engine to end no turn the runtime carried on", ends)
+	res = w.tick()
+	if res.Step.Action != model.ActionWait {
+		t.Fatalf("step = %+v, want a wait for the checks", res.Step)
 	}
-	if strings.Join(actions(asked), ",") != "StartImplement,OpenPR" {
-		t.Errorf("Carry asked about %v, want each step decided", asked)
+	want := []told{{model.ActionStartImplement, model.TaskPending}, {model.ActionOpenPR, model.TaskImplementing},
+		{model.ActionWait, model.TaskChecking}}
+	if fmt.Sprint(decided) != fmt.Sprint(want) {
+		t.Errorf("told %v, want each step decided, in its phase: %v", decided, want)
+	}
+
+	// An offer its Workers hold is told as decided; the result says it waits.
+	w = newTaskWorld(t)
+	rt, _ := w.preparing(false)
+	decided = nil
+	w.in.Decided = func(_ context.Context, facts model.TaskFacts, step model.TaskStep) {
+		decided = append(decided, told{step.Action, facts.Phase})
+	}
+	res, err := engine.TaskTick(ctx, rt, w.g, w.in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Step.Reason != engine.ReasonOfferHeld || len(decided) != 1 ||
+		decided[0].action != model.ActionStartImplement {
+		t.Errorf("step %+v, told %v; want the start told and the held offer as the result", res.Step, decided)
 	}
 }
 

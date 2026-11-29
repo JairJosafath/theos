@@ -152,6 +152,20 @@ func (s RunState) Record(round int, sandbox string, at time.Time) (RunRecord, bo
 // SandboxRole is the role in a sandbox's name (SandboxName), or "" when the
 // name has none.
 func SandboxRole(sandbox string) string {
+	role, _ := sandboxTurn(sandbox)
+	return role
+}
+
+// SandboxRound is the round in a sandbox's name (SandboxName), or 0 when the
+// name has no role (SandboxRole).
+func SandboxRound(sandbox string) int {
+	_, round := sandboxTurn(sandbox)
+	return round
+}
+
+// sandboxTurn is the role and the round in a sandbox's name; "" and 0 for
+// none.
+func sandboxTurn(sandbox string) (string, int) {
 	for _, role := range []string{RoleImplementer, RoleReviewer, RoleVerifier, RolePlanner, RoleScorer} {
 		i := strings.LastIndex(sandbox, "-"+role)
 		if i < 0 {
@@ -160,10 +174,14 @@ func SandboxRole(sandbox string) string {
 		rest := sandbox[i+1+len(role):]
 		if j := strings.LastIndex(sandbox[:i], "-r"); j >= 0 && isDigits(sandbox[j+2:i]) &&
 			(rest == "" || strings.HasPrefix(rest, "-a") || strings.HasPrefix(rest, "-s") || strings.HasPrefix(rest, "-x")) {
-			return role
+			round, err := strconv.Atoi(sandbox[j+2 : i])
+			if err != nil {
+				return "", 0
+			}
+			return role, round
 		}
 	}
-	return ""
+	return "", 0
 }
 
 func isDigits(s string) bool {

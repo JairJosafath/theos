@@ -308,3 +308,172 @@ func TestSandboxWorkersRunTheirTaskAlone336(t *testing.T) {
 		t.Error("End() of another Task's turn = nil, want an error")
 	}
 }
+
+// answerPod plays the agent of the Sandbox called name answering with a
+// commit, at a cost.
+func answerPod(t *testing.T, c client.Client, name, role string) {
+	t.Helper()
+	message, _ := json.Marshal(agentrunner.Result{Role: role, Commit: "abc1234", Verdict: verdictOf(role),
+		Summary: "Done.", CostMilliUSD: new(int64(1200))})
+	playPod(t, c, "apps", name, corev1.PodStatus{Phase: corev1.PodSucceeded,
+		ContainerStatuses: []corev1.ContainerStatus{{Name: agentContainer, Image: "agent",
+			State: corev1.ContainerState{Terminated: &corev1.ContainerStateTerminated{Reason: "Completed",
+				Message: string(message)}}}}})
+}
+
+// verdictOf is the verdict a run of role answers with: an approval for a
+// reviewer's, none for an implementer's.
+func verdictOf(role string) string {
+	if role == model.RoleReviewer {
+		return model.VerdictApprove
+	}
+	return ""
+}
+
+// #336 (slice 8): the engine ends, suspends and resumes the turn its Workers
+// name from the Task's counters; a status that names another Sandbox, or
+// none, was apply's, whose endRun ends whatever the status names. Now the
+// Workers settle it. The current turn's Sandbox a status lost (its write
+// failed after the offer) is named again when its run is read, as an offer
+// finds it made, so the engine's end counts and records it; a run the status
+// names instead is ended first, as endRun ends it. In a phase that runs no
+// role, the run kept past its turn is the Sandbox the status names, whatever
+// the counters say, so the engine's end ends it as endRun would; one of
+// another round is not kept. Before, the lost Sandbox's run was deleted
+// uncounted, and the kept one was left running, its run never recorded.
+func TestSandboxWorkersSettleAStatusThatNamesAnotherSandbox336(t *testing.T) {
+	t.Run("a status that lost the current turn's sandbox", settleALostSandbox)
+	t.Run("a status that names another sandbox than the current turn's", settleAStraySandbox)
+	t.Run("a sandbox of no current turn, or being deleted, is not named", settleNoCurrentTurn)
+	t.Run("the run kept in a phase with no run, which the counters don't name", settleAKeptRun)
+}
+
+// settleALostSandbox: the current turn's Sandbox a status lost is named
+// again when its run is read, and its end counts and records it.
+func settleALostSandbox(t *testing.T) {
+	ctx := context.Background()
+	w, c := workersOn(t)
+	w.status.Phase, w.status.Round = c4v1beta1.TaskImplementing, 1
+	if err := w.Offer(ctx, implementTurn(w)); err != nil {
+		t.Fatal(err)
+	}
+	name := w.status.Sandbox
+	answerPod(t, c, name, model.RoleImplementer)
+	w.status.Sandbox = "" // the status write after the offer failed
+	if run, err := w.Run(ctx, w.task.Name, 1, model.RoleImplementer); err != nil || !run.Done {
+		t.Fatalf("Run() = %+v, %v; want the answered run", run, err)
+	}
+	if w.status.Sandbox != name || w.status.SandboxPod == "" {
+		t.Fatalf("status names %q (pod %q), want the turn's sandbox %q and its pod", w.status.Sandbox,
+			w.status.SandboxPod, name)
+	}
+	if err := w.End(ctx, w.task.Name, 1, model.RoleImplementer, "done"); err != nil {
+		t.Fatal(err)
+	}
+	if w.status.Sandbox != "" || len(w.status.Runs) != 1 || w.status.CostMilliUSD != 1200 ||
+		!sandboxGone(t, c, name) {
+		t.Errorf("after the end: sandbox %q, runs %+v, cost %d, gone %v; want the run counted, recorded and "+
+			"its sandbox gone", w.status.Sandbox, w.status.Runs, w.status.CostMilliUSD, sandboxGone(t, c, name))
+	}
+}
+
+// settleAStraySandbox: a run the status names, which the counters don't,
+// is ended before the current turn's Sandbox is named.
+func settleAStraySandbox(t *testing.T) {
+	ctx := context.Background()
+	w, c := workersOn(t)
+	w.status.Phase, w.status.Round = c4v1beta1.TaskImplementing, 1
+	if err := w.Offer(ctx, implementTurn(w)); err != nil {
+		t.Fatal(err)
+	}
+	stray := w.status.Sandbox
+	answerPod(t, c, stray, model.RoleImplementer)
+	w.status.Reruns = 1
+	if err := w.Offer(ctx, implementTurn(w)); err != nil {
+		t.Fatal(err)
+	}
+	current := w.status.Sandbox
+	w.status.Sandbox, w.status.SandboxPod = stray, "" // the status write after the rerun's offer failed
+	if _, err := w.Run(ctx, w.task.Name, 1, model.RoleImplementer); err != nil {
+		t.Fatal(err)
+	}
+	if w.status.Sandbox != current || len(w.status.Runs) != 1 || w.status.CostMilliUSD != 1200 ||
+		!sandboxGone(t, c, stray) {
+		t.Errorf("status names %q, runs %+v, cost %d, %s gone %v; want %q named, the run it named instead "+
+			"counted, recorded and gone", w.status.Sandbox, w.status.Runs, w.status.CostMilliUSD, stray,
+			sandboxGone(t, c, stray), current)
+	}
+}
+
+// settleNoCurrentTurn: a Sandbox of another round's turn, or of a phase
+// with no run, or one being deleted, is not named.
+func settleNoCurrentTurn(t *testing.T) {
+	ctx := context.Background()
+	w, c := workersOn(t)
+	if err := w.Offer(ctx, implementTurn(w)); err != nil {
+		t.Fatal(err)
+	}
+	name := w.status.Sandbox
+	w.status.Sandbox = ""
+	w.status.Phase, w.status.Round = c4v1beta1.TaskChecking, 1 // no run of its own
+	if _, err := w.Run(ctx, w.task.Name, 1, model.RoleImplementer); err != nil {
+		t.Fatal(err)
+	}
+	w.status.Phase, w.status.Round = c4v1beta1.TaskImplementing, 2 // another round's
+	if _, err := w.Run(ctx, w.task.Name, 1, model.RoleImplementer); err != nil {
+		t.Fatal(err)
+	}
+	if w.status.Sandbox != "" || sandboxGone(t, c, name) {
+		t.Errorf("status names %q; want none: the sandbox is no current turn's", w.status.Sandbox)
+	}
+	// The current turn's, but being deleted: a run ended, its Sandbox
+	// held by a finalizer.
+	w.status.Round = 1
+	sandbox := newSandbox()
+	if err := c.Get(ctx, client.ObjectKey{Namespace: "apps", Name: name}, sandbox); err != nil {
+		t.Fatal(err)
+	}
+	sandbox.SetFinalizers([]string{"agents.x-k8s.io/sandbox"})
+	if err := c.Update(ctx, sandbox); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Delete(ctx, sandbox); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Run(ctx, w.task.Name, 1, model.RoleImplementer); err != nil {
+		t.Fatal(err)
+	}
+	if w.status.Sandbox != "" {
+		t.Errorf("status names %q; want none: the sandbox is being deleted", w.status.Sandbox)
+	}
+}
+
+// settleAKeptRun: in a phase with no run, the run kept is the Sandbox the
+// status names, whatever the counters say, and the engine's end ends it.
+func settleAKeptRun(t *testing.T) {
+	ctx := context.Background()
+	w, c := workersOn(t)
+	review := ports.WorkOrder{Task: w.task.Name, Issue: 3, Branch: model.TaskBranch(w.task.Name), Round: 1,
+		Role: model.RoleReviewer, Agent: "reviewer"}
+	if err := w.Offer(ctx, review); err != nil {
+		t.Fatal(err)
+	}
+	kept := w.status.Sandbox
+	answerPod(t, c, kept, model.RoleReviewer)
+	// Checking with the review kept, on a status whose counters name it no
+	// more: one written before they named it so.
+	w.status.Phase, w.status.Round, w.status.ReviewAttempts = c4v1beta1.TaskChecking, 1, 2
+	if role, err := w.Kept(ctx, w.task.Name, 1); err != nil || role != model.RoleReviewer {
+		t.Fatalf("Kept(1) = %q, %v; want the reviewer's, the run the status names", role, err)
+	}
+	if role, err := w.Kept(ctx, w.task.Name, 2); err != nil || role != "" {
+		t.Errorf("Kept(2) = %q, %v; want none: the review is round 1's", role, err)
+	}
+	if err := w.End(ctx, w.task.Name, 1, model.RoleReviewer, "done"); err != nil {
+		t.Fatal(err)
+	}
+	if w.status.Sandbox != "" || len(w.status.Runs) != 1 || !sandboxGone(t, c, kept) {
+		t.Errorf("after the end: sandbox %q, runs %+v, %s gone %v; want the kept run recorded and gone",
+			w.status.Sandbox, w.status.Runs, kept, sandboxGone(t, c, kept))
+	}
+}

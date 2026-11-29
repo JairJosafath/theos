@@ -89,20 +89,15 @@ type TaskInput struct {
 	// person's approval and rules). It gets the facts from the record and
 	// the run the Workers read back, and returns what is decided on.
 	Facts func(ctx context.Context, facts model.TaskFacts) (model.TaskFacts, error)
-	// Carry, when set, is asked first to carry out each step decided: it
-	// returns true for a step it carried out itself, through the runtime,
-	// and the engine then does nothing more; false leaves the step to the
-	// engine. The operator carries out only its waits itself, which say why
-	// in its own status vocabulary, and leaves the engine every other step:
-	// a turn's offer, end and keeping in place, the round's pull request
-	// opened, checks run again, a failure, an approved change's branch
-	// updated and merged, the Standard change, a Task's own ends and a pull
-	// request put up for a person, until #336 moves the waits too
-	// (docs/plans/lead-runtime.md, step 12). The engine reaches the host
-	// only for a step Carry leaves it, so a runtime whose Carry leaves it
-	// only steps that need none may tick with no host, and one that leaves
-	// it more resolves it then (Host).
-	Carry func(ctx context.Context, facts model.TaskFacts, step model.TaskStep) (bool, error)
+	// Decided, when set, is told each step decided (model.NextTaskStep on
+	// the facts), before the engine carries it out: the step the runtime's
+	// own words read once it is carried out, which a capability, a hook or
+	// the Workers may turn into another (TaskResult.Step). It carries out
+	// nothing; the engine carries out every step. The operator logs the
+	// step, and says after the tick what the decided step did in its own
+	// status vocabulary: a wait's reason and when it looks again, a turn's
+	// end, a pull request opened (#336). It changes no record.
+	Decided func(ctx context.Context, facts model.TaskFacts, step model.TaskStep)
 	// Ending, when set, is the runtime's half of a step that ends a turn
 	// (TurnEnd) or fails the Task (model.ActionFail, also one the engine
 	// turns a step into, as a rerun of checks the host refused), called
@@ -127,7 +122,7 @@ type TaskInput struct {
 	// given, the first time a step needs it: the host and the Task's
 	// repository on it, which then stands for Repo. The operator's is costly
 	// to reach (a GitProvider and its Secrets) and most steps need none, so
-	// it is resolved only for one Carry left to the engine (#336).
+	// it is resolved only for a step that needs it (#336).
 	Host func(ctx context.Context) (TaskHost, ports.Repository, error)
 	// HostTimeout bounds each of the tick's calls to the host; zero means
 	// HostTimeout. The operator's is its own Git timeout.
@@ -223,10 +218,11 @@ const whyDone = "done"
 // through the host, its progress through the store. A merge the runtime
 // can't do waits for a person (model.ReasonPersonMerges), and the tick after
 // the person's merge ends the Task Merged. The operator's Task reconcile
-// runs on it too (#336): it gives its own facts (TaskInput.Facts), carries
-// out its waits itself (TaskInput.Carry), says what a turn's end, a failure,
-// a branch's update, a Task's own end and a pull request put up for a person
-// say itself (TaskInput.Ending), writes the pull request (TaskInput.Pull),
+// runs on it too (#336): it gives its own facts (TaskInput.Facts), is told
+// the step decided (TaskInput.Decided) and says after the tick what it did,
+// a wait's reason among it, in its own status vocabulary, says what a turn's
+// end, a failure, a branch's update, a Task's own end and a pull request put
+// up for a person say itself (TaskInput.Ending), writes the pull request (TaskInput.Pull),
 // merges as it merges (TaskInput.Merger), files a Standard change
 // (TaskInput.Proposer), reaches its host only for a step
 // that needs it (TaskInput.Host), and its Workers ready a turn before it is
@@ -260,24 +256,20 @@ func TaskTick(ctx context.Context, rt ports.Runtime, host TaskHost, in TaskInput
 		return TaskResult{}, err
 	}
 	step := model.NextTaskStep(facts)
-	if err := t.pause(ctx, facts); err != nil {
+	paused, err := t.pause(ctx, facts)
+	if err != nil {
 		return TaskResult{Step: step, Record: t.rec}, err
 	}
-	if in.Carry != nil {
-		carried, err := in.Carry(ctx, facts, step)
-		if err != nil {
-			return TaskResult{Step: step, Record: t.rec}, err
-		}
-		if carried {
-			// The runtime carried it out, through its own store: its record
-			// is what the store keeps now.
-			return t.result(ctx, step)
-		}
-		// Asked, the runtime may have changed the record through its store:
-		// the engine carries the step out on the record as it is now.
+	if paused {
+		// Bringing the run's pause up to date may have changed the record
+		// through the runtime's store: the engine carries the step out on the
+		// record as it is now.
 		if t.rec, err = store.Progress(ctx, in.Task); err != nil {
 			return TaskResult{Step: step, Record: t.rec}, err
 		}
+	}
+	if in.Decided != nil {
+		in.Decided(ctx, facts, step)
 	}
 	if t.host == nil && !t.hostFree(step.Action) {
 		if in.Host == nil {
@@ -295,9 +287,9 @@ func TaskTick(ctx context.Context, rt ports.Runtime, host TaskHost, in TaskInput
 	return TaskResult{Step: step, Record: t.rec}, err
 }
 
-// result is the tick's result after a step the runtime carried out, or an
-// offer its Workers held: the record is read back from the store, which the
-// runtime may have changed.
+// result is the tick's result after a run kept in place, or an offer or a
+// resume its Workers held: the record is read back from the store, which the
+// Workers may have changed.
 func (t *taskTick) result(ctx context.Context, step model.TaskStep) (TaskResult, error) {
 	rec, err := t.rt.Store().Progress(ctx, t.in.Task)
 	if err != nil {
@@ -560,21 +552,22 @@ func notBuilt(step model.TaskStep) model.TaskStep {
 // pause runs (ports.Pauser), before the step is carried out: a run that
 // works is asked to pause at its next tool boundary for the runtime's pause
 // (model.PauseRequest, empty to take the ask back), and a suspended run
-// whose resume a pause holds is kept resumable.
-func (t *taskTick) pause(ctx context.Context, facts model.TaskFacts) error {
+// whose resume a pause holds is kept resumable. It reports whether it asked
+// the Workers anything.
+func (t *taskTick) pause(ctx context.Context, facts model.TaskFacts) (bool, error) {
 	pauser, ok := t.rt.Workers().(ports.Pauser)
 	role := t.in.RunRole(facts.Phase)
 	if !ok || role == "" || !facts.Run.Started {
-		return nil
+		return false, nil
 	}
 	run := facts.Run
 	switch {
 	case run.Suspended && facts.Pause != "":
-		return pauser.HoldSuspended(ctx, t.in.Task, facts.Round, role)
+		return true, pauser.HoldSuspended(ctx, t.in.Task, facts.Round, role)
 	case !run.Done && !run.Suspended:
-		return pauser.AskPause(ctx, t.in.Task, facts.Round, role, model.PauseRequest(facts))
+		return true, pauser.AskPause(ctx, t.in.Task, facts.Round, role, model.PauseRequest(facts))
 	}
-	return nil
+	return false, nil
 }
 
 // suspend suspends the run of role in place, for why step says, through
