@@ -5,6 +5,7 @@
 import type { Agent, Task, TaskPhase, TaskTransition } from '../k8s/types'
 import { findCondition } from '../k8s/types'
 import { compareText } from './order'
+import { outsideOf } from './outside'
 
 /** Where a Task's time goes. Each timeline step falls in one stage. */
 export type Stage = 'queued' | 'slot' | 'implement' | 'checks' | 'review' | 'verify' | 'approval' | 'blocked'
@@ -192,6 +193,8 @@ export interface AgentRole {
   model?: string
   /** False when the Agent could not be found: then only its name is known. */
   found: boolean
+  /** Its account on the Git host, for an Agent whose harness is external: it runs outside the cluster. */
+  outside?: { account: string }
 }
 
 /** The Agent a reference names, in the namespace of the object that refers to it. */
@@ -206,7 +209,9 @@ export function agentRole(agents: Agent[], namespace: string | undefined, name: 
   const agent = findAgent(agents, namespace, name)
   if (!agent) return { name, title: name, found: false }
   const model = agent.spec.model?.trim() || (agent.spec.harness === 'stand-in' ? 'stand-in' : undefined)
-  return { name, title: agent.spec.displayName?.trim() || name, model, found: true }
+  const role: AgentRole = { name, title: agent.spec.displayName?.trim() || name, model, found: true }
+  const outside = outsideOf(agent)
+  return outside ? { ...role, outside: { account: outside.account } } : role
 }
 
 /** Who implements a Task, and who reviews it: its reviewerRef, or else the implementer. */

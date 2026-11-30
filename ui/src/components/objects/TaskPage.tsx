@@ -11,7 +11,7 @@ import { describeUsage, formatTokens } from '../../model/brief'
 import { plural } from '../../model/describe'
 import { followUpLinks, taskHeadline, taskRoles } from '../../model/factory'
 import { taskNextStep } from '../../model/lifecycle'
-import { AgentName, UsageLine, When } from '../bits'
+import { AgentName, OutsideLosses, OutsideMark, UsageLine, When } from '../bits'
 import { CommandLine, ObjectHeader, type ChildRef, type OutLink } from '../ObjectHeader'
 import { pageHref, storyHref } from './links'
 import { agentRuns, taskTimeline } from './rows'
@@ -40,14 +40,19 @@ export function TaskPage({ task, agents, tasks = [] }: { task: Task; agents: Age
   if (status?.checks?.url) links.push({ href: status.checks.url, label: `Checks: ${status.checks.state ?? 'unknown'}` })
   for (const f of followUpLinks(task)) links.push({ href: f.url, label: `Follow-up ${f.label}` })
 
+  const outsideAccount = (agent: string) =>
+    agents.find((a) => a.metadata.name === agent && (a.metadata.namespace ?? '') === ns)?.spec.external?.account
   const all = agentRuns(task)
   const runs: ChildRef[] = all.map((r) => ({
     kind: 'Agent run',
     name: `run ${r.n}`,
     note: (
       <>
-        round {r.round}, {r.role} by {r.agent} · {r.recorded ? 'ended' : 'started'} <When at={r.at} full />
-        {r.current ? ' · running now' : ''}
+        round {r.round}, {r.role} by {r.agent}
+        {r.outside ? <OutsideMark account={outsideAccount(r.agent)} /> : null} ·{' '}
+        {r.outsideTurn ? `${r.outsideTurn}, since` : r.recorded ? 'ended' : 'started'} <When at={r.at} full />
+        {r.current && !r.outsideTurn ? ' · running now' : ''}
+        {r.outside && r.recorded ? ' · no cost recorded' : ''}
         {r.handoffs?.length ? ` · ${describeHandoffs(r.handoffs)}` : ''}
       </>
     ),
@@ -152,6 +157,16 @@ function TaskOverview({
           <dd>
             <AgentName role={roles.reviewer} />
           </dd>
+          {roles.implementer.outside ? (
+            <>
+              <dt>Outside</dt>
+              <dd>
+                Its turns are offered on the issue to account{' '}
+                <span className="mono">{roles.implementer.outside.account}</span>, which works outside the cluster; each
+                run counts as one without cost.
+              </dd>
+            </>
+          ) : null}
           <dt>Used</dt>
           <dd>{usage ? <UsageLine usage={usage} /> : <span className="muted">Nothing reported yet.</span>}</dd>
           <dt>Handoffs</dt>
@@ -179,6 +194,12 @@ function TaskOverview({
             <CommandLine
               command={`kubectl -n ${ns} get events --field-selector involvedObject.kind=Task,involvedObject.name=${name},reason=SessionHandedOff`}
             />
+          </>
+        ) : null}
+        {roles.implementer.outside ? (
+          <>
+            <h3 className="object-section">What its outside runs lose</h3>
+            <OutsideLosses />
           </>
         ) : null}
       </section>

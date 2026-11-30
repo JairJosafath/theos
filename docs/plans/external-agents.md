@@ -4,8 +4,8 @@ GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
 **Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
-5 (#309) and 6 (#310) are built; see their *as built* sections. The other
-steps are open.
+5 (#309), 6 (#310) and 8 (#312) are built; see their *as built* sections.
+The other steps are open.
 
 ## Goal
 
@@ -596,6 +596,49 @@ Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
 `cmd/theos`, on the ports' fake with the operator's login set. Output in
 [docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
 No protected path is changed.
+
+## Step 8, as built
+
+#312. The UI marks an outside spot; it decides nothing, and shows what the
+Crew, the Container and the Task say. Screenshots, rendered from the UI's
+test fixtures: [312-outside-crew.png](../screenshots/312-outside-crew.png)
+and [312-outside-task.png](../screenshots/312-outside-task.png). Choices
+the plan left open, and why:
+
+- **The mark is on `AgentName`.** The UI has no Agent page; an Agent is
+  shown wherever a Crew, a route, a Task or the factory view names it, all
+  through `AgentName`. So the mark on the Agent is there: the word
+  `outside`, with its account and the loss line on hover and to a screen
+  reader. An Agent is outside when its harness is `external`, read from
+  its spec, as the model badge is.
+- **The Crew's spot.** The Crew page's "Who works" lists the spec writer
+  and the triager too, the two other spots an external Agent fills, and a
+  panel *Outside the cluster* says the `OutsideAgents` condition's message
+  as the operator wrote it, each spot with its Agent and account, where
+  the account's access stands from the Container's `status.outsideAccounts`
+  (given, waiting on its invitation, or refused with the operator's
+  message), and the loss table. Before the operator sets the condition the
+  panel says so rather than inventing the words.
+- **The words have one source.** The UI's loss table (`OUTSIDE_LOSSES` in
+  `ui/src/model/outside.ts`) and `model.OutsideLosses` are both held to
+  `ui/src/model/testdata/outside/losses.json`: `TestOutsideLossesAreTheUIs312`
+  in Go and `outside.test.ts` in the UI, as the report's money is held
+  (#66). A word changed on one side alone fails the other's test.
+- **Each run.** A run recorded with harness `external` gets the mark and
+  "no cost recorded". The turn under way has no Sandbox, so the Task's
+  `Progressing` reason names it: `WaitingForAgent`, `RunningOutside` and
+  `DoneNotHead` show as a current run with its words and the condition's
+  time, and the Task's *What you do now* says where the turn is and links
+  the issue instead of "in a sandbox". From the history alone,
+  `WaitingForAgent`, `WaitingForAccess` and `AccountNotInvited` start no
+  run, as a wait for a slot does not.
+
+Tests: `ui/src/components/objects/outside.test.ts` (the mark on an Agent,
+the Crew's spot with each access state, the spec writer, the triager and a
+route, a recorded run, each of the three turns under way, the history's
+waits) and `TestOutsideLossesAreTheUIs312`; `make ui-test` passes. Output
+in [312-outside-ui-tests.txt](../screenshots/312-outside-ui-tests.txt). No
+protected path is changed.
 
 ## Not covered
 
