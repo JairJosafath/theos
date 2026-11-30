@@ -93,10 +93,10 @@ func reviewed(t *testing.T, w *sandboxWorkers, c client.Client, verdict string) 
 				Message: string(message)}}}}})
 }
 
-// #336: an approved change's merge and its branch's update are the engine's
-// where it acts on the run the reconciler would (endsAsTheEngine): in review,
-// and in Checking with the review's Sandbox kept for the merge; a round no
-// agent judged drops an earlier verdict first, as apply does.
+// #336: an approved change's merge and its branch's update are the engine's:
+// in review, and in Checking with or without the review's Sandbox kept for
+// the merge, the reconciler told the step notes it; a round no agent judged
+// drops an earlier verdict first, as apply does.
 func TestTaskTurnLeavesTheEngineTheMerge336(t *testing.T) {
 	for action, engines := range map[model.TaskAction]bool{
 		model.ActionMerge: true, model.ActionUpdateBranch: true, model.ActionOpenPR: false,
@@ -126,10 +126,9 @@ func TestTaskTurnLeavesTheEngineTheMerge336(t *testing.T) {
 			status.Phase, status.Sandbox = tc.phase, tc.sandbox
 			status.Review = &c4v1beta1.TaskReview{Verdict: model.VerdictApprove}
 			turn := &taskTurn{r: &TaskReconciler{}, task: task, status: status}
-			carried, err := turn.carry(ctx, model.TaskFacts{}, step)
-			if err != nil || carried || !turn.merges {
-				t.Errorf("%s, %s: carry() = %v, %v, merges %v; want it left to the engine", tc.name, step.Action,
-					carried, err, turn.merges)
+			turn.decided(ctx, model.TaskFacts{}, step)
+			if !turn.merges {
+				t.Errorf("%s, %s: merges %v; want the engine's merge step noted", tc.name, step.Action, turn.merges)
 			}
 			if (status.Review == nil) != step.Unreviewed {
 				t.Errorf("%s, %s (unreviewed %v): review %+v", tc.name, step.Action, step.Unreviewed, status.Review)

@@ -119,6 +119,26 @@ func TestRunRecord(t *testing.T) {
 	}
 }
 
+// #336: the round in a sandbox's name, which tells the run a status keeps
+// past its turn in a phase with no run (the operator's Workers) from an
+// earlier round's.
+func TestSandboxRound336(t *testing.T) {
+	for name, want := range map[string]int{
+		"add-crop-r1-implement":      1,
+		"add-crop-r12-review-a2":     12,
+		"add-crop-r3-review-s1-a1":   3,
+		"fix-r9-review-r2-verify-a1": 2,
+		"add-crop":                   0,
+		"add-crop-rx-implement":      0,
+		"implement-r1-reviewer-a1":   0,
+		SandboxName(strings.Repeat("long-task-", 8), 4, 0, RoleReviewer, 1, 3): 4,
+	} {
+		if got := SandboxRound(name); got != want {
+			t.Errorf("SandboxRound(%q) = %d, want %d", name, got, want)
+		}
+	}
+}
+
 func TestSandboxRole(t *testing.T) {
 	for name, want := range map[string]string{
 		"add-crop-r1-implement":    RoleImplementer,

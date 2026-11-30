@@ -197,8 +197,8 @@ func TestSandboxWorkersPauseTheCurrentRunAlone336(t *testing.T) {
 	}
 }
 
-// #336: the Task's turn leaves the engine a run kept in place on the run
-// the reconciler would keep (endsAsTheEngine), and says after the tick what
+// #336: the Task's turn leaves the engine a run kept in place, and says
+// after the tick what
 // suspendRun and resumeWith say: the Progressing reason of a fresh suspend,
 // with when an agent is due back, and Running for a resume; nothing for a
 // suspend that was not fresh, a held resume or another step.
@@ -251,12 +251,5 @@ func TestTaskTurnSaysWhatARunKeptInPlaceSays336(t *testing.T) {
 		case tc.reason != "" && (cond == nil || cond.Reason != tc.reason || cond.Message != tc.message):
 			t.Errorf("%s: Progressing = %+v, want %s: %q", tc.action, cond, tc.reason, tc.message)
 		}
-	}
-	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskImplementing, Round: 1}
-	turn := &taskTurn{r: &TaskReconciler{}, task: task, status: status, workers: &sandboxWorkers{suspended: "x"},
-		step: model.TaskStep{Action: model.ActionSuspendRun}}
-	turn.keptInPlace(turn.step)
-	if len(status.Conditions) != 0 {
-		t.Errorf("conditions = %+v, want none for a suspend apply carried out", status.Conditions)
 	}
 }

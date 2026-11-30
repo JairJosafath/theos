@@ -280,20 +280,20 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	}
 
 	// The engine's Task tick reads the Task's facts, decides and carries out
-	// a turn's offer, a turn's end and restart, and a run suspended, resumed
-	// or paused in place, through the Task's Workers, and opens the round's
-	// pull request, runs its failed checks again, fails the Task, and
-	// updates an approved change's branch and merges it through the Task's
-	// host, the merge's operator-only parts the reconciler's (task_merge.go),
-	// and ends a Task with nothing to do or done by its Standard change, files
-	// a proposal as one and resumes the round, and puts a pull request up for
-	// a person (task_change.go); the reconciler carries out the waits itself,
-	// until #336 moves them (task_tick.go).
+	// every step: a turn's offer, end and restart, and a run suspended,
+	// resumed or paused in place, through the Task's Workers; the round's
+	// pull request opened, its failed checks run again, a failure, and an
+	// approved change's branch updated and merged through the Task's host,
+	// the merge's operator-only parts the reconciler's (task_merge.go); a
+	// Task's own ends, the Standard change and a pull request put up for a
+	// person (task_change.go); and a wait, which does nothing. What each says
+	// in the status is the reconciler's, after the tick (task_tick.go).
 	turn := r.newTaskTurn(&task, status, &container, agents)
 	res, err := engine.TaskTick(ctx, turn, nil, turn.input(ctx))
 	if err != nil {
 		return turn.result, err
 	}
+	turn.waited(ctx, res.Step)
 	turn.started(ctx, res.Step)
 	turn.ended(ctx, res.Step)
 	turn.keptInPlace(res.Step)

@@ -56,13 +56,10 @@ func (a taskAgents) forRole(role string) *c4v1beta1.Agent {
 	return a.implementer
 }
 
-// apply does one step and records it in status. A turn's start (a start
-// action) is not here: the engine's Task tick offers it through the Task's
-// Workers (task_tick.go, #336). The steps the tick carries out itself where
-// it acts on the run the reconciler would (a turn's end, a run kept in
-// place, a pull request opened, checks run again, a failure, a branch
-// updated with main and a merge) are here for a status that names another
-// run (taskTurn.endsAsTheEngine).
+// apply does one step of a Plan, Triage or Score Task and records it in
+// status. A build's and a Spec Task's steps are the engine's Task tick's,
+// what they say the reconciler's (task_tick.go, #336); a turn's start (a
+// start action) is not here for any.
 func (r *TaskReconciler) apply(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
 	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
 	if step.Unreviewed {

@@ -210,6 +210,9 @@ func (w *sandboxWorkers) Run(ctx context.Context, task string, round int, role s
 		return model.RunState{Started: true, Done: true, Interrupted: true, Config: runConfigOf(sandbox),
 			Failure: "the run ended with no answer: " + why}, nil
 	}
+	if err := w.adopt(ctx, sandbox, round, role); err != nil {
+		return model.RunState{}, err
+	}
 	startedOn := ""
 	if name == w.status.Sandbox {
 		startedOn = w.status.SandboxPod
@@ -224,6 +227,32 @@ func (w *sandboxWorkers) Run(ctx context.Context, task string, round int, role s
 	return withoutNothing(w.task, w.status, w.r.withSuspendedFor(run)), nil
 }
 
+// adopt names in the status the Sandbox of the Task's current turn (the
+// phase's role, in the status's round) where the status names another or
+// none: the status write after its offer failed, and the status lost it, as
+// Offer finds it made and names it. A run the status names instead, which
+// the counters don't name, is ended first, as the reconciler's endRun ends
+// whatever the status names: counted, recorded, its leases returned and its
+// Sandbox deleted once the status is written. So the run the tick reads is
+// the one the engine ends, suspends and resumes (#336). A Sandbox being
+// deleted is no run to adopt.
+func (w *sandboxWorkers) adopt(ctx context.Context, sandbox *unstructured.Unstructured, round int, role string) error {
+	name, s := sandbox.GetName(), w.status
+	if name == s.Sandbox || role != runRole(s.Phase) || round != int(s.Round) ||
+		sandbox.GetDeletionTimestamp() != nil {
+		return nil
+	}
+	if s.Sandbox != "" {
+		if err := w.r.endRun(ctx, w.task, s); err != nil {
+			return err
+		}
+	}
+	s.Sandbox, s.SandboxPod = name, ""
+	logf.FromContext(ctx).Info("Named the sandbox of the Task's current turn, which its status lost",
+		"sandbox", name, "role", role, "round", round)
+	return nil
+}
+
 // End ends the run of role's turn in round. The current run is counted and
 // recorded in the status, as endRun does; its Sandbox is deleted once the
 // status is written, or now outside a reconcile. A run ended for its claim
@@ -234,7 +263,7 @@ func (w *sandboxWorkers) End(ctx context.Context, task string, round int, role, 
 	if err := w.own(task); err != nil {
 		return err
 	}
-	name := w.name(round, role)
+	name := w.turn(round, role)
 	if why != model.EndSilent && why != model.EndReleased {
 		if name == w.status.Sandbox {
 			return w.r.endRun(ctx, w.task, w.status)
@@ -388,17 +417,40 @@ func (w *sandboxWorkers) Kept(_ context.Context, task string, round int) (string
 	return keptRole(w.task, w.status, round), nil
 }
 
+// turn is the Sandbox of role's turn in round that End ends: the one the
+// Task's counters name, but for the run kept past its turn in a phase that
+// runs no role, which is the Sandbox the status names, whatever the counters
+// say (keptRole), as the reconciler's endRun ends it.
+func (w *sandboxWorkers) turn(round int, role string) string {
+	if runRole(w.status.Phase) == "" && role != "" && keptRole(w.task, w.status, round) == role {
+		return w.status.Sandbox
+	}
+	return w.name(round, role)
+}
+
 // keptRole is the role of the run of round task's status keeps past its
 // turn: that of the Sandbox it names, when the Task's counters name that
 // Sandbox for the role in round, as the engine ends a turn the counters
-// name; empty for none.
+// name. In a phase that runs no role, it is the role of any Sandbox of
+// round the status names (#336): one the counters don't name, a status
+// written before they named it so, is the run the reconciler's endRun
+// ends, so the engine ends it, through turn. Empty for none.
 func keptRole(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, round int) string {
 	if status.Sandbox == "" {
 		return ""
 	}
 	role := model.SandboxRole(status.Sandbox)
+	if role == "" {
+		return ""
+	}
 	s := status
-	if role == "" || model.SandboxName(task.Name, round, int(s.Restarts), role,
+	if runRole(s.Phase) == "" {
+		if model.SandboxRound(status.Sandbox) != round {
+			return ""
+		}
+		return role
+	}
+	if model.SandboxName(task.Name, round, int(s.Restarts), role,
 		int(s.ReviewAttempts+s.ReviewAgains)+1, int(s.Reruns)) != status.Sandbox {
 		return ""
 	}

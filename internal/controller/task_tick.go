@@ -57,10 +57,13 @@ import (
 // round once it merged (the filing the reconciler's: engine.Proposer,
 // taskTurn.Propose), and puts a pull request up for a person or declines a
 // spec, what these say the reconciler's (ending, changeCarried;
-// task_change.go). The waits the reconciler carries out itself (apply), as
-// does every step on a status that names a Sandbox the counters don't name,
-// until later slices of #336 move them. The status is written once, after
-// the tick.
+// task_change.go). A wait does nothing in the engine; what it says and when
+// the reconcile looks again is the reconciler's, after the tick (waited).
+// The engine carries out every step: the reconciler is told the step decided
+// (decided) and carries out none. A status that names a Sandbox the
+// counters don't name is the Workers' to settle (sandboxWorkers.adopt, and
+// the kept run in a phase with no run: sandboxWorkers.turn). The status is
+// written once, after the tick.
 
 // taskTurn is one reconcile of a Task on the engine's Task tick: the
 // ports.Runtime the tick runs on, and what the reconcile keeps between the
@@ -138,10 +141,9 @@ func (t *taskTurn) Workers() ports.Workers { return t.workers }
 
 func (t *taskTurn) Capabilities() ports.Capabilities { return operatorCapabilities }
 
-// input is the tick's input: the reconciler reads the facts, carries out
-// every step but a turn's offer, end and restart, a run kept in place and the
-// steps of hostStep, mergeStep and changeStep, says what a turn's end, a
-// failure, a branch's update and a step of changeStep say (ending), writes
+// input is the tick's input: the reconciler reads the facts, is told the
+// step decided (decided), says what a turn's end, a failure, a branch's
+// update and a step of changeStep say (ending), writes
 // the round's pull request (pull), merges as the operator merges (the
 // Merger) and files a Standard change (the Proposer); the host is resolved
 // when a step needs it (host).
@@ -150,7 +152,7 @@ func (t *taskTurn) input(ctx context.Context) engine.TaskInput {
 		Title: t.status.IssueTitle, Goal: t.task.Spec.Goal, Spec: isSpec(t.task),
 		Implementer: t.agents.implementer.Name, Reviewer: t.agents.reviewer.Name,
 		MaxRounds: int(t.agents.implementer.Spec.MaxRounds), Now: t.r.now(), Log: logf.FromContext(ctx),
-		Facts: t.readFacts, Carry: t.carry, Ending: t.ending, Host: t.host, HostTimeout: t.r.gitTimeout(),
+		Facts: t.readFacts, Decided: t.decided, Ending: t.ending, Host: t.host, HostTimeout: t.r.gitTimeout(),
 		Pull: t.pull, Benchmark: t.task.Spec.Benchmark != nil, Merger: t, Proposer: t}
 	if t.agents.verifier != nil {
 		in.Verifier = t.agents.verifier.Name
@@ -176,11 +178,10 @@ func offers(action model.TaskAction) bool {
 	return false
 }
 
-// hostStep reports whether the engine carries out action through the Task's
-// host (taskHost), where it acts on the run the reconciler would
-// (endsAsTheEngine): the round's pull request opened (also by a rerun of the
-// checks of a commit pushed again), the failed jobs of its checks run again,
-// and a failure, which hands the issue back.
+// hostStep reports whether action is one the engine carries out through the
+// Task's host (taskHost): the round's pull request opened (also by a rerun
+// of the checks of a commit pushed again), the failed jobs of its checks run
+// again, and a failure, which hands the issue back.
 func hostStep(action model.TaskAction) bool {
 	switch action {
 	case model.ActionOpenPR, model.ActionRerunChecks, model.ActionFail:
@@ -189,8 +190,8 @@ func hostStep(action model.TaskAction) bool {
 	return false
 }
 
-// changeStep reports whether the engine carries out action, where it acts on
-// the run the reconciler would (endsAsTheEngine): a proposal filed as a
+// changeStep reports whether action is a Task's own end, the Standard change
+// or a person's approval, which the engine carries out: a proposal filed as a
 // Standard change (Propose, the filing the reconciler's: taskTurn.Propose),
 // the Task back in its round once the change merged (Resume), a resumed Task
 // its change left nothing to do (DoneByStandardChange), an issue that needs
@@ -205,76 +206,47 @@ func changeStep(action model.TaskAction) bool {
 	return false
 }
 
-// mergeStep reports whether the engine carries out action, an approved
-// change's way into main, where it acts on the run the reconciler would
-// (endsAsTheEngine): its merge, and its branch updated with main, the
-// judging run kept through it for the merge (ports.Keeper).
+// mergeStep reports whether action is an approved change's way into main,
+// which the engine carries out: its merge, and its branch updated with main,
+// the judging run kept through it for the merge (ports.Keeper).
 func mergeStep(action model.TaskAction) bool {
 	return action == model.ActionMerge || action == model.ActionUpdateBranch
 }
 
-// carry carries out step, unless it is a turn's start, or a turn's end, a
-// run kept in place or a step of hostStep, mergeStep or changeStep the engine carries
-// out on the run the reconciler would (endsAsTheEngine), which it leaves to
-// the engine. The engine brought the run's pause up to date before
-// (ports.Pauser), as the step may wait on it.
-func (t *taskTurn) carry(ctx context.Context, _ model.TaskFacts, step model.TaskStep) (bool, error) {
+// decided notes the step the tick decided, before the engine carries it out
+// (engine.TaskInput.Decided): it logs it, and keeps what the reconcile says
+// after the tick, which reads the step decided, as apply's steps say it: the
+// kind of step it is (endsTurn, inPlace, byHost, merges, changes), and
+// whether the Task had a pull request before it (reopened). A round no
+// agent judged drops an earlier verdict, as apply drops it for every step,
+// before the step's words read the status. It carries out nothing: every
+// step is the engine's, a wait among them, whose words the reconcile says
+// after the tick (waited).
+func (t *taskTurn) decided(ctx context.Context, _ model.TaskFacts, step model.TaskStep) {
 	t.step = step
 	status := t.status
 	logf.FromContext(ctx).V(1).Info("Took Task step", "phase", status.Phase, "round", status.Round,
 		"action", step.Action, "message", step.Message)
-	if offers(step.Action) {
-		return false, nil
+	if step.Unreviewed {
+		// No agent judged this round's change (its Crew's approval rules ask
+		// for no review): an earlier round's verdict is not its own.
+		status.Review, status.Verification = nil, nil
 	}
-	if engine.TurnEnd(step.Action) && t.endsAsTheEngine() {
-		t.endsTurn = true
-		return false, nil
-	}
-	if engine.InPlace(step.Action) && t.endsAsTheEngine() {
-		t.inPlace = true
-		return false, nil
-	}
-	if hostStep(step.Action) && t.endsAsTheEngine() {
-		if step.Unreviewed {
-			// As apply drops them: no agent judged this round's change.
-			status.Review, status.Verification = nil, nil
-		}
-		t.byHost, t.reopened = true, status.PullRequest != 0
-		return false, nil
-	}
-	if mergeStep(step.Action) && t.endsAsTheEngine() {
-		if step.Unreviewed {
-			// As apply drops them: no agent judged this round's change.
-			status.Review, status.Verification = nil, nil
-		}
-		t.merges = true
-		return false, nil
-	}
-	if changeStep(step.Action) && t.endsAsTheEngine() {
-		t.changes = true
-		return false, nil
-	}
-	result, err := t.r.apply(ctx, t.task, status, t.container, t.agents, step)
-	t.result = result
-	return true, err
+	t.endsTurn, t.inPlace = engine.TurnEnd(step.Action), engine.InPlace(step.Action)
+	t.byHost, t.reopened = hostStep(step.Action), status.PullRequest != 0
+	t.merges, t.changes = mergeStep(step.Action), changeStep(step.Action)
 }
 
-// endsAsTheEngine reports whether the engine ends, suspends or resumes the
-// phase's run as the reconciler's endRun, suspendRun and resumeRun would:
-// the turn the engine acts on (the phase's role, else the judging run kept
-// past its turn for the merge, in the Sandbox the status's counters name) is
-// the status's current Sandbox, or the phase has no run and the status names
-// no Sandbox. A status that forgot its Sandbox, or names another, is left to
-// apply, whose endRun ends whatever the status names, as it always has.
-func (t *taskTurn) endsAsTheEngine() bool {
-	role := runRole(t.status.Phase)
-	if role == "" {
-		role = keptRole(t.task, t.status, int(t.status.Round)) // sandboxWorkers.Kept
+// waited says in the status what the Task waits for, and when to look again
+// (step is the tick's result), as apply's wait says it, where the step
+// decided was a wait: the engine's wait does nothing, and the reason and the
+// requeue are the operator's status vocabulary (Waiting, WaitingForSlot,
+// BaseRed, OverBudget, Paused, WaitingForStandardChange, an agent due back).
+func (t *taskTurn) waited(ctx context.Context, step model.TaskStep) {
+	if t.step.Action != model.ActionWait || step.Action != model.ActionWait {
+		return
 	}
-	if role == "" {
-		return t.status.Sandbox == ""
-	}
-	return t.status.Sandbox != "" && t.status.Sandbox == sandboxName(t.task, t.status, role)
+	t.result = t.r.wait(ctx, t.task, t.status, step)
 }
 
 // ending is the reconciler's half of a turn's end, a failure, a branch's
