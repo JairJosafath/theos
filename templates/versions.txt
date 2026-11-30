@@ -1,6 +1,6 @@
 python-fastapi v1.6.0
 small v1.1.0
-k8s-manifests v1.9.1
+k8s-manifests v1.10.0
 postgres v1.3.0
 dynamodb v1.3.1
 rds v1.0.1
@@ -8,7 +8,7 @@ go-cli v1.0.0
 go-kubebuilder v1.3.0
 go-standard v1.8.0
 go-operator-standard v1.8.0
-factory-self v1.0.0
+factory-self v1.1.0
 vscode-extension v1.1.1
 react-vite v1.0.1
 node-cli v1.1.2
@@ -25,9 +25,9 @@ aws-schedule-ts v1.3.1
 aws-static-site-ts v1.0.1
 aws-standard v1.26.0
 python-standard v1.11.0
-gitea-release v1.9.0
+gitea-release v1.10.0
 hello v1.0.0
 hello-standard v1.3.0
-hello-html v1.1.0
+hello-html v1.2.0
 hello-html-standard v1.0.0
 webshop-domain v1.0.0
