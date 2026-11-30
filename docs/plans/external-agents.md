@@ -320,6 +320,55 @@ and the protected paths each step touches, which are the owner's
 session's (AGENTS.md), are in
 [external-agents/to-file.md](external-agents/to-file.md).
 
+### Step 2, as built
+
+Built in #306. The GitHost port (`internal/ports/githost.go`) gains three
+calls, beside the credential's own `Login`, which #268 had already added
+and step 2 uses:
+
+- `AccountAccess(repo, account)` reads `ports.Access`: `none`, `read`,
+  `write` or `admin`, through `ports.AccessOf`, which reads every word but
+  none, read and write as `admin`. GitHub's adapter reads the role
+  (`role_name`), not the legacy permission, which says `write` of maintain
+  and of a custom role; it reads triage as read. An invitation not yet
+  accepted gives nothing, so the read says what the account had without
+  it; that is what step 4 waits on (`AccountNotInvited`).
+- `GiveWriteAccess(repo, account)`: a collaborator with write (Gitea), an
+  invitation with push (GitHub). Safe to repeat.
+- `RemoveAccountAccess(repo, account)`: removes the collaborator and, on
+  GitHub, takes back an invitation still waiting, which removing the
+  collaborator leaves standing. Access the account has some other way
+  stays. An account the host lacks, or one that is no collaborator, is no
+  error, so a finalizer never sticks on an account deleted on the host.
+
+An account the host does not have is `ports.ErrNoSuchAccount`, wrapped in
+an error that names it, from the read and the give; the adapters tell it
+from a missing repository by the account's own `GET /users/{login}`. The
+code is in new files (`gitea_accounts.go`, `github_host_accounts.go`,
+`fake/accounts.go`, `githubtest/accounts.go`); `EnsureAgentAccess` is not
+touched. The GitProvider's status gains `operatorLogin`, the credential's
+login as `Login` reads it, set on every reconcile; a failed read keeps the
+last one and reconciles again after the ensure interval.
+
+Checked first on Gitea 1.27.3, the chart's pin, with `make gitea-local`
+(`docs/screenshots/306-gitea-account-access.txt`): the call answers a site
+administrator, an administrator of the repository and the account about
+itself, and 403 to anyone else, so the operator, a site administrator,
+asks of anyone. A site administrator reads `owner`, so `admin`; any
+account reads `read` on a public repository, which the Container
+repositories are, and `none` on a private one. A missing account is 404 to
+the read and 422 to the give and the removal.
+
+Tests: the GitHost contract's four new subtests (given, read back and
+removed, with GitHub's invitation waiting and taken back; an administrator;
+a word no adapter knows; a missing account) pass on the fake, on
+`githubtest` and, in `make test-gitea`, on Gitea with a site administrator.
+Gitea sends no word it does not know, so that subtest is skipped there and
+`TestAccountAccessReadsAnUnknownWordAsAdministration306` sends one.
+`TestAccountAccessReadsTheRole306` holds GitHub's roles, and an envtest
+spec the GitProvider's `operatorLogin`. Evidence is in
+`docs/screenshots/306-account-access-tests.txt`.
+
 ## Not covered
 
 - Stopping an outside run that is under way, and an account the operator
