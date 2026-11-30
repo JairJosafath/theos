@@ -247,19 +247,87 @@ spec:
                 x-kubernetes-list-map-keys:
                 - name
                 x-kubernetes-list-type: map
+              external:
+                description: |-
+                  external is an Agent the factory does not run: the account it works as on
+                  the Git host, the roles it may fill outside the cluster, and its lease. It
+                  is set exactly when harness is external. timeoutMinutes and
+                  sessionTokenLimit mean nothing for it.
+                properties:
+                  account:
+                    description: |-
+                      account is the agent's own login on the Container's Git host, one that does
+                      not administer the repository. The factory gives it write access to the
+                      repository while a Crew names the Agent, and takes it away after; its token
+                      is its holder's and never enters the cluster.
+                    maxLength: 40
+                    minLength: 1
+                    pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+                    type: string
+                  delegateOf:
+                    description: |-
+                      delegateOf is the person, as the API server names them, whose delegate the
+                      agent is: the one who registered it.
+                    maxLength: 512
+                    minLength: 1
+                    type: string
+                  graceMinutes:
+                    default: 5
+                    description: |-
+                      graceMinutes is how long past its lease a silent run is given before the
+                      operator ends it.
+                    format: int32
+                    maximum: 60
+                    minimum: 1
+                    type: integer
+                  leaseMinutes:
+                    default: 60
+                    description: leaseMinutes is how long a claim or a renewal of
+                      the agent's holds its run.
+                    format: int32
+                    maximum: 1440
+                    minimum: 10
+                    type: integer
+                  roles:
+                    description: |-
+                      roles are the spots the Agent may fill outside the cluster: implementer,
+                      specWriter and triager. A reviewer, verifier, planner, a Scorer's judge
+                      and a Benchmark's Agent always run in the cluster: an external Agent named
+                      there, or in a role it does not list, stops the Crew or the Task with
+                      ExternalNotAllowed.
+                    items:
+                      description: ExternalRole is a spot an external Agent may fill.
+                      enum:
+                      - implementer
+                      - specWriter
+                      - triager
+                      type: string
+                    maxItems: 3
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                required:
+                - account
+                - delegateOf
+                - roles
+                type: object
               harness:
                 default: claude-code
                 description: |-
                   harness is the agent program theos-agent runs: claude-code (Claude Code, headless)
                   or stand-in (a scripted change, review and plan from the catalog, for tests
-                  and demos).
+                  and demos). external is an agent the factory does not run, which works as
+                  its own account on the Git host (docs/plans/external-agents.md); spec.external
+                  says which. It can't change to or from external.
                 enum:
                 - claude-code
                 - stand-in
+                - external
                 type: string
               image:
-                description: image runs theos-agent, the agent CLI and the toolchain
-                  of the Containers it works on.
+                description: |-
+                  image runs theos-agent, the agent CLI and the toolchain of the Containers it
+                  works on. Every Agent but an external one has an image.
                 maxLength: 512
                 minLength: 1
                 type: string
@@ -354,9 +422,21 @@ spec:
                 maximum: 240
                 minimum: 5
                 type: integer
-            required:
-            - image
             type: object
+            x-kubernetes-validations:
+            - message: set external exactly when harness is external
+              rule: has(self.external) == (has(self.harness) && self.harness == 'external')
+            - message: image is required unless harness is external
+              rule: has(self.image) || (has(self.harness) && self.harness == 'external')
+            - message: 'an external Agent has no image, model, credentialsSecretRef,
+                resources or env: the factory runs nothing for it'
+              rule: '!has(self.harness) || self.harness != ''external'' || (!has(self.image)
+                && !has(self.model) && !has(self.credentialsSecretRef) && !has(self.env)
+                && (!has(self.resources) || (!has(self.resources.limits) && !has(self.resources.requests)
+                && !has(self.resources.claims))))'
+            - message: harness can't change to or from external; create a new Agent
+              rule: (has(self.harness) && self.harness == 'external') == (has(oldSelf.harness)
+                && oldSelf.harness == 'external')
         required:
         - spec
         type: object

@@ -180,16 +180,11 @@ func (r *CrewReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	// Adopting reads the Crew back, newer than the cache: the status starts
 	// from it, or a release written since the read is patched away (#591, #1455).
 	status := r.observe(ctx, &crew)
-	for _, name := range crewAgentNames(&crew.Spec) {
-		var agent c4v1beta1.Agent
-		err := r.Get(ctx, client.ObjectKey{Namespace: crew.Namespace, Name: name}, &agent)
-		if apierrors.IsNotFound(err) {
-			r.wait(&crew, status, "AgentNotFound", "Agent "+name+" not found")
-			return ctrl.Result{}, r.writeStatus(ctx, &crew, status)
-		}
+	if waits, err := r.waitsOnAgents(ctx, &crew, status); waits || err != nil {
 		if err != nil {
 			return ctrl.Result{}, err
 		}
+		return ctrl.Result{}, r.writeStatus(ctx, &crew, status)
 	}
 
 	// A cadence whose time zone the operator can't load stops the Crew, as
@@ -422,6 +417,31 @@ func (r *CrewReconciler) release(ctx context.Context, crew *c4v1beta1.Crew, cont
 	return filed, preparing
 }
 
+// waitsOnAgents sets the Crew waiting when an Agent it names is missing,
+// AgentNotFound, or is external in a spot it may not fill,
+// ExternalNotAllowed: no Crew's rule can read an Agent
+// (docs/plans/external-agents.md, decision 5).
+func (r *CrewReconciler) waitsOnAgents(ctx context.Context, crew *c4v1beta1.Crew,
+	status *c4v1beta1.CrewStatus) (bool, error) {
+	for _, name := range crewAgentNames(&crew.Spec) {
+		var agent c4v1beta1.Agent
+		err := r.Get(ctx, client.ObjectKey{Namespace: crew.Namespace, Name: name}, &agent)
+		if apierrors.IsNotFound(err) {
+			r.wait(crew, status, "AgentNotFound", "Agent "+name+" not found")
+			return true, nil
+		}
+		if err != nil {
+			return false, err
+		}
+	}
+	refused, _, err := externalRefused(ctx, r.Client, crew.Namespace, crewSpots(&crew.Spec), true)
+	if err != nil || refused == "" {
+		return false, err
+	}
+	r.wait(crew, status, model.ReasonExternalNotAllowed, refused)
+	return true, nil
+}
+
 // crewAgentNames names every Agent a Crew may start a Task with: its own two,
 // its triager, its spec writer, its verifier and those its routes name, each
 // once.
@@ -595,7 +615,8 @@ func (r *CrewReconciler) SetupWithManager(mgr ctrl.Manager) error {
 				return crewsOf(ctx, task.Namespace, task.Spec.ContainerRef.Name)
 			}), taskPhaseOrPausedChanges()).
 		// A Crew read before its Agents were in the cache waits on AgentNotFound
-		// with no requeue; their creation wakes it.
+		// with no requeue; their creation wakes it, and a change to an Agent's
+		// external roles wakes one waiting on ExternalNotAllowed.
 		Watches(&c4v1beta1.Agent{}, handler.EnqueueRequestsFromMapFunc(
 			func(ctx context.Context, obj client.Object) []reconcile.Request {
 				var crews c4v1beta1.CrewList
@@ -609,7 +630,7 @@ func (r *CrewReconciler) SetupWithManager(mgr ctrl.Manager) error {
 					}
 				}
 				return reqs
-			}), createOrDelete()).
+			}), agentCreateDeleteOrExternal()).
 		// A Crew uploading a release file can take minutes; the others go on.
 		WithOptions(controller.Options{MaxConcurrentReconciles: crewWorkers}).
 		// A delivery of the Git host reconciles the Crews of the Container whose repository a delivery names at once

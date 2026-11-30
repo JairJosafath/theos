@@ -3,6 +3,9 @@
 GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
+**Status (2026-11-30):** steps 1 (#305), 2 (#306) and 6 (#310) are built;
+see their *as built* sections. The other steps are open.
+
 ## Goal
 
 A Crew spot is filled by an agent the factory does not run: a teammate's
@@ -321,7 +324,53 @@ and the protected paths each step touches, which are the owner's
 session's (AGENTS.md), are in
 [external-agents/to-file.md](external-agents/to-file.md).
 
-### Step 2, as built
+## Step 1, as built
+
+#305. What it settled, which steps 4, 5 and 7 build on
+(`docs/screenshots/305-external-harness.txt` has the evidence):
+
+- **The API.** `harness` gains `external`; `spec.external` holds `account`
+  (a login: a letter or digit, then letters, digits, `.`, `_` and `-`, at
+  most 40, the longer of Gitea's and GitHub's limits), `roles` (a set of 1
+  to 3 from `implementer`, `specWriter`, `triager`), `delegateOf` (required,
+  so step 5's policy only compares it), and `leaseMinutes` and
+  `graceMinutes` with decision 10's defaults and bounds. `image` is
+  optional with `omitempty`. Four CEL rules sit on `AgentSpec`, as each
+  reads more than one field: `external` exactly when the harness is
+  `external`; `image` unless the harness is `external`; no `image`,
+  `model`, `credentialsSecretRef`, `env` or any of `resources`' `limits`,
+  `requests` and `claims` beside it; and the harness never changes to or
+  from `external`. `maxRounds` stays, as a round is the operator's;
+  `timeoutMinutes` and `sessionTokenLimit` keep their defaults and are not
+  read. `roles` may change in place: the Crew and the Task wake on a
+  change to `spec.external` as on an Agent's creation.
+- **The function.** `model.ExternalRun(spot, agent, hasIssue)` is decision
+  5's; `model.TaskSpots` names the spots a Task fills, so the rule reads
+  one table: an Implement Task's `agentRef` is the implementer (a
+  Benchmark's Agent for a Benchmark's Task), a Spec Task's the spec
+  writer, a Plan's the planner, a Triage's the triager, a Score's the
+  judge, and the `agentRef` of an Implement or Spec Task with no
+  `reviewerRef` stands in the reviewer's spot too, as it reviews its own
+  work. The spots are named `model.Spot`, not the CRD's `ExternalRole`,
+  as five of them are none an Agent can list.
+- **Where it stops.** The Crew checks every spot it names, its routes'
+  included, after `AgentNotFound`, and waits `ExternalNotAllowed` with the
+  function's sentence; it starts no Task and hands nothing back. A Task of
+  any kind checks its spots after it reads its Agents, before the tick, so
+  nothing runs: `ExternalNotAllowed` where it may not stand, and
+  `ExternalNotBuilt` where it may, until step 4 replaces that wait with
+  the outside path. Both are the `Progressing` condition, the phase stays
+  `Pending`, and the Task wakes on the Agent's change (its watch also
+  reads `verifierRef` now). Neither the Brief, the Scorer nor the
+  Benchmark checks: each runs its Agent only through a Task, which stops.
+- **The harness test.** `TestTheHarnessEnumIsTheRunnersTable` reads the
+  enum as the runner's table plus `external`, and fails if the runner ever
+  lists `external`.
+- **The sample.** `config/samples/webshop/agent-external.yaml`, outside
+  the sample's kustomization: a person registers an external Agent by
+  hand (decision 9).
+
+## Step 2, as built
 
 Built in #306. The GitHost port (`internal/ports/githost.go`) gains three
 calls, beside the credential's own `Login`, which #268 had already added

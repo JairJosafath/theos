@@ -282,6 +282,12 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 			return ctrl.Result{}, err
 		}
 	}
+	if stop, err := r.stopsOutside(ctx, &task, status); stop || err != nil {
+		if err != nil {
+			return ctrl.Result{}, err
+		}
+		return ctrl.Result{}, r.writeStatus(ctx, &task, status)
+	}
 
 	// The engine's Task tick reads the Task's facts, decides and carries out
 	// every step: a turn's offer, end and restart, and a run suspended,
@@ -860,13 +866,14 @@ func (r *TaskReconciler) SetupWithManager(mgr ctrl.Manager) error {
 				var reqs []reconcile.Request
 				for _, t := range tasks.Items {
 					uses := t.Spec.AgentRef.Name == obj.GetName() ||
-						t.Spec.ReviewerRef != nil && t.Spec.ReviewerRef.Name == obj.GetName()
+						t.Spec.ReviewerRef != nil && t.Spec.ReviewerRef.Name == obj.GetName() ||
+						t.Spec.VerifierRef != nil && t.Spec.VerifierRef.Name == obj.GetName()
 					if uses && !isFinal(t.Status.Phase) {
 						reqs = append(reqs, requestFor(t.Namespace, t.Name))
 					}
 				}
 				return reqs
-			}), createOrDelete()).
+			}), agentCreateDeleteOrExternal()).
 		// A delivery of the Git host reconciles the Tasks of the issue, pull request or branch a delivery names at once
 		// (docs/plans/done/git-events.md, decision 7).
 		WatchesRawSource(r.GitEvents.Source(gitEventTaskRequests(mgr.GetClient()))).

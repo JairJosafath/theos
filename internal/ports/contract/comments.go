@@ -49,10 +49,13 @@ func IssueComments(t *testing.T, env IssueCommentsEnv) {
 	t.Helper()
 	ctx, cancel := suiteContext()
 	defer cancel()
-	runSubtests(t, issueCommentsSuite{ctx: ctx, env: env}, env.Cannot, []subtest[issueCommentsSuite]{
-		{"posts a comment and reads it back as the host stamped it", issueCommentsSuite.posts},
-		{"lists every comment, past a page", issueCommentsSuite.pages},
-	})
+	runSubtests(t, issueCommentsSuite{ctx: ctx, env: env}, env.Cannot, issueCommentsTests)
+}
+
+// issueCommentsTests are IssueComments' subtests, by name.
+var issueCommentsTests = []subtest[issueCommentsSuite]{
+	{"posts a comment and reads it back as the host stamped it", issueCommentsSuite.posts},
+	{"lists every comment, past a page", issueCommentsSuite.pages},
 }
 
 // issueCommentsSuite holds what every subtest of IssueComments shares.

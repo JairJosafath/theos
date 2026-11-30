@@ -1,0 +1,84 @@
+# #305 evidence, 2026-11-30, branch claude/external-harness-305
+
+## Tier 1: go test ./internal/model -run 'TestExternalRun|TestTaskSpots' -v (other tests' lines dropped)
+=== RUN   TestExternalRun
+=== RUN   TestExternalRun/an_implementer_it_lists
+=== RUN   TestExternalRun/a_spec_writer_it_lists
+=== RUN   TestExternalRun/a_triager_it_lists
+=== RUN   TestExternalRun/a_reviewer
+=== RUN   TestExternalRun/a_verifier
+=== RUN   TestExternalRun/a_planner
+=== RUN   TestExternalRun/a_Scorer's_judge
+=== RUN   TestExternalRun/a_Benchmark's_Agent
+=== RUN   TestExternalRun/a_spec_writer_it_does_not_list
+=== RUN   TestExternalRun/a_triager_it_does_not_list
+=== RUN   TestExternalRun/an_implementer_on_a_goal
+=== RUN   TestExternalRun/an_in-cluster_implementer
+=== RUN   TestExternalRun/an_in-cluster_reviewer
+=== RUN   TestExternalRun/an_in-cluster_planner
+--- PASS: TestExternalRun (0.00s)
+=== RUN   TestTaskSpots
+=== RUN   TestTaskSpots/an_Implement_Task_reviewed_by_its_own_Agent
+=== RUN   TestTaskSpots/an_Implement_Task_with_no_kind
+=== RUN   TestTaskSpots/an_Implement_Task_verified
+=== RUN   TestTaskSpots/a_Benchmark's_Task
+=== RUN   TestTaskSpots/a_Spec_Task
+=== RUN   TestTaskSpots/a_Plan_Task
+=== RUN   TestTaskSpots/a_Triage_Task
+=== RUN   TestTaskSpots/a_Score_Task
+--- PASS: TestTaskSpots (0.00s)
+ok  	github.com/JairJosafath/theos/internal/model	0.708s
+
+## Tier 1: TestTheHarnessEnumIsTheRunnersTable
+--- PASS: TestTheHarnessEnumIsTheRunnersTable (0.00s)
+ok  	github.com/JairJosafath/theos/internal/controller	0.030s
+
+## Tier 4: the envtest specs of agent_external_test.go (-ginkgo.focus='external Agent' -ginkgo.v)
+Where an external Agent may stand stops a Crew whose reviewer is external, and starts no Task
+Where an external Agent may stand stops a Crew whose external implementer does not list the role
+Where an external Agent may stand stops a hand-made Task and runs nothing its reviewer external
+Where an external Agent may stand stops a hand-made Task and runs nothing its external implementer with no reviewer, reviewing its own work
+Where an external Agent may stand stops a hand-made Task and runs nothing its external implementer on a goal
+Where an external Agent may stand stops a hand-made Task and runs nothing its external implementer on an issue, allowed and waiting for the outside path
+Where an external Agent may stand stops a Triage Task whose external triager does not list the role
+An external Agent's rules is taken with an account, roles and nothing of a sandbox, and gets the lease's defaults
+An external Agent's rules refuses a bad Agent a role outside the enum
+An external Agent's rules refuses a bad Agent an empty roles
+An external Agent's rules refuses a bad Agent external without the harness
+An external Agent's rules refuses a bad Agent the harness without external
+An external Agent's rules refuses a bad Agent an image beside it
+An external Agent's rules refuses a bad Agent a model beside it
+An external Agent's rules refuses a bad Agent a credentialsSecretRef beside it
+An external Agent's rules refuses a bad Agent resources beside it
+An external Agent's rules refuses a bad Agent resource requests beside it
+An external Agent's rules refuses a bad Agent env beside it
+An external Agent's rules refuses a bad Agent a sandbox Agent without an image
+An external Agent's rules refuses a bad Agent a lease under its bound
+An external Agent's rules refuses a bad Agent a lease over its bound
+An external Agent's rules refuses a bad Agent a grace under its bound
+An external Agent's rules refuses a bad Agent a grace over its bound
+An external Agent's rules refuses a bad Agent an account that is no login
+An external Agent's rules keeps its harness on either side of external
+Ran 25 of 915 Specs in 21.735 seconds
+SUCCESS! -- 25 Passed | 0 Failed | 0 Pending | 890 Skipped
+ok  	github.com/JairJosafath/theos/internal/controller	25.805s
+
+## make check (controller suite, compat, chart; tail)
+ok  	github.com/JairJosafath/theos/internal/model	0.768s
+ok  	github.com/JairJosafath/theos/internal/modelfacts	0.098s
+ok  	github.com/JairJosafath/theos/test/chart	47.219s
+ok  	github.com/JairJosafath/theos/test/compat	0.180s
+ok  	github.com/JairJosafath/theos/internal/controller	539.873s
+ok  	github.com/JairJosafath/theos/internal/controller	961.056s
+
+## make validate-yaml (tail)
+All 51 invalid files rejected
+The chart's CRDs match config/crd/bases
+The chart's manager role matches config/rbac/role.yaml
+The chart's manager Deployment keeps /tmp, POD_NAMESPACE, THEOS_CHART_VERSION, the shared Secrets, the model proxy URL, the UI's ServiceAccount, the webhook, the Git events receiver, the test environments' tools image and downloads and the CI images
+
+## Not passing here, and not this change's
+
+hack/quickstart_test.sh ("nothing was installed") and features' TestInstallVerifiesTheDownload
+(install.sh leaves its temp files) fail in this container on unchanged main as well
+(checked on a worktree of origin/main at 6927ead); CI runs them.

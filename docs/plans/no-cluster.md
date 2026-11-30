@@ -442,6 +442,48 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   doesn't change. Tests: `TestScaffoldAfterAMerge`,
   `TestScaffoldedHistoryAfterAMerge`, `TestScaffoldCommitAfterAMerge`.
 
+**Step 8 as built** (`internal/model/githosts.go`,
+`internal/ports/contract/nocluster.go`, `internal/nocluster/init.go`,
+#269). Choices the plan left open:
+- *The addresses that name a provider* are a table in `internal/model`
+  (`AddressProvider`): `github.com` is `github` and `gitlab.com` is
+  `gitlab`, by the host's name in lower case with its port left out, so
+  `https://GitHub.COM:443` reads as GitHub and `gist.github.com` or
+  `github.example.com` do not. Every other address is asked for (or
+  named with `-provider`), never guessed: a GitHub Enterprise Server, a
+  self-managed GitLab, a Forgejo look alike from outside.
+  `model.CheckAddressProvider` refuses another provider under either
+  address, and `gitlab.com` under `gitlab` while the factory knows no
+  GitLab CI (step 9, #296), saying so instead of asking. `theos init`
+  and `Decode` both ask it, so a hand-edited `model/setup.yaml` that puts
+  `github.com` under another provider is refused before any request.
+- *`contract.NoCluster`* runs, by name, the subtests of the GitHost,
+  Issues and IssueComments suites that the binary and the lead runtime
+  call, and adds one of its own: of four creations of a claim's branch at
+  once exactly one goes through, the branch at the commit it was created
+  from. It honours no `Cannot`: a host that cannot run one of them cannot
+  hold a project without a cluster. Left out, as no-cluster calls none of
+  them: pushing the default branch, tags, updating a pull request, a
+  merge past the rule, releases, the source at a tag and milestones. A
+  name the suites lose fails the contract (`only`), so a renamed subtest
+  is not dropped in silence. The file is product-neutral and in
+  `TestProductNeutral`'s list. The ports' fake, `githubtest` (the GitHub
+  adapter's `Host` now states `ports.IssueComments`, which it already
+  served) and Gitea in `make test-gitea` pass it.
+- *Catalog entries without the host's CI.* Every entry `init` writes
+  passes `scaffold.CheckCI` on every host the factory knows, the rule the
+  scaffold itself applies, exported for the test
+  (`TestInitWritesNoEntryWithoutTheHostsCI269`, reading this checkout's
+  chart and templates). Built first as `init` leaving out an entry whose
+  template kept other systems' CI files only; #300 merged first and gave
+  the four such entries GitHub Actions' files, with a test that builds
+  every combo on every CI system, so the filter could no longer fire on the
+  chart's catalog and was dropped rather than cost every `init` a second
+  clone of the theos repository.
+- Not here: GitLab (#296 without a cluster, #299 for a cluster),
+  Bitbucket (decision 11), and the guide's page per host (step 10).
+  Evidence: [no-cluster-hosts-269.txt](../screenshots/no-cluster-hosts-269.txt).
+
 **Step 11 as built** (`internal/ports/githost.go`, `internal/adapters/gitea/gitea_agents.go`,
 `internal/adapters/github/github_host_rules.go`, `internal/model/person_merge.go`,
 `internal/nocluster/commands.go`, `lead.go`, `merge.go`, #298). Choices the plan left open:

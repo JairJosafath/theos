@@ -149,6 +149,9 @@ var AgentFields = map[string]string{
 	"env":                  ReasonNoSandbox,
 	"credentialsSecretRef": ReasonNoSandbox,
 	"timeoutMinutes":       ReasonNoSandbox,
+	// An external Agent's run is offered by the operator, which schedules
+	// (docs/plans/external-agents.md, decision 14): without it nobody offers.
+	"external": ReasonNoScheduler,
 }
 
 // CrewSetup is a Crew as a runtime reads it: the spec fields it sets, and

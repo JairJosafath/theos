@@ -2150,8 +2150,9 @@ it: a Crew starts only `status/ready` issues, and a session never takes a
 
 ## Agents outside the cluster
 
-*Decided, not built* (#260,
-[plans/external-agents.md](plans/external-agents.md)).
+*Decided; only the API and where an external Agent may stand are built*
+(#260, #305, [plans/external-agents.md](plans/external-agents.md)): a
+Task an external Agent may run waits, `ExternalNotBuilt`.
 
 An Agent with `harness: external` is one the factory does not run: a
 teammate's local agent, a cloud session, a hosted agent or a person. For

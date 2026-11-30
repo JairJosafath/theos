@@ -32,7 +32,8 @@ import (
 // CRD, the API's constants, and the runner's table, which is what a sandbox
 // can run. A harness in the enum that the runner lacks is an Agent the API
 // server takes and every run of which fails; one the enum lacks can't be
-// asked for (#58).
+// asked for (#58). external is in the enum and not in the table: the
+// operator runs nothing for it (#305).
 func TestTheHarnessEnumIsTheRunnersTable(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "..", "config", "crd", "bases", "theos.factory.io_agents.yaml"))
 	if err != nil {
@@ -65,10 +66,15 @@ func TestTheHarnessEnumIsTheRunnersTable(t *testing.T) {
 		t.Fatal("the Agent CRD has no version")
 	}
 	runner := agentrunner.Harnesses()
+	if slices.Contains(runner, string(c4v1beta1.HarnessExternal)) {
+		t.Errorf("theos-agent runs %q, which the operator never starts", c4v1beta1.HarnessExternal)
+	}
+	enum := append(slices.Clone(runner), string(c4v1beta1.HarnessExternal))
 	for _, version := range crd.Spec.Versions {
 		harness := version.Schema.OpenAPIV3Schema.Properties.Spec.Properties.Harness
-		if !slices.Equal(slices.Sorted(slices.Values(harness.Enum)), slices.Sorted(slices.Values(runner))) {
-			t.Errorf("Agent.spec.harness's enum is %q, and theos-agent runs %q", harness.Enum, runner)
+		if !slices.Equal(slices.Sorted(slices.Values(harness.Enum)), slices.Sorted(slices.Values(enum))) {
+			t.Errorf("Agent.spec.harness's enum is %q, and should be what theos-agent runs, %q, and %q",
+				harness.Enum, runner, c4v1beta1.HarnessExternal)
 		}
 		if harness.Default != runner[0] {
 			t.Errorf("Agent.spec.harness defaults to %q, and theos-agent to %q", harness.Default, runner[0])

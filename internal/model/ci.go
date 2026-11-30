@@ -133,7 +133,7 @@ var ciSystems = map[string]CI{
 
 // hostCI is each Git host's own CI system, which a Container uses unless its
 // GitProvider names another.
-var hostCI = map[string]string{"gitea": CIGiteaActions, "github": CIGitHubActions}
+var hostCI = map[string]string{"gitea": CIGiteaActions, ProviderGitHub: CIGitHubActions}
 
 // Dir is the folder the CI system reads in a repository, such as .github/:
 // where its workflows and its issue and pull request templates are. A
