@@ -49,6 +49,14 @@ var (
 	invitationPath   = regexp.MustCompile(`^/invitations/([0-9]+)$`)
 )
 
+// The roles of a collaborator the fake names more than once; read and
+// write are apps.go's levelRead and levelWrite.
+const (
+	roleAdmin  = "admin"
+	roleTriage = "triage"
+	roleNone   = "none"
+)
+
 // invitation is an account invited to a repository as a collaborator, with
 // the role it is offered.
 type invitation struct {
@@ -128,11 +136,11 @@ func (s *Server) role(kept *repo, login string) string {
 	}
 	switch {
 	case login == s.admin:
-		return "admin"
+		return roleAdmin
 	case s.hasToken(login):
-		return "write"
+		return levelWrite
 	}
-	return "none"
+	return roleNone
 }
 
 func (s *Server) hasToken(login string) bool {
@@ -147,17 +155,17 @@ func (s *Server) hasToken(login string) bool {
 // baseRole is the legacy permission GitHub reports for role.
 func baseRole(role string) string {
 	switch role {
-	case "admin", "read", "none", "write":
+	case roleAdmin, levelRead, roleNone, levelWrite:
 		return role
-	case "triage":
-		return "read"
+	case roleTriage:
+		return levelRead
 	}
-	return "write" // maintain, and a custom role on a base of write
+	return levelWrite // maintain, and a custom role on a base of write
 }
 
 // roleOfPermission is the role PUT's permission names.
-var roleOfPermission = map[string]string{"pull": "read", "triage": "triage", "push": "write",
-	"maintain": "maintain", "admin": "admin"}
+var roleOfPermission = map[string]string{"pull": levelRead, roleTriage: roleTriage, "push": levelWrite,
+	"maintain": "maintain", roleAdmin: roleAdmin}
 
 // serveUser answers GET /users/{login}.
 func (s *Server) serveUser(w http.ResponseWriter, login string) {
