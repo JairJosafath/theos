@@ -56,6 +56,8 @@ var productNeutralFiles = []string{
 	"internal/ports/contract/teammembers.go",
 	"internal/ports/chathost.go",
 	"internal/ports/contract/chathost.go",
+	// #269: what a host without a cluster passes, whichever host it is.
+	"internal/ports/contract/nocluster.go",
 }
 
 // TestProductNeutral is the guard of #151 and #152: the request intake port,

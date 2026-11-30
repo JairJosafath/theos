@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net"
 	"net/url"
 	"strings"
 
@@ -37,10 +38,6 @@ import (
 // CredentialsSecret is the Secret name init writes on the GitProvider. No
 // cluster reads it; a cluster the model moves to holds the credential there.
 const CredentialsSecret = "git-credentials"
-
-// githubHost is the one host init knows the provider of from the address
-// alone; any other it asks for (decision 11).
-const githubHost = "github.com"
 
 // chartDir is where the theos repository keeps the chart whose values list
 // the catalog: its entries and Bundles.
@@ -276,19 +273,24 @@ func documents(comment string, objs []map[string]any) ([]byte, error) {
 }
 
 // host is the GitProvider's url, owner and provider for the remote: the
-// provider of github.com is read from the address, any other's is the one
-// the person named or answers. It is never guessed.
+// provider of an address that names one, github.com's or gitlab.com's, is
+// read from it (model.AddressProvider), and another provider named for it
+// is refused; any other's is the one the person named or answers. It is
+// never guessed (#269).
 func host(opts InitOptions) (gitURL, owner, provider string, err error) {
 	scheme, hostname, owner, err := parseRemote(opts.Remote)
 	if err != nil {
 		return "", "", "", err
 	}
+	name, err := hostName(hostname)
+	if err != nil {
+		return "", "", "", fmt.Errorf("the remote %w", err)
+	}
 	provider = opts.Provider
+	named, known := model.AddressProvider(name)
 	switch {
-	case hostname == githubHost && provider != "" && provider != "github":
-		return "", "", "", fmt.Errorf("%s is GitHub's; provider %q is another host's", hostname, provider)
-	case hostname == githubHost:
-		provider = "github"
+	case known && provider == "":
+		provider = named
 	case provider == "":
 		if opts.Ask == nil {
 			return "", "", "", fmt.Errorf("which provider %s is cannot be read from its address; name it", hostname)
@@ -299,11 +301,27 @@ func host(opts InitOptions) (gitURL, owner, provider string, err error) {
 		}
 		provider = strings.ToLower(strings.TrimSpace(answer))
 	}
+	if err := model.CheckAddressProvider(name, provider); err != nil {
+		return "", "", "", err
+	}
 	if _, err := model.HostCI(provider); err != nil {
 		return "", "", "", fmt.Errorf("provider %q: %w; the providers are %s", provider, err,
 			strings.Join(providers(), ", "))
 	}
 	return scheme + "://" + hostname, owner, provider, nil
+}
+
+// hostName is the name of the host a URL or host[:port] names, as
+// model.AddressProvider reads it: in Host's form, its port left out.
+func hostName(raw string) (string, error) {
+	h, err := Host(raw)
+	if err != nil {
+		return "", err
+	}
+	if name, _, err := net.SplitHostPort(h); err == nil {
+		return name, nil
+	}
+	return h, nil
 }
 
 // providers are the GitProvider providers the factory knows a CI system of.

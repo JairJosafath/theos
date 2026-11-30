@@ -96,41 +96,33 @@ var (
 // included; combined statuses; releases; and ReadSource.
 func GitHost(t *testing.T, env GitHostEnv) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := suiteContext()
 	defer cancel()
-	s := suite{ctx: ctx, env: env}
-	for _, test := range []struct {
-		name string
-		run  func(suite, *testing.T)
-	}{
-		{"makes a repository once, empty", suite.makesRepository},
-		{"pushes the initial commit once", suite.pushesInitialCommit},
-		{"reads files, directories and missing paths", suite.readsFiles},
-		{"pushes a branch", suite.pushesBranch},
-		{"pushes the default branch", suite.pushesDefaultBranch},
-		{"creates and deletes branches", suite.createsBranches},
-		{"creates tags once", suite.createsTags},
-		{"protects branches and tags again", suite.protects},
-		{"names the credential's own login", suite.namesLogin},
-		{"gives, reads back and removes an account's write access", suite.givesAccountAccess},
-		{"reads an administrator as one", suite.readsAdministrator},
-		{"reads a level it does not know as administration", suite.readsUnknownLevel},
-		{"names an account the host does not have", suite.namesMissingAccount},
-		{"opens and merges a pull request", suite.mergesPullRequest},
-		{"refuses a merge past the rule and forces it", suite.forcesMerge},
-		{"updates a pull request, or reports a conflict", suite.updatesPullRequest},
-		{"lists a pull request's files, a rename's old path too", suite.listsPullRequestFiles},
-		{"combines the statuses of a commit", suite.combinesStatuses},
-		{"reads a release and its asset", suite.readsRelease},
-		{"reads the source at a tag", suite.readsSource},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			if why, ok := env.Cannot[test.name]; ok {
-				t.Skip(why)
-			}
-			test.run(s, t)
-		})
-	}
+	runSubtests(t, suite{ctx: ctx, env: env}, env.Cannot, gitHostTests)
+}
+
+// gitHostTests are GitHost's subtests, by name.
+var gitHostTests = []subtest[suite]{
+	{"makes a repository once, empty", suite.makesRepository},
+	{"pushes the initial commit once", suite.pushesInitialCommit},
+	{"reads files, directories and missing paths", suite.readsFiles},
+	{"pushes a branch", suite.pushesBranch},
+	{"pushes the default branch", suite.pushesDefaultBranch},
+	{"creates and deletes branches", suite.createsBranches},
+	{"creates tags once", suite.createsTags},
+	{"protects branches and tags again", suite.protects},
+	{"names the credential's own login", suite.namesLogin},
+	{"gives, reads back and removes an account's write access", suite.givesAccountAccess},
+	{"reads an administrator as one", suite.readsAdministrator},
+	{"reads a level it does not know as administration", suite.readsUnknownLevel},
+	{"names an account the host does not have", suite.namesMissingAccount},
+	{"opens and merges a pull request", suite.mergesPullRequest},
+	{"refuses a merge past the rule and forces it", suite.forcesMerge},
+	{"updates a pull request, or reports a conflict", suite.updatesPullRequest},
+	{"lists a pull request's files, a rename's old path too", suite.listsPullRequestFiles},
+	{"combines the statuses of a commit", suite.combinesStatuses},
+	{"reads a release and its asset", suite.readsRelease},
+	{"reads the source at a tag", suite.readsSource},
 }
 
 // suite holds what every subtest of GitHost shares.

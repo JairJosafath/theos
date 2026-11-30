@@ -55,14 +55,17 @@ func Issues(t *testing.T, env IssuesEnv) {
 	t.Helper()
 	ctx, cancel := suiteContext()
 	defer cancel()
-	runSubtests(t, issuesSuite{ctx: ctx, env: env}, env.Cannot, []subtest[issuesSuite]{
-		{"makes labels once, an exclusive one replacing its scope's others", issuesSuite.labels},
-		{"files, lists, reads, edits and closes issues", issuesSuite.files},
-		{"keeps an issue open while an issue it depends on is, in its repository or another",
-			issuesSuite.dependencies},
-		{"makes, lists and closes milestones, with their issues", issuesSuite.milestones},
-		{"retitles a dated milestone, keeping its due date and issues", issuesSuite.retitle},
-	})
+	runSubtests(t, issuesSuite{ctx: ctx, env: env}, env.Cannot, issuesTests)
+}
+
+// issuesTests are Issues' subtests, by name.
+var issuesTests = []subtest[issuesSuite]{
+	{"makes labels once, an exclusive one replacing its scope's others", issuesSuite.labels},
+	{"files, lists, reads, edits and closes issues", issuesSuite.files},
+	{"keeps an issue open while an issue it depends on is, in its repository or another",
+		issuesSuite.dependencies},
+	{"makes, lists and closes milestones, with their issues", issuesSuite.milestones},
+	{"retitles a dated milestone, keeping its due date and issues", issuesSuite.retitle},
 }
 
 // issuesSuite holds what every subtest of Issues shares.

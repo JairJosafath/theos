@@ -124,7 +124,8 @@ func Read(fsys fs.FS) (*Model, error) {
 // create-time rules by the API server's own validators, then decoded
 // strictly: an object the API server would refuse at create, an unknown
 // field, a kind the file does not hold, a name another object of its kind
-// has and a GitProvider whose provider no CI is known for are refused. Its
+// has, a GitProvider whose provider no CI is known for and one whose url's
+// address names another provider (model.CheckAddressProvider) are refused. Its
 // namespace is the Project's name.
 func Decode(story, setup, settings []byte) (*Model, error) {
 	m := &Model{Written: map[string][]string{}}
@@ -142,6 +143,13 @@ func Decode(story, setup, settings []byte) (*Model, error) {
 		if _, err := model.HostCI(string(gp.Spec.Provider)); err != nil {
 			return nil, fmt.Errorf("%s: %s: spec.provider is not a host the factory knows a CI system of: "+
 				"it is one of %s", SetupFile, named(gitProviderKind, gp.Name), strings.Join(model.Hosts(), ", "))
+		}
+		name, err := hostName(gp.Spec.URL)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %s: spec.url %w", SetupFile, named(gitProviderKind, gp.Name), err)
+		}
+		if err := model.CheckAddressProvider(name, string(gp.Spec.Provider)); err != nil {
+			return nil, fmt.Errorf("%s: %s: %w", SetupFile, named(gitProviderKind, gp.Name), err)
 		}
 	}
 	s, err := DecodeSettings(settings, m.Project)

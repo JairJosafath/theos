@@ -236,3 +236,26 @@ func TestRegistryContractIntegration(t *testing.T) {
 		},
 	})
 }
+
+// #269: Gitea holds a project without a cluster: it passes
+// contract.NoCluster, each subtest in an organization of its own.
+func TestNoClusterContractIntegration(t *testing.T) {
+	e := newContractEnv(t)
+	contract.NoCluster(t, contract.NoClusterEnv{
+		New: func(t *testing.T) contract.NoClusterHost {
+			p := e.provider(t)
+			h, ok := p.(contract.NoClusterHost)
+			if !ok {
+				t.Fatalf("%T reaches no issue comments", p)
+			}
+			return h
+		},
+		Login:    e.creds.Username,
+		Assignee: e.creds.Username,
+		SetStatus: func(t *testing.T, repo ports.Repository, commit, context, state string) {
+			giteaJSON(t, e.base, e.creds.Token, http.MethodPost,
+				fmt.Sprintf("/api/v1/repos/%s/%s/statuses/%s", repo.Owner, repo.Name, commit),
+				map[string]string{"state": state, "context": context}, nil)
+		},
+	})
+}

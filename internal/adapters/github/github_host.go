@@ -78,6 +78,7 @@ type host struct {
 type Host interface {
 	ports.GitHost
 	ports.Issues
+	ports.IssueComments
 	ports.AgentAccess
 	ports.AgentAccessChecker
 	ports.CI
