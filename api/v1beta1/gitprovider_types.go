@@ -229,6 +229,16 @@ const (
 
 // GitProviderStatus is what the operator last found of the Git host.
 type GitProviderStatus struct {
+	// operatorLogin is the login of the account the operator acts as on the
+	// host, the one its credential is of: the author of the comments it
+	// posts, such as the offers an Agent outside the cluster answers, which
+	// that agent's client tells from a look-alike by it
+	// (docs/plans/external-agents.md, decision 7). Empty until the host has
+	// been asked; a failed read leaves the last one.
+	// +kubebuilder:validation:MaxLength=255
+	// +optional
+	OperatorLogin string `json:"operatorLogin,omitempty"`
+
 	// conditions: Events, whether the host's deliveries reach the operator.
 	// +listType=map
 	// +listMapKey=type

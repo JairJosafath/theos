@@ -1,0 +1,86 @@
+# Builds the image when a version tag (v1.2.3) is pushed, and attaches it to
+# the GitHub release of that tag, creating the release when it is missing; the
+# operator pushes it from there to the owner's container registry (ghcr.io, or
+# an Enterprise Server's own). BuildKit, in a builder of its own on the
+# runner's Docker, builds the Dockerfile at the root for linux/amd64 and
+# linux/arm64 with an SBOM and provenance, into an OCI image layout archive,
+# <repository>-<tag>.oci.tar. The image is labelled with the repository it
+# comes from, which is how GitHub links a package to a repository. Nothing
+# emulates the other platform: the Dockerfile RUNs only in stages
+# FROM --platform=$BUILDPLATFORM. Without a Dockerfile it attaches nothing.
+# Running it again replaces the file.
+name: image
+
+on:
+  push:
+    tags: ["v*"]
+
+# The job creates the tag's release and attaches the archive to it.
+permissions:
+  contents: write
+
+jobs:
+  image:
+    name: image
+    # GitHub's own runners take the job unless the organization names others
+    # in an Actions variable. It runs on the runner itself, not in a toolchain
+    # image: BuildKit runs in the runner's Docker, which GitHub's runners have
+    # with buildx, and a runner the organization names needs too.
+    runs-on: ${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    env:
+      API: ${{ github.api_url }}/repos/${{ github.repository }}
+      TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      REPOSITORY: ${{ github.repository }}
+      SOURCE: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      # The builder is the job's own and is removed with it; the SBOM scanner
+      # is pinned by digest.
+      - name: Build the image
+        id: build
+        run: |
+          if [ ! -f Dockerfile ]; then
+            echo "No Dockerfile at the root: no image to build, nothing attached."
+            exit 0
+          fi
+          archive="$RUNNER_TEMP/${REPOSITORY##*/}-$TAG.oci.tar"
+          builder=$(docker buildx create --driver docker-container)
+          trap 'docker buildx rm "$builder"' EXIT
+          docker buildx build \
+            --builder "$builder" \
+            --platform linux/amd64,linux/arm64 \
+            --attest type=sbom,generator=docker/buildkit-syft-scanner:1.9.0@sha256:e930c2697be77cb7271d316ecfa78768b5eac73de3b16018ed38eb0ea0b5a7cb \
+            --attest type=provenance,mode=min \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --annotation "index:org.opencontainers.image.source=$SOURCE" \
+            --output "type=oci,dest=$archive" \
+            --metadata-file "$RUNNER_TEMP/metadata.json" \
+            .
+          echo "Built $(basename "$archive"), index $(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+      # The release's upload address comes with it, so the same steps work on
+      # github.com and on an Enterprise Server.
+      - name: Attach the image to the release
+        if: steps.build.outputs.archive != ''
+        env:
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+        run: |
+          auth="Authorization: Bearer $TOKEN"
+          release=$(curl -sf -H "$auth" "$API/releases/tags/$TAG" || true)
+          if [ -z "$release" ]; then
+            release=$(curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" \
+              -d "{\"tag_name\": \"$TAG\", \"name\": \"$TAG\"}" "$API/releases")
+            echo "Created release $TAG"
+          fi
+          upload=$(printf '%s' "$release" | jq -r '.upload_url | sub("\\{.*"; "")')
+          name=$(basename "$ARCHIVE")
+          old=$(printf '%s' "$release" | jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id')
+          if [ -n "$old" ]; then
+            curl -sS --fail-with-body -X DELETE -H "$auth" "$API/releases/assets/$old"
+          fi
+          curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/octet-stream" \
+            -T "$ARCHIVE" "$upload?name=$name" > /dev/null
+          echo "Attached $name to release $TAG"

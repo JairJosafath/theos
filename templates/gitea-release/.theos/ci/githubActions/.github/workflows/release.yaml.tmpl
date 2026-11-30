@@ -1,0 +1,262 @@
+{{- /*
+  GitHub Actions' release, as the Gitea one does it: for a Container whose
+  release builds an image (an operator, or an aws-fargate-ts service), the
+  image job builds it on the runner and attaches it to the release, and the
+  operator pushes it to the owner's container registry. An operator's release
+  job runs after it, so make dist names the image by digest there; a Fargate
+  stack takes it as a deploy parameter instead. Any other Container releases
+  files only. {{`${{ … }}`}} writes a GitHub Actions expression as is.
+*/ -}}
+{{- $image := buildsImage .Deployment .Framework .Type -}}
+{{- $operator := eq .Type "operator" -}}
+{{- /* release: the shell that finds or creates the tag's release in $release
+  and its upload address in $upload. */ -}}
+{{- define "release" }}
+          auth="Authorization: Bearer $TOKEN"
+          release=$(curl -sf -H "$auth" "$API/releases/tags/$TAG" || true)
+          if [ -z "$release" ]; then
+            release=$(curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/json" \
+              -d "{\"tag_name\": \"$TAG\", \"name\": \"$TAG\"}" "$API/releases")
+            echo "Created release $TAG"
+          fi
+          upload=$(printf '%s' "$release" | jq -r '.upload_url | sub("\\{.*"; "")')
+{{- end -}}
+# Builds the release files with `make dist` when a version tag (v1.2.3) is
+# pushed, and attaches every file in dist/ but dotfiles to the GitHub release
+# of that tag, creating the release when it is missing. Running it again
+# replaces the files.
+{{- if $image }}
+#
+# The release builds its image first: BuildKit, in a builder of its own on
+# the runner's Docker, builds the Dockerfile at the root for linux/amd64 and
+# linux/arm64 with an SBOM and provenance, into an OCI image layout archive,
+# <repository>-<tag>.oci.tar, attached to the release and labelled with the
+# repository, which is how GitHub links a package to it; the operator pushes
+# it from there to the owner's container registry. Nothing emulates the other
+# platform: the Dockerfile RUNs only in stages FROM --platform=$BUILDPLATFORM.
+{{- end }}
+{{- if $operator }}
+# The release files name that image by digest, where the push puts it. The
+# operator pushes a tag once, so a rerun names the digest the registry
+# already holds for the tag, not the one it rebuilt.
+{{- else if $image }}
+# The deployer copies the image, by digest, from there to the cloud.
+{{- end }}
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+# The jobs create the tag's release and attach files to it, and read the
+# packages the repository may read.
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+{{- if $image }}
+  image:
+    name: image
+    # GitHub's own runners take the job unless the organization names others
+    # in an Actions variable. It runs on the runner itself, not in a toolchain
+    # image: BuildKit runs in the runner's Docker, which GitHub's runners have
+    # with buildx, and a runner the organization names needs too.
+    runs-on: {{`${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
+    timeout-minutes: 60
+    outputs:
+      digest: {{`${{ steps.build.outputs.digest }}`}}
+    env:
+      API: {{`${{ github.api_url }}`}}/repos/{{`${{ github.repository }}`}}
+      TOKEN: {{`${{ github.token }}`}}
+      TAG: {{`${{ github.ref_name }}`}}
+      REPOSITORY: {{`${{ github.repository }}`}}
+      SOURCE: {{`${{ github.server_url }}`}}/{{`${{ github.repository }}`}}
+    steps:
+      - name: Check out
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      # The builder is the job's own and is removed with it; the SBOM scanner
+      # is pinned by digest. The digest is the index's: the one the release
+      # files name.
+      - name: Build the image
+        id: build
+        run: |
+          test -f Dockerfile || { echo "No Dockerfile at the root: a release that builds an image needs one." >&2; exit 1; }
+          archive="$RUNNER_TEMP/${REPOSITORY##*/}-$TAG.oci.tar"
+          builder=$(docker buildx create --driver docker-container)
+          trap 'docker buildx rm "$builder"' EXIT
+          docker buildx build \
+            --builder "$builder" \
+            --platform linux/amd64,linux/arm64 \
+            --attest type=sbom,generator=docker/buildkit-syft-scanner:1.9.0@sha256:e930c2697be77cb7271d316ecfa78768b5eac73de3b16018ed38eb0ea0b5a7cb \
+            --attest type=provenance,mode=min \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --annotation "index:org.opencontainers.image.source=$SOURCE" \
+            --output "type=oci,dest=$archive" \
+            --metadata-file "$RUNNER_TEMP/metadata.json" \
+            .
+          digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")
+          echo "Built $(basename "$archive"), index $digest"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      # The release's upload address comes with it, so the same steps work on
+      # github.com and on an Enterprise Server.
+      - name: Attach the image to the release
+        env:
+          ARCHIVE: {{`${{ steps.build.outputs.archive }}`}}
+        run: |
+{{- template "release" }}
+          name=$(basename "$ARCHIVE")
+          old=$(printf '%s' "$release" | jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id')
+          if [ -n "$old" ]; then
+            curl -sS --fail-with-body -X DELETE -H "$auth" "$API/releases/assets/$old"
+          fi
+          curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/octet-stream" \
+            -T "$ARCHIVE" "$upload?name=$name" > /dev/null
+          echo "Attached $name to release $TAG"
+{{- end }}
+  release:
+    name: release
+    # GitHub's own runners take the job unless the organization names others,
+    # and they run it in the factory's Go toolchain image (with Node, and uv
+    # for a Python project), the one the Gitea release's go-release runner
+    # has. Both are Actions variables, which the operator sets for an
+    # organization. Without the image's, the job runs in the toolchain image
+    # of the factory release this file was rendered with, pinned to its tag
+    # (#263).
+    runs-on: {{`${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
+    container: {{ printf "${{ vars.THEOS_CI_IMAGE_GO || '%s' }}" .CIImages.Go }}
+    timeout-minutes: 60
+{{- if $image }}
+    needs: image
+{{- end }}
+    env:
+      API: {{`${{ github.api_url }}`}}/repos/{{`${{ github.repository }}`}}
+      TOKEN: {{`${{ github.token }}`}}
+      TAG: {{`${{ github.ref_name }}`}}
+{{- if $operator }}
+      SERVER_URL: {{`${{ github.server_url }}`}}
+      REPOSITORY: {{`${{ github.repository }}`}}
+      DIGEST: {{`${{ needs.image.outputs.digest }}`}}
+{{- end }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Where the owner's packages are
+        # make dist installs what the repository depends on, and some of it
+        # is the owner's own. GitHub serves a Go module from its repository,
+        # so go fetches the owner's module paths directly (GOPRIVATE), with
+        # the job's token as Git's credential in ~/.netrc. npm sends the
+        # owner's scope to GitHub's npm registry through ~/.npmrc. GitHub has
+        # no Python index: uv has one only when the GitProvider's
+        # spec.packages names it, and logs in with its token as the password
+        # of the user __token__. The scope, the registry, the index and their
+        # tokens are Actions variables and secrets the operator sets from the
+        # GitProvider; empty ones mean GitHub's own. The job's token goes to
+        # GitHub alone, never to a registry that is not GitHub's.
+        env:
+          NPM_SCOPE: {{`${{ vars.THEOS_NPM_SCOPE }}`}}
+          NPM_REGISTRY: {{`${{ vars.THEOS_NPM_REGISTRY }}`}}
+          NPM_TOKEN: {{`${{ secrets.THEOS_NPM_TOKEN }}`}}
+          PYPI_INDEX: {{`${{ vars.THEOS_PYPI_INDEX }}`}}
+          PYPI_TOKEN: {{`${{ secrets.THEOS_PYPI_TOKEN }}`}}
+          SERVER: {{`${{ github.server_url }}`}}
+          OWNER: {{`${{ github.repository_owner }}`}}
+        run: |
+          host=${SERVER#*://}
+          host=${host%%/*}
+          name=${host%%:*}
+          scope=@$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          registry=https://npm.pkg.github.com/
+          if [ "$host" != github.com ]; then
+            registry=${SERVER%%://*}://npm.$host/
+          fi
+          token=${NPM_TOKEN:-$TOKEN}
+          if [ -n "$NPM_REGISTRY" ]; then
+            registry=${NPM_REGISTRY%/}/
+            token=$NPM_TOKEN
+          fi
+          umask 077
+          printf 'machine %s\nlogin x-access-token\npassword %s\n' "$name" "$TOKEN" > "$HOME/.netrc"
+          if [ -n "$PYPI_INDEX" ] && [ -n "$PYPI_TOKEN" ]; then
+            index=${PYPI_INDEX#*://}
+            index=${index%%/*}
+            printf 'machine %s\nlogin __token__\npassword %s\n' "${index%%:*}" "$PYPI_TOKEN" >> "$HOME/.netrc"
+          fi
+          printf '%s:registry=%s\n' "${NPM_SCOPE:-$scope}" "$registry" > "$HOME/.npmrc"
+          if [ -n "$token" ]; then
+            printf '//%s:_authToken=%s\n' "${registry#*://}" "$token" >> "$HOME/.npmrc"
+          fi
+          echo "GOPRIVATE=$name/$OWNER" >> "$GITHUB_ENV"
+      # uv's cache and the Python it installs, for a Python project, go in the
+      # checkout and go with the job.
+      - name: make dist
+        run: |
+          export UV_CACHE_DIR="$PWD/.uv/cache" UV_PYTHON_INSTALL_DIR="$PWD/.uv/python"
+{{- if $operator }}
+          # The image as the operator pushes it: <registry>/<owner>/<repository>,
+          # lowercase, by digest. The registry is ghcr.io for github.com and
+          # containers.<host> for an Enterprise Server. The digest is checked:
+          # without it the release files would name an image that is not
+          # there (#1581).
+          printf '%s\n' "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
+            { echo "The image job gave no digest (got '$DIGEST'); the release files need one." >&2; exit 1; }
+          host=${SERVER_URL#*://}
+          host=${host%%/*}
+          registry=ghcr.io
+          if [ "$host" != github.com ]; then
+            registry=containers.$host
+          fi
+          repository=$(printf '%s' "$REPOSITORY" | tr A-Z a-z)
+          # The operator pushes a tag once and never replaces it, so when the
+          # registry already holds this tag (a rerun, or a tag moved after a
+          # failed run) the release files name that digest, not the one just
+          # built: a rebuild's digest differs and nothing would pull it (#1583).
+          # The registry hands the job's token a bearer token for the image
+          # first. It answers alike for an image that is not there and one this
+          # token may not read (one not linked to the repository yet), so 401,
+          # 403 and 404 all name the digest just built; were the tag another
+          # image's, the operator's push reports TagTaken. Any other answer
+          # fails the step.
+          bearer=$(curl -sS --fail-with-body -u "x:$TOKEN" \
+            "https://$registry/token?scope=repository:$repository:pull&service=$registry" | jq -r '.token // empty')
+          headers=$(mktemp)
+          code=$(curl -sS -I -o /dev/null -D "$headers" -w '%{http_code}' ${bearer:+-H "Authorization: Bearer $bearer"} \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+            "https://$registry/v2/$repository/manifests/$TAG")
+          case "$code" in
+            200)
+              held=$(tr -d '\r' < "$headers" | awk 'tolower($1) == "docker-content-digest:" { print $2 }')
+              printf '%s\n' "$held" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
+                { echo "The registry holds $TAG but gave no digest for it (got '$held')." >&2; exit 1; }
+              if [ "$held" != "$DIGEST" ]; then
+                echo "The registry holds $TAG as $held; the release files name it, not the $DIGEST just built, which is not pushed."
+              fi
+              DIGEST=$held ;;
+            401|403|404) echo "The registry shows this job no image under $TAG; the release files name the $DIGEST just built." ;;
+            *) echo "Asking the registry for $TAG failed with HTTP $code; the release files need the digest it holds." >&2; exit 1 ;;
+          esac
+          image="$registry/$repository@$DIGEST"
+          make dist VERSION="$TAG" IMG="$image"
+{{- else }}
+          make dist VERSION="$TAG"
+{{- end }}
+      # The release's upload address comes with it, so the same steps work on
+      # github.com and on an Enterprise Server.
+      - name: Attach dist/ to the release
+        run: |
+          # A dotfile, such as the .gitignore that keeps dist/ out of git, is
+          # not a release file.
+          files=$(find dist -maxdepth 1 -type f ! -name '.*' | sort)
+          test -n "$files" || { echo "make dist wrote no files into dist/" >&2; exit 1; }
+{{- template "release" }}
+          for file in $files; do
+            name=$(basename "$file")
+            old=$(printf '%s' "$release" | jq -r --arg n "$name" '(.assets // [])[] | select(.name == $n) | .id')
+            if [ -n "$old" ]; then
+              curl -sS --fail-with-body -X DELETE -H "$auth" "$API/releases/assets/$old"
+            fi
+            curl -sS --fail-with-body -X POST -H "$auth" -H "Content-Type: application/octet-stream" \
+              -T "$file" "$upload?name=$name" > /dev/null
+            echo "Attached $name to release $TAG"
+          done

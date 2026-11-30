@@ -1,0 +1,39 @@
+# The factory's own check: make check on every pull request and on main. The
+# rule of main requires a passing check whose name starts with "check" before
+# a merge. The factory's own home on GitHub adopts its repository and names
+# the checks of its own workflows; this file is for a Container scaffolded
+# with this Standard on GitHub.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job reads the repository and nothing else of it.
+permissions:
+  contents: read
+
+# A newer push to a pull request or a branch ends the run of the older one.
+concurrency:
+  group: {{`${{ github.workflow }}-${{ github.ref }}`}}
+  cancel-in-progress: {{`${{ github.ref != 'refs/heads/main' }}`}}
+
+jobs:
+  check:
+    # The check a merge waits for is this job's name.
+    name: check
+    # GitHub's own runners take the job unless the organization names others,
+    # and they run it in the factory's Go toolchain image, the one the Gitea
+    # job's go runner has. Both are Actions variables, which the operator sets
+    # for an organization. Without the image's, the job runs in the toolchain
+    # image of the factory release this file was rendered with, pinned to its
+    # tag (#263).
+    runs-on: {{`${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
+    container: {{ printf "${{ vars.THEOS_CI_IMAGE_GO || '%s' }}" .CIImages.Go }}
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: make check
+        run: make check

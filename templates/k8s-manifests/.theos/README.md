@@ -7,7 +7,8 @@ says how to ship them yourself, with Argo CD, Flux, a pipeline or by hand.
 
 - **Supports:** `service`, `worker`, `static-site`, and (since v1.9.0) `job`
 - **Writes:** `Dockerfile`, `.dockerignore`, (since v1.6.0, for Gitea Actions)
-  `.gitea/workflows/image.yaml`, and in `deploy/k8s/`: `kustomization.yaml`,
+  `.gitea/workflows/image.yaml` or (since v1.10.0, #300, for GitHub Actions)
+  `.github/workflows/image.yaml`, and in `deploy/k8s/`: `kustomization.yaml`,
   `deployment.yaml` (for a `job`, `job.yaml` instead), `service.yaml` for
   types `service` and `static-site`, and (since v1.4.0) `README.md`: how to
   build the image, set it, preview and apply the manifests, what the other
@@ -69,3 +70,15 @@ placeholder to override with `kustomize edit set image`. Labels: `app.kubernetes
 Container) and `app.kubernetes.io/part-of` (the SoftwareSystem).
 
 See the python-fastapi template's `.theos/README.md` for how templates are rendered.
+
+**On GitHub Actions** (since v1.10.0, #300), `.github/workflows/image.yaml`
+does the same on each `v*` tag: on GitHub's runners, or the ones the
+organization names in `THEOS_CI_RUNS_ON`, `docker buildx` builds in a builder
+of the job's own on the runner's Docker (a runner the organization names needs
+Docker with buildx), with the same platforms, SBOM scanner and provenance, into
+the same archive, attached to the tag's GitHub release through the API (created
+when missing). The image carries `org.opencontainers.image.source` with the
+repository, as a label and as an annotation of the index: GitHub links a
+package to a repository by it, and the operator, which pushes the archive to
+`ghcr.io` (or an Enterprise Server's `containers.<host>`), cannot link it
+afterwards. The workflow token creates the release and uploads; no secrets.
