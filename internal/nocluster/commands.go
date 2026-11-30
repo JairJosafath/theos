@@ -63,6 +63,10 @@ type Env struct {
 	// Clone clones repo's branch into dir, under the project repository, for
 	// a claimed Task's work; nil clones nothing.
 	Clone func(ctx context.Context, repo ports.Repository, branch, dir string) error
+	// Operator is the operator's login on the Git host (OperatorVar): set,
+	// next, claim, heartbeat, release and done answer that operator's
+	// offers to the credential's account, and run no tick (#310).
+	Operator string
 }
 
 // container is one Container of the model, resolved and on its host.

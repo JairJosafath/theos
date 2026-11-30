@@ -119,6 +119,17 @@ is refused before any request; a redirect to another host is not followed;
 templates elsewhere are fetched without the credential, and init's fetch of
 the catalog never carries it.
 
+An agent that fills a Crew's spot from outside the cluster sets
+THEOS_OPERATOR to the operator's login on the Git host, which the
+GitProvider's status carries. Then next runs no tick: it lists the offers
+that login posted naming the credential's account, on issues the operator
+started, that nothing answered or ended and no live claim holds; claim,
+heartbeat, release and done answer them, with the lease and the grace the
+offer states. An offer from any other account counts for nothing, a
+status/ready issue is the Crew's to start and is never taken, no branch is
+made, and an implementer's done names the head of the Task's branch.
+theos merge merges nothing there: the operator merges.
+
 Install a release with:
   go install github.com/JairJosafath/theos/cmd/theos@<tag>
 `
@@ -182,7 +193,8 @@ func run(ctx context.Context, args []string, d deps) int {
 		},
 		Credential: func(ctx context.Context, b nocluster.Bound, hostURL string) (ports.Credentials, error) {
 			return nocluster.Credential(ctx, d.getenv, d.runner, b, hostURL)
-		}}
+		},
+		Operator: strings.TrimSpace(d.getenv(nocluster.OperatorVar))}
 	var err error
 	switch cmd {
 	case "init":

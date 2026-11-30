@@ -60,9 +60,14 @@ func (r *ContainerReconciler) scaffoldObjects(ctx context.Context,
 		stores      c4v1beta1.DataStoreList
 		rels        c4v1beta1.RelationshipList
 	)
+	// The lists are read-only, so they share the cache's objects rather
+	// than deep-copy every object of nine kinds on each reconcile (#314):
+	// nothing here or in modelfacts writes to them
+	// (TestScaffoldWritesNoListedObject314), and the Resolved this returns
+	// points into them only for reading.
 	for _, list := range []client.ObjectList{&providers, &bundles, &frameworks, &standards, &computes,
 		&deployments, &connectors, &domains, &stores} {
-		if err := r.List(ctx, list, in); err != nil {
+		if err := r.List(ctx, list, in, client.UnsafeDisableDeepCopy); err != nil {
 			return objs, err
 		}
 	}

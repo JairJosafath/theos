@@ -186,7 +186,8 @@ func mcpServer(env nocluster.Env, dir string) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "theos", Version: buildinfo.Version}, nil)
 	t := leadTools{env: env, dir: dir}
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[0], Description: "The lead's: runs the Crews' tick and each Task's, " +
-		"and returns the open offers, each with the subagent to start and its work order, and every Task at work."},
+		"and returns the open offers, each with the subagent to start and its work order, and every Task at work. " +
+		"With THEOS_OPERATOR set it runs no tick, and returns the operator's open offers to your account."},
 		t.next)
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[1], Description: "A role's first call: claims an offered Task for " +
 		"your session, and clones its branch into work/<task>. Work only when it says held."}, t.claim)
