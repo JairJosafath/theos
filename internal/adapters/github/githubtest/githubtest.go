@@ -48,7 +48,10 @@ limitations under the License.
 // and the deliveries they send when something the fake serves changes;
 //
 // and, in registry.go, the container registry and the npm registry, at
-// subdomains of the instance's host, and a file at a ref.
+// subdomains of the instance's host, and a file at a ref;
+//
+// and, in accounts.go, an account, a repository's collaborators and the
+// invitations to it.
 //
 // https://docs.github.com/en/rest/repos/repos, /rest/users/users, /rest/branches/branches,
 // /rest/commits/commits, /rest/git/refs and /rest/git/tags. Every call needs
@@ -85,10 +88,12 @@ type Server struct {
 	// (apps.go).
 	tokens map[string]string
 	admin  string
-	acting string
-	grants map[string]*grant
-	grant  *grant
-	apps   []*app
+	// accounts are AddAccount's, which hold no token (accounts.go).
+	accounts map[string]bool
+	acting   string
+	grants   map[string]*grant
+	grant    *grant
+	apps     []*app
 	// root holds the bare repositories, as <owner>/<name>.git; refusals is
 	// what their hooks said to the pushes they refused.
 	root     string
@@ -133,6 +138,10 @@ type repo struct {
 	runs []*run
 	// hooks are the repository's own webhooks (hooks.go).
 	hooks []*hook
+	// collabs are the collaborators' roles by login, and invitations
+	// those not accepted yet (accounts.go).
+	collabs     map[string]string
+	invitations []*invitation
 }
 
 // New starts a fake GitHub that takes token, whose user is user. It skips the
@@ -229,6 +238,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusOK, struct {
 			Login string `json:"login"`
 		}{s.acting})
+	case r.Method == http.MethodGet && userPath.MatchString(r.URL.Path):
+		s.serveUser(w, userPath.FindStringSubmatch(r.URL.Path)[1])
 	case r.Method == http.MethodPost && r.URL.Path == "/api/v3/user/repos":
 		s.createRepo(w, r, s.acting)
 	case r.Method == http.MethodPost && orgRepos.MatchString(r.URL.Path):
@@ -471,7 +482,7 @@ func (s *Server) repo(w http.ResponseWriter, r *http.Request, owner, name, rest 
 		kept.hooks = s.hooksAPI(w, r, kept.hooks, m[1], ofRepository, kept)
 		return
 	}
-	if s.actionsAPI(w, r, kept, rest) || s.hostAPI(w, r, kept, rest) || s.pullsAPI(w, r, kept, rest) || s.issuesAPI(w, r, kept, rest) {
+	if s.accountsAPI(w, r, kept, rest) || s.actionsAPI(w, r, kept, rest) || s.hostAPI(w, r, kept, rest) || s.pullsAPI(w, r, kept, rest) || s.issuesAPI(w, r, kept, rest) {
 		return
 	}
 	switch {

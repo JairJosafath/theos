@@ -498,9 +498,59 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   reachable from the session that built this, so it is a manual check,
   #377 under #361. Evidence: [rules-merge-298.txt](../screenshots/rules-merge-298.txt).
 
-**To file.** Steps 4, 5, 6, 7, 9, 10 and 11, and two issues beside them:
-"GitLab as a Git host for the cluster", to follow #57, and "CI files for
-the catalog entries that ship Gitea's alone". What each issue is filed
+**CI files for the catalog entries that shipped Gitea's alone, as built**
+(#300; `templates/*/.theos/ci/githubActions/`,
+`internal/scaffold/ci_catalog_test.go`). `hello-html` v1.2.0,
+`k8s-manifests` v1.10.0, `gitea-release` v1.10.0 and `factory-self`
+v1.1.0 keep GitHub Actions' files beside Gitea's, and what they render for
+Gitea Actions is byte for byte what it was (every combo of
+`templateCombos`, compared with main's). Choices the issue left open:
+- *The image and the release go where Gitea's go: the tag's release.* On
+  GitHub the operator already pushes a release's `*.oci.tar` to GHCR (or
+  an Enterprise Server's `containers.<host>`), and the design leaves the
+  link to the repository to whatever builds the image. So the GitHub
+  workflows build the same OCI archive and attach it to the tag's GitHub
+  release; nothing pushes to a registry from CI, and without a cluster the
+  archive waits on the release for a person. The image carries
+  `org.opencontainers.image.source` (a label and an index annotation).
+- *The runner's Docker builds the image.* GitHub's runners have Docker with
+  buildx, and a builder of the job's own (`docker-container` driver) gives
+  BuildKit's multi-platform OCI export, SBOM and provenance with the same
+  pinned scanner as the Gitea runner's rootless BuildKit. No third-party
+  action: only `actions/checkout`, pinned to the commit the Standards use.
+  The image job runs on `THEOS_CI_RUNS_ON` or `ubuntu-latest`, outside a
+  toolchain image; the check and release jobs run in the toolchain image
+  of #263, `base` for `hello-html` and `go` for the rest.
+- *The release API, not `gh`.* The Go toolchain image has curl and jq and
+  no `gh`, and the release's own `upload_url` works on github.com and an
+  Enterprise Server alike, so the jobs speak the API as the Gitea ones do.
+- *An operator's release asks the registry for the tag with a bearer token
+  the job's token gets.* GHCR answers alike for an image that is not there
+  and one the token may not read (not linked yet), so 401, 403 and 404 name
+  the digest just built; 200 names the held one (#1583), anything else
+  fails. Were the tag another image's, the operator's push reports
+  `TagTaken`.
+- *`gitea-release` keeps its name* on GitHub: renaming a catalog entry
+  would break every pin of it. `RELEASING.md` and k8s-manifests'
+  `deploy/k8s/README.md` name `{{ .CI.Dir }}`, the host and its runners.
+- *factory-self renders for GitHub too*, reversing github-host.md's "keeps
+  one system": `theos init` writes the chart's catalog, which lists it, so a
+  Container that picks it on GitHub would end in `UnsupportedCIError`. The
+  factory's own home on GitHub still adopts its repository and names its
+  own workflows' checks.
+- Tests (tier 1): `TestEveryComboBuildsOnEveryCISystem300` builds every
+  combo on every CI system `model.CINames` knows, so when GitLab CI joins
+  (#296) the test asks every entry that keeps CI files for GitLab's;
+  `TestCatalogEntriesShipGitHubActions300` per entry;
+  `TestGitHubReleaseFindsTheOwnersPackages300`;
+  `TestCatalogPinsCarryTheirGitHubActions300` for the bumps; factory-self
+  joined `standardsWithCI`. Tier 2: `make validate-yaml` with the chart's
+  new pins. Not tested before release: a run on GitHub's runners, #375
+  under #361. Evidence: [300-github-ci.txt](../screenshots/300-github-ci.txt).
+
+**To file.** Steps 4, 5, 6, 7, 9, 10 and 11, and one issue beside them:
+"GitLab as a Git host for the cluster", to follow #57 ("CI files for the
+catalog entries that ship Gitea's alone" is #300, built). What each issue is filed
 with beyond its row (the package rows, the code that moves, the settings
 and what a step checks first) is in
 [no-cluster/to-file.md](no-cluster/to-file.md).

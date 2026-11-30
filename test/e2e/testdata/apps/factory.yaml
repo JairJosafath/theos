@@ -36,7 +36,7 @@ spec:
   supportedTypes: [static-site]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/hello-html
-    ref: v1.1.0
+    ref: v1.2.0
 ---
 apiVersion: theos.factory.io/v1beta1
 kind: Standard

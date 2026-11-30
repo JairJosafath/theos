@@ -69,6 +69,7 @@ func TestTaskHostKeepsTheHostContracts336(t *testing.T) {
 			g.SetTag(repo.Owner, repo.Name, tag, commit)
 			g.SetRelease(repo.Owner, repo.Name, tag, body, fake.ReleaseFile{Name: asset, Data: []byte(content)})
 		},
+		Accounts: fakeAccounts(g),
 		Cannot: map[string]string{"merges by the rule, with another account's approval": "the operator merges " +
 			"itself; merge: rules is the lead runtime's, kept by the fake host's own contract (#298)"},
 	})
@@ -290,5 +291,25 @@ func TestTaskTurnSaysWhenTheAgentIsBack336(t *testing.T) {
 	setRecord(status, ports.TaskRecord{Progress: progressOf(status)})
 	if status.AgentBackAt != nil {
 		t.Errorf("agentBackAt = %v, want it forgotten with the record's", status.AgentBackAt)
+	}
+}
+
+// fakeAccounts is the GitHost contract's AccountsEnv on g (#306), as
+// internal/ports/fake's own test has it.
+func fakeAccounts(g *fake.Git) contract.AccountsEnv {
+	accounts := 0
+	return contract.AccountsEnv{
+		Add: func(_ *testing.T, prefix string) string {
+			accounts++
+			login := fmt.Sprintf("%s-%d", prefix, accounts)
+			g.AddAccount(login)
+			return login
+		},
+		Administer: func(_ *testing.T, repo ports.Repository, login string) {
+			g.SetAccess(repo.Owner, repo.Name, login, "owner")
+		},
+		Unknown: func(_ *testing.T, repo ports.Repository, login string) {
+			g.SetAccess(repo.Owner, repo.Name, login, "custom-role")
+		},
 	}
 }

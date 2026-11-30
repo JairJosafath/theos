@@ -107,4 +107,4 @@ gitlab` last, as #81 is for GitHub. "CI files for the catalog entries that
 ship Gitea's alone" (`hello-html`, `k8s-manifests`, `gitea-release`,
 `factory-self`), which #269 asked for and step 8 only works around: a
 render test per entry for GitHub Actions, the version bumps, `make
-validate-yaml`.
+validate-yaml`. Filed as #300 and built; see the plan's "as built".

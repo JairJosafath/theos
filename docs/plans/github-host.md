@@ -247,9 +247,11 @@ organization is where those three show.
   the same `make check` and the same issue and pull request templates
   (`TestStandardsRenderForEveryCISystem`). Their tags moved a minor
   version; what they render for Gitea Actions is byte for byte what it
-  was. factory-self keeps one system: the factory's own repository has
+  was. factory-self kept one system: the factory's own repository has
   workflows of its own on GitHub, so adopting it there names those checks
-  (`spec.checkContexts`) and takes no workflow from a Standard.
+  (`spec.checkContexts`) and takes no workflow from a Standard. Since #300
+  (factory-self v1.1.0) it keeps GitHub's too, for a Container that picks
+  it on GitHub; the factory's own home still adopts.
 - **A Standard's own files name the system's folder, not `.gitea/`.** Its
   agent guides and the TypeScript Standards' Prettier ignore list said
   `.gitea/`; they say `{{ .CI.Dir }}` now, `model.CI`'s folder, so a

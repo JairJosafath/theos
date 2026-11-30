@@ -29,7 +29,7 @@ docker build -t {{ .Container }}:1.0.0 .
 ```
 
 Each `v*` tag's release builds it too, for `linux/amd64` and `linux/arm64`
-(`.gitea/workflows/image.yaml`), and the factory pushes it to the Git host's
+(`{{ .CI.Dir }}workflows/image.yaml`), and the factory pushes it to the Git host's
 container registry. Nothing emulates the other platform, so the `Dockerfile`
 `RUN`s only in stages `FROM --platform=$BUILDPLATFORM` and its last stage only
 `COPY`s; keep it so, or the release fails.

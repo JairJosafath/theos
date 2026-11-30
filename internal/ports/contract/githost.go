@@ -43,12 +43,14 @@ type GitHostEnv struct {
 	// Release makes the release of tag at commit, with body and one asset
 	// holding content, as the release run does.
 	Release func(t *testing.T, repo ports.Repository, tag, commit, body, asset, content string)
-	// Accounts returns GitHosts of h's owner as two accounts other than the
+	// Accounts makes the accounts whose access the suite gives and reads.
+	Accounts AccountsEnv
+	// MergeAccounts returns GitHosts of h's owner as two accounts other than the
 	// protecting one, each with write access to repo and no administration:
 	// one that opens and merges pull requests and one that reviews them
 	// (#298). Nil for a host that refuses a rule with Mergers,
 	// ports.ErrRuleNotHeld, which the suite then checks instead.
-	Accounts func(t *testing.T, h ports.GitHost, repo ports.Repository) (author, reviewer ports.GitHost)
+	MergeAccounts func(t *testing.T, h ports.GitHost, repo ports.Repository) (author, reviewer ports.GitHost)
 	// Cannot names the subtests the host can't run, with why; they are
 	// skipped.
 	Cannot map[string]string
@@ -92,7 +94,8 @@ var (
 // made once and empty; the initial push, refused on a branch that exists;
 // ReadFiles of files, directories and missing paths; PushBranch and
 // PushDefaultBranch, a moved base refused and ErrEmptyChange; branches and
-// tags; branch rules; the credential's own login; pull requests, opened
+// tags; branch rules; the credential's own login; a named account's access
+// given, read and removed (#306); pull requests, opened
 // once, ErrPullRequestNotFound, a merge on a stale head refused, a merge past
 // the rule forced, a merge by an account the rule names once another
 // account approved (or the rule refused, ErrRuleNotHeld),
@@ -116,6 +119,10 @@ func GitHost(t *testing.T, env GitHostEnv) {
 		{"creates tags once", suite.createsTags},
 		{"protects branches and tags again", suite.protects},
 		{"names the credential's own login", suite.namesLogin},
+		{"gives, reads back and removes an account's write access", suite.givesAccountAccess},
+		{"reads an administrator as one", suite.readsAdministrator},
+		{"reads a level it does not know as administration", suite.readsUnknownLevel},
+		{"names an account the host does not have", suite.namesMissingAccount},
 		{"opens and merges a pull request", suite.mergesPullRequest},
 		{"refuses a merge past the rule and forces it", suite.forcesMerge},
 		{"merges by the rule, with another account's approval", suite.mergesByRule},
@@ -400,7 +407,7 @@ func (s suite) forcesMerge(t *testing.T) {
 func (s suite) mergesByRule(t *testing.T) {
 	const checkContext = "check-rule"
 	h, repo, head := s.seeded(t)
-	if s.env.Accounts == nil {
+	if s.env.MergeAccounts == nil {
 		err := h.ProtectBranch(s.ctx, repo, ports.DefaultBranch, ports.BranchRule{ProtectedPaths: []string{docsDir},
 			RequiredApprovals: 1, Approvers: []string{"contract-reviewer"}, Mergers: []string{"contract-author"}})
 		if !errors.Is(err, ports.ErrRuleNotHeld) {
@@ -409,7 +416,7 @@ func (s suite) mergesByRule(t *testing.T) {
 		}
 		return
 	}
-	author, reviewer := s.env.Accounts(t, h, repo)
+	author, reviewer := s.env.MergeAccounts(t, h, repo)
 	authorLogin, reviewerLogin := must(author.Login(s.ctx))(t), must(reviewer.Login(s.ctx))(t)
 	if err := h.ProtectBranch(s.ctx, repo, ports.DefaultBranch, ports.BranchRule{StatusContexts: []string{checkGlob},
 		ProtectedPaths: []string{docsDir}, RequiredApprovals: 1, Approvers: []string{reviewerLogin},

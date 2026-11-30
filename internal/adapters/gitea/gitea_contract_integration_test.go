@@ -67,9 +67,14 @@ func TestGitHostContractIntegration(t *testing.T) {
 				map[string]string{"body": body}, nil)
 			uploadAsset(t, base, creds.Token, repo, id, asset, content)
 		},
+		Accounts: giteaAccounts(base, creds.Token),
+		Cannot: map[string]string{
+			"reads a level it does not know as administration": "Gitea answers only its own words; " +
+				"TestAccountAccessReadsAnUnknownWordAsAdministration306 sends another",
+		},
 		// #298: two users of the person's, each a collaborator with write
 		// access and a token of its own, as merge: rules wants.
-		Accounts: func(t *testing.T, h ports.GitHost, repo ports.Repository) (ports.GitHost, ports.GitHost) {
+		MergeAccounts: func(t *testing.T, h ports.GitHost, repo ports.Repository) (ports.GitHost, ports.GitHost) {
 			as := func(role string) ports.GitHost {
 				user := fmt.Sprintf("it-%s-%d", role, time.Now().UnixNano())
 				account := accountWithWrite(t, base, creds.Token, repo, user)
@@ -89,7 +94,7 @@ func TestGitHostContractIntegration(t *testing.T) {
 // token; the user goes when t ends.
 func accountWithWrite(t *testing.T, base, admin string, repo ports.Repository, user string) ports.Credentials {
 	t.Helper()
-	password := rand.Text()
+	password := rand.Text() + "-Aa1"
 	giteaJSON(t, base, admin, http.MethodPost, "/api/v1/admin/users", map[string]any{
 		"username": user, "email": user + "@theos.factory.io", "password": password, "must_change_password": false,
 	}, nil)
@@ -117,6 +122,35 @@ func accountWithWrite(t *testing.T, base, admin string, repo ports.Repository, u
 		t.Fatalf("making a token for %s: HTTP %d, %v", user, resp.StatusCode, err)
 	}
 	return ports.Credentials{Username: user, Token: token.SHA1}
+}
+
+// giteaAccounts is the GitHost contract's AccountsEnv on the Gitea at base,
+// with its site administrator's token (#306): an account the admin API
+// makes, with a random password nobody uses and deleted when t ends, and a
+// site administrator for an administrator.
+func giteaAccounts(base, token string) contract.AccountsEnv {
+	return contract.AccountsEnv{
+		Add: func(t *testing.T, prefix string) string {
+			login := fmt.Sprintf("%s-%d", prefix, time.Now().UnixNano())
+			giteaJSON(t, base, token, http.MethodPost, "/api/v1/admin/users", map[string]any{
+				"username": login, "email": login + "@contract.test", "password": rand.Text() + "-Aa1",
+				"must_change_password": false,
+			}, nil)
+			t.Cleanup(func() {
+				req, _ := http.NewRequest(http.MethodDelete,
+					strings.TrimSuffix(base, "/")+"/api/v1/admin/users/"+login+"?purge=true", nil)
+				req.Header.Set("Authorization", "token "+token)
+				if resp, err := http.DefaultClient.Do(req); err == nil {
+					_ = resp.Body.Close()
+				}
+			})
+			return login
+		},
+		Administer: func(t *testing.T, _ ports.Repository, login string) {
+			giteaJSON(t, base, token, http.MethodPatch, "/api/v1/admin/users/"+login,
+				map[string]any{"admin": true, "login_name": login, "source_id": 0}, nil)
+		},
+	}
 }
 
 // TestEventsContractIntegration runs the Events contract suite on the seeded

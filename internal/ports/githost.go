@@ -386,6 +386,23 @@ type GitHost interface {
 	// credential's Username where the host takes it, else the token's
 	// account as the host reports it, for a token alone says nobody's name.
 	Login(ctx context.Context) (string, error)
+	// AccountAccess is what the named account may do on repo, however it
+	// came by it (a collaborator's grant, a team, the organization, or
+	// administering the host), read with AccessOf: an access only offered
+	// and not yet accepted reads as what the account had without it. An
+	// account the host does not have is ErrNoSuchAccount.
+	AccountAccess(ctx context.Context, repo Repository, account string) (Access, error)
+	// GiveWriteAccess makes the named account a collaborator of repo with
+	// write access; a host that invites a collaborator offers it, and the
+	// account has it once it accepts. It is safe to repeat. An account the
+	// host does not have is ErrNoSuchAccount. Never an agent bot's:
+	// EnsureAgentAccess makes those.
+	GiveWriteAccess(ctx context.Context, repo Repository, account string) error
+	// RemoveAccountAccess takes away what GiveWriteAccess gave the named
+	// account on repo, an offer not yet accepted included; access it has
+	// some other way, such as through a team, stays. An account that is no
+	// collaborator, or that the host does not have, is no error.
+	RemoveAccountAccess(ctx context.Context, repo Repository, account string) error
 	// CombinedStatus returns the combined state of the checks on ref, and the
 	// latest state of each check by its context.
 	CombinedStatus(ctx context.Context, repo Repository, ref string) (CheckStatus, error)
