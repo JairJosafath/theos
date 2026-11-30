@@ -206,3 +206,14 @@ func TestFakeRefusesNamesGitWouldMisread296(t *testing.T) {
 		}
 	}
 }
+
+// #296: GitLab counts a merge request's changes as a string, "1000+" past
+// its limit; a count past 32 bits reads as none (CodeQL's conversion of an
+// integer to a smaller type, into the Task's int32 status).
+func TestMergeRequestChangesCount296(t *testing.T) {
+	for count, want := range map[string]int{"3": 3, "1000+": 1000, "": 0, "99999999999": 0} {
+		if got := (mergeRequestBody{ChangesCount: count}).pullRequest().ChangedFiles; got != want {
+			t.Errorf("changes_count %q read as %d, want %d", count, got, want)
+		}
+	}
+}

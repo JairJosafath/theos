@@ -22,6 +22,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/JairJosafath/theos/internal/ports"
 )
@@ -67,7 +68,11 @@ func (m mergeRequestBody) pullRequest() ports.PullRequest {
 	case m.SquashCommitSHA != nil && *m.SquashCommitSHA != "" && pr.Merged:
 		pr.MergeCommit = *m.SquashCommitSHA
 	}
-	pr.ChangedFiles, _ = strconv.Atoi(m.ChangesCount)
+	// GitLab says "1000+" past its limit; a count that is no 32-bit number
+	// is none, as the status the controllers keep holds an int32.
+	if n, err := strconv.ParseInt(strings.TrimSuffix(m.ChangesCount, "+"), 10, 32); err == nil {
+		pr.ChangedFiles = int(n)
+	}
 	return pr
 }
 
