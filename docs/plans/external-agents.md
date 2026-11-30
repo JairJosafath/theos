@@ -4,9 +4,9 @@ GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
 **Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
-5 (#309), 6 (#310), 8 (#312) and 9 (#313) are built; see their *as built*
-sections. Step 7 (#311, a triager outside) is open. A person's walk of one
-Task with a real agent on a real cluster is #371.
+5 (#309), 6 (#310), 7 (#311), 8 (#312) and 9 (#313) are built: all nine
+steps; see their *as built* sections. What is left is a person's walk of
+one Task with a real agent on a real cluster, #371.
 
 ## Goal
 
@@ -45,8 +45,8 @@ any Task: the pull request, the checks, the review and the merge.
   or a Benchmark's Agent (decisions 4 and 5).
 - **A silent agent loses its run after an hour.** Twice in a round the
   work is offered again at no cost; then the round fails (decision 3).
-- The operator offers an implementer's and a spec writer's turns outside
-  (step 4, #308); a triager outside waits for step 7, `ExternalNotBuilt`.
+- The operator offers an implementer's, a spec writer's (step 4, #308)
+  and a triager's (step 7, #311) turns outside.
 
 ## The related issues
 
@@ -597,6 +597,73 @@ Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
 `cmd/theos`, on the ports' fake with the operator's login set. Output in
 [docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
 No protected path is changed.
+
+## Step 7, as built
+
+#311. A Triage Task whose triager is external is offered on its issue and
+read back from the triager's `done`, which carries the decision
+(`docs/screenshots/311-outside-triager.txt` has the evidence). Choices
+the plan left open, and why:
+
+- **The parser was already moved.** #337 had put the runner's parser,
+  `model.ParseTriage`, in `internal/model`, and `model.RunFromMarkers`
+  already read a triager's `done` with it; `internal/agentrunner/` calls the
+  same function and keeps no parser of its own. So this step changes no
+  protected path: what was left was the operator's half.
+  `TestOutsideTriage311` holds that an outside triager's `done`, counted
+  by the operator's rules for the Agent's account, gives the decision
+  `ParseTriage` gives for the same text, or its error.
+- **`ExternalNotBuilt` is gone.** Nothing stops at it any more, so the
+  reason left `internal/model` with the stop. A Triage Task with an
+  outside triager passes the same gate as an implementer's (a Crew of its
+  Container names it as its triager, the Container lists its account as
+  `Given`), as a Crew gives every outside spot it names access, its
+  triager's included.
+- **The triager's turn is the outside Workers' too.** `outsideRole` takes
+  the triager's role besides the implementer's; only a Task whose Agent
+  stands outside has the two-way Workers at all, so no other Task changes.
+  The triage reconcile calls `outsideOrStop` and `goOutside` as the
+  Implement reconcile does.
+- **Readied as a sandbox triage, offered on main, no branch.** The turn is
+  readied by `prepareKind`, a sandbox triage's: the issue open, the
+  Standard on main, and the project's test environments, which it leases
+  none of. The offer names `main` (the engine's order for a triage) and
+  makes no branch, as a triage pushes nothing; its `done` names no
+  commit, so it counts once posted.
+- **The offer names the project's test environments.** A sandbox
+  triager's prompt lists them, as a ready issue may name some
+  (`environments`) for the operator to label `env/<name>`.
+  `method.OutsideWorkOrder` takes their names, which only a triager's
+  turn is given, and says them in one line; `model.WorkOrder` stays as it
+  was, comparable, as the engine's tests compare offers. The descriptions are
+  left out: they are the cluster's, and an outside run reads the repository.
+- **Applied, or refused, as any triage.** The engine's triage steps are
+  unchanged: a decision `TriageProblem` passes is applied to the issue, and
+  a `done` with none, or one that cannot be applied, fails the Triage Task
+  with the issue's comment, and the Crew tries again, up to three. A
+  silent triager is ended and offered again, twice, as an implementer is.
+- **`theos next` reads proposed issues too.** Step 6's client read only
+  `status/in-progress` issues, but a Triage Task's issue stays
+  `status/proposed` while it is triaged, so an outside triager never saw
+  its offer. `next` now reads both labels; a `status/ready` issue is
+  still never read. Claim and done already worked: a Triage Task's work
+  branch is `main`, and a triager's `done` names no commit.
+  `TestOutsideTriage311` in `cmd/theos` failed before the change.
+- **The guide.** [docs/external-agents.md](../external-agents.md) says how
+  a triager answers, merged with step 9's guide.
+- **Needs you.** A Triage Task whose offer waits a lease unclaimed is a
+  Needs-you item, `WaitingForAgent`, as an Implement Task's; the Triage
+  reconcile drops it once the offer is claimed, as it has no other
+  Needs-you item to keep.
+
+Tests: tier 1, `TestOutsideTriage311` in `internal/model` and in
+`cmd/theos`, and `TestOutsideTriageWorkOrder311` in `internal/method`; tier 4, `A triager
+outside the cluster` in `internal/controller/task_outside_test.go`: a
+Crew's triage offered on main with no Sandbox and no branch, a `done`
+with no decision failing the Triage Task with the issue's comment as
+today, and the Crew's next try's decision applied to the issue (labels,
+criteria, comment), each run recorded external with no cost. No protected
+path is changed.
 
 ## Step 8, as built
 

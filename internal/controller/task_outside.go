@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -46,6 +47,11 @@ import (
 // a sandbox's (runInputs: the Standard on main, the host's rules, the
 // Container's bot and its Git Secret, the issue read), less the model
 // credential and the test environments, which an outside run has none of.
+// A Triage Task's triager's turn goes the same way (#311): it is readied as
+// a sandbox triage is (prepareKind), its offer names main and the project's
+// test environments it may name, no branch is made, and its done carries
+// the decision, which model.RunFromMarkers reads with the runner's parser
+// (model.ParseTriage); the engine applies or refuses it as any triage's.
 
 // defaultExternalRecheck is how often a Task whose run is outside reads its
 // issue's markers when no delivery of the host wakes it (--external-recheck).
@@ -66,8 +72,8 @@ type outsideHost interface {
 	ports.IssueComments
 }
 
-// outsideWorkers runs the implementer's turn of one Task's reconcile on the
-// Git host, for the external Agent agent.
+// outsideWorkers runs the implementer's or the triager's turn of one Task's
+// reconcile on the Git host, for the external Agent agent.
 type outsideWorkers struct {
 	t     *taskTurn
 	agent *c4v1beta1.Agent
@@ -86,7 +92,8 @@ var (
 	_ ports.Preparer = (*outsideWorkers)(nil)
 )
 
-// goOutside runs the implementer's turns of the Task outside, for agent.
+// goOutside runs the implementer's turns of the Task outside, for agent: a
+// Triage Task's triager's (outsideRole).
 func (t *taskTurn) goOutside(agent *c4v1beta1.Agent) {
 	t.outside = &outsideWorkers{t: t, agent: agent}
 }
@@ -183,17 +190,22 @@ func (w *outsideWorkers) Run(ctx context.Context, task string, round int, role s
 }
 
 // Prepare readies the turn as a sandbox's is readied, less what an outside
-// run has none of (taskTurn.prepareOutside).
+// run has none of (taskTurn.prepareOutside); a triager's as a sandbox
+// triager's (prepareKind), which leases nothing.
 func (w *outsideWorkers) Prepare(ctx context.Context, order ports.WorkOrder) (bool, error) {
 	if err := w.own(order.Task); err != nil {
 		return false, err
+	}
+	if order.Role == model.RoleTriager {
+		return w.t.prepareKind(ctx, order.Role, true)
 	}
 	return w.t.prepareOutside(ctx, order)
 }
 
 // Offer makes the Task's branch at main's head when it is missing, so the
 // lock is the operator's, and posts the offer of the turn, unless that turn
-// is offered already.
+// is offered already. A triager's turn reads main and pushes nothing: no
+// branch is made, and its offer names the project's test environments.
 func (w *outsideWorkers) Offer(ctx context.Context, order ports.WorkOrder) error {
 	w.offered = false
 	if err := w.own(order.Task); err != nil {
@@ -204,8 +216,10 @@ func (w *outsideWorkers) Offer(ctx context.Context, order ports.WorkOrder) error
 	}
 	gitCtx, cancel := context.WithTimeout(ctx, w.t.r.gitTimeout())
 	defer cancel()
-	if err := w.ensureBranch(gitCtx, order.Branch); err != nil {
-		return err
+	if order.Role != model.RoleTriager {
+		if err := w.ensureBranch(gitCtx, order.Branch); err != nil {
+			return err
+		}
 	}
 	if run, err := w.Run(ctx, order.Task, order.Round, order.Role); err != nil || run.Started {
 		return err // offered already: a status whose write failed forgot it
@@ -219,7 +233,13 @@ func (w *outsideWorkers) Offer(ctx context.Context, order ports.WorkOrder) error
 	if order.Goal == "" && w.t.in != nil {
 		order.Goal = w.t.in.goal
 	}
-	body := line + "\n\n" + method.OutsideWorkOrder(order, w.t.container.Name, w.account(), w.operator)
+	var envs []string
+	if order.Role == model.RoleTriager {
+		for _, e := range w.t.envs {
+			envs = append(envs, e.name)
+		}
+	}
+	body := line + "\n\n" + method.OutsideWorkOrder(order, w.t.container.Name, w.account(), w.operator, envs)
 	if _, err := w.host.PostIssueComment(gitCtx, w.repo, int(w.t.task.Spec.Issue), body); err != nil {
 		return err
 	}
@@ -362,6 +382,17 @@ func (t *taskTurn) waitedOutside(step model.TaskStep) {
 	}
 }
 
+// clearOutsideNeedsYou drops the Needs-you item an unclaimed offer put up,
+// before syncOutsideNeedsYou puts it back while the offer still waits: a
+// Triage Task has no other Needs-you item to keep it (syncNeedsYou is an
+// Implement or Spec Task's).
+func clearOutsideNeedsYou(status *c4v1beta1.TaskStatus) {
+	if c := apimeta.FindStatusCondition(status.Conditions, c4v1beta1.ConditionNeedsYou); c != nil &&
+		c.Reason == model.ReasonWaitingForAgent {
+		apimeta.RemoveStatusCondition(&status.Conditions, c4v1beta1.ConditionNeedsYou)
+	}
+}
+
 // syncOutsideNeedsYou puts the Task in the Needs-you list while its offer
 // waits past a lease with no claim.
 func (t *taskTurn) syncOutsideNeedsYou() {
@@ -373,7 +404,8 @@ func (t *taskTurn) syncOutsideNeedsYou() {
 }
 
 // taskWorkers are a Task's Workers when its implementer's turns run outside:
-// the implementer's on the Git host (outsideWorkers), every other role's in
+// the implementer's, or a Triage Task's triager's, on the Git host
+// (outsideWorkers), every other role's in
 // a Sandbox (sandboxWorkers). An outside run is never suspended, resumed or
 // paused in place: a pause offers nothing new and stops no run under way
 // (the loss NoCheckpoint).
@@ -391,8 +423,11 @@ var (
 	_ ports.Keeper    = (*taskWorkers)(nil)
 )
 
-// outsideRole reports whether role's turns run outside.
-func outsideRole(role string) bool { return role == model.RoleImplementer }
+// outsideRole reports whether role's turns run outside: the implementer's
+// (a spec writer's is the implementer's role of a Spec Task) and a Triage
+// Task's triager's (#311). Only a Task whose Agent stands outside has
+// taskWorkers at all.
+func outsideRole(role string) bool { return role == model.RoleImplementer || role == model.RoleTriager }
 
 func (w *taskWorkers) Prepare(ctx context.Context, order ports.WorkOrder) (bool, error) {
 	if outsideRole(order.Role) {

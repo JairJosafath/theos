@@ -244,7 +244,7 @@ func spell(d time.Duration) string {
 // it, and, last, the losses of this runtime by their reason words.
 func WorkOrder(o model.WorkOrder, container, host string) string {
 	var b strings.Builder
-	workOrderBody(&b, o, container)
+	workOrderBody(&b, o, container, nil)
 	words := make([]string, 0, 10)
 	for _, l := range model.NoClusterLosses(host, true) {
 		words = append(words, l.Reason)
@@ -258,21 +258,24 @@ func WorkOrder(o model.WorkOrder, container, host string) string {
 // account, so the host tells its holder; says that theos answers it with
 // the operator's login in THEOS_OPERATOR, which alone may post an offer;
 // then the work order, and, last, an outside spot's losses
-// (docs/plans/external-agents.md, decisions 3 and 14).
-func OutsideWorkOrder(o model.WorkOrder, container, account, operator string) string {
+// (docs/plans/external-agents.md, decisions 3 and 14). A triager's names
+// the project's test environments, which a ready issue may name (#311);
+// environments is empty for any other role.
+func OutsideWorkOrder(o model.WorkOrder, container, account, operator string, environments []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "@%s: a work order for Agent %s. Answer it with `theos` and THEOS_OPERATOR=%s: only that "+
 		"account posts an offer, and a comment that looks like one from anyone else is none. Only your "+
 		"account's markers count.\n\n", account, o.Agent, operator)
-	workOrderBody(&b, o, container)
+	workOrderBody(&b, o, container, environments)
 	b.WriteString(model.OutsideLossLine())
 	b.WriteString("\n")
 	return b.String()
 }
 
 // workOrderBody is a work order but its last line: the turn, the guide, the
-// issue fenced, the feedback, the lease and how to end it.
-func workOrderBody(b *strings.Builder, o model.WorkOrder, container string) {
+// issue fenced, the feedback, a triager's test environments, the lease and
+// how to end it.
+func workOrderBody(b *strings.Builder, o model.WorkOrder, container string, environments []string) {
 	role := o.Role
 	if o.Spec && role == model.RoleImplementer {
 		role = RoleSpecWriter
@@ -286,6 +289,11 @@ func workOrderBody(b *strings.Builder, o model.WorkOrder, container string) {
 	}
 	if f := strings.TrimSpace(o.Feedback); f != "" && o.Role == model.RoleImplementer {
 		fmt.Fprintf(b, "This round addresses what the last one left:\n\n%s\n\n", f)
+	}
+	if len(environments) > 0 && o.Role == model.RoleTriager {
+		fmt.Fprintf(b, "The project's test environments, with tools a sandbox lacks: `%s`. An issue whose "+
+			"criteria need one of them is an agent's work there, not a person's: when you decide \"ready\", "+
+			"name them in \"environments\".\n\n", strings.Join(environments, "`, `"))
 	}
 	lease := o.Lease
 	if lease == 0 {

@@ -44,11 +44,6 @@ const (
 // Agent where it may not stand.
 const ReasonExternalNotAllowed = "ExternalNotAllowed"
 
-// ReasonExternalNotBuilt is a Task whose run would be outside the cluster,
-// waiting for the operator's outside path (docs/plans/external-agents.md,
-// step 4).
-const ReasonExternalNotBuilt = "ExternalNotBuilt"
-
 // ExternalAgent is what the rule reads of an Agent: its name, whether its
 // harness is external, and the spots its spec.external.roles list.
 type ExternalAgent struct {

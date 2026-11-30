@@ -426,3 +426,58 @@ func TestProgressMarkerChangesNoRun335(t *testing.T) {
 		t.Error("a progress marker doesn't parse")
 	}
 }
+
+// #311: an outside triager's done, counted by the operator's rules for the
+// external Agent's account, carries a decision read by the parser the
+// runner reads a sandbox triager's output with (ParseTriage): the same
+// decision, or the same error, from the same text. Only the account's done
+// counts, and a triage pushes nothing, so its done counts with no branch.
+func TestOutsideTriage311(t *testing.T) {
+	const operator, account = "theos", "outside-dev"
+	offer, err := OutsideTurnMarker("orders-api-4-triage", 1, "orders-api-4-triage-r1-triage", RoleTriager,
+		"laptop", account, time.Hour, 5*time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := OutsideRules(operator, account, time.Hour, 5*time.Minute)
+	read := func(author, text string) RunState {
+		t.Helper()
+		claim := marker(t, MarkerClaim, "s1")
+		done, err := DoneMarker("s1", "", "", text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return RunFromMarkers(RunFacts{Rules: rules, Now: claimT0.Add(10 * time.Minute),
+			Comments: []HostComment{hostAt(1, operator, 0, offer), hostAt(2, account, 1, claim),
+				hostAt(3, author, 5, done)}})
+	}
+	for name, text := range map[string]string{
+		"ready, fenced": "Small.\n\n```json\n{\"decision\": \"ready\", \"reason\": \"Small.\", " +
+			"\"criteria\": [\"- [ ] It rejects an empty order\"], \"environments\": [\"Browser\"]}\n```",
+		"park, unfenced":   `Unclear. {"decision": "park", "question": "Which currency?"}`,
+		"duplicate":        `{"decision": "duplicate", "duplicate": 2, "reason": "Same as #2."}`,
+		"unknown decision": `{"decision": "later"}`,
+		"no decision":      "It looks small, but I did not decide.",
+	} {
+		t.Run(name, func(t *testing.T) {
+			run := read(account, text)
+			if !run.Done || run.Interrupted || run.Result == nil || run.Result.Role != RoleTriager {
+				t.Fatalf("#311 the outside triager's done reads %+v", run)
+			}
+			want, wantErr := ParseTriage(text)
+			switch {
+			case wantErr != nil:
+				if run.Result.Triage != nil || run.Result.Error != wantErr.Error() {
+					t.Errorf("#311 a malformed decision reads %+v, want the runner's error %q", run.Result, wantErr)
+				}
+			case run.Result.Triage == nil || run.Result.Error != "":
+				t.Errorf("#311 the decision reads %+v, want %+v", run.Result, want)
+			case !reflect.DeepEqual(*run.Result.Triage, want):
+				t.Errorf("#311 the decision reads %+v, the runner's parser %+v", *run.Result.Triage, want)
+			}
+		})
+	}
+	if run := read("someone-else", `{"decision": "ready", "reason": "r", "criteria": ["c"]}`); run.Done {
+		t.Errorf("#311 a done from another account counted: %+v", run.Result)
+	}
+}
