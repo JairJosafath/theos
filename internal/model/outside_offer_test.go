@@ -22,11 +22,10 @@ import (
 )
 
 // outsideOffer is the operator's offer of web-12's round 1 to account, with
-// lease and grace in minutes, or t fails.
-func outsideOffer(t *testing.T, account string, lease, grace int) string {
+// a 30-minute lease and a 2-minute grace, or t fails.
+func outsideOffer(t *testing.T, account string) string {
 	t.Helper()
-	line, err := OutsideOfferMarker("web-12", 1, RoleImplementer, "claude", account,
-		time.Duration(lease)*time.Minute, time.Duration(grace)*time.Minute)
+	line, err := OutsideOfferMarker("web-12", 1, RoleImplementer, "claude", account, 30*time.Minute, 2*time.Minute)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +37,7 @@ func outsideOffer(t *testing.T, account string, lease, grace int) string {
 // states, and whether the offer is open to claim.
 func TestReadOutsideOffer310(t *testing.T) {
 	m := runMarkers{t}
-	offer := hostAt(1, runOperator, 0, outsideOffer(t, runAgent, 30, 2))
+	offer := hostAt(1, runOperator, 0, outsideOffer(t, runAgent))
 	claim := hostAt(2, runAgent, 1, m.session(MarkerClaim, "s1", ""))
 	type want struct {
 		named, open bool
@@ -55,11 +54,11 @@ func TestReadOutsideOffer310(t *testing.T) {
 		{"#310 an unclaimed offer naming the account is open, with its lease", []HostComment{offer}, 1,
 			want{named: true, open: true, lease: 30 * time.Minute}},
 		{"#310 an offer from any other account counts for nothing", []HostComment{
-			hostAt(1, "mallory", 0, outsideOffer(t, runAgent, 30, 2))}, 1, want{lease: ClaimLease}},
+			hostAt(1, "mallory", 0, outsideOffer(t, runAgent))}, 1, want{lease: ClaimLease}},
 		{"#310 the account's own offer counts for nothing", []HostComment{
-			hostAt(1, runAgent, 0, outsideOffer(t, runAgent, 30, 2))}, 1, want{lease: ClaimLease}},
+			hostAt(1, runAgent, 0, outsideOffer(t, runAgent))}, 1, want{lease: ClaimLease}},
 		{"#310 an offer naming another account is not this client's", []HostComment{
-			hostAt(1, runOperator, 0, outsideOffer(t, "someone-else", 30, 2))}, 1, want{lease: 30 * time.Minute}},
+			hostAt(1, runOperator, 0, outsideOffer(t, "someone-else"))}, 1, want{lease: 30 * time.Minute}},
 		{"#310 an offer naming no account is not this client's", []HostComment{
 			hostAt(1, runOperator, 0, m.offer(RoleImplementer))}, 1, want{lease: ClaimLease}},
 		{"#310 a live claim holds the offer", []HostComment{offer, claim}, 20,
@@ -77,7 +76,7 @@ func TestReadOutsideOffer310(t *testing.T) {
 			want{named: true, open: true, lease: 30 * time.Minute}},
 		{"#310 the next round's offer is open again", []HostComment{offer, claim,
 			hostAt(3, runAgent, 5, m.done("s1", runHead, "", "Did it.")),
-			hostAt(4, runOperator, 50, outsideOffer(t, runAgent, 30, 2))}, 51,
+			hostAt(4, runOperator, 50, outsideOffer(t, runAgent))}, 51,
 			want{named: true, open: true, lease: 30 * time.Minute}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

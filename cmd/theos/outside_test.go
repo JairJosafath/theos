@@ -120,7 +120,17 @@ func TestOutsideClient310(t *testing.T) {
 		t.Errorf("the ready issue is %v with comments %q; want it untouched", got.Labels, got.Comments)
 	}
 
-	for _, task := range []string{ready, strangers, others} {
+	w.checkRefused(t, ready, strangers, others)
+	w.claimOffer(t, ours)
+	w.checkDone(t, ours)
+}
+
+// checkRefused fails t unless a claim of each task is refused, posting
+// nothing, and the first, the ready issue's, still has no branch.
+func (w *leadWorld) checkRefused(t *testing.T, tasks ...string) {
+	t.Helper()
+	ctx := context.Background()
+	for _, task := range tasks {
 		before := len(w.comments(t, task))
 		var c nocluster.ClaimResult
 		w.json(t, &c, "claim", "-task", task, "-session", "laptop-1")
@@ -129,9 +139,16 @@ func TestOutsideClient310(t *testing.T) {
 				len(w.comments(t, task)), before)
 		}
 	}
-	if has, _ := w.host.HasBranch(ctx, w.repo, model.TaskBranch(ready)); has {
+	if has, _ := w.host.HasBranch(ctx, w.repo, model.TaskBranch(tasks[0])); has {
 		t.Error("a claim of the ready issue made its branch")
 	}
+}
+
+// claimOffer claims the operator's offer of ours, posting one marker and
+// holding for the offer's lease, and renews it.
+func (w *leadWorld) claimOffer(t *testing.T, ours string) {
+	t.Helper()
+	ctx := context.Background()
 
 	before := len(w.comments(t, ours))
 	var c nocluster.ClaimResult
@@ -151,6 +168,7 @@ func TestOutsideClient310(t *testing.T) {
 	if held := c.Until.Sub(stamped[len(stamped)-1].Created); held != 30*time.Minute {
 		t.Errorf("held until %s, %s past the claim's stamp; want the offer's 30 minutes", c.Until, held)
 	}
+	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 0 {
 		t.Errorf("theos next = %+v after the claim; want no open offer", next)
@@ -160,6 +178,13 @@ func TestOutsideClient310(t *testing.T) {
 		t.Errorf("heartbeat = %+v, want held", c)
 	}
 
+}
+
+// checkDone pushes a commit on ours's branch: done naming an older commit
+// is refused, and done with none names the pushed head; then merge refuses.
+func (w *leadWorld) checkDone(t *testing.T, ours string) {
+	t.Helper()
+	ctx := context.Background()
 	base, err := w.host.BranchCommit(ctx, w.repo, model.TaskBranch(ours))
 	if err != nil {
 		t.Fatal(err)
@@ -170,12 +195,13 @@ func TestOutsideClient310(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	before = len(w.comments(t, ours))
+	before := len(w.comments(t, ours))
 	if code, _, stderr := w.theos(t, "done", "-task", ours, "-session", "laptop-1", "-commit", base,
 		"-summary", "Shipped."); code == 0 || !strings.Contains(stderr, "not the head") ||
 		len(w.comments(t, ours)) != before {
 		t.Errorf("done naming an old commit exited %d: %s; want refused, nothing posted", code, stderr)
 	}
+	var c nocluster.ClaimResult
 	w.json(t, &c, "done", "-task", ours, "-session", "laptop-1", "-summary", "Shipped.")
 	if c.Step != "Done" || len(w.comments(t, ours)) != before+1 {
 		t.Fatalf("done = %+v; want one marker posted", c)
