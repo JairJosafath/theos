@@ -160,6 +160,9 @@ func crewLabels() []ports.Label {
 // Next runs each Crew's tick and each of its Tasks', and returns the
 // offers open now, each naming its subagent, and every Task at work.
 func Next(ctx context.Context, env Env, m *Model) (NextResult, error) {
+	if env.Operator != "" {
+		return outsideNext(ctx, env, m)
+	}
 	ls, err := leads(ctx, env, m)
 	if err != nil {
 		return NextResult{}, err
@@ -385,18 +388,10 @@ const (
 	stepDone     = "Done"
 )
 
-// session reads task's claim on the host.
-func (l lead) claimFacts(ctx context.Context, env Env, task string, issue int) (model.ClaimFacts, error) {
-	has, err := l.host.HasBranch(ctx, l.repo, workBranch(l.container.obj.Name, task))
-	if err != nil {
-		return model.ClaimFacts{}, err
-	}
-	comments, err := l.comments(ctx, issue)
-	return model.ClaimFacts{Branch: has, Comments: comments, Now: env.Now()}, err
-}
-
-func (l lead) comments(ctx context.Context, issue int) ([]model.HostComment, error) {
-	found, err := l.host.ListIssueComments(ctx, l.repo, issue)
+// issueComments are the stamped comments of issue in repo on host.
+func issueComments(ctx context.Context, host LeadHost, repo ports.Repository, issue int) ([]model.HostComment,
+	error) {
+	found, err := host.ListIssueComments(ctx, repo, issue)
 	out := make([]model.HostComment, 0, len(found))
 	for _, c := range found {
 		out = append(out, model.HostComment{ID: c.ID, Author: c.Author, Created: c.Created, Body: c.Body})
@@ -418,23 +413,33 @@ func Heartbeat(ctx context.Context, env Env, m *Model, task, session string) (Cl
 }
 
 func heldStep(ctx context.Context, env Env, m *Model, task, session string, claim bool) (ClaimResult, error) {
-	ls, err := leads(ctx, env, m)
+	if err := model.CheckSessionName(session); err != nil {
+		return ClaimResult{}, err
+	}
+	t, err := targetOf(ctx, env, m, task)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	l, issue, err := leadOf(ls, task)
+	comments, err := t.comments(ctx)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	facts, err := l.claimFacts(ctx, env, task, issue)
+	res := ClaimResult{Task: task, Step: string(model.ClaimNotOffered), Branch: workBranch(t.container, task)}
+	rules, why := t.rulesOf(env, task, comments)
+	if why != "" {
+		res.Says = why
+		return res, nil
+	}
+	has, err := t.host.HasBranch(ctx, t.repo, res.Branch)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	d, err := model.NextClaim(facts, l.rules, l.login, session)
+	d, err := model.NextClaim(model.ClaimFacts{Branch: has, Comments: comments, Now: env.Now()}, rules, t.login,
+		session)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	res := ClaimResult{Task: task, Step: string(d.Step), Branch: workBranch(l.container.obj.Name, task)}
+	res.Step = string(d.Step)
 	switch {
 	case d.Step == model.ClaimNotOffered:
 		res.Says = "nothing is offered on this Task now; call theos_next"
@@ -447,15 +452,15 @@ func heldStep(ctx context.Context, env Env, m *Model, task, session string, clai
 		return res, nil
 	}
 	if d.Post != "" {
-		if _, err := l.host.PostIssueComment(ctx, l.repo, issue, d.Post); err != nil {
+		if _, err := t.host.PostIssueComment(ctx, t.repo, t.issue, d.Post); err != nil {
 			return ClaimResult{}, err
 		}
-		if facts.Comments, err = l.comments(ctx, issue); err != nil {
+		if comments, err = t.comments(ctx); err != nil {
 			return ClaimResult{}, err
 		}
 	}
-	c := model.ClaimOf(facts.Comments, l.rules)
-	if !c.Names(l.login, session) {
+	c := model.ClaimOf(comments, rules)
+	if !c.Names(t.login, session) {
 		res.Says = "another session's claim came first; take another offer"
 		return res, nil
 	}
@@ -463,9 +468,9 @@ func heldStep(ctx context.Context, env Env, m *Model, task, session string, clai
 	res.Says = fmt.Sprintf("held until %s", c.Until.UTC().Format(time.RFC3339))
 	if claim && env.Clone != nil {
 		dir := path.Join(WorkDir, task)
-		if err := env.Clone(ctx, l.repo, res.Branch, dir); err != nil {
+		if err := env.Clone(ctx, t.repo, res.Branch, dir); err != nil {
 			res.Says += fmt.Sprintf("; the clone in %s failed (%v): clone %s at branch %s yourself", dir, err,
-				l.repo.CloneURL, res.Branch)
+				t.repo.CloneURL, res.Branch)
 		} else {
 			res.Clone = dir
 		}
@@ -475,53 +480,67 @@ func heldStep(ctx context.Context, env Env, m *Model, task, session string, clai
 
 // Release gives session's claim of task up, for another session to take.
 func Release(ctx context.Context, env Env, m *Model, task, session string) (ClaimResult, error) {
-	return holderPost(ctx, env, m, task, session, stepReleased, func() (string, error) {
+	return holderPost(ctx, env, m, task, session, stepReleased, func(target, model.ClaimRules) (string, error) {
 		return model.SessionMarker(model.MarkerRelease, session)
 	})
 }
 
 // Done says session's turn on task is done: an implementer's commit, which
 // counts once it is the branch's head, or a reviewer's verdict, and a
-// summary.
+// summary. Answering an operator's offer, an implementer's done names the
+// branch's head: the pushed commit when none is given, and a commit that
+// is not the head is refused, as the operator would wait on it.
 func Done(ctx context.Context, env Env, m *Model, task, session, commit, verdict, summary string) (ClaimResult,
 	error) {
 	if verdict != "" && verdict != model.VerdictApprove && verdict != model.VerdictChanges {
 		return ClaimResult{}, fmt.Errorf("verdict %q: give %s or %s", verdict, model.VerdictApprove,
 			model.VerdictChanges)
 	}
-	return holderPost(ctx, env, m, task, session, stepDone, func() (string, error) {
+	return holderPost(ctx, env, m, task, session, stepDone, func(t target, _ model.ClaimRules) (string, error) {
+		if t.outside && t.role == model.RoleImplementer {
+			head, err := t.host.BranchCommit(ctx, t.repo, workBranch(t.container, task))
+			if err != nil {
+				return "", fmt.Errorf("reading the head of %s: %w", workBranch(t.container, task), err)
+			}
+			if commit != "" && !model.NamesHead(commit, head) {
+				return "", fmt.Errorf("commit %s is not the head of %s, %s: push it first, or name the head",
+					commit, workBranch(t.container, task), head)
+			}
+			commit = head
+		}
 		return model.DoneMarker(session, commit, verdict, summary)
 	})
 }
 
 // holderPost posts body as session's marker on task, when session holds it.
 func holderPost(ctx context.Context, env Env, m *Model, task, session, step string,
-	body func() (string, error)) (ClaimResult, error) {
+	body func(target, model.ClaimRules) (string, error)) (ClaimResult, error) {
 	if err := model.CheckSessionName(session); err != nil {
 		return ClaimResult{}, err
 	}
-	ls, err := leads(ctx, env, m)
+	t, err := targetOf(ctx, env, m, task)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	l, issue, err := leadOf(ls, task)
+	comments, err := t.comments(ctx)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	comments, err := l.comments(ctx, issue)
-	if err != nil {
-		return ClaimResult{}, err
-	}
-	res := ClaimResult{Task: task, Branch: workBranch(l.container.obj.Name, task)}
-	if c := model.ClaimOf(comments, l.rules); !c.Names(l.login, session) || c.Closed {
-		res.Step, res.Says = string(model.ClaimNotOffered), "this session holds no claim of this Task"
+	res := ClaimResult{Task: task, Step: string(model.ClaimNotOffered), Branch: workBranch(t.container, task)}
+	rules, why := t.rulesOf(env, task, comments)
+	if why != "" {
+		res.Says = why
 		return res, nil
 	}
-	text, err := body()
+	if c := model.ClaimOf(comments, rules); !c.Names(t.login, session) || c.Closed {
+		res.Says = "this session holds no claim of this Task"
+		return res, nil
+	}
+	text, err := body(t, rules)
 	if err != nil {
 		return ClaimResult{}, err
 	}
-	if _, err := l.host.PostIssueComment(ctx, l.repo, issue, text); err != nil {
+	if _, err := t.host.PostIssueComment(ctx, t.repo, t.issue, text); err != nil {
 		return ClaimResult{}, err
 	}
 	res.Step, res.Says = step, "posted; call theos_next for what follows"

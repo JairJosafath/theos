@@ -58,9 +58,6 @@ func (c checkout) FetchTemplate(_ context.Context, url, ref, dir string, _ *port
 		data, err := os.ReadFile(filepath.Join("..", "..", "dist", "chart", "values.yaml"))
 		return scaffold.Tree{"values.yaml": scaffold.File{Data: data}}, err
 	}
-	if dir == "templates" {
-		return scaffold.ReadTree(os.DirFS(filepath.Join("..", "..", "templates")))
-	}
 	name := path.Base(url)
 	if dir != "" {
 		name = path.Base(dir)

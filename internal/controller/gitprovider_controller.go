@@ -80,38 +80,73 @@ const eventsHostTimeout = time.Minute
 // +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create
 
-// Reconcile ensures the GitProvider's event hook: with no --git-events-url
-// Events is Disabled, with an adapter that has no events Unsupported;
+// Reconcile records the operator's login on the host in
+// status.operatorLogin (#306), and ensures the GitProvider's event hook:
+// with no --git-events-url Events is Disabled, with an adapter that has no events Unsupported;
 // otherwise the delivery Secret is made when missing, the hook is set to the
 // receiver's URL with its value, and Events is Registered, or RegisterFailed
 // with why; once registered, Receiving after a verified delivery and
 // DeliveryRefused after a refused one, whichever came last. It runs again
-// every EnsureInterval.
+// every EnsureInterval, and after a failed read of the login.
 func (r *GitProviderReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	var gp c4v1beta1.GitProvider
 	if err := r.Get(ctx, req.NamespacedName, &gp); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
 	status := gp.Status.DeepCopy()
+	loginRead := r.setOperatorLogin(ctx, &gp, status)
+	res, err := r.ensureEvents(ctx, &gp, status)
+	if !loginRead && res.RequeueAfter == 0 {
+		res.RequeueAfter = r.ensureInterval()
+	}
+	return res, err
+}
+
+// setOperatorLogin sets status.operatorLogin to the login of the account the
+// GitProvider's credential is of, as the host reports it (#306), and says
+// whether it could read it; a failed read keeps the last one and is logged.
+func (r *GitProviderReconciler) setOperatorLogin(ctx context.Context, gp *c4v1beta1.GitProvider,
+	status *c4v1beta1.GitProviderStatus) bool {
+	hostCtx, cancel := context.WithTimeout(ctx, eventsHostTimeout)
+	defer cancel()
+	p, err := providerOf(hostCtx, r.APIReader, r.Git, gp)
+	login := ""
+	if err == nil {
+		login, err = p.Login(hostCtx)
+	}
+	if err != nil {
+		logf.FromContext(ctx).Error(err, "Could not read the operator's login on the host")
+		return false
+	}
+	if login != status.OperatorLogin {
+		logf.FromContext(ctx).Info("Set the operator's login", "login", login)
+		status.OperatorLogin = login
+	}
+	return true
+}
+
+// ensureEvents is Reconcile's work on the event hook, which writes status.
+func (r *GitProviderReconciler) ensureEvents(ctx context.Context, gp *c4v1beta1.GitProvider,
+	status *c4v1beta1.GitProviderStatus) (ctrl.Result, error) {
 	if r.GitEventsURL == "" {
-		r.setEvents(ctx, &gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsDisabled,
+		r.setEvents(ctx, gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsDisabled,
 			"The operator has no --git-events-url, so no hook is registered; the operator polls the host")
-		return ctrl.Result{}, r.writeStatus(ctx, &gp, status)
+		return ctrl.Result{}, r.writeStatus(ctx, gp, status)
 	}
 	ensure := ctrl.Result{RequeueAfter: r.ensureInterval()}
 
-	events, err := providerEvents(ctx, r.APIReader, r.Git, &gp)
+	events, err := providerEvents(ctx, r.APIReader, r.Git, gp)
 	if err != nil {
-		r.setEvents(ctx, &gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsRegisterFailed, err.Error())
-		return ensure, r.writeStatus(ctx, &gp, status)
+		r.setEvents(ctx, gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsRegisterFailed, err.Error())
+		return ensure, r.writeStatus(ctx, gp, status)
 	}
 	if events == nil {
-		r.setEvents(ctx, &gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsUnsupported,
+		r.setEvents(ctx, gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsUnsupported,
 			fmt.Sprintf("The %s adapter has no event hooks; the operator polls the host", gp.Spec.Provider))
-		return ctrl.Result{}, r.writeStatus(ctx, &gp, status)
+		return ctrl.Result{}, r.writeStatus(ctx, gp, status)
 	}
 
-	secret, err := r.eventsSecret(ctx, &gp)
+	secret, err := r.eventsSecret(ctx, gp)
 	if err != nil {
 		return ctrl.Result{}, err
 	}
@@ -120,15 +155,15 @@ func (r *GitProviderReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	defer cancel()
 	changed, err := events.EnsureEventHook(hostCtx, ports.EventHook{URL: hookURL, Secret: secret})
 	if err != nil {
-		r.setEvents(ctx, &gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsRegisterFailed,
+		r.setEvents(ctx, gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsRegisterFailed,
 			fmt.Sprintf("Could not register the hook to %s on %s: %v", hookURL, gp.Spec.Owner, err))
-		return ensure, r.writeStatus(ctx, &gp, status)
+		return ensure, r.writeStatus(ctx, gp, status)
 	}
 	if changed {
 		logf.FromContext(ctx).Info("Registered the event hook", "owner", gp.Spec.Owner, "url", hookURL)
 	}
-	r.setDeliveries(ctx, &gp, status, changed, hookURL)
-	return ensure, r.writeStatus(ctx, &gp, status)
+	r.setDeliveries(ctx, gp, status, changed, hookURL)
+	return ensure, r.writeStatus(ctx, gp, status)
 }
 
 // setDeliveries sets Events once the hook is registered: Registered when it

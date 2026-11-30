@@ -72,6 +72,7 @@ func TestGitHostContract(t *testing.T) {
 				t.Fatal(err)
 			}
 		},
+		Accounts: githubAccounts(gh),
 		// GitHub can do all of it: nothing is skipped.
 		Cannot: map[string]string{},
 	})
@@ -457,5 +458,33 @@ func TestNoClusterContract(t *testing.T) {
 	})
 	if calls := gh.Unserved(); len(calls) > 0 {
 		t.Errorf("the adapter made calls the fake GitHub doesn't serve: %q", calls)
+	}
+}
+
+// githubAccounts is the GitHost contract's AccountsEnv on the fake GitHub
+// (#306): accounts with no token, an administrator as a collaborator with
+// admin, a custom role, whose base role GitHub reports as write, for a word
+// the adapter does not know, and an invitation the account accepts.
+func githubAccounts(gh *githubtest.Server) contract.AccountsEnv {
+	accounts := 0
+	return contract.AccountsEnv{
+		Add: func(_ *testing.T, prefix string) string {
+			accounts++
+			login := fmt.Sprintf("%s-%d", prefix, accounts)
+			gh.AddAccount(login)
+			return login
+		},
+		Administer: func(_ *testing.T, repo ports.Repository, login string) {
+			gh.SetCollaborator(repo.Owner, repo.Name, login, "admin")
+		},
+		Unknown: func(_ *testing.T, repo ports.Repository, login string) {
+			gh.SetCollaborator(repo.Owner, repo.Name, login, "release-manager")
+		},
+		Accept: func(t *testing.T, repo ports.Repository, login string) {
+			t.Helper()
+			if !gh.AcceptInvitation(repo.Owner, repo.Name, login) {
+				t.Fatalf("%s has no invitation to %s/%s to accept", login, repo.Owner, repo.Name)
+			}
+		},
 	}
 }

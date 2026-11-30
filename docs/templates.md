@@ -283,7 +283,7 @@ A Compute: requests and limits for the container `app` as a kustomize patch
   backup-operator renders with it and validates them with kubectl-validate.
 - README, Deploy, Logging, Auth: n/a: it sizes a container and ships nothing.
 
-### k8s-manifests (v1.9.1)
+### k8s-manifests (v1.10.0)
 
 A Deployment: a Dockerfile for python-fastapi, python-cli or react-vite, and
 `deploy/k8s/` (kustomization, Deployment, and a Service but for a worker; for
@@ -322,13 +322,20 @@ a job, a Job instead of the Deployment).
   provenance, and attaches `<repository>-<tag>.oci.tar` to the release; the
   Dockerfiles `RUN` only in stages on `$BUILDPLATFORM`
   (`TestDockerfilesRunOnlyOnTheBuildPlatform`,
-  `TestK8sManifestsBuildsItsImageOnRelease`).
+  `TestK8sManifestsBuildsItsImageOnRelease`). Since v1.10.0 (#300) a
+  Container on GitHub Actions gets `.github/workflows/image.yaml`: the same
+  build with `docker buildx` in a builder of the job's own on the runner's
+  Docker, the image labelled `org.opencontainers.image.source` with the
+  repository (how GitHub links a package to it), and the archive attached to
+  the tag's GitHub release through the API; the README names the host's
+  folder (`TestCatalogEntriesShipGitHubActions300`). What it renders for
+  Gitea Actions is unchanged.
 - Deploy: the manifests, with the image `<container>:dev`; the `argoCD`
   DeployTarget ships them at each release (#1072), and the README says how
   to ship them yourself.
 - Logging, Auth: n/a: it packages the app's.
 
-### gitea-release (v1.9.0)
+### gitea-release (v1.10.0)
 
 A Deployment for cli, extension and operator Containers, and for the AWS
 Frameworks' function, service, static-site, worker and job ones:
@@ -363,6 +370,19 @@ Since v1.9.0 the release job runs on `go-release`, not `go`: a pool
 label whose pods start from the toolchain image's warm Go cache on an
 emptyDir of their own and share it with no other job, so the signed release
 files link nothing a pull request's job left in the project's cache (#1141).
+Since v1.10.0 (#300) a Container on GitHub Actions gets
+`.github/workflows/release.yaml`, which keeps the catalog entry's name: the
+`release` job runs in the Go toolchain image (`THEOS_CI_IMAGE_GO`, else the
+pinned one, #263) with the Standards' step that says where the owner's
+packages are, and attaches `dist/` to the tag's GitHub release through the
+API; an operator's or an `aws-fargate-ts` service's `image` job builds on the
+runner's Docker as k8s-manifests' does. An operator's release names the image
+`ghcr.io/<owner>/<repository>@<digest>` (`containers.<host>` on an Enterprise
+Server), where the operator pushes it, and asks that registry for the tag
+first: 401, 403 and 404 name the digest just built, since the registry
+answers alike for an image that is not there and one the job's token may
+not read. `RELEASING.md` names the host's folder, release page and runners.
+What it renders for Gitea Actions is unchanged.
 
 - CI: `make test-templates` runs `make dist` in the combos "python cli",
   "node cli", "go cli", "vscode extension" and the AWS combos and checks
@@ -376,13 +396,15 @@ files link nothing a pull request's job left in the project's cache (#1141).
   in order; `TestGiteaReleaseNamesTheImageAsTheOperatorPushesIt` runs the
   release step's shell against a stub `make` (#1581);
   `TestGiteaReleasePinHoldsItsReleaseJobFixes` keeps the pin at v1.4.1 or
-  later (#1652).
+  later (#1652); `TestCatalogEntriesShipGitHubActions300` and
+  `TestGitHubReleaseFindsTheOwnersPackages300` render the GitHub workflow
+  (#300).
 - Lint: `TestEveryTemplateRenders` parses the workflow.
 - README: `RELEASING.md` says how to tag a release, check one with
   `make dist` and recover from a failed run
   (`TestGiteaReleaseWritesReleasingGuide`).
-- Deploy: the Gitea release with the `dist/` files, and an operator's
-  image, pushed by the factory.
+- Deploy: the Gitea (or GitHub) release with the `dist/` files, and an
+  operator's image, pushed by the factory.
 - Logging, Auth: n/a: a workflow; it uses the workflow's own token.
 
 ### webshop-domain (v1.0.0)
@@ -503,15 +525,21 @@ agent changes them (#259).
   `AGENTS.md.tmpl` (`log.FromContext`, key-value pairs).
 - README, Deploy, Auth: n/a: Standards.
 
-### factory-self (v1.0.0)
+### factory-self (v1.1.0)
 
 The Standard of the factory's own repository, adopted by Container
 `theos` ([self-hosting.md](plans/self-hosting.md), decision 5). Its only
-file is a plain `.gitea/workflows/check.yaml`, the same bytes in the
-repository; its `protectedPaths` are the fence agents may not change.
+file for Gitea Actions is a plain `.gitea/workflows/check.yaml`, the same
+bytes in the repository; its `protectedPaths` are the fence agents may not
+change. Since v1.1.0 (#300) it keeps `.github/workflows/check.yaml` for
+GitHub Actions too, the same `make check` in the Go toolchain image, so a
+Container that picks it on GitHub does not end in `UnsupportedCIError`; the
+factory's own home on GitHub still adopts its repository and names its own
+workflows' checks.
 
 - CI: its job `check` runs `make check` on runner `go`;
-  `TestFactorySelfWritesItsCheckAsIs` checks the file and its bytes.
+  `TestFactorySelfWritesItsCheckAsIs` checks the file and its bytes, and
+  `TestStandardsRenderForEveryCISystem` the GitHub one.
 - Tests, Lint, Logging: the factory's own `make check`.
 - README, Deploy, Auth: n/a: a Standard.
 
@@ -711,7 +739,8 @@ Standards, kept tiny on purpose so a stand-in agent's Task is fast. Every
 promise but a README is n/a for them; `hello-standard`'s `make check` runs
 `hello.sh` and expects `hello, world`. They ship nothing a user builds on.
 hello-standard v1.3.0's GitHub check runs in the release's pinned `base`
-toolchain image when `THEOS_CI_IMAGE_BASE` is empty (#263).
+toolchain image when `THEOS_CI_IMAGE_BASE` is empty (#263); hello-html
+v1.2.0 has the same GitHub check, running its `make check` (#300).
 
 ## Keeping it current
 

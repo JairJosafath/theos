@@ -118,7 +118,7 @@ Nothing was run against a host or an agent.
   account's access answers a site administrator, an administrator of the
   repository and the account itself
   (`routers/api/v1/repo/collaborators.go`): decision 7. The chart's
-  version was not read, which is why step 2 checks first.
+  version was not read, which is why step 2 checks first; it did (#306).
 - **GitHub.** An invited collaborator gets a notification "which they
   must accept or decline"; the `permission` read "provides the legacy
   base roles of admin, write, read, and none"; and after a removal "a
@@ -139,7 +139,8 @@ Nothing was run against a host or an agent.
 **Unverified, and who verifies it.**
 
 - Gitea's read of an account's access on the version the chart pins, a
-  site administrator's included: step 2, first, on a real Gitea.
+  site administrator's included: checked by step 2 on Gitea 1.27.3
+  (#306, `docs/screenshots/306-gitea-account-access.txt`).
 - That Gitea tells a mentioned account, and that a Claude Code cloud
   session works a Crew's repository: a person's walk (step 9), the
   second once #81. `theos next` does not rest on the first.

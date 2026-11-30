@@ -43,6 +43,8 @@ type GitHostEnv struct {
 	// Release makes the release of tag at commit, with body and one asset
 	// holding content, as the release run does.
 	Release func(t *testing.T, repo ports.Repository, tag, commit, body, asset, content string)
+	// Accounts makes the accounts whose access the suite gives and reads.
+	Accounts AccountsEnv
 	// Cannot names the subtests the host can't run, with why; they are
 	// skipped.
 	Cannot map[string]string
@@ -86,7 +88,8 @@ var (
 // made once and empty; the initial push, refused on a branch that exists;
 // ReadFiles of files, directories and missing paths; PushBranch and
 // PushDefaultBranch, a moved base refused and ErrEmptyChange; branches and
-// tags; branch rules; the credential's own login; pull requests, opened
+// tags; branch rules; the credential's own login; a named account's access
+// given, read and removed (#306); pull requests, opened
 // once, ErrPullRequestNotFound, a merge on a stale head refused, a merge past
 // the rule forced,
 // UpdatePullRequest and ErrConflict, and their files a rename's old path
@@ -109,6 +112,10 @@ var gitHostTests = []subtest[suite]{
 	{"creates tags once", suite.createsTags},
 	{"protects branches and tags again", suite.protects},
 	{"names the credential's own login", suite.namesLogin},
+	{"gives, reads back and removes an account's write access", suite.givesAccountAccess},
+	{"reads an administrator as one", suite.readsAdministrator},
+	{"reads a level it does not know as administration", suite.readsUnknownLevel},
+	{"names an account the host does not have", suite.namesMissingAccount},
 	{"opens and merges a pull request", suite.mergesPullRequest},
 	{"refuses a merge past the rule and forces it", suite.forcesMerge},
 	{"updates a pull request, or reports a conflict", suite.updatesPullRequest},

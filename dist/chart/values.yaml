@@ -934,7 +934,7 @@ catalog:
               what you updated, and what you left and why.
     - kind: Standard
       name: factory-self
-      ref: v1.0.0
+      ref: v1.1.0
       spec:
         displayName: The factory's own standard
         description: "For the theos's own repository, adopted: the make check CI and nothing else. Its protected paths are the fence agents may not change (docs/plans/self-hosting.md, decision 5)."
@@ -1001,14 +1001,14 @@ catalog:
         supportedTypes: [service, worker, job, static-site, operator]
     - kind: Deployment
       name: k8s-manifests
-      ref: v1.9.1
+      ref: v1.10.0
       spec:
         displayName: Kubernetes manifests
         description: A Dockerfile for the Framework (python-fastapi, python-cli or react-vite) and plain Kubernetes manifests, built with kustomize; a Job for a job.
         supportedTypes: [service, worker, job, static-site]
     - kind: Deployment
       name: gitea-release
-      ref: v1.9.0
+      ref: v1.10.0
       spec:
         displayName: Gitea release
         description: Ships the release files (binaries, a .vsix, an npm tarball, a Python wheel and sdist, an operator's install.yaml, an AWS Framework's cloud assembly) on a Gitea release for each version tag.

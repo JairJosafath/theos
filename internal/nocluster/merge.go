@@ -48,6 +48,10 @@ var ErrMergeRefused = errors.New("the merge is refused")
 // holds itself on every host. The host's merge holds what it holds besides.
 // The next tick sees the merge and ends the Task.
 func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, error) {
+	if env.Operator != "" {
+		return MergeResult{}, fmt.Errorf("%s names the operator, which merges the Tasks it offers: theos merge "+
+			"merges no Task of a Crew the operator runs", OperatorVar)
+	}
 	ls, err := leads(ctx, env, m)
 	if err != nil {
 		return MergeResult{}, err
@@ -73,7 +77,7 @@ func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, er
 	if err != nil {
 		return res, err
 	}
-	comments, err := l.comments(ctx, issue)
+	comments, err := issueComments(ctx, l.host, l.repo, issue)
 	if err != nil {
 		return res, err
 	}

@@ -43,10 +43,6 @@ const CredentialsSecret = "git-credentials"
 // the catalog: its entries and Bundles.
 const chartDir = "dist/chart"
 
-// templatesDir is where the theos repository keeps the catalog entries'
-// templates, one folder each.
-const templatesDir = "templates"
-
 // InitOptions are what init writes the model files from.
 type InitOptions struct {
 	// Project is the project's name, the namespace of each object.
@@ -122,43 +118,16 @@ func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOpti
 	}
 	setup := []map[string]any{object("GitProvider", provider, map[string]any{"provider": provider, "url": gitURL,
 		"owner": owner, "credentialsSecretRef": map[string]any{"name": CredentialsSecret}})}
-	ci, err := model.HostCI(provider)
-	if err != nil {
-		return nil, err
-	}
-	templates, err := fetcher.FetchTemplate(ctx, opts.TheosURL, opts.Ref, templatesDir, nil)
-	if err != nil {
-		return nil, fmt.Errorf("reading the templates of %s at %s: %w", opts.TheosURL, opts.Ref, err)
-	}
-	// #269: an entry whose template keeps CI files for other systems only
-	// would fail every Container that names it on this host, so init leaves
-	// it out, and every Bundle that names it, and says which.
-	var leftOut, bundlesLeftOut []string
-	unsupported := map[string]bool{}
 	for _, e := range chartValues.Catalog.Entries {
+		spec := maps.Clone(e.Spec)
 		dir := e.Template
 		if dir == "" {
 			dir = e.Name
 		}
-		files, ok := templates.Sub(dir)
-		if !ok {
-			return nil, fmt.Errorf("%s at %s has no %s/%s for the catalog entry %s %s", opts.TheosURL, opts.Ref,
-				templatesDir, dir, e.Kind, e.Name)
-		}
-		if err := scaffold.CheckCI(e.Name, files, ci.Name); err != nil {
-			unsupported[e.Kind+"/"+e.Name] = true
-			leftOut = append(leftOut, e.Kind+" "+e.Name)
-			continue
-		}
-		spec := maps.Clone(e.Spec)
-		spec["template"] = map[string]any{"url": opts.TheosURL, "ref": opts.Ref, "path": templatesDir + "/" + dir}
+		spec["template"] = map[string]any{"url": opts.TheosURL, "ref": opts.Ref, "path": "templates/" + dir}
 		setup = append(setup, object(e.Kind, e.Name, spec))
 	}
 	for _, b := range chartValues.Catalog.Bundles {
-		if bundleNames(b.Spec, unsupported) {
-			bundlesLeftOut = append(bundlesLeftOut, b.Name)
-			continue
-		}
 		setup = append(setup, object("Bundle", b.Name, b.Spec))
 	}
 	agents, err := chartValues.Agents.objects(chart, opts.Ref)
@@ -179,16 +148,8 @@ func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOpti
 		"Relationships and People a plan writes.", story); err != nil {
 		return nil, err
 	}
-	head := "What a person makes and no plan writes: the GitProvider, the catalog entries at the release " +
-		opts.Ref + ", the Bundles, and the Agents a Crew names."
-	if len(leftOut) > 0 {
-		head += "\n# Left out, as their templates keep CI files for other systems than " + ci.Name + " only: " +
-			strings.Join(leftOut, ", ") + "."
-	}
-	if len(bundlesLeftOut) > 0 {
-		head += "\n# Left out, as they name one of those: the Bundles " + strings.Join(bundlesLeftOut, ", ") + "."
-	}
-	if files[SetupFile], err = documents(head, setup); err != nil {
+	if files[SetupFile], err = documents("What a person makes and no plan writes: the GitProvider, the catalog "+
+		"entries at the release "+opts.Ref+", the Bundles, and the Agents a Crew names.", setup); err != nil {
 		return nil, err
 	}
 	files[SetupFile] = append(files[SetupFile], crewTemplate...)
@@ -199,24 +160,6 @@ func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOpti
 		return nil, fmt.Errorf("the model init writes does not decode: %w", err)
 	}
 	return files, nil
-}
-
-// bundleNames says whether a Bundle's spec names an entry of unsupported,
-// by kind/name: each of its refs, such as deploymentRef, names an entry of
-// that kind.
-func bundleNames(spec map[string]any, unsupported map[string]bool) bool {
-	for key, ref := range spec {
-		side, ok := strings.CutSuffix(key, "Ref")
-		named, isRef := ref.(map[string]any)
-		if !ok || !isRef || side == "" {
-			continue
-		}
-		name, _ := named["name"].(string)
-		if unsupported[strings.ToUpper(side[:1])+side[1:]+"/"+name] {
-			return true
-		}
-	}
-	return false
 }
 
 // The Agents init writes: the chart's implementer and reviewer on Claude

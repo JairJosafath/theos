@@ -1,0 +1,26 @@
+# #306: what Gitea 1.27.3 (the chart's pin) answers for an account's access
+# Run 2026-11-30 against make gitea-local; ORG is a fresh public organization,
+# pub its public repository and priv a private one. The operator is c4admin,
+# the site administrator. Each line: the call, its status, and the permission
+# it answers or Gitea's message.
+
+Gitea {"version":"1.27.3"}
+== asked by the operator, a site administrator
+GET    /repos/ORG/pub/collaborators/ORG-outside/permission  -> 200 read
+GET    /repos/ORG/priv/collaborators/ORG-outside/permission -> 200 none
+GET    /repos/ORG/pub/collaborators/ORG-siteadmin/permission -> 200 owner
+GET    /repos/ORG/pub/collaborators/c4admin/permission                -> 200 owner
+GET    /repos/ORG/pub/collaborators/nobody-ORG/permission   -> 404 user does not exist [uid: 0, name: nobody-ORG]
+PUT    /repos/ORG/pub/collaborators/ORG-outside             -> 204 
+PUT    /repos/ORG/pub/collaborators/ORG-outside             -> 204 
+GET    /repos/ORG/pub/collaborators/ORG-outside/permission  -> 200 write
+PUT    /repos/ORG/pub/collaborators/nobody-ORG              -> 422 user does not exist [uid: 0, name: nobody-ORG]
+DELETE /repos/ORG/pub/collaborators/ORG-outside             -> 204 
+DELETE /repos/ORG/pub/collaborators/ORG-outside             -> 204 
+GET    /repos/ORG/pub/collaborators/ORG-outside/permission  -> 200 read
+DELETE /repos/ORG/pub/collaborators/nobody-ORG              -> 422 user does not exist [uid: 0, name: nobody-ORG]
+GET    /users/nobody-ORG                                              -> 404 user redirect does not exist [name: nobody-ORG]
+GET    /repos/ORG/nothing/collaborators/ORG-outside/permission -> 404 not found
+== asked by a collaborator with write, not an administrator
+GET    /repos/ORG/pub/collaborators/ORG-writer/permission   -> 200 write
+GET    /repos/ORG/pub/collaborators/ORG-outside/permission  -> 403 Only admins can query all permissions, repo admins can query all repo permissions, collaborators can query only their own

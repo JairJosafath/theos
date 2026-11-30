@@ -240,12 +240,12 @@ func TestRenderLayerCI(t *testing.T) {
 }
 
 // standardsWithCI are the Standards that keep CI files for every CI system
-// the factory knows (#78). factory-self is not among them: it is the
-// factory's own repository's, whose home on GitHub has workflows of its own,
-// so adopting it there names those checks (spec.checkContexts) and takes no
-// workflow from a Standard.
-var standardsWithCI = []string{"aws-standard", "go-operator-standard", "go-standard", "hello-standard",
-	"python-standard", "ts-standard"}
+// the factory knows (#78). factory-self joined them with v1.1.0 (#300): the
+// factory's own home on GitHub still adopts its repository and names the
+// checks of its own workflows (spec.checkContexts), but a Container that
+// picks the catalog entry on GitHub no longer ends in UnsupportedCIError.
+var standardsWithCI = []string{"aws-standard", "factory-self", "go-operator-standard", "go-standard",
+	"hello-standard", "python-standard", "ts-standard"}
 
 // namedWorkflow is what a CI system reads of a workflow to name its checks.
 type namedWorkflow struct {
@@ -291,13 +291,11 @@ func TestStandardsRenderForEveryCISystem(t *testing.T) {
 	if len(systems) < 2 {
 		t.Fatalf("the factory knows the CI systems %v, want more than one", systems)
 	}
-	// Every Standard under templates/ that keeps CI files is in the list, or
-	// is factory-self.
+	// Every Standard under templates/ that keeps CI files is in the list.
 	for _, c := range templateCombos {
 		_, layers := loadCombo(t, c.typ, c.layers, "")
 		for i, l := range layers {
-			if c.layers[i].Side == model.SideStandard && keepsCIFiles(l) && l.Name != "factory-self" &&
-				!slices.Contains(standardsWithCI, l.Name) {
+			if c.layers[i].Side == model.SideStandard && keepsCIFiles(l) && !slices.Contains(standardsWithCI, l.Name) {
 				t.Errorf("the Standard %s keeps CI files and is not rendered for every CI system here", l.Name)
 			}
 		}

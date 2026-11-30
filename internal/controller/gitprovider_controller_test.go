@@ -174,4 +174,23 @@ var _ = Describe("GitProvider events", func() {
 		noEventsSecret(gp)
 		Expect(gitFake.EventHooks(owner)).To(BeEmpty())
 	})
+
+	It("records the operator's login in status.operatorLogin, and reads it again after a failure (#306)", func() {
+		ns := newProjectNamespace()
+		gp := newEventsProvider(ns, ns)
+		Eventually(func(g Gomega) {
+			var got c4v1beta1.GitProvider
+			g.Expect(k8sClient.Get(ctx, key(ns, gp.Name), &got)).To(Succeed())
+			g.Expect(got.Status.OperatorLogin).To(Equal("theos-admin"))
+		}).Should(Succeed())
+
+		By("keeping the last login, and coming back, while the credentials can't be read")
+		var secret corev1.Secret
+		Expect(k8sClient.Get(ctx, key(ns, "git-credentials"), &secret)).To(Succeed())
+		Expect(k8sClient.Delete(ctx, &secret)).To(Succeed())
+		Expect(reconcileEvents(gp, "").RequeueAfter).To(Equal(defaultEventsEnsure))
+		var got c4v1beta1.GitProvider
+		Expect(k8sClient.Get(ctx, key(ns, gp.Name), &got)).To(Succeed())
+		Expect(got.Status.OperatorLogin).To(Equal("theos-admin"))
+	})
 })

@@ -14,11 +14,13 @@
 {{- if eq .Framework "python-cli" }}{{ $manifest = "pyproject.toml" }}{{ end -}}
 {{- if or (eq .Framework "node-cli") (eq .Framework "vscode-extension") }}{{ $manifest = "package.json" }}{{ end -}}
 {{- if $manifest }}{{ $watch = 4 }}{{ end -}}
+{{- $github := eq .CI.Name "githubActions" -}}
+{{- $host := "Gitea" }}{{ if $github }}{{ $host = "GitHub" }}{{ end -}}
 # Releasing {{ .Container }}
 
 A pushed version tag releases {{ .Container }}: the workflow
-`.gitea/workflows/release.yaml` runs `make dist VERSION=<tag>` and attaches
-every file directly in `dist/` to the Gitea release of that tag, creating the
+`{{ .CI.Dir }}workflows/release.yaml` runs `make dist VERSION=<tag>` and attaches
+every file directly in `dist/` to the {{ $host }} release of that tag, creating the
 release when it is missing: {{ $files }}.
 {{- if $aws }} A `cloudFormation` deploy target ships a release to AWS
 from those files; the release itself publishes nothing anywhere else.
@@ -44,18 +46,27 @@ people download the files from the release page.
    git push origin v0.2.0
    ```
 
-   Or create the tag on main in Gitea's web UI. Tags are `vX.Y.Z`; only a
+   Or create the tag on main in {{ $host }}'s web UI. Tags are `vX.Y.Z`; only a
    tag starting with `v` starts the workflow. On a protected repository only
    the operator's Git user may push `v*` tags.
 
 {{ $watch }}. Watch the run under the repository's **Actions** tab; when it is green,
    the release page lists the files.
 
+{{ if $github -}}
+The `release` job runs in the checks' Go and Node toolchain image, on GitHub's
+own runners unless the organization names others, with the workflow's own
+token: no secrets to set.{{ if $image }} The `image` job runs on the runner
+itself, whose Docker builds the image; the factory pushes the image it
+attaches to the owner's container registry under the tag, once: a tag's image
+is never replaced.{{ end }}
+{{- else -}}
 The workflow runs on a runner labelled `go-release`, the checks' Go and Node
 toolchain with a Go build cache of its own that no other job wrote, with the
 workflow's own token: no secrets to set.{{ if $image }} The `image` job runs on the
 runner labelled `image`; the factory pushes the image it attaches to the Git
 host's registry under the tag, once: a tag's image is never replaced.{{ end }}
+{{- end }}
 
 ## Check a release locally
 
@@ -110,7 +121,7 @@ attaches it{{ end }}.
   When the fix changes what goes into the image, tag it as the next version.
 {{- end }}
 
-- **Attaching failed** (Gitea was unreachable, or an upload broke halfway):
+- **Attaching failed** ({{ $host }} was unreachable, or an upload broke halfway):
   re-run the job from the **Actions** tab, or push the tag again. A run
   replaces the files that are already on the release, so running it again
   is safe.

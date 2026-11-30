@@ -410,10 +410,8 @@ func TestInit268(t *testing.T) {
 	if !bytes.Contains(files[nocluster.SetupFile], []byte("\n  provider: github\n")) {
 		t.Error("the provider is not written out")
 	}
-	// #269: on github.com every Bundle names an entry with no GitHub Actions
-	// files yet, so none is written (TestInitWritesNoEntryWithoutTheHostsCI269).
 	if m.Settings.Repository != "theos-shop" || len(m.Objects.Frameworks) == 0 || len(m.Objects.Standards) == 0 ||
-		len(m.Objects.Domains) == 0 {
+		len(m.Objects.Domains) == 0 || len(m.Objects.Bundles) == 0 {
 		t.Errorf("model: settings %+v, %d Frameworks, %d Standards, %d Domains, %d Bundles", m.Settings,
 			len(m.Objects.Frameworks), len(m.Objects.Standards), len(m.Objects.Domains), len(m.Objects.Bundles))
 	}
@@ -479,7 +477,7 @@ func TestInitChecksTheProjectName268(t *testing.T) {
 	rec := &recordingTemplates{inner: chartFetcher{t: t, url: theosURL, ref: tag}}
 	if _, err := nocluster.Init(context.Background(), rec, nocluster.InitOptions{Project: strings.Repeat("a", 63),
 		Remote: "https://git.example.com/acme/theos-shop.git", Provider: model.Hosts()[0], TheosURL: theosURL,
-		Ref: tag}); err != nil || len(rec.fetches) != 2 {
+		Ref: tag}); err != nil || len(rec.fetches) != 1 {
 		t.Errorf("#268 a 63-character name: %v, %d fetches", err, len(rec.fetches))
 	}
 }
@@ -492,29 +490,22 @@ type chartFetcher struct {
 
 func (f chartFetcher) FetchTemplate(_ context.Context, url, ref, dir string, creds *ports.Credentials) (scaffold.Tree,
 	error) {
-	if url != f.url || ref != f.ref || dir != "dist/chart" && dir != "templates" || creds != nil {
+	if url != f.url || ref != f.ref || dir != "dist/chart" || creds != nil {
 		f.t.Fatalf("fetched %s at %s dir %s with a credential %v", url, ref, dir, creds != nil)
-	}
-	if dir == "templates" {
-		return scaffold.ReadTree(os.DirFS(filepath.Join("..", "..", "templates")))
 	}
 	data, err := os.ReadFile(filepath.Join("..", "..", "dist", "chart", "values.yaml"))
 	return scaffold.Tree{"values.yaml": scaffold.File{Data: data}}, err
 }
 
 // chartHost is the provider of the chart's own Git host, the first Hosts
-// names; chartHostRelease is its release Deployment, which ships that
-// host's CI files alone.
-var (
-	chartHost        = model.Hosts()[0]
-	chartHostRelease = chartHost + "-release"
-)
+// names.
+var chartHost = model.Hosts()[0]
 
 // #269: on every host, no catalog entry init writes fails the scaffold's CI
-// rule (scaffold.CheckCI, which ends in UnsupportedCIError): an entry whose
-// template keeps CI files for other systems only is left out, with every
-// Bundle that names it, and the setup file says which. On the chart's own
-// host nothing is left out.
+// rule (scaffold.CheckCI, which ends in UnsupportedCIError): each template
+// that keeps CI files keeps the host's CI system's (#300 gave GitHub Actions'
+// to the four that kept the chart host's alone), and every Bundle names entries init
+// writes.
 func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
 	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
@@ -572,22 +563,6 @@ func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 							ref.ref.Name)
 					}
 				}
-			}
-		}
-		leftOut := bytes.Contains(files[nocluster.SetupFile], []byte("# Left out"))
-		switch provider {
-		case "github":
-			// The entries that ship one CI system's files alone wait for
-			// theirs (#300); until then GitHub goes without them.
-			for _, want := range []string{"Standard factory-self", "Deployment " + chartHostRelease,
-				"Deployment k8s-manifests", "the Bundles python-service, go-cli"} {
-				if !bytes.Contains(files[nocluster.SetupFile], []byte(want)) {
-					t.Errorf("#269 github: the setup file does not say %q is left out", want)
-				}
-			}
-		default:
-			if leftOut {
-				t.Errorf("#269 %s: init left an entry out on a host every entry has the CI files of", provider)
 			}
 		}
 	}

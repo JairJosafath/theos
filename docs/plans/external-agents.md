@@ -40,7 +40,8 @@ any Task: the pull request, the checks, the review and the merge.
   or a Benchmark's Agent (decisions 4 and 5).
 - **A silent agent loses its run after an hour.** Twice in a round the
   work is offered again at no cost; then the round fails (decision 3).
-- Nothing here is built; steps 3, 4 and 6 wait for #266 and #267.
+- Step 3 (#307) and step 6 (#310) are built; the operator's side (step 4)
+  is not, so nothing offers an outside agent work yet.
 
 ## The related issues
 
@@ -319,6 +320,106 @@ Each is a new issue; "tier" is AGENTS.md's. No step needs Kind or e2e.
 and the protected paths each step touches, which are the owner's
 session's (AGENTS.md), are in
 [external-agents/to-file.md](external-agents/to-file.md).
+
+### Step 2, as built
+
+Built in #306. The GitHost port (`internal/ports/githost.go`) gains three
+calls, beside the credential's own `Login`, which #268 had already added
+and step 2 uses:
+
+- `AccountAccess(repo, account)` reads `ports.Access`: `none`, `read`,
+  `write` or `admin`, through `ports.AccessOf`, which reads every word but
+  none, read and write as `admin`. GitHub's adapter reads the role
+  (`role_name`), not the legacy permission, which says `write` of maintain
+  and of a custom role; it reads triage as read. An invitation not yet
+  accepted gives nothing, so the read says what the account had without
+  it; that is what step 4 waits on (`AccountNotInvited`).
+- `GiveWriteAccess(repo, account)`: a collaborator with write (Gitea), an
+  invitation with push (GitHub). Safe to repeat.
+- `RemoveAccountAccess(repo, account)`: removes the collaborator and, on
+  GitHub, takes back an invitation still waiting, which removing the
+  collaborator leaves standing. Access the account has some other way
+  stays. An account the host lacks, or one that is no collaborator, is no
+  error, so a finalizer never sticks on an account deleted on the host.
+
+An account the host does not have is `ports.ErrNoSuchAccount`, wrapped in
+an error that names it, from the read and the give; the adapters tell it
+from a missing repository by the account's own `GET /users/{login}`. The
+code is in new files (`gitea_accounts.go`, `github_host_accounts.go`,
+`fake/accounts.go`, `githubtest/accounts.go`); `EnsureAgentAccess` is not
+touched. The GitProvider's status gains `operatorLogin`, the credential's
+login as `Login` reads it, set on every reconcile; a failed read keeps the
+last one and reconciles again after the ensure interval.
+
+Checked first on Gitea 1.27.3, the chart's pin, with `make gitea-local`
+(`docs/screenshots/306-gitea-account-access.txt`): the call answers a site
+administrator, an administrator of the repository and the account about
+itself, and 403 to anyone else, so the operator, a site administrator,
+asks of anyone. A site administrator reads `owner`, so `admin`; any
+account reads `read` on a public repository, which the Container
+repositories are, and `none` on a private one. A missing account is 404 to
+the read and 422 to the give and the removal.
+
+Tests: the GitHost contract's four new subtests (given, read back and
+removed, with GitHub's invitation waiting and taken back; an administrator;
+a word no adapter knows; a missing account) pass on the fake, on
+`githubtest` and, in `make test-gitea`, on Gitea with a site administrator.
+Gitea sends no word it does not know, so that subtest is skipped there and
+`TestAccountAccessReadsAnUnknownWordAsAdministration306` sends one.
+`TestAccountAccessReadsTheRole306` holds GitHub's roles, and an envtest
+spec the GitProvider's `operatorLogin`. Evidence is in
+`docs/screenshots/306-account-access-tests.txt`.
+
+## Step 6, as built
+
+#310. `theos next`, `claim`, `heartbeat`, `release` and `done`, and their
+MCP tools, answer an operator's offer once `THEOS_OPERATOR` names the
+operator's login; without it they are the lead runtime's, unchanged.
+Choices the plan left open, and why:
+
+- **The offer names the account and the lease in its marker line.**
+  `model.OutsideOfferMarker` adds `account=`, `lease=` and `grace=` (whole
+  minutes, decision 10's bounds) to #307's offer line; step 4 posts it,
+  with a mention of the account in the text after it so the host tells
+  its holder. The client reads only the line: a mention can be typed by
+  anyone, the line counts only from the operator. A lease or a grace out
+  of bounds reads as the default, so a damaged offer still has a lease.
+  `model.ReadOutsideOffer` finds the last offer counted from the operator,
+  then replays the markers with that offer's lease and grace, as the
+  operator will.
+- **Which repositories.** The client reads the project repository's
+  model files, as no-cluster's does, and looks at the Containers its Crews
+  name: the outside agent's person keeps the model (`theos import` writes
+  it from a cluster). On each it reads only the `status/in-progress`
+  issues, which the operator labels the Tasks it started; a
+  `status/ready` issue is never read, listed or claimed.
+- **next runs no tick.** It lists the offers that name the credential's
+  account, that no counted `done`, `blocked`, `nothing` or `ended`
+  closed, and that no claim holds within its lease and grace; `tasks` is
+  empty. It writes nothing on the host.
+- **claim, heartbeat, release, done.** Each first checks that the last
+  operator's offer on the Task's issue names the account and the Task;
+  otherwise it posts nothing and says so. Then they are the lead
+  runtime's steps with the offer's rules, sharing one path in
+  `internal/nocluster/lead.go`. A claim never makes the branch: with none
+  there it is not offered.
+- **done names the head.** For an implementer's (and a spec writer's,
+  whose offer's role is the implementer's) turn, `done` reads the head of
+  the Task's branch and names it; `-commit` may be left out, and one that
+  is not the head is refused with nothing posted, as the operator would
+  only wait on it (decision 3, *Done*). A triager's names no commit.
+- **theos merge refuses.** With `THEOS_OPERATOR` set the operator merges;
+  theos merge says so and merges nothing.
+- **The login is a variable, not read from the cluster.** Step 2 puts the
+  operator's login in the GitProvider's status; an outside agent holds
+  nothing of the cluster (decision 2), so its person copies it into
+  `THEOS_OPERATOR`.
+
+Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
+`internal/model`; `TestOutsideClient310` and `TestOutsideTools310` in
+`cmd/theos`, on the ports' fake with the operator's login set. Output in
+[docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
+No protected path is changed.
 
 ## Not covered
 
