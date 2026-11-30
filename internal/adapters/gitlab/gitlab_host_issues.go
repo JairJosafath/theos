@@ -86,8 +86,8 @@ func own(description string) (body, marks string) {
 func (i issueBody) issue() ports.Issue {
 	body, _ := own(i.Description)
 	state := "open"
-	if i.State == "closed" {
-		state = "closed"
+	if i.State == stateClosed {
+		state = stateClosed
 	}
 	out := ports.Issue{Number: i.IID, Title: i.Title, Body: body, State: state, Labels: slices.Clone(i.Labels),
 		URL: i.WebURL, ClosedAt: i.ClosedAt}
@@ -155,7 +155,7 @@ func (h *host) listIssues(ctx context.Context, what, path string, query url.Valu
 // ListIssues returns the open issues of repo labelled label, or all of them
 // when label is "". GitLab lists merge requests apart.
 func (h *host) ListIssues(ctx context.Context, repo ports.Repository, label string) ([]ports.Issue, error) {
-	query := url.Values{"state": {"opened"}}
+	query := url.Values{keyState: {"opened"}}
 	if label != "" {
 		query.Set("labels", label)
 	}
@@ -165,7 +165,7 @@ func (h *host) ListIssues(ctx context.Context, repo ports.Repository, label stri
 // CreateIssue files an issue with labels, in milestone, or none when 0.
 func (h *host) CreateIssue(ctx context.Context, repo ports.Repository, title, body string, labels []string,
 	milestone int64) (ports.Issue, error) {
-	fields := map[string]any{"title": title, "description": body, "labels": strings.Join(labels, ",")}
+	fields := map[string]any{keyTitle: title, keyDescription: body, "labels": strings.Join(labels, ",")}
 	if milestone != 0 {
 		fields["milestone_id"] = milestone
 	}
@@ -210,8 +210,8 @@ func (h *host) EnsureLabels(ctx context.Context, repo ports.Repository, labels [
 				description += exclusiveNote
 			}
 			if _, err := h.call(ctx, "creating label "+want.Name+" in "+repo.Owner+"/"+repo.Name, http.MethodPost,
-				projectPath(repo)+"/labels", map[string]string{"name": want.Name, "color": want.Color,
-					"description": description}, nil, http.StatusCreated); err != nil {
+				projectPath(repo)+"/labels", map[string]string{keyName: want.Name, "color": want.Color,
+					keyDescription: description}, nil, http.StatusCreated); err != nil {
 				return err
 			}
 			continue
@@ -223,7 +223,7 @@ func (h *host) EnsureLabels(ctx context.Context, repo ports.Repository, labels [
 				description += exclusiveNote
 			}
 			if _, err := h.call(ctx, "updating label "+l.Name+" in "+repo.Owner+"/"+repo.Name, http.MethodPut,
-				projectPath(repo)+"/labels/"+strconv.FormatInt(l.ID, 10), map[string]string{"description": description},
+				projectPath(repo)+"/labels/"+strconv.FormatInt(l.ID, 10), map[string]string{keyDescription: description},
 				nil, http.StatusOK); err != nil {
 				return err
 			}
@@ -341,7 +341,7 @@ func (h *host) CloseIssue(ctx context.Context, repo ports.Repository, number int
 	if len(open) > 0 {
 		return fmt.Errorf("%w: %s", ports.ErrOpenDependencies, strings.Join(open, ", "))
 	}
-	return h.putIssue(ctx, repo, number, "closing", map[string]string{"state_event": "close"})
+	return h.putIssue(ctx, repo, number, "closing", map[string]string{keyStateEvent: eventClose})
 }
 
 // EditIssueBody replaces an issue's body, keeping its dependencies' markers.
@@ -351,7 +351,7 @@ func (h *host) EditIssueBody(ctx context.Context, repo ports.Repository, number 
 		return err
 	}
 	_, marks := own(i.Description)
-	return h.putIssue(ctx, repo, number, "editing the body", map[string]string{"description": withMarks(body, marks)})
+	return h.putIssue(ctx, repo, number, "editing the body", map[string]string{keyDescription: withMarks(body, marks)})
 }
 
 // withMarks is body with the markers marks after it.
@@ -429,7 +429,7 @@ func (h *host) OpenBlockers(ctx context.Context, repo ports.Repository, number i
 		if err != nil {
 			return nil, err
 		}
-		if blocker.State == "closed" {
+		if blocker.State == stateClosed {
 			continue
 		}
 		ref := d.project + "#" + strconv.Itoa(d.iid)
@@ -468,7 +468,7 @@ func (h *host) AddIssueDependency(ctx context.Context, repo ports.Repository, nu
 	if marks != "" {
 		mark = marks + "\n" + mark
 	}
-	return h.putIssue(ctx, repo, number, "adding a dependency", map[string]string{"description": withMarks(body, mark)})
+	return h.putIssue(ctx, repo, number, "adding a dependency", map[string]string{keyDescription: withMarks(body, mark)})
 }
 
 // milestoneBody is a milestone as GitLab's API has it.
@@ -482,16 +482,16 @@ type milestoneBody struct {
 
 func (m milestoneBody) milestone() ports.Milestone {
 	due, _ := time.Parse(dueLayout, m.DueDate)
-	return ports.Milestone{ID: m.ID, Title: m.Title, Due: due, Description: m.Description, Closed: m.State == "closed"}
+	return ports.Milestone{ID: m.ID, Title: m.Title, Due: due, Description: m.Description, Closed: m.State == stateClosed}
 }
 
-// milestones lists repo's milestones in state ("active", "closed", or ""
+// milestones lists repo's milestones in state ("active", stateClosed, or ""
 // for both).
 func (h *host) milestones(ctx context.Context, repo ports.Repository, state string) ([]ports.Milestone, error) {
 	what := "listing the milestones of " + repo.Owner + "/" + repo.Name
 	query := url.Values{}
 	if state != "" {
-		query.Set("state", state)
+		query.Set(keyState, state)
 	}
 	items, err := h.list(ctx, what, projectPath(repo)+"/milestones", query)
 	if err != nil {
@@ -536,7 +536,7 @@ func (h *host) EnsureMilestone(ctx context.Context, repo ports.Repository, title
 // with no due date when due is zero.
 func (h *host) CreateMilestone(ctx context.Context, repo ports.Repository, title, description string,
 	due time.Time) (ports.Milestone, error) {
-	fields := map[string]string{"title": title, "description": description}
+	fields := map[string]string{keyTitle: title, keyDescription: description}
 	if !due.IsZero() {
 		fields["due_date"] = due.UTC().Format(dueLayout)
 	}
@@ -563,15 +563,15 @@ func (h *host) putMilestone(ctx context.Context, repo ports.Repository, id int64
 
 // CloseMilestone closes milestone id. It is safe to repeat.
 func (h *host) CloseMilestone(ctx context.Context, repo ports.Repository, id int64) error {
-	return h.putMilestone(ctx, repo, id, "closing", map[string]string{"state_event": "close"})
+	return h.putMilestone(ctx, repo, id, "closing", map[string]string{keyStateEvent: eventClose})
 }
 
 // DescribeMilestone replaces milestone id's description.
 func (h *host) DescribeMilestone(ctx context.Context, repo ports.Repository, id int64, description string) error {
-	return h.putMilestone(ctx, repo, id, "describing", map[string]string{"description": description})
+	return h.putMilestone(ctx, repo, id, "describing", map[string]string{keyDescription: description})
 }
 
 // EditMilestoneTitle retitles milestone id.
 func (h *host) EditMilestoneTitle(ctx context.Context, repo ports.Repository, id int64, title string) error {
-	return h.putMilestone(ctx, repo, id, "retitling", map[string]string{"title": title})
+	return h.putMilestone(ctx, repo, id, "retitling", map[string]string{keyTitle: title})
 }

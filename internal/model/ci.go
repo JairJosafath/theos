@@ -162,24 +162,28 @@ include:
   - local: .gitlab/workflows/*.yaml
 `
 
+// checkContexts are the contexts of the factory's own checks, "check" and
+// "check (full)", wherever the system reports them.
+const checkContexts = "check*"
+
 // ciSystems are the CI systems the factory knows, by name.
 var ciSystems = map[string]CI{
 	// Gitea Actions reports a context per workflow, job and event, such as
 	// "check / check (pull_request)", and reads .gitea/.
 	// It reads .github/workflows/ when a repository has no workflows where it
 	// looks first.
-	CIGiteaActions: {Name: CIGiteaActions, CheckContexts: []string{"check*"}, ProtectedPaths: []string{".gitea/"},
+	CIGiteaActions: {Name: CIGiteaActions, CheckContexts: []string{checkContexts}, ProtectedPaths: []string{".gitea/"},
 		FallbackPaths: []string{".github/workflows/"}},
 	// GitHub Actions reports each job as a check run under the job's name,
 	// such as "check", whatever the event, and reads .github/workflows/ and
 	// nowhere else. All of .github/ is the platform's there: the issue and
 	// pull request templates and the code owners beside the workflows.
-	CIGitHubActions: {Name: CIGitHubActions, CheckContexts: []string{"check*"}, ProtectedPaths: []string{".github/"}},
+	CIGitHubActions: {Name: CIGitHubActions, CheckContexts: []string{checkContexts}, ProtectedPaths: []string{".github/"}},
 	// GitLab CI reports each job as a commit status under the job's name,
 	// such as "check", and reads .gitlab-ci.yml at the root and nothing
 	// else; .gitlab/ holds the workflows that file takes in, and the issue
 	// and merge request templates and the code owners (#296).
-	CIGitLabCI: {Name: CIGitLabCI, CheckContexts: []string{"check*"},
+	CIGitLabCI: {Name: CIGitLabCI, CheckContexts: []string{checkContexts},
 		ProtectedPaths: []string{".gitlab/", ".gitlab-ci.yml"}, Entry: ".gitlab-ci.yml", EntryText: gitlabEntry,
 		PullTemplate: ".gitlab/merge_request_templates/Default.md"},
 }

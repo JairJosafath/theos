@@ -142,8 +142,8 @@ func (h *Host) milestone(p *hostProject, id int64) *hostMilestone {
 
 func (h *Host) issueJSON(p *hostProject, i *hostIssue) map[string]any {
 	full := p.namespace + "/" + p.name
-	out := map[string]any{"id": i.id, "iid": i.iid, "title": i.title, "description": i.body, "state": i.state,
-		"labels": slices.Clone(i.labels), "web_url": h.URL() + "/" + full + "/-/issues/" + strconv.FormatInt(i.iid, 10),
+	out := map[string]any{"id": i.id, "iid": i.iid, keyTitle: i.title, keyDescription: i.body, "state": i.state,
+		"labels": slices.Clone(i.labels), keyWebURL: h.URL() + "/" + full + "/-/issues/" + strconv.FormatInt(i.iid, 10),
 		"milestone": nil}
 	if i.labels == nil {
 		out["labels"] = []string{}
@@ -154,9 +154,9 @@ func (h *Host) issueJSON(p *hostProject, i *hostIssue) map[string]any {
 	if m := h.milestone(p, i.milestone); m != nil {
 		out["milestone"] = m
 	}
-	assignees := []map[string]string{}
+	assignees := make([]map[string]string, 0, len(i.assignees))
 	for _, a := range i.assignees {
-		assignees = append(assignees, map[string]string{"username": a})
+		assignees = append(assignees, map[string]string{keyUsername: a})
 	}
 	out["assignees"] = assignees
 	return out
@@ -210,9 +210,9 @@ func (h *Host) issuesAPI(w http.ResponseWriter, r *http.Request, p *hostProject,
 		reply(w, http.StatusOK, h.issueJSON(p, i))
 	case r.Method == http.MethodPut && sub == "":
 		h.editIssue(w, r, p, i)
-	case r.Method == http.MethodGet && sub == "notes":
+	case r.Method == http.MethodGet && sub == segNotes:
 		page(w, r, notesJSON(i.notes, r))
-	case r.Method == http.MethodPost && sub == "notes":
+	case r.Method == http.MethodPost && sub == segNotes:
 		h.addNote(w, r, &i.notes)
 	default:
 		h.notServed(w, r)
@@ -245,7 +245,7 @@ func (h *Host) fileIssue(w http.ResponseWriter, r *http.Request, p *hostProject)
 	}
 	h.nextID++
 	p.nextIssue++
-	i := &hostIssue{id: h.nextID, iid: int64(p.nextIssue), title: body.Title, body: body.Description, state: "opened",
+	i := &hostIssue{id: h.nextID, iid: int64(p.nextIssue), title: body.Title, body: body.Description, state: hostOpened,
 		milestone: body.Milestone}
 	h.addLabels(p, i, names(body.Labels))
 	p.issues = append(p.issues, i)
@@ -278,10 +278,10 @@ func (h *Host) editIssue(w http.ResponseWriter, r *http.Request, p *hostProject,
 		var s string
 		return s, ok && json.Unmarshal(raw, &s) == nil
 	}
-	if s, ok := str("title"); ok {
+	if s, ok := str(keyTitle); ok {
 		i.title = s
 	}
-	if s, ok := str("description"); ok {
+	if s, ok := str(keyDescription); ok {
 		i.body = s
 	}
 	if s, ok := str("remove_labels"); ok {
@@ -317,12 +317,12 @@ func (h *Host) editIssue(w http.ResponseWriter, r *http.Request, p *hostProject,
 	}
 	if s, ok := str("state_event"); ok {
 		switch s {
-		case "close":
-			if i.state != "closed" {
-				i.state, i.closedAt = "closed", h.tick()
+		case hostEventClose:
+			if i.state != hostClosed {
+				i.state, i.closedAt = hostClosed, h.tick()
 			}
 		case "reopen":
-			i.state, i.closedAt = "opened", time.Time{}
+			i.state, i.closedAt = hostOpened, time.Time{}
 		}
 	}
 	reply(w, http.StatusOK, h.issueJSON(p, i))
@@ -353,7 +353,7 @@ func (h *Host) milestonesAPI(w http.ResponseWriter, r *http.Request, p *hostProj
 				}
 			}
 			h.nextID++
-			body.ID, body.State = h.nextID, "active"
+			body.ID, body.State = h.nextID, hostActive
 			p.milestones = append(p.milestones, &body)
 			reply(w, http.StatusCreated, body)
 		default:
@@ -385,10 +385,10 @@ func (h *Host) milestonesAPI(w http.ResponseWriter, r *http.Request, p *hostProj
 			m.Description = *body.Description
 		}
 		switch body.StateEvent {
-		case "close":
-			m.State = "closed"
+		case hostEventClose:
+			m.State = hostClosed
 		case "activate":
-			m.State = "active"
+			m.State = hostActive
 		}
 		reply(w, http.StatusOK, m)
 	case r.Method == http.MethodGet && sub == "issues":

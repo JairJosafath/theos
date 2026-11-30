@@ -107,6 +107,28 @@ type hostStatus struct {
 	Description string `json:"description"`
 }
 
+// The words the fake host's API says more than once.
+const (
+	hostEventClose       = "close"
+	hostClosed           = "closed"
+	hostOpened           = "opened"
+	hostActive           = "active"
+	segCommits           = "commits"
+	segNotes             = "notes"
+	segUser              = "user"
+	segProjects          = "projects"
+	segRepositoryH       = "repository"
+	segTags              = "tags"
+	keyUsername          = "username"
+	keyWebURL            = "web_url"
+	keyDescription       = "description"
+	keyMessage           = "message"
+	keyTitle             = "title"
+	keyPath              = "path"
+	segStatuses          = "statuses"
+	segProtectedBranches = "protected_branches"
+)
+
 // NewHost starts a fake GitLab whose user username holds token, an
 // administrator of every project, closed when t ends. It skips the test
 // where Git has no git-http-backend.
@@ -216,15 +238,15 @@ func (h *Host) serve(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	switch {
-	case r.Method == http.MethodGet && api == "user":
-		reply(w, http.StatusOK, map[string]any{"id": h.users[user], "username": user})
+	case r.Method == http.MethodGet && api == segUser:
+		reply(w, http.StatusOK, map[string]any{"id": h.users[user], keyUsername: user})
 	case r.Method == http.MethodGet && api == "users":
 		h.findUser(w, r)
 	case r.Method == http.MethodGet && len(seg) == 2 && seg[0] == "namespaces":
 		h.namespace(w, seg[1])
-	case r.Method == http.MethodPost && api == "projects":
+	case r.Method == http.MethodPost && api == segProjects:
 		h.createProject(w, r)
-	case len(seg) >= 2 && seg[0] == "projects":
+	case len(seg) >= 2 && seg[0] == segProjects:
 		p := h.projects[seg[1]]
 		if p == nil {
 			reply(w, http.StatusNotFound, msg("404 Project Not Found"))
@@ -248,10 +270,10 @@ func decodeBody(r *http.Request, v any) bool {
 }
 
 func (h *Host) findUser(w http.ResponseWriter, r *http.Request) {
-	name := r.URL.Query().Get("username")
+	name := r.URL.Query().Get(keyUsername)
 	out := []map[string]any{}
 	if id, ok := h.users[name]; ok {
-		out = append(out, map[string]any{"id": id, "username": name})
+		out = append(out, map[string]any{"id": id, keyUsername: name})
 	}
 	reply(w, http.StatusOK, out)
 }
@@ -262,7 +284,7 @@ func (h *Host) namespace(w http.ResponseWriter, path string) {
 		return
 	}
 	if id, ok := h.users[path]; ok && path == h.acting {
-		reply(w, http.StatusOK, map[string]any{"id": id, "full_path": path, "kind": "user"})
+		reply(w, http.StatusOK, map[string]any{"id": id, "full_path": path, "kind": segUser})
 		return
 	}
 	reply(w, http.StatusNotFound, msg("404 Namespace Not Found"))
@@ -306,7 +328,7 @@ func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
 	}
 	full := namespace + "/" + body.Path
 	if _, ok := h.projects[full]; ok {
-		reply(w, http.StatusBadRequest, map[string]any{"message": map[string][]string{"path": {"has already been taken"}}})
+		reply(w, http.StatusBadRequest, map[string]any{keyMessage: map[string][]string{keyPath: {"has already been taken"}}})
 		return
 	}
 	h.nextID++
@@ -327,8 +349,8 @@ func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
 
 func (h *Host) projectJSON(p *hostProject) map[string]any {
 	full := p.namespace + "/" + p.name
-	return map[string]any{"id": p.id, "path": p.name, "path_with_namespace": full, "description": p.description,
-		"web_url": h.URL() + "/" + full, "http_url_to_repo": h.URL() + "/" + full + ".git", "default_branch": "main",
+	return map[string]any{"id": p.id, keyPath: p.name, "path_with_namespace": full, keyDescription: p.description,
+		keyWebURL: h.URL() + "/" + full, "http_url_to_repo": h.URL() + "/" + full + ".git", "default_branch": "main",
 		"only_allow_merge_if_pipeline_succeeds": p.onlyIfPipelinePass, "visibility": "private"}
 }
 
@@ -383,8 +405,7 @@ func (h *Host) branch(p *hostProject, name string) (string, bool) {
 }
 
 func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
-	get, post, put, del := r.Method == http.MethodGet, r.Method == http.MethodPost, r.Method == http.MethodPut,
-		r.Method == http.MethodDelete
+	get, put := r.Method == http.MethodGet, r.Method == http.MethodPut
 	n := len(rest)
 	switch {
 	case get && n == 0:
@@ -401,22 +422,52 @@ func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, r
 			p.onlyIfPipelinePass = *body.OnlyIfPipeline
 		}
 		reply(w, http.StatusOK, h.projectJSON(p))
-	case n >= 2 && rest[0] == "repository" && rest[1] == "branches":
+	case n >= 2 && rest[0] == segRepositoryH || n == 2 && rest[0] == segStatuses:
+		h.repository(w, r, p, rest)
+	case n >= 1 && (rest[0] == segProtectedBranches || rest[0] == "protected_tags"):
+		h.protections(w, r, p, rest)
+	case n >= 1 && rest[0] == "merge_requests":
+		h.mergeRequests(w, r, p, rest[1:])
+	case n >= 1 && rest[0] == "labels":
+		h.labelsAPI(w, r, p, rest[1:])
+	case n >= 1 && rest[0] == "issues":
+		h.issuesAPI(w, r, p, rest[1:])
+	case n >= 1 && rest[0] == "milestones":
+		h.milestonesAPI(w, r, p, rest[1:])
+	default:
+		h.notServed(w, r)
+	}
+}
+
+// repository serves a project's branches, commits, statuses and tags.
+func (h *Host) repository(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
+	get, post, n := r.Method == http.MethodGet, r.Method == http.MethodPost, len(rest)
+	switch {
+	case n >= 2 && rest[0] == segRepositoryH && rest[1] == "branches":
 		h.branches(w, r, p, rest[2:])
-	case get && n == 3 && rest[0] == "repository" && rest[1] == "commits":
+	case get && n == 3 && rest[0] == segRepositoryH && rest[1] == segCommits:
 		sha := h.resolve(p, rest[2])
 		if sha == "" {
 			reply(w, http.StatusNotFound, msg("404 Commit Not Found"))
 			return
 		}
 		reply(w, http.StatusOK, map[string]any{"id": sha})
-	case get && n == 4 && rest[0] == "repository" && rest[1] == "commits" && rest[3] == "statuses":
+	case get && n == 4 && rest[0] == segRepositoryH && rest[1] == segCommits && rest[3] == segStatuses:
 		page(w, r, slices.Clone(p.statuses[rest[2]]))
-	case post && n == 2 && rest[0] == "statuses":
+	case post && n == 2 && rest[0] == segStatuses:
 		h.setStatus(w, r, p, rest[1])
-	case n >= 2 && rest[0] == "repository" && rest[1] == "tags":
+	case n >= 2 && rest[0] == segRepositoryH && rest[1] == segTags:
 		h.tags(w, r, p, rest[2:])
-	case post && n == 1 && rest[0] == "protected_branches":
+	default:
+		h.notServed(w, r)
+	}
+}
+
+// protections serves a project's protected branches and tags.
+func (h *Host) protections(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
+	post, del, n := r.Method == http.MethodPost, r.Method == http.MethodDelete, len(rest)
+	switch {
+	case post && n == 1 && rest[0] == segProtectedBranches:
 		var body protectedBranch
 		if !decodeBody(r, &body) || body.Name == "" {
 			reply(w, http.StatusBadRequest, msg("name is missing"))
@@ -428,7 +479,7 @@ func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, r
 		}
 		p.protectedBranches[body.Name] = body
 		reply(w, http.StatusCreated, body)
-	case del && n == 2 && rest[0] == "protected_branches":
+	case del && n == 2 && rest[0] == segProtectedBranches:
 		if _, ok := p.protectedBranches[rest[1]]; !ok {
 			reply(w, http.StatusNotFound, msg("404 Not found"))
 			return
@@ -448,15 +499,7 @@ func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, r
 			return
 		}
 		p.protectedTags = append(p.protectedTags, body.Name)
-		reply(w, http.StatusCreated, map[string]string{"name": body.Name})
-	case n >= 1 && rest[0] == "merge_requests":
-		h.mergeRequests(w, r, p, rest[1:])
-	case n >= 1 && rest[0] == "labels":
-		h.labelsAPI(w, r, p, rest[1:])
-	case n >= 1 && rest[0] == "issues":
-		h.issuesAPI(w, r, p, rest[1:])
-	case n >= 1 && rest[0] == "milestones":
-		h.milestonesAPI(w, r, p, rest[1:])
+		reply(w, http.StatusCreated, map[string]string{keyName: body.Name})
 	default:
 		h.notServed(w, r)
 	}
@@ -470,7 +513,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 			reply(w, http.StatusNotFound, msg("404 Branch Not Found"))
 			return
 		}
-		reply(w, http.StatusOK, map[string]any{"name": rest[0], "commit": map[string]string{"id": sha},
+		reply(w, http.StatusOK, map[string]any{keyName: rest[0], keyCommit: map[string]string{"id": sha},
 			"protected": p.protectedBranches[rest[0]].Name != ""})
 	case r.Method == http.MethodPost && len(rest) == 0:
 		var body struct {
@@ -496,7 +539,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 			reply(w, http.StatusBadRequest, msg("Branch already exists"))
 			return
 		}
-		reply(w, http.StatusCreated, map[string]any{"name": body.Branch, "commit": map[string]string{"id": sha}})
+		reply(w, http.StatusCreated, map[string]any{keyName: body.Branch, keyCommit: map[string]string{"id": sha}})
 	case r.Method == http.MethodDelete && len(rest) == 1:
 		if _, ok := h.branch(p, rest[0]); !ok {
 			reply(w, http.StatusNotFound, msg("404 Branch Not Found"))
@@ -520,7 +563,7 @@ func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest
 			reply(w, http.StatusNotFound, msg("404 Tag Not Found"))
 			return
 		}
-		reply(w, http.StatusOK, map[string]any{"name": rest[0], "commit": map[string]string{"id": sha}})
+		reply(w, http.StatusOK, map[string]any{keyName: rest[0], keyCommit: map[string]string{"id": sha}})
 	case r.Method == http.MethodPost && len(rest) == 0:
 		var body struct {
 			Tag     string `json:"tag_name"`
@@ -548,7 +591,7 @@ func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest
 			reply(w, http.StatusInternalServerError, msg(err.Error()))
 			return
 		}
-		reply(w, http.StatusCreated, map[string]any{"name": body.Tag, "commit": map[string]string{"id": sha}})
+		reply(w, http.StatusCreated, map[string]any{keyName: body.Tag, keyCommit: map[string]string{"id": sha}})
 	default:
 		h.notServed(w, r)
 	}

@@ -37,8 +37,7 @@ const (
 // group of its own, a check reported as a GitLab job reports one.
 func noClusterEnv(gl *gitlabtest.Host) contract.NoClusterEnv {
 	groups := 0
-	var newHost func(t *testing.T) Host
-	newHost = func(t *testing.T) Host {
+	newHost := func(t *testing.T) Host {
 		t.Helper()
 		groups++
 		group := fmt.Sprintf("no-cluster-%d", groups)

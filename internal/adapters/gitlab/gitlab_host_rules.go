@@ -58,7 +58,7 @@ func (h *host) ProtectBranch(ctx context.Context, repo ports.Repository, branch 
 		push = accessMaintainer
 	}
 	if _, err := h.call(ctx, what, http.MethodPost, projectPath(repo)+"/protected_branches",
-		map[string]any{"name": branch, "push_access_level": push, "merge_access_level": accessMaintainer,
+		map[string]any{keyName: branch, "push_access_level": push, "merge_access_level": accessMaintainer,
 			"allow_force_push": false}, nil, http.StatusCreated); err != nil {
 		return err
 	}
@@ -74,7 +74,7 @@ func (h *host) ProtectBranch(ctx context.Context, repo ports.Repository, branch 
 // safe to repeat: GitLab's 409 is the rule already there.
 func (h *host) ProtectTags(ctx context.Context, repo ports.Repository, pattern string) error {
 	_, err := h.call(ctx, "protecting tags "+pattern+" of "+repo.Owner+"/"+repo.Name, http.MethodPost,
-		projectPath(repo)+"/protected_tags", map[string]any{"name": pattern, "create_access_level": accessMaintainer},
+		projectPath(repo)+"/protected_tags", map[string]any{keyName: pattern, "create_access_level": accessMaintainer},
 		nil, http.StatusCreated, http.StatusConflict)
 	return err
 }

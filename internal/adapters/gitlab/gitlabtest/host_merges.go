@@ -65,7 +65,7 @@ func (h *Host) mergeRequest(p *hostProject, iid int) *hostMergeRequest {
 
 // follow moves an open merge request's head to where its branch is now.
 func (h *Host) follow(p *hostProject, m *hostMergeRequest) {
-	if m.state != "opened" {
+	if m.state != hostOpened {
 		return
 	}
 	if sha, ok := h.branch(p, m.source); ok {
@@ -96,7 +96,7 @@ func (h *Host) mergeRequestJSON(p *hostProject, m *hostMergeRequest) map[string]
 	h.follow(p, m)
 	status, conflicts := "can_be_merged", false
 	diverged := 0
-	if m.state == "opened" {
+	if m.state == hostOpened {
 		target, _ := h.branch(p, m.target)
 		if _, clean := h.mergeTree(p, target, m.sha); !clean {
 			status, conflicts = "cannot_be_merged", true
@@ -114,12 +114,12 @@ func (h *Host) mergeRequestJSON(p *hostProject, m *hostMergeRequest) map[string]
 		changes = len(strings.Split(out, "\n"))
 	}
 	full := p.namespace + "/" + p.name
-	return map[string]any{"iid": m.iid, "title": m.title, "description": m.description, "state": m.state,
+	return map[string]any{"iid": m.iid, keyTitle: m.title, keyDescription: m.description, "state": m.state,
 		"source_branch": m.source, "target_branch": m.target, "sha": m.sha, "merge_status": status,
 		"has_conflicts": conflicts, "merge_commit_sha": mergeCommit, "squash_commit_sha": squash,
 		"changes_count": strconv.Itoa(changes), "diverged_commits_count": diverged,
-		"author":  map[string]string{"username": m.author},
-		"web_url": h.URL() + "/" + full + "/-/merge_requests/" + strconv.Itoa(m.iid)}
+		"author":  map[string]string{keyUsername: m.author},
+		keyWebURL: h.URL() + "/" + full + "/-/merge_requests/" + strconv.Itoa(m.iid)}
 }
 
 func (h *Host) mergeRequests(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
@@ -152,8 +152,12 @@ func (h *Host) mergeRequests(w http.ResponseWriter, r *http.Request, p *hostProj
 		return
 	}
 	h.follow(p, m)
+	h.oneMergeRequest(w, r, p, m, strings.Join(rest[1:], "/"))
+}
+
+// oneMergeRequest serves merge request m's own calls, sub the path after it.
+func (h *Host) oneMergeRequest(w http.ResponseWriter, r *http.Request, p *hostProject, m *hostMergeRequest, sub string) {
 	get, post, put := r.Method == http.MethodGet, r.Method == http.MethodPost, r.Method == http.MethodPut
-	sub := strings.Join(rest[1:], "/")
 	switch {
 	case get && sub == "":
 		reply(w, http.StatusOK, h.mergeRequestJSON(p, m))
@@ -165,36 +169,22 @@ func (h *Host) mergeRequests(w http.ResponseWriter, r *http.Request, p *hostProj
 			reply(w, http.StatusBadRequest, msg("unreadable body"))
 			return
 		}
-		if body.StateEvent == "close" && m.state == "opened" {
-			m.state = "closed"
+		if body.StateEvent == hostEventClose && m.state == hostOpened {
+			m.state = hostClosed
 		}
 		reply(w, http.StatusOK, h.mergeRequestJSON(p, m))
 	case put && sub == "merge":
 		h.merge(w, r, p, m)
 	case get && sub == "diffs":
 		h.diffs(w, r, p, m)
-	case get && sub == "commits":
+	case get && sub == segCommits:
 		h.mergeCommits(w, r, p, m)
-	case post && sub == "notes":
+	case post && sub == segNotes:
 		h.addNote(w, r, &m.notes)
-	case get && sub == "notes":
+	case get && sub == segNotes:
 		page(w, r, notesJSON(m.notes, r))
 	case post && sub == "approve":
-		var body struct {
-			SHA string `json:"sha"`
-		}
-		_ = decodeBody(r, &body)
-		switch {
-		case h.acting == m.author:
-			reply(w, http.StatusUnauthorized, msg("401 Unauthorized"))
-		case body.SHA != "" && body.SHA != m.sha:
-			reply(w, http.StatusConflict, msg("SHA does not match HEAD of source branch"))
-		default:
-			if !slices.Contains(m.approvedBy, h.acting) {
-				m.approvedBy = append(m.approvedBy, h.acting)
-			}
-			reply(w, http.StatusCreated, h.approvals(m))
-		}
+		h.approve(w, r, m)
 	case get && sub == "approvals":
 		reply(w, http.StatusOK, h.approvals(m))
 	case put && sub == "rebase":
@@ -205,9 +195,9 @@ func (h *Host) mergeRequests(w http.ResponseWriter, r *http.Request, p *hostProj
 }
 
 func (h *Host) approvals(m *hostMergeRequest) map[string]any {
-	by := []map[string]any{}
+	by := make([]map[string]any, 0, len(m.approvedBy))
 	for _, u := range m.approvedBy {
-		by = append(by, map[string]any{"user": map[string]string{"username": u}})
+		by = append(by, map[string]any{segUser: map[string]string{keyUsername: u}})
 	}
 	return map[string]any{"approved_by": by}
 }
@@ -230,7 +220,7 @@ func (h *Host) openMergeRequest(w http.ResponseWriter, r *http.Request, p *hostP
 		return
 	}
 	for _, m := range p.mergeRequests {
-		if m.state == "opened" && m.source == body.Source && m.target == body.Target {
+		if m.state == hostOpened && m.source == body.Source && m.target == body.Target {
 			reply(w, http.StatusConflict, msg("Another open merge request already exists for this source branch: !"+
 				strconv.Itoa(m.iid)))
 			return
@@ -238,7 +228,7 @@ func (h *Host) openMergeRequest(w http.ResponseWriter, r *http.Request, p *hostP
 	}
 	p.nextMRID++
 	m := &hostMergeRequest{iid: p.nextMRID, title: body.Title, description: body.Description, source: body.Source,
-		target: body.Target, author: h.acting, sha: sha, state: "opened", removeSource: body.RemoveSource}
+		target: body.Target, author: h.acting, sha: sha, state: hostOpened, removeSource: body.RemoveSource}
 	p.mergeRequests = append(p.mergeRequests, m)
 	reply(w, http.StatusCreated, h.mergeRequestJSON(p, m))
 }
@@ -255,7 +245,7 @@ func (h *Host) merge(w http.ResponseWriter, r *http.Request, p *hostProject, m *
 		reply(w, http.StatusBadRequest, msg("unreadable body"))
 		return
 	}
-	if m.state != "opened" {
+	if m.state != hostOpened {
 		reply(w, http.StatusMethodNotAllowed, msg("405 Method Not Allowed"))
 		return
 	}
@@ -421,7 +411,7 @@ func (h *Host) addNote(w http.ResponseWriter, r *http.Request, notes *[]*hostNot
 
 func noteJSON(n *hostNote) map[string]any {
 	return map[string]any{"id": n.id, "body": n.body, "system": n.system,
-		"created_at": n.created.Format(time.RFC3339Nano), "author": map[string]string{"username": n.author}}
+		"created_at": n.created.Format(time.RFC3339Nano), "author": map[string]string{keyUsername: n.author}}
 }
 
 // notesJSON lists notes in the order r asks for: sort=asc oldest first, the
@@ -435,4 +425,23 @@ func notesJSON(notes []*hostNote, r *http.Request) []map[string]any {
 		slices.Reverse(out)
 	}
 	return out
+}
+
+// approve approves m as the acting account, at the sha asked for.
+func (h *Host) approve(w http.ResponseWriter, r *http.Request, m *hostMergeRequest) {
+	var body struct {
+		SHA string `json:"sha"`
+	}
+	_ = decodeBody(r, &body)
+	switch {
+	case h.acting == m.author:
+		reply(w, http.StatusUnauthorized, msg("401 Unauthorized"))
+	case body.SHA != "" && body.SHA != m.sha:
+		reply(w, http.StatusConflict, msg("SHA does not match HEAD of source branch"))
+	default:
+		if !slices.Contains(m.approvedBy, h.acting) {
+			m.approvedBy = append(m.approvedBy, h.acting)
+		}
+		reply(w, http.StatusCreated, h.approvals(m))
+	}
 }

@@ -55,7 +55,7 @@ const (
 )
 
 func (m mergeRequestBody) pullRequest() ports.PullRequest {
-	pr := ports.PullRequest{Number: m.IID, URL: m.WebURL, Head: m.SourceBranch, HeadSHA: m.SHA, State: "closed",
+	pr := ports.PullRequest{Number: m.IID, URL: m.WebURL, Head: m.SourceBranch, HeadSHA: m.SHA, State: stateClosed,
 		Merged: m.State == mrMerged, Mergeable: m.MergeStatus == "can_be_merged" && !m.HasConflicts,
 		Behind: m.DivergedCommitCount > 0}
 	if m.State == mrOpened {
@@ -81,7 +81,7 @@ func (h *host) OpenPullRequest(ctx context.Context, repo ports.Repository, head,
 	ports.PullRequest, error) {
 	what := "listing the merge requests of " + head + " in " + repo.Owner + "/" + repo.Name
 	items, err := h.list(ctx, what, projectPath(repo)+"/merge_requests",
-		url.Values{"state": {mrOpened}, "source_branch": {head}, "target_branch": {base}})
+		url.Values{keyState: {mrOpened}, "source_branch": {head}, "target_branch": {base}})
 	if err != nil {
 		return ports.PullRequest{}, err
 	}
@@ -95,7 +95,7 @@ func (h *host) OpenPullRequest(ctx context.Context, repo ports.Repository, head,
 	var made mergeRequestBody
 	if _, err := h.call(ctx, "opening a merge request of "+head+" in "+repo.Owner+"/"+repo.Name, http.MethodPost,
 		projectPath(repo)+"/merge_requests", map[string]any{"source_branch": head, "target_branch": base,
-			"title": title, "description": body, "remove_source_branch": true, "squash": true}, &made,
+			keyTitle: title, keyDescription: body, "remove_source_branch": true, "squash": true}, &made,
 		http.StatusCreated); err != nil {
 		return ports.PullRequest{}, err
 	}
@@ -226,7 +226,7 @@ func (h *host) PullRequestCommits(ctx context.Context, repo ports.Repository, nu
 // ClosePullRequest closes merge request number unmerged.
 func (h *host) ClosePullRequest(ctx context.Context, repo ports.Repository, number int) error {
 	_, err := h.call(ctx, "closing merge request !"+strconv.Itoa(number), http.MethodPut,
-		mergeRequestPath(repo, number), map[string]string{"state_event": "close"}, nil, http.StatusOK)
+		mergeRequestPath(repo, number), map[string]string{keyStateEvent: eventClose}, nil, http.StatusOK)
 	return err
 }
 

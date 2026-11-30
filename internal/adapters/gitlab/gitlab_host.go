@@ -55,6 +55,18 @@ import (
 // password: an OAuth token needs it, and a personal access token takes any.
 const gitUsername = "oauth2"
 
+// The keys and values GitLab's API takes more than once.
+const (
+	keyRef         = "ref"
+	keyDescription = "description"
+	keyState       = "state"
+	keyName        = "name"
+	keyTitle       = "title"
+	keyStateEvent  = "state_event"
+	stateClosed    = "closed"
+	eventClose     = "close"
+)
+
 // pageSize is how many items a listing asks GitLab for at once, its most.
 const pageSize = 100
 
@@ -274,7 +286,7 @@ func (h *host) EnsureRepository(ctx context.Context, name, description string) (
 		return ports.Repository{}, fmt.Errorf("gitlab: %s is neither a group the token may see nor the token's "+
 			"own namespace", h.owner)
 	}
-	create := map[string]any{"name": name, "path": name, "namespace_id": namespace.ID, "description": description,
+	create := map[string]any{keyName: name, "path": name, "namespace_id": namespace.ID, keyDescription: description,
 		"visibility": "private", "initialize_with_readme": false, "default_branch": ports.DefaultBranch,
 		"squash_option": "always", "remove_source_branch_after_merge": true, "merge_method": "merge"}
 	if _, err := h.call(ctx, "creating project "+h.owner+"/"+name, http.MethodPost, "/projects", create, nil,
@@ -375,7 +387,7 @@ func (h *host) BranchCommit(ctx context.Context, repo ports.Repository, branch s
 // through, which is what a claim rests on (decision 8).
 func (h *host) CreateBranch(ctx context.Context, repo ports.Repository, branch, commit string) error {
 	_, err := h.call(ctx, "creating branch "+branch+" in "+repo.Owner+"/"+repo.Name, http.MethodPost,
-		projectPath(repo)+"/repository/branches", map[string]string{"branch": branch, "ref": commit}, nil,
+		projectPath(repo)+"/repository/branches", map[string]string{"branch": branch, keyRef: commit}, nil,
 		http.StatusCreated)
 	return err
 }
@@ -404,7 +416,7 @@ func (h *host) GetTag(ctx context.Context, repo ports.Repository, tag string) (s
 // exists is an error, and is never moved.
 func (h *host) CreateTag(ctx context.Context, repo ports.Repository, tag, commit, message string) error {
 	_, err := h.call(ctx, "creating tag "+tag+" in "+repo.Owner+"/"+repo.Name, http.MethodPost,
-		projectPath(repo)+"/repository/tags", map[string]string{"tag_name": tag, "ref": commit, "message": message},
+		projectPath(repo)+"/repository/tags", map[string]string{"tag_name": tag, keyRef: commit, "message": message},
 		nil, http.StatusCreated)
 	return err
 }
@@ -531,12 +543,12 @@ func (h *host) CommitStatuses(ctx context.Context, repo ports.Repository, sha st
 // SetCommitStatus writes status onto sha under its context, as an external
 // system's: GitLab keeps it beside its jobs' own.
 func (h *host) SetCommitStatus(ctx context.Context, repo ports.Repository, sha string, status ports.CommitStatus) error {
-	body := map[string]string{"state": gitlabState(status.State), "name": status.Context}
+	body := map[string]string{keyState: gitlabState(status.State), keyName: status.Context}
 	if status.TargetURL != "" {
 		body["target_url"] = status.TargetURL
 	}
 	if status.Description != "" {
-		body["description"] = status.Description
+		body[keyDescription] = status.Description
 	}
 	_, err := h.call(ctx, "setting status "+status.Context+" on "+sha, http.MethodPost,
 		projectPath(repo)+"/statuses/"+url.PathEscape(sha), body, nil, http.StatusCreated, http.StatusOK)
