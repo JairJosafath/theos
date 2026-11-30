@@ -142,7 +142,7 @@ func (h *Host) milestone(p *hostProject, id int64) *hostMilestone {
 
 func (h *Host) issueJSON(p *hostProject, i *hostIssue) map[string]any {
 	full := p.namespace + "/" + p.name
-	out := map[string]any{"id": i.id, "iid": i.iid, keyTitle: i.title, keyDescription: i.body, "state": i.state,
+	out := map[string]any{"id": i.id, keyIID: i.iid, keyTitle: i.title, keyDescription: i.body, "state": i.state,
 		"labels": slices.Clone(i.labels), keyWebURL: h.URL() + "/" + full + "/-/issues/" + strconv.FormatInt(i.iid, 10),
 		"milestone": nil}
 	if i.labels == nil {
@@ -184,7 +184,7 @@ func (h *Host) issuesAPI(w http.ResponseWriter, r *http.Request, p *hostProject,
 			q := r.URL.Query()
 			var out []map[string]any
 			for _, i := range p.issues {
-				if s := q.Get("state"); s != "" && s != "all" && s != i.state {
+				if s := q.Get("state"); s != "" && s != stateAll && s != i.state {
 					continue
 				}
 				if !allLabels(i, names(q.Get("labels"))) {
@@ -249,6 +249,7 @@ func (h *Host) fileIssue(w http.ResponseWriter, r *http.Request, p *hostProject)
 		milestone: body.Milestone}
 	h.addLabels(p, i, names(body.Labels))
 	p.issues = append(p.issues, i)
+	h.emit(p, "Issue Hook", map[string]any{keyObjectKind: "issue", keyObjectAttributes: map[string]any{keyIID: i.iid}})
 	reply(w, http.StatusCreated, h.issueJSON(p, i))
 }
 
@@ -325,6 +326,7 @@ func (h *Host) editIssue(w http.ResponseWriter, r *http.Request, p *hostProject,
 			i.state, i.closedAt = hostOpened, time.Time{}
 		}
 	}
+	h.emit(p, "Issue Hook", map[string]any{keyObjectKind: "issue", keyObjectAttributes: map[string]any{keyIID: i.iid}})
 	reply(w, http.StatusOK, h.issueJSON(p, i))
 }
 

@@ -41,7 +41,7 @@ cluster made can be worked without one.
 | #266 the lead's strategy | step 2; its guide is step 10 | the bundle lives in the project repository, not in each Container's (3, 5) |
 | #267 several sessions | step 3 | the lock is the Task's branch under the operator's name, not an assignment or `task/<issue>-<slug>`; the lease is marker comments never edited, not one edited comment or a push; the label is `status/in-progress`, not `status/claimed` (8) |
 | #268 the CLI and MCP server | step 1; `agents` is step 2, claims step 3, `plan` step 5, `mcp` step 6 | the model is three files under `model/` in a project repository, not `.theos.yaml` (2); ChatGPT is not a listed MCP client (6) |
-| #269 any Git provider | step 8; GitLab without a cluster is step 9 | the credential is `THEOS_GIT_TOKEN` or `git credential fill`, not each host's CLI (9); GitLab as a cluster's host gets an issue of its own, and Bitbucket is not planned (11) |
+| #269 any Git provider | step 8; GitLab without a cluster is step 9 | the credential is `THEOS_GIT_TOKEN` or `git credential fill`, not each host's CLI (9); GitLab as a cluster's host gets an issue of its own (#299, built), and Bitbucket is not planned (11) |
 | #270 Containers in one repository | out of scope | it changes the model for the cluster too and needs its own plan |
 | #260 an agent outside the cluster | kept | its plan, [external-agents.md](external-agents.md), reuses the markers, lease and work order of steps 2 and 3 |
 | #259 subagents per role | kept as filed | step 2 writes role subagents in the project repository and changes none of its files |
@@ -240,8 +240,8 @@ Code is cited as it is on main at fa3c409.
     GitLab as a cluster's host leaves #269 for an issue of its own: a
     cluster's host must pass every port's contract, which took #57 nine
     steps that are not all done, and #269 itself puts it "after #57
-    lands". Until then a GitLab project cannot move to a cluster where it
-    is. Bitbucket waits for someone who needs it. The host is never
+    lands". It is built (#299, below), so a GitLab project moves to a
+    cluster in place. Bitbucket waits for someone who needs it. The host is never
     guessed: `theos init` reads `github.com` and `gitlab.com` from the
     remote, asks for any other, and always writes `provider`.
 12. **What can be configured is configured, in the model where a field
@@ -301,8 +301,8 @@ writes the project repository.
 | To a cluster, onto the chart's own Gitea | follows adopt.md from its step 3 and pushes each history | issues, pull requests, reviews and claims; open issues are filed again or finished first |
 | From a cluster | pauses the Crew, runs `theos import`, then `theos protect` so the rule names their account, and labels what a Task left `status/in-progress` as `status/ready` | the Crew, the Agents and every status |
 
-On GitHub in place the move to a cluster waits for #81; on GitLab, for
-GitLab as a cluster's host. **Not both at once:** a Crew and outside
+On GitHub in place the move to a cluster waits for #81; on GitLab it is
+built (#299): `provider: gitlab`, and the Container adopts its project. **Not both at once:** a Crew and outside
 sessions on one Container would be two schedulers on one queue. A person
 keeps them apart, and the label is all that checks it: a Crew starts only
 `status/ready` issues, and a session never takes a `status/in-progress`
@@ -498,8 +498,9 @@ Choices the plan left open:
   Pull requests are merge requests, numbered by their iid; issues by
   theirs. `theos` builds it for `provider: gitlab` (`cmd/theos`, behind the
   same redirect rule as GitHub's, `TestRedirectToAnotherHost268`).
-  What no project without a cluster calls answers an error naming #299:
-  accounts' access, `CommitTree`, releases and the source at a tag.
+  What no project without a cluster calls answered an error naming #299
+  (accounts' access, `CommitTree`, releases and the source at a tag); #299
+  serves them.
 - *Merges.* `EnsureRepository` makes the project private and empty, with
   squash always on, merge method `merge` and the source branch removed on
   merge, so a branch behind main merges without a rebase, as GitHub's
@@ -543,7 +544,7 @@ Choices the plan left open:
   `build-image`. Without a cluster no operator pushes an image, so on
   GitLab the job pushes it to the project's own registry
   (`$CI_REGISTRY_IMAGE:<tag>`) and an operator's release names
-  `$CI_REGISTRY_IMAGE@<digest>`; #299 may move the push to the operator.
+  `$CI_REGISTRY_IMAGE@<digest>`; #299 left the push in the job.
   Release files go to the generic package registry and are linked from the
   tag's release. The pins: aws-standard v1.27.0, factory-self v1.2.0,
   gitea-release v1.11.0, go-standard and go-operator-standard v1.9.0,
@@ -675,8 +676,117 @@ Gitea Actions is byte for byte what it was (every combo of
   new pins. Not tested before release: a run on GitHub's runners, #375
   under #361. Evidence: [300-github-ci.txt](../screenshots/300-github-ci.txt).
 
+**#299, as built** (`internal/adapters/gitlab/gitlab_host_*.go`,
+`internal/adapters/gitlab/gitlabtest/host_cluster.go`, `cmd/main.go`,
+`api/v1beta1/gitprovider_types.go`, the chart's `gitproviders.yaml`,
+#299). GitLab as a cluster's Git host: the adapter #296 built for a project
+without a cluster serves every port now, and `provider: gitlab` picks it.
+Choices the issue left open:
+- *One adapter.* `gitlab.Client.Host` serves both modes; `Client.Provider`
+  is what `cmd/main.go` builds for a GitProvider whose `spec.provider` is
+  `gitlab` (`gitClient.Provider` picks by `ports.Config.Kind`). The
+  controllers learned nothing: they already passed the kind.
+- *The operator's token* is of a maintainer of the owner's projects, with
+  the `api` scope, and `write_registry` for images. The instance is the
+  GitProvider's `url` (gitlab.com, or a self-managed address with a path
+  under it); the owner is a group, a subgroup or the token's user.
+- *The agents' credential is a project access token* of the one project:
+  role developer, scopes `write_repository` and `read_api`, expiring two
+  days on (GitLab's expiry is a date; the controller mints again before).
+  A developer pushes branches but neither pushes to nor merges into a
+  protected branch, and never reads or writes the project's variables.
+  The operator opens and merges merge requests, so the agent needs no
+  `api`. `RemoveAgentAccess` lists the project's tokens by name
+  (`theos-agent-<user>`), so a token minted before the operator restarted
+  is revoked too; `RevokeOldAgentTokens`, which names no repository, walks
+  the projects this operator minted on. Project access tokens are on every
+  tier of a self-managed GitLab and on gitlab.com from Premium: where
+  GitLab refuses one, the error is `AgentAccessUnavailable` with reason
+  `NeedsProjectAccessTokens`. A bot user per agent, as on Gitea, needs an
+  instance administrator, which gitlab.com gives nobody. The file,
+  `gitlab_host_agents.go`, joins factory-self's `protectedPaths` beside
+  GitHub's (this pull request, by the owner's leave).
+- *The rule a merge is held to* is kept in the project's CI/CD variable
+  `THEOS_BRANCH_RULES`, written before the protected branch, and
+  `MergePullRequest` checks it, as GitHub's adapter does: no file under a
+  protected path, every check it names passed on the head
+  (`model.UnpassedChecks`). `ForceMergePullRequest` skips it. Only a
+  maintainer reads or writes a variable, so unlike GitHub's no digest is
+  needed. A variable that isn't a rule refuses every merge. Without a
+  cluster the same check now runs in the adapter; `theos merge` already
+  held the same rule.
+- *Accounts' access* (#306) is project membership: write is the developer
+  role, a guest, planner or reporter reads, a maintainer, an owner or a
+  role the adapter doesn't know administers. GitLab adds a member with no
+  invitation, so `AccountsEnv.Accept` is nil.
+- *Releases.* A release's files are its links (the release job points
+  them at the generic package registry, #296); a file's size is what a
+  `HEAD` of its link answers, and the token goes only to links on the
+  instance. GitLab's releases carry no ID, so a release's ID is a hash of
+  its tag (FNV-1a), which `SetReleaseBody` finds again. The source at a tag
+  is GitLab's `archive.zip`, read by `git.ReadArchive`. `CommitTree` reads
+  over Git (`git.CommitTree`, new), fetching `refs/merge-requests/*/head`
+  too, since a merged head's branch is gone.
+- *CI* is GitLab CI's pipelines: a run's `Ref` is `refs/heads/<branch>`,
+  `refs/tags/<tag>`, or GitLab's own `refs/merge-requests/<iid>/head`, and
+  a merge request's pipeline is a `pull_request` event. GitLab's or the
+  owner's runners take the jobs, so the adapter is no `JobRunners` or
+  `OwnerRunners` (their contract subtests are in `Cannot`) and doesn't
+  know how many runners are online; a GitLab GitProvider that names
+  `ci.giteaActions` gets no pool, and its Project says it can't register
+  (`reasonCannotRegister`, as before). A CEL rule refusing the pool was
+  tried and dropped: a no-cluster setup carries the chart's pool under
+  any provider (`TestDecodeAppliesTheCRDsCreateRules268`). The chart
+  renders no pool for a `provider: gitlab` entry.
+- *Registry.* Images go to the project's container registry where GitLab
+  says it is (`container_registry_image_prefix`); `Repository` names it
+  without asking, `registry.gitlab.com` on gitlab.com and
+  `registry.<host>` elsewhere, and a publication answers GitLab's own.
+  #296's image job still pushes the image itself; the operator publishes
+  one where a release links an `*.oci.tar`, as on GitHub. npm packages are
+  published at the project's npm endpoint and installed from the
+  instance's; PyPI only where `spec.packages` names an index. A Go module
+  is served from its project (`?go-get=1`), so nothing is uploaded and the
+  path must be the project's; the check is shared with GitHub's adapter
+  (`packages.UnfetchableModule`).
+- *Events.* The group's webhook (one for every project, later ones too)
+  where GitLab gives a group webhooks, which is Premium's; where it answers
+  404 or 403 (a user's namespace, the free tier), each repository in
+  `EventHook.Repositories` gets its own. A delivery is signed as Standard
+  Webhooks sign, GitLab's signing token (`webhook-signature: v1,<base64
+  HMAC-SHA256 of id.timestamp.body>`), the token derived from the
+  GitProvider's secret; the plain `X-Gitlab-Token` proves no body and is
+  not set. GitLab shows no token it holds, so the hook's URL carries the
+  secret's fingerprint, as on the other hosts.
+- *The API* takes `provider: gitlab` (`Enum=gitea;gitlab`); `github` stays
+  #81's. The sample is `config/samples/webshop-gitlab/gitprovider.yaml`.
+- Tests (tier 1, on the fake GitLab): `TestGitHostContract299` (the whole
+  GitHost contract, accounts and releases included, a rule with mergers
+  `ErrRuleNotHeld`), `TestAgentAccessContract299`, `TestCIContract299`,
+  `TestRegistryContract299` (at an instance's root and under `/gitlab`),
+  `TestEventsContract299`, with #296's `TestIssuesContract296` and
+  `TestNoClusterContract296`; `TestNoProjectAccessTokens299`,
+  `TestAgentTokenExpires299`, `TestCommitTreeOfAMergedHead299`,
+  `TestPipelinesAreRuns299`, `TestImagesOnGitLab299`,
+  `TestImageRegistryOf299`, `TestEventsWithoutGroupHooks299`,
+  `TestParseEvent299`; `TestFactorySelfProtectedPathsAreTheFence` with the
+  new path. Tier 4 (envtest, the real adapter on the fake GitLab): a
+  Container scaffolded as a project of the group with GitLab CI's files
+  and a protected main; a project `theos scaffold` made exported and
+  adopted in place, nothing pushed and no merge request opened; the CRD
+  taking `gitlab` and refusing another kind. The chart:
+  `TestGitLabProviderHasNoRunnerPool299`. Tier 2: `make validate-yaml`
+  builds the sample. Not tested here: a real GitLab, #369 under #361
+  (above all the webhook's `signing_token` field, which docs.gitlab.com,
+  unreachable from the session that built this, should confirm, and the
+  free tier's answers to a group webhook and a project access token);
+  the npm publish at the project's endpoint, on no fake yet; a Crew taking
+  an issue to a merged merge request on GitLab, which needs no more of the
+  adapter than the contracts hold. Evidence:
+  [no-cluster-gitlab-cluster-299.txt](../screenshots/no-cluster-gitlab-cluster-299.txt).
+
 **To file.** Steps 4, 5, 6, 7, 9, 10 and 11, and one issue beside them:
-"GitLab as a Git host for the cluster", to follow #57 ("CI files for the
+"GitLab as a Git host for the cluster" (#299, built), to follow #57 ("CI files for the
 catalog entries that ship Gitea's alone" is #300, built; step 11 is #298, built). What each issue is filed
 with beyond its row (the package rows, the code that moves, the settings
 and what a step checks first) is in
@@ -685,7 +795,7 @@ and what a step checks first) is in
 **Protected paths,** the owner's session's; a Crew's agent given the step
 says so and stops (AGENTS.md). Steps 1 and 2: the depguard rules for the
 new packages, in `.golangci.yml`; step 2 also `internal/agentrunner/`.
-Step 9: the chart's template pins, in `dist/chart/`, and factory-self's `protectedPaths` there, which gained `internal/adapters/gitlab/gitlab_host_rules.go` (built, #296). Step 11: `internal/adapters/gitea/gitea_agents.go`, `internal/adapters/github/github_host_rules.go` (its `ProtectBranch` refuses a rule with mergers), and `internal/controller/protection.go` if the operator's rule changes. Any
+Step 9: the chart's template pins, in `dist/chart/`, and factory-self's `protectedPaths` there, which gained `internal/adapters/gitlab/gitlab_host_rules.go` (built, #296). Step 11: `internal/adapters/gitea/gitea_agents.go`, `internal/adapters/github/github_host_rules.go` (its `ProtectBranch` refuses a rule with mergers), and `internal/controller/protection.go` if the operator's rule changes. #299: `dist/chart/` (the CRD's copy, `gitproviders.yaml`, and factory-self's `protectedPaths`, which gained `internal/adapters/gitlab/gitlab_host_agents.go`). Any
 step that adds a make target: `Makefile`.
 
 ## Cluster-only, and not covered
@@ -696,7 +806,7 @@ step that adds a make target: `Makefile`.
   environments, the CI runner pools, alerts, cost, chat and the UI.
   Without a cluster a release is a tag a person pushes.
 - Not covered: a hosted MCP endpoint, which would hold a person's Git
-  credential on the internet; Bitbucket; GitLab as a cluster's host;
+  credential on the internet; Bitbucket;
   `merge: rules` on GitHub; Containers sharing a repository (#270); a
   signed release file of the binary, which touches `.github/` and `hack/`, both protected.
 

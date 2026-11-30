@@ -38,6 +38,7 @@ import (
 	"sigs.k8s.io/yaml"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	"github.com/JairJosafath/theos/internal/adapters/gitlab"
 	"github.com/JairJosafath/theos/internal/nocluster"
 	"github.com/JairJosafath/theos/internal/ports"
 )
@@ -46,7 +47,12 @@ import (
 // the theos binary's adapters would.
 type suiteHosts struct{}
 
-func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) { return gitFake.For(cfg), nil }
+func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
+	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
+		return gitlab.Client{}.GitHost(cfg)
+	}
+	return gitFake.For(cfg), nil
+}
 
 // modelFile is objs as a model file: each a document, with its kind and
 // none of what the API server adds.

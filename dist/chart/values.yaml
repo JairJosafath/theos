@@ -512,6 +512,10 @@ ui:
 gitProviders: []
 #  - namespace: webshop
 #    name: git
+#    # gitea (Gitea or Forgejo), or gitlab: gitlab.com or a self-managed
+#    # GitLab, whose url is its address (a path under it too) and whose
+#    # owner is a group; its jobs run on GitLab's runners, so it gets no
+#    # pool of the runners below (#299).
 #    provider: gitea
 #    url: http://git.example.com:3000
 #    owner: webshop
@@ -942,7 +946,7 @@ catalog:
         supportedFrameworks: [go-kubebuilder]
         # The fence: the runner and prompt, the model credential, the sandbox and
         # its network, branch protection, the chart, the check and the agents' rules.
-        protectedPaths: [internal/agentrunner/, internal/modelproxy/, internal/model/fence.go, internal/controller/task_sandbox.go, internal/controller/project_agent_network.go, internal/controller/ci_runner_pod.go, internal/controller/protection.go, internal/adapters/gitea/gitea_agents.go, internal/adapters/github/github_host_agents.go, internal/adapters/github/github_host_rules.go, internal/adapters/gitlab/gitlab_host_rules.go, dist/chart/, Makefile, .golangci.yml, .custom-gcl.yml, .claude/, CLAUDE.md, GOVERNANCE.md, hack/]
+        protectedPaths: [internal/agentrunner/, internal/modelproxy/, internal/model/fence.go, internal/controller/task_sandbox.go, internal/controller/project_agent_network.go, internal/controller/ci_runner_pod.go, internal/controller/protection.go, internal/adapters/gitea/gitea_agents.go, internal/adapters/github/github_host_agents.go, internal/adapters/github/github_host_rules.go, internal/adapters/gitlab/gitlab_host_rules.go, internal/adapters/gitlab/gitlab_host_agents.go, dist/chart/, Makefile, .golangci.yml, .custom-gcl.yml, .claude/, CLAUDE.md, GOVERNANCE.md, hack/]
     - kind: Standard
       name: ts-standard
       ref: v1.12.0

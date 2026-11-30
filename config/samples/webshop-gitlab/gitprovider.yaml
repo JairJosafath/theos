@@ -1,0 +1,24 @@
+# GitLab as the webshop's Git host (#299, docs/plans/no-cluster.md, "#299,
+# as built"): a GitProvider of provider gitlab scaffolds a Container as a
+# project of the group your-group, its pipeline GitLab CI's, and the Crew's
+# agents push with project access tokens of their project. url is gitlab.com
+# or a self-managed GitLab's address, a path under it included. A Container
+# names it in spec.gitProviderRef; none here does, so the sample's
+# Containers stay on the factory's Gitea.
+#
+# It needs Secret gitlab-credentials, which you create yourself; only the
+# operator reads it. Its key token is of a maintainer of the group's
+# projects, with the api scope and write_registry for images. Project access
+# tokens, the agents' credentials, are on every tier of a self-managed
+# GitLab and on gitlab.com from Premium; the group's webhook is Premium's,
+# and on the free tier each project gets one of its own.
+apiVersion: theos.factory.io/v1beta1
+kind: GitProvider
+metadata:
+  name: gitlab
+spec:
+  provider: gitlab
+  url: https://gitlab.com
+  owner: your-group
+  credentialsSecretRef:
+    name: gitlab-credentials

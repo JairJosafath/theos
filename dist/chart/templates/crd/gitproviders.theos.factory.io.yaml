@@ -218,8 +218,10 @@ spec:
                     type: object
                 type: object
               credentialsSecretRef:
-                description: credentialsSecretRef names a Secret with keys "username"
-                  and "token".
+                description: |-
+                  credentialsSecretRef names a Secret with keys "username" and "token".
+                  On GitLab the token is of a maintainer of the owner's projects, with
+                  the api scope (and write_registry for images).
                 properties:
                   name:
                     description: name of the referenced object.
@@ -230,7 +232,9 @@ spec:
                 - name
                 type: object
               owner:
-                description: owner is the organization that holds Container repositories.
+                description: |-
+                  owner is the organization that holds Container repositories: on
+                  GitLab, a group (group/subgroup) or the token's user.
                 maxLength: 100
                 minLength: 1
                 type: string
@@ -313,9 +317,13 @@ spec:
                 description: provider is the kind of Git hosting.
                 enum:
                 - gitea
+                - gitlab
                 type: string
               url:
-                description: url is the base address of the Git host, such as http://gitea.gitea.svc.cluster.local:3000.
+                description: |-
+                  url is the base address of the Git host, such as
+                  http://gitea.gitea.svc.cluster.local:3000, or https://gitlab.com or a
+                  self-managed GitLab's address, a path under it included, for gitlab.
                 pattern: ^https?://
                 type: string
             required:

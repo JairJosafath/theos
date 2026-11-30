@@ -217,7 +217,7 @@ func (c Client) GitLab(cfg GitLabConfig) (GitLabProject, error) {
 	// The hosts are the model's rule (model.GitLabHostsOf), so the API
 	// base and the links Ship writes come from one place.
 	h := model.GitLabHostsOf(cfg.URL)
-	if u, err := url.Parse(h.Web); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+	if u, err := url.Parse(h.Web); err != nil || (u.Scheme != "https" && u.Scheme != schemeHTTP) || u.Host == "" {
 		return nil, fmt.Errorf("gitlab: invalid URL %q", cfg.URL)
 	}
 	client := c.HTTP

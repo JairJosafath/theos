@@ -335,7 +335,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
-	case r.Method == http.MethodGet && len(seg) == 2 && seg[0] == "personal_access_tokens" && seg[1] == "self":
+	case r.Method == http.MethodGet && len(seg) == 2 && seg[0] == "personal_access_tokens" && seg[1] == keySelf:
 		writeJSON(w, http.StatusOK, map[string]any{"id": token.ID, keyName: "theos", "revoked": false,
 			"active": true, "scopes": token.Scopes})
 	case r.Method == http.MethodGet && len(seg) == 1 && seg[0] == "user":
@@ -486,7 +486,7 @@ func (p *Project) info(w http.ResponseWriter) {
 	if !p.RegistryEnabled {
 		level = "disabled"
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"id": p.ID, "path_with_namespace": p.Path,
+	writeJSON(w, http.StatusOK, map[string]any{"id": p.ID, keyFullPath: p.Path,
 		"web_url": p.s.URL() + "/" + p.Path, "default_branch": p.DefaultBranch,
 		"container_registry_image_prefix": strings.ToLower(p.RegistryHost + "/" + p.Path),
 		"container_registry_access_level": level})
@@ -502,7 +502,7 @@ func (p *Project) releaseJSON(r *Release) map[string]any {
 	return map[string]any{"tag_name": r.Tag, keyName: r.Name, "description": r.Description,
 		"created_at": r.CreatedAt.Format(time.RFC3339), "released_at": r.CreatedAt.Format(time.RFC3339),
 		keyCommit: map[string]string{"id": r.Commit},
-		"_links":  map[string]string{"self": p.s.URL() + "/" + p.Path + "/-/releases/" + r.Tag},
+		"_links":  map[string]string{keySelf: p.s.URL() + "/" + p.Path + "/-/releases/" + r.Tag},
 		"assets":  map[string]any{"links": links}}
 }
 
@@ -601,7 +601,7 @@ func (p *Project) createTag(w http.ResponseWriter, r *http.Request) {
 // with nothing under it is a 404, as on GitLab.
 func (p *Project) tree(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	ref := q.Get("ref")
+	ref := q.Get(keyRef)
 	if ref == "" {
 		ref = p.DefaultBranch
 	}
@@ -672,7 +672,7 @@ func (p *Project) lastForPath(head, path string) string {
 // file serves the file at path as of ref, its last_commit_id the last
 // commit from ref that changed it, as GitLab's Files API does.
 func (p *Project) file(w http.ResponseWriter, r *http.Request, path string) {
-	ref := r.URL.Query().Get("ref")
+	ref := r.URL.Query().Get(keyRef)
 	head := p.resolve(ref)
 	b, ok := p.commits[head][path]
 	if ref == "" || !ok {
@@ -681,7 +681,7 @@ func (p *Project) file(w http.ResponseWriter, r *http.Request, path string) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"file_name": path[strings.LastIndex(path, "/")+1:],
 		"file_path": path, "size": len(b.content), "encoding": "base64",
-		"content": base64.StdEncoding.EncodeToString(b.content), "ref": ref, "blob_id": model.BlobSHA(b.content),
+		"content": base64.StdEncoding.EncodeToString(b.content), keyRef: ref, "blob_id": model.BlobSHA(b.content),
 		"commit_id": head, "last_commit_id": p.lastForPath(head, path)})
 }
 
@@ -806,7 +806,7 @@ func (p *Project) listPackages(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		out = append(out, map[string]any{"id": k.id, keyName: k.name, "version": k.version,
-			"package_type": generic, "status": "default"})
+			"package_type": generic, keyStatus: "default"})
 	}
 	writePage(w, r, out)
 }

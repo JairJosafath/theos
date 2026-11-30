@@ -27,6 +27,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/JairJosafath/theos/internal/adapters/git"
 	"github.com/JairJosafath/theos/internal/model"
@@ -34,22 +35,24 @@ import (
 	"github.com/JairJosafath/theos/internal/scaffold"
 )
 
-// The GitLab side of the Git host ports, for a project without a cluster
-// (docs/plans/no-cluster.md, step 9; #296): contract.NoCluster's subset of
-// GitHost, Issues and IssueComments. Repositories are projects of the
-// owner's namespace, a group or the token's user; pull requests are merge
-// requests, numbered by their iid; issues are numbered by theirs. Git goes
-// over HTTPS as here, the rest through the REST API at <url>/api/v4, so a
-// self-managed instance under a path works as gitlab.com does.
+// The GitLab side of the Git host ports: every one of them, for a cluster's
+// operator (#299), and contract.NoCluster's subset of GitHost, Issues and
+// IssueComments for a project without a cluster (docs/plans/no-cluster.md,
+// step 9; #296), which the one adapter serves alike. Repositories are
+// projects of the owner's namespace, a group or the token's user; pull
+// requests are merge requests, numbered by their iid; issues are numbered
+// by theirs. Git goes over HTTPS as here, the rest through the REST API at
+// <url>/api/v4, so a self-managed instance under a path works as
+// gitlab.com does.
 //
 // Files and branches go over Git, as on GitHub (internal/adapters/git), in
-// gitlab_host.go with the statuses; merge
-// requests are in gitlab_host_merges.go and issues, labels, dependencies,
-// comments and milestones in gitlab_host_issues.go, and the branch and tag
-// rules in gitlab_host_rules.go. What a host without a
-// cluster is never asked (contract.NoCluster) answers errNotServed: the
-// accounts' access, the source at a tag and releases. GitLab as a
-// cluster's host, #299, builds on this and serves them.
+// gitlab_host.go with the statuses; merge requests are in
+// gitlab_host_merges.go, issues, labels, dependencies, comments and
+// milestones in gitlab_host_issues.go, the branch and tag rules in
+// gitlab_host_rules.go, accounts' access in gitlab_host_accounts.go,
+// releases and the source in gitlab_host_releases.go, and the cluster's
+// ports in gitlab_host_agents.go (AgentAccess), gitlab_host_ci.go (CI),
+// gitlab_host_registry.go (Registry) and gitlab_host_events.go (Events).
 
 // gitUsername is the user name GitLab takes over Git with a token as the
 // password: an OAuth token needs it, and a personal access token takes any.
@@ -65,6 +68,15 @@ const (
 	keyStateEvent  = "state_event"
 	stateClosed    = "closed"
 	eventClose     = "close"
+	keyAccessLevel = "access_level"
+	keySHA         = "sha"
+	schemeHTTP     = "http"
+	// GitLab's states of a job, a pipeline or a commit status.
+	glSuccess = "success"
+	glFailed  = "failed"
+	glSkipped = "skipped"
+	// runCompleted is the port's status of a run that ended.
+	runCompleted = "completed"
 )
 
 // pageSize is how many items a listing asks GitLab for at once, its most.
@@ -73,18 +85,17 @@ const pageSize = 100
 // maxBody bounds an answer's body: a page of 100 issues with their bodies.
 const maxBody = 32 << 20
 
-// errNotServed is the error of a call GitLab's adapter does not serve yet:
-// no project without a cluster makes it (contract.NoCluster), and GitLab as
-// a cluster's host is #299.
-var errNotServed = errors.New("gitlab: not served without a cluster yet (GitLab as a cluster's host is #299)")
-
-// Host is what the GitLab adapter serves of a Git host: GitHost, Issues and
-// IssueComments, contract.NoCluster's subset in full.
+// Host is what the GitLab adapter serves of a Git host: every port of a
+// cluster's provider, with Events and IssueComments.
 type Host interface {
-	ports.GitHost
-	ports.Issues
+	ports.Provider
 	ports.IssueComments
+	ports.Events
 }
+
+// Provider returns the Provider of cfg's owner, as Host does: what a
+// cluster's operator builds for a GitProvider of provider gitlab (#299).
+func (c Client) Provider(cfg ports.Config) (ports.Provider, error) { return c.Host(cfg) }
 
 // host is the Host of one owner, a group (or a subgroup, group/sub) or the
 // token's user, on gitlab.com or a self-managed instance.
@@ -97,6 +108,10 @@ type host struct {
 	creds    ports.Credentials
 	http     *http.Client
 	packages ports.Packages
+	// minted is where agents' tokens were made (gitlab_host_agents.go), and
+	// now the clock their expiry is counted from.
+	minted *minted
+	now    func() time.Time
 }
 
 // GitHost returns the GitHost of cfg's owner, as Host does.
@@ -118,7 +133,7 @@ func (c Client) Host(cfg ports.Config) (Host, error) {
 	}
 	hosts := model.GitLabHostsOf(cfg.URL)
 	web, err := url.Parse(hosts.Web)
-	if err != nil || (web.Scheme != "https" && web.Scheme != "http") || web.Host == "" {
+	if err != nil || (web.Scheme != "https" && web.Scheme != schemeHTTP) || web.Host == "" {
 		return nil, fmt.Errorf("gitlab: invalid URL %q", cfg.URL)
 	}
 	api, err := url.Parse(hosts.API)
@@ -131,7 +146,7 @@ func (c Client) Host(cfg ports.Config) (Host, error) {
 	}
 	return &host{api: api, web: web, owner: strings.Trim(cfg.Owner, "/"), token: cfg.Credentials.Token,
 		creds: ports.Credentials{Username: gitUsername, Token: cfg.Credentials.Token}, http: client,
-		packages: cfg.Packages}, nil
+		packages: cfg.Packages, minted: &minted{}, now: time.Now}, nil
 }
 
 // Repository returns the project's addresses without asking GitLab. GitLab
@@ -150,7 +165,8 @@ func (h *host) Repository(name string) ports.Repository {
 		registry = h.api.JoinPath("packages", "npm").String() + "/"
 	}
 	return ports.Repository{Owner: h.owner, Name: name, CloneURL: at + ".git", WebURL: at,
-		GoPrivate: h.web.Hostname() + "/" + h.owner, NpmScope: scope, NpmRegistry: registry,
+		ImageRegistry: imageRegistryOf(h.web) + "/" + strings.ToLower(h.owner),
+		GoPrivate:     h.web.Hostname() + "/" + h.owner, NpmScope: scope, NpmRegistry: registry,
 		PyPIIndex: h.packages.PyPIIndex, PyPIUpload: h.packages.PyPIUpload}
 }
 
@@ -435,14 +451,14 @@ type statusBody struct {
 // waits is pending, a failed one a failure, a canceled one an error.
 func checkState(status string) string {
 	switch status {
-	case "success":
+	case glSuccess:
 		return ports.CheckSuccess
-	case "failed":
+	case glFailed:
 		return ports.CheckFailure
 	case "canceled":
 		return ports.CheckError
-	case "skipped":
-		return "skipped"
+	case glSkipped:
+		return glSkipped
 	default:
 		return ports.CheckPending
 	}
@@ -452,9 +468,9 @@ func checkState(status string) string {
 func gitlabState(state string) string {
 	switch state {
 	case ports.CheckSuccess:
-		return "success"
+		return glSuccess
 	case ports.CheckFailure, ports.CheckError:
-		return "failed"
+		return glFailed
 	default:
 		return "pending"
 	}
@@ -553,43 +569,4 @@ func (h *host) SetCommitStatus(ctx context.Context, repo ports.Repository, sha s
 	_, err := h.call(ctx, "setting status "+status.Context+" on "+sha, http.MethodPost,
 		projectPath(repo)+"/statuses/"+url.PathEscape(sha), body, nil, http.StatusCreated, http.StatusOK)
 	return err
-}
-
-// CommitTree is not served: GitLab's commits API names no tree.
-func (h *host) CommitTree(context.Context, ports.Repository, string) (string, error) {
-	return "", errNotServed
-}
-
-// AccountAccess is not served without a cluster (#299).
-func (h *host) AccountAccess(context.Context, ports.Repository, string) (ports.Access, error) {
-	return "", errNotServed
-}
-
-// GiveWriteAccess is not served without a cluster (#299).
-func (h *host) GiveWriteAccess(context.Context, ports.Repository, string) error { return errNotServed }
-
-// RemoveAccountAccess is not served without a cluster (#299).
-func (h *host) RemoveAccountAccess(context.Context, ports.Repository, string) error {
-	return errNotServed
-}
-
-// GetRelease is not served without a cluster: a release is a tag a person
-// pushes there (#299).
-func (h *host) GetRelease(context.Context, ports.Repository, string) (*ports.Release, error) {
-	return nil, errNotServed
-}
-
-// OpenReleaseAsset is not served without a cluster (#299).
-func (h *host) OpenReleaseAsset(context.Context, ports.Repository, ports.ReleaseAsset) (io.ReadCloser, int64, error) {
-	return nil, 0, errNotServed
-}
-
-// SetReleaseBody is not served without a cluster (#299).
-func (h *host) SetReleaseBody(context.Context, ports.Repository, int64, string) error {
-	return errNotServed
-}
-
-// ReadSource is not served without a cluster (#299).
-func (h *host) ReadSource(context.Context, ports.Repository, string, func(ports.SourceFile, io.Reader) error) error {
-	return errNotServed
 }

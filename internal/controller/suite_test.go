@@ -116,6 +116,10 @@ var (
 	// root /gitlab: a target whose url ends in a path (#1916). It shares
 	// httptest's certificate with gitlabFake, so gitlabProjects trusts both.
 	gitlabRootFake *gitlabtest.Server
+	// gitlabHostFake is the GitLab a GitProvider of provider gitlab names
+	// (#299): the real GitLab adapter talks to it; nil where Git has no
+	// git-http-backend, and the specs that need it skip.
+	gitlabHostFake *gitlabtest.Host
 	// chatFake is the Matrix homeserver every Chat names: the Chat
 	// controller's matrix adapter calls it.
 	chatFake *matrixtest.Server
@@ -416,6 +420,17 @@ var _ = BeforeSuite(func() {
 	DeferCleanup(gitlabFake.Close)
 	gitlabRootFake = gitlabtest.StartTLSUnder("/gitlab")
 	DeferCleanup(gitlabRootFake.Close)
+	gitlabHostDir, err := os.MkdirTemp("", "theos-gitlab-")
+	Expect(err).NotTo(HaveOccurred())
+	DeferCleanup(os.RemoveAll, gitlabHostDir)
+	gitlabHostFake, err = gitlabtest.StartHost(gitlabHostDir, "", gitlabHostLogin, gitlabHostToken)
+	if errors.Is(err, gitlabtest.ErrNoGitBackend) {
+		gitlabHostFake, err = nil, nil
+	}
+	Expect(err).NotTo(HaveOccurred())
+	if gitlabHostFake != nil {
+		DeferCleanup(gitlabHostFake.Close)
+	}
 	chatFake = matrixtest.Start()
 	DeferCleanup(chatFake.Close)
 	ghcrFake, registryFake, gitlabRegistryFake = newFakeRegistry(), newFakeRegistry(), newFakeRegistry()
@@ -631,11 +646,21 @@ func (r routedDeployer) State(ctx context.Context, t ports.Target, app, version 
 	return r.of(t).State(ctx, t, app, version)
 }
 
+// The account and token of gitlabHostFake's administrator, which a GitLab
+// provider's Secret holds.
+const (
+	gitlabHostLogin = "c4admin"
+	gitlabHostToken = "glpat-suite"
+)
+
 // fakeGitClient is the GitClient of the fake Git host: each GitProvider sees
 // the host through its own Config.
 type fakeGitClient struct{ *fake.Git }
 
 func (c fakeGitClient) Provider(cfg ports.Config) (ports.Provider, error) {
+	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
+		return gitlab.Client{}.Provider(cfg)
+	}
 	if strings.HasPrefix(cfg.Owner, noEventsOwnerPrefix) {
 		return withoutEvents{c.For(cfg)}, nil
 	}

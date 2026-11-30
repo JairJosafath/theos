@@ -18,6 +18,7 @@ package gitlab
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
@@ -140,23 +141,58 @@ func (h *host) merge(ctx context.Context, repo ports.Repository, number int, hea
 		text += "\n\n" + message
 	}
 	_, err := h.call(ctx, "merging merge request !"+strconv.Itoa(number)+" of "+repo.Owner+"/"+repo.Name,
-		http.MethodPut, mergeRequestPath(repo, number)+"/merge", map[string]any{"sha": headSHA, "squash": true,
+		http.MethodPut, mergeRequestPath(repo, number)+"/merge", map[string]any{keySHA: headSHA, "squash": true,
 			"squash_commit_message": text, "merge_commit_message": text, "should_remove_source_branch": true}, nil,
 		http.StatusOK)
 	return err
 }
 
-// MergePullRequest squashes and merges merge request number at headSHA. The
-// branch rule is GitLab's to hold, and the checks and paths of a person's
-// merge theos merge's (ProtectBranch).
+// MergePullRequest squashes and merges merge request number at headSHA,
+// once the target's kept rule passes (refusal): no file under a protected
+// path, and every check it names passed on the head. GitLab holds who may
+// merge.
 func (h *host) MergePullRequest(ctx context.Context, repo ports.Repository, number int, headSHA, title,
 	message string) error {
+	pr, target, err := h.mergeRequestTarget(ctx, repo, number)
+	if err != nil {
+		return err
+	}
+	if pr.Merged {
+		return h.merge(ctx, repo, number, headSHA, title, message)
+	}
+	why, err := h.refusal(ctx, repo, target, number, headSHA)
+	if err != nil {
+		return err
+	}
+	if why != "" {
+		return fmt.Errorf("gitlab: merging merge request !%d of %s/%s is refused by the rule of %s: %s", number,
+			repo.Owner, repo.Name, target, why)
+	}
 	return h.merge(ctx, repo, number, headSHA, title, message)
 }
 
-// ForceMergePullRequest merges as MergePullRequest does: GitLab's adapter
-// keeps no rule of its own to pass, and GitLab lets nobody merge past a
-// protected branch's.
+// mergeRequestTarget reads merge request number and the branch it merges
+// into.
+func (h *host) mergeRequestTarget(ctx context.Context, repo ports.Repository, number int) (ports.PullRequest,
+	string, error) {
+	var m struct {
+		mergeRequestBody
+		TargetBranch string `json:"target_branch"`
+	}
+	a, err := h.call(ctx, "reading merge request !"+strconv.Itoa(number)+" of "+repo.Owner+"/"+repo.Name,
+		http.MethodGet, mergeRequestPath(repo, number), nil, &m, http.StatusOK, http.StatusNotFound)
+	if err != nil {
+		return ports.PullRequest{}, "", err
+	}
+	if a.status == http.StatusNotFound {
+		return ports.PullRequest{}, "", ports.ErrPullRequestNotFound
+	}
+	return m.pullRequest(), m.TargetBranch, nil
+}
+
+// ForceMergePullRequest merges past the kept rule: the operator's own
+// Standard, operations and release merges, whose files it read itself.
+// GitLab's protected branch still holds who merges.
 func (h *host) ForceMergePullRequest(ctx context.Context, repo ports.Repository, number int, headSHA, title,
 	message string) error {
 	return h.merge(ctx, repo, number, headSHA, title, message)
@@ -243,7 +279,7 @@ func (h *host) ReviewPullRequest(ctx context.Context, repo ports.Repository, num
 	body string) error {
 	if event == ports.ReviewApprove {
 		if _, err := h.call(ctx, "approving merge request !"+strconv.Itoa(number), http.MethodPost,
-			mergeRequestPath(repo, number)+"/approve", map[string]string{"sha": commit}, nil,
+			mergeRequestPath(repo, number)+"/approve", map[string]string{keySHA: commit}, nil,
 			http.StatusOK, http.StatusCreated); err != nil {
 			return err
 		}
