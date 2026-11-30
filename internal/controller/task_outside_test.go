@@ -95,8 +95,9 @@ func outsideEntry(g Gomega, ns, agent string) *c4v1beta1.ContainerOutsideAccount
 }
 
 // expectAccessGiven waits for orders-api to give account write access, as
-// Agent agent's, holding its finalizer.
-func expectAccessGiven(ns, agent, account string) {
+// Agent laptop's, holding its finalizer.
+func expectAccessGiven(ns, account string) {
+	const agent = "laptop"
 	GinkgoHelper()
 	Eventually(func(g Gomega) {
 		entry := outsideEntry(g, ns, agent)
@@ -154,7 +155,7 @@ var _ = Describe("A Task outside the cluster", func() {
 		name := fmt.Sprintf("orders-api-%d", n)
 
 		By("giving the account write access, and saying on the Crew what the spot loses")
-		expectAccessGiven(ns, "laptop", outsideAccount)
+		expectAccessGiven(ns, outsideAccount)
 		Eventually(func(g Gomega) {
 			cond := condition(getCrew(g, ns).Status.Conditions, ConditionOutsideAgents)
 			g.Expect(cond).NotTo(BeNil())
@@ -311,14 +312,14 @@ var _ = Describe("A Task outside the cluster", func() {
 		ns := newProjectNamespace()
 		crew := outsideCrew(ns, 2)
 		mustCreate(newAgent(ns, 2), crew)
-		expectAccessGiven(ns, "laptop", outsideAccount)
+		expectAccessGiven(ns, outsideAccount)
 
 		By("moving to the Agent's new account")
 		gitFake.AddAccount("outside-dev-2")
 		laptop := &c4v1beta1.Agent{}
 		Expect(k8sClient.Get(ctx, key(ns, "laptop"), laptop)).To(Succeed())
 		Expect(patch(laptop, func() { laptop.Spec.External.Account = "outside-dev-2" })).To(Succeed())
-		expectAccessGiven(ns, "laptop", "outside-dev-2")
+		expectAccessGiven(ns, "outside-dev-2")
 		Expect(gitFake.Granted(ns, "orders-api", outsideAccount)).To(BeFalse())
 
 		By("taking it away when the Crew names other Agents in its spots")
@@ -330,7 +331,7 @@ var _ = Describe("A Task outside the cluster", func() {
 
 		By("giving it again when the Crew names the Agent, and taking it away when the Agent is deleted")
 		Expect(patch(crew, func() { crew.Spec.Implementer = c4v1beta1.LocalRef{Name: "laptop"} })).To(Succeed())
-		expectAccessGiven(ns, "laptop", "outside-dev-2")
+		expectAccessGiven(ns, "outside-dev-2")
 		Expect(k8sClient.Delete(ctx, laptop)).To(Succeed())
 		expectAccessGone(ns, "laptop", "outside-dev-2")
 
@@ -338,7 +339,7 @@ var _ = Describe("A Task outside the cluster", func() {
 		again := externalAgentNamed(ns, "laptop", c4v1beta1.ExternalImplementer)
 		again.Spec.External.Account = outsideAccount
 		mustCreate(again)
-		expectAccessGiven(ns, "laptop", outsideAccount)
+		expectAccessGiven(ns, outsideAccount)
 		Expect(k8sClient.Delete(ctx, &c4v1beta1.Container{ObjectMeta: objectMeta(ns, "orders-api")})).To(Succeed())
 		Eventually(func() bool {
 			return apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, "orders-api"), &c4v1beta1.Container{}))
@@ -349,7 +350,7 @@ var _ = Describe("A Task outside the cluster", func() {
 	It("holds a deleted Container while the host fails the removal, then leaves the access and lets it go", func() {
 		ns := newProjectNamespace()
 		mustCreate(outsideCrew(ns, 2))
-		expectAccessGiven(ns, "laptop", outsideAccount)
+		expectAccessGiven(ns, outsideAccount)
 		gitFake.FailAccessRemoval(errors.New("the host is down"))
 		DeferCleanup(func() { gitFake.FailAccessRemoval(nil) })
 
@@ -373,7 +374,7 @@ var _ = Describe("A Task outside the cluster", func() {
 	It("lets a deleted Container whose GitProvider is gone go at once, leaving the access", func() {
 		ns := newProjectNamespace()
 		mustCreate(outsideCrew(ns, 2))
-		expectAccessGiven(ns, "laptop", outsideAccount)
+		expectAccessGiven(ns, outsideAccount)
 		container := &c4v1beta1.Container{}
 		Expect(k8sClient.Get(ctx, key(ns, "orders-api"), container)).To(Succeed())
 		Expect(k8sClient.Delete(ctx, &c4v1beta1.GitProvider{

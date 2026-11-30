@@ -139,7 +139,7 @@ func AccountClaimed(a OutsideAccount, operator, project string, others []Outside
 // is whether the operator gave it write access already. Empty for none.
 func AccessRefused(a OutsideAccount, access string, given bool) (reason, message string) {
 	switch access {
-	case "none", "read":
+	case none, "read":
 		return "", ""
 	case "write":
 		if given {

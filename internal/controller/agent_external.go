@@ -154,6 +154,21 @@ func (r *TaskReconciler) stopsOutside(ctx context.Context, task *c4v1beta1.Task,
 	return false, &agent, nil
 }
 
+// outsideOrStop is stopsOutside for the Task's reconcile: the external
+// Agent whose turns run outside, nil for none, or stopped once the status
+// that says why is written.
+func (r *TaskReconciler) outsideOrStop(ctx context.Context, task *c4v1beta1.Task,
+	status *c4v1beta1.TaskStatus) (*c4v1beta1.Agent, bool, error) {
+	stop, outside, err := r.stopsOutside(ctx, task, status)
+	if err != nil {
+		return nil, true, err
+	}
+	if stop {
+		return nil, true, r.writeStatus(ctx, task, status)
+	}
+	return outside, false, nil
+}
+
 // outsideAccessWait says why agent's run waits for its account's access to
 // container's repository: not recorded yet, refused (decision 7), or not
 // accepted. Empty once given.

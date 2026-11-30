@@ -286,12 +286,9 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 			return ctrl.Result{}, err
 		}
 	}
-	stop, outside, err := r.stopsOutside(ctx, &task, status)
-	if stop || err != nil {
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		return ctrl.Result{}, r.writeStatus(ctx, &task, status)
+	outside, stopped, err := r.outsideOrStop(ctx, &task, status)
+	if stopped || err != nil {
+		return ctrl.Result{}, err
 	}
 
 	// The engine's Task tick reads the Task's facts, decides and carries out
