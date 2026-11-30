@@ -495,33 +495,7 @@ func (w *leadWorld) as(t *testing.T, login string) *fake.Git {
 // one account for all three, protect refuses, OneIdentity.
 func TestRulesMerge298(t *testing.T) {
 	w := newLeadWorld(t)
-	settings := filepath.Join(w.dir, nocluster.SettingsFile)
-	write := func(text string) {
-		t.Helper()
-		if err := os.WriteFile(settings, []byte(text), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	write("merge: rules\nmergeAccount: shop-owner\nreviewAccount: shop-reviewer\n")
-	if code, _, stderr := w.theos(t, "protect"); code == 0 || !strings.Contains(stderr, model.ReasonOneIdentity) {
-		t.Fatalf("protect with the person's account as the merging one exited %d: %s; want OneIdentity", code, stderr)
-	}
-	write("merge: rules\nmergeAccount: shop-bot\nreviewAccount: shop-reviewer\n" +
-		"claimants: [shop-owner, shop-bot, shop-reviewer]\n")
-	if code, stdout, stderr := w.theos(t, "protect"); code != 0 || !strings.Contains(stdout, "shop-bot merges") {
-		t.Fatalf("protect exited %d: %s %s", code, stdout, stderr)
-	}
-	if code, stdout, stderr := w.theos(t, "status"); code != 0 || strings.Contains(stdout, "\n  "+model.LossPersonMerges+":") ||
-		strings.Contains(stdout, "\n  "+model.LossReviewNotEnforced+":") ||
-		!strings.Contains(stdout, "shop-bot merges once shop-reviewer approved") {
-		t.Errorf("status under merge: rules exited %d: %s %s; want no PersonMerges or ReviewNotEnforced loss",
-			code, stdout, stderr)
-	}
-	rule, _ := w.g.BranchRule(w.owner, "orders-api")
-	if rule.RequiredApprovals != 1 || !slices.Equal(rule.Mergers, []string{"shop-bot"}) ||
-		!slices.Equal(rule.Approvers, []string{"shop-reviewer"}) || len(rule.StatusContexts) == 0 {
-		t.Fatalf("orders-api's rule = %+v, want shop-bot merging once shop-reviewer approved, beside the checks", rule)
-	}
+	rule := w.protectByRules(t)
 
 	ctx := context.Background()
 	bot := w.as(t, "shop-bot")
@@ -583,4 +557,43 @@ func TestRulesMerge298(t *testing.T) {
 	if len(next.Tasks) != 1 || next.Tasks[0].Phase != model.TaskMerged {
 		t.Errorf("theos next = %+v, want the Task Merged", next)
 	}
+}
+
+// protectByRules writes merge: rules into w's settings, with the person's
+// own account as the merging one first, which protect refuses,
+// OneIdentity, then with shop-bot and shop-reviewer, and returns
+// orders-api's rule; status then names no PersonMerges or
+// ReviewNotEnforced loss (#298).
+func (w *leadWorld) protectByRules(t *testing.T) ports.BranchRule {
+	t.Helper()
+	settings := filepath.Join(w.dir, nocluster.SettingsFile)
+	write := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(settings, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("merge: rules\nmergeAccount: shop-owner\nreviewAccount: shop-reviewer\n")
+	if code, _, stderr := w.theos(t, "protect"); code == 0 || !strings.Contains(stderr, model.ReasonOneIdentity) {
+		t.Fatalf("protect with the person's account as the merging one exited %d: %s; want OneIdentity", code, stderr)
+	}
+	write("merge: rules\nmergeAccount: shop-bot\nreviewAccount: shop-reviewer\n" +
+		"claimants: [shop-owner, shop-bot, shop-reviewer]\n")
+	if code, stdout, stderr := w.theos(t, "protect"); code != 0 || !strings.Contains(stdout, "shop-bot merges") {
+		t.Fatalf("protect exited %d: %s %s", code, stdout, stderr)
+	}
+	code, stdout, stderr := w.theos(t, "status")
+	if code != 0 || strings.Contains(stdout, "\n  "+model.LossPersonMerges+":") ||
+		strings.Contains(stdout, "\n  "+model.LossReviewNotEnforced+":") ||
+		!strings.Contains(stdout, "shop-bot merges once shop-reviewer approved") {
+		t.Errorf("status under merge: rules exited %d: %s %s; want no PersonMerges or ReviewNotEnforced loss",
+			code, stdout, stderr)
+	}
+	rule, _ := w.g.BranchRule(w.owner, "orders-api")
+	if rule.RequiredApprovals != 1 || !slices.Equal(rule.Mergers, []string{"shop-bot"}) ||
+		!slices.Equal(rule.Approvers, []string{"shop-reviewer"}) || len(rule.StatusContexts) == 0 {
+		t.Fatalf("orders-api's rule = %+v, want shop-bot merging once shop-reviewer approved, beside the checks", rule)
+	}
+
+	return rule
 }

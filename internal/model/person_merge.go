@@ -60,7 +60,10 @@ const (
 // GitHub holds paths (#298). Every other provider theos knows holds them;
 // a host's adapter refuses a rule it can't hold, ports.ErrRuleNotHeld,
 // whatever this says.
-var noRulesHosts = []string{"github"}
+var noRulesHosts = []string{hostGitHub}
+
+// hostGitHub is GitHub's GitProvider provider.
+const hostGitHub = "github"
 
 // MergeAccounts are the three accounts of the person's that merge: rules
 // needs (#298): the person's own, which protected main and which no rule

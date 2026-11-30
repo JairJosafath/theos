@@ -232,8 +232,8 @@ func checksPassed(status ports.CheckStatus, globs []string) bool {
 		return true
 	}
 	matched := false
-	for context, state := range status.Contexts {
-		if !slices.ContainsFunc(globs, func(glob string) bool { ok, _ := path.Match(glob, context); return ok }) {
+	for name, state := range status.Contexts {
+		if !slices.ContainsFunc(globs, func(glob string) bool { ok, _ := path.Match(glob, name); return ok }) {
 			continue
 		}
 		if state != ports.CheckSuccess {
