@@ -1,0 +1,62 @@
+# #306: the tests of a named account's access to a repository, run 2026-11-30
+
+## The GitHost contract on Gitea 1.27.3 (make test-gitea, a local Gitea, no Kubernetes)
+--- PASS: TestGitHostContractIntegration (28.56s)
+    --- PASS: TestGitHostContractIntegration/makes_a_repository_once,_empty (0.13s)
+    --- PASS: TestGitHostContractIntegration/pushes_the_initial_commit_once (1.11s)
+    --- PASS: TestGitHostContractIntegration/reads_files,_directories_and_missing_paths (1.51s)
+    --- PASS: TestGitHostContractIntegration/pushes_a_branch (1.48s)
+    --- PASS: TestGitHostContractIntegration/pushes_the_default_branch (2.06s)
+    --- PASS: TestGitHostContractIntegration/creates_and_deletes_branches (1.30s)
+    --- PASS: TestGitHostContractIntegration/creates_tags_once (1.17s)
+    --- PASS: TestGitHostContractIntegration/protects_branches_and_tags_again (1.45s)
+    --- PASS: TestGitHostContractIntegration/names_the_credential's_own_login (0.03s)
+    --- PASS: TestGitHostContractIntegration/gives,_reads_back_and_removes_an_account's_write_access (0.22s)
+    --- PASS: TestGitHostContractIntegration/reads_an_administrator_as_one (0.17s)
+    --- SKIP: TestGitHostContractIntegration/reads_a_level_it_does_not_know_as_administration (0.00s)
+    --- PASS: TestGitHostContractIntegration/names_an_account_the_host_does_not_have (0.19s)
+    --- PASS: TestGitHostContractIntegration/opens_and_merges_a_pull_request (4.14s)
+    --- PASS: TestGitHostContractIntegration/refuses_a_merge_past_the_rule_and_forces_it (2.40s)
+    --- PASS: TestGitHostContractIntegration/updates_a_pull_request,_or_reports_a_conflict (4.31s)
+    --- PASS: TestGitHostContractIntegration/lists_a_pull_request's_files,_a_rename's_old_path_too (1.67s)
+    --- PASS: TestGitHostContractIntegration/combines_the_statuses_of_a_commit (1.54s)
+    --- PASS: TestGitHostContractIntegration/reads_a_release_and_its_asset (1.67s)
+    --- PASS: TestGitHostContractIntegration/reads_the_source_at_a_tag (1.98s)
+
+## The GitHost contract on the fake and githubtest, and the adapters' own tests (go test)
+--- PASS: TestGitHostContract (0.00s)
+    --- PASS: TestGitHostContract/gives,_reads_back_and_removes_an_account's_write_access (0.00s)
+    --- PASS: TestGitHostContract/reads_an_administrator_as_one (0.00s)
+    --- PASS: TestGitHostContract/reads_a_level_it_does_not_know_as_administration (0.00s)
+    --- PASS: TestGitHostContract/names_an_account_the_host_does_not_have (0.00s)
+ok  	github.com/JairJosafath/theos/internal/ports/fake	0.008s
+--- PASS: TestAccountAccessReadsTheRole306 (0.02s)
+--- PASS: TestGitHostContract (2.32s)
+    --- PASS: TestGitHostContract/gives,_reads_back_and_removes_an_account's_write_access (0.01s)
+    --- PASS: TestGitHostContract/reads_an_administrator_as_one (0.01s)
+    --- PASS: TestGitHostContract/reads_a_level_it_does_not_know_as_administration (0.01s)
+    --- PASS: TestGitHostContract/names_an_account_the_host_does_not_have (0.01s)
+ok  	github.com/JairJosafath/theos/internal/adapters/github	2.353s
+--- PASS: TestAccountAccessReadsAnUnknownWordAsAdministration306 (0.01s)
+--- PASS: TestAccountAccessNamesAMissingAccount306 (0.00s)
+ok  	github.com/JairJosafath/theos/internal/adapters/gitea	0.017s
+
+## make check, in this session (a cloud container behind a TLS-intercepting proxy)
+
+- manifests, generate, fmt, vet, lint, validate-yaml, doc-links,
+  license-headers, readers and ui-test: passed.
+- test: every package passed, the envtest controller suite's two shards
+  included ("ok internal/controller" 643s and 872s), which holds the
+  GitProvider's operatorLogin spec, except TestHostNeutral, which found the
+  port's comments naming a host. They were reworded, and
+  go test ./internal/ports/... then passed.
+- test-hack: 50 of 51 passed. hack/quickstart_test.sh "nothing was
+  installed" fails the same way on unchanged main (6927ead) in this
+  container: an environment difference, not this change. CI runs it.
+
+## make test-gitea
+
+25 tests passed. TestGiteaNpmIntegration failed: npm asks
+registry.npmjs.org through this container's proxy, whose certificate it
+does not trust (SELF_SIGNED_CERT_IN_CHAIN). It fails the same way on
+unchanged main (6927ead) here, and touches no code this change does.

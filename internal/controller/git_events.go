@@ -324,6 +324,17 @@ func (g *GitEventsReceiver) forgetDeliveries(key types.NamespacedName) {
 // none.
 func providerEvents(ctx context.Context, apiReader client.Reader, git GitClient,
 	gp *c4v1beta1.GitProvider) (ports.Events, error) {
+	p, err := providerOf(ctx, apiReader, git, gp)
+	if err != nil {
+		return nil, err
+	}
+	events, _ := p.(ports.Events)
+	return events, nil
+}
+
+// providerOf is gp's Provider with the credentials of its Secret, read live.
+func providerOf(ctx context.Context, apiReader client.Reader, git GitClient,
+	gp *c4v1beta1.GitProvider) (ports.Provider, error) {
 	creds, found, err := readCredentials(ctx, apiReader, gp)
 	if err != nil {
 		return nil, fmt.Errorf("could not read Secret %s: %w", gp.Spec.CredentialsSecretRef.Name, err)
@@ -331,13 +342,8 @@ func providerEvents(ctx context.Context, apiReader client.Reader, git GitClient,
 	if !found {
 		return nil, fmt.Errorf("secret %s of GitProvider %s not found", gp.Spec.CredentialsSecretRef.Name, gp.Name)
 	}
-	p, err := git.Provider(ports.Config{Kind: string(gp.Spec.Provider), URL: gp.Spec.URL,
+	return git.Provider(ports.Config{Kind: string(gp.Spec.Provider), URL: gp.Spec.URL,
 		Owner: gp.Spec.Owner, Credentials: creds})
-	if err != nil {
-		return nil, err
-	}
-	events, _ := p.(ports.Events)
-	return events, nil
 }
 
 // The mapping of an Event to the objects it concerns (decision 7): the

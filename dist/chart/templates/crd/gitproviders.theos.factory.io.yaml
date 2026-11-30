@@ -387,6 +387,16 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              operatorLogin:
+                description: |-
+                  operatorLogin is the login of the account the operator acts as on the
+                  host, the one its credential is of: the author of the comments it
+                  posts, such as the offers an Agent outside the cluster answers, which
+                  that agent's client tells from a look-alike by it
+                  (docs/plans/external-agents.md, decision 7). Empty until the host has
+                  been asked; a failed read leaves the last one.
+                maxLength: 255
+                type: string
             type: object
         required:
         - spec
