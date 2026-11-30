@@ -15,6 +15,7 @@
 /internal/adapters/github/github_host_agents.go     @JairJosafath
 /internal/adapters/github/github_host_rules.go      @JairJosafath
 /internal/adapters/gitlab/gitlab_host_rules.go      @JairJosafath
+/internal/adapters/gitlab/gitlab_host_agents.go     @JairJosafath
 /dist/chart/                                        @JairJosafath
 /hack/                                              @JairJosafath
 /Makefile                                           @JairJosafath
