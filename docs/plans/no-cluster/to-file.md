@@ -83,7 +83,7 @@ cluster keeps in status, is read from the history, from the first commit's
 and checked first: that an update's commit names its ref in a form that
 reads back. A GitHub sample joins `make validate-yaml` with #81.
 
-**Step 9, GitLab** (#296, built; decision 11). Each Standard gains its GitLab CI
+**Step 9, GitLab** (#296, built in #388; decision 11). Each Standard gains its GitLab CI
 file under `.theos/ci/`, its version is bumped and docs/templates.md
 follows. As built: no-cluster.md, *Step 9 as built*.
 
