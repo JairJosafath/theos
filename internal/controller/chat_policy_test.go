@@ -22,6 +22,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	authorizationv1 "k8s.io/api/authorization/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -44,6 +45,12 @@ const (
 	roleTaskWord   = "test-task-word"
 )
 
+// personRoles is the resource each person role grants its verbs on.
+var personRoles = map[string]string{roleChatPeople: "chats", roleTaskWord: "tasks"}
+
+// personVerbs are the verbs each person role grants.
+var personVerbs = []string{"get", "list", "watch", "create", "update", "patch"}
+
 var (
 	personRolesOnce sync.Once
 	chatCfgOnce     sync.Once
@@ -61,14 +68,15 @@ func asUser(user string, groups ...string) client.Client {
 	return cl
 }
 
-// grant binds the person roles named to user, cluster-wide.
+// grant binds the person roles named to user, cluster-wide, and returns
+// once the API server lets user use them.
 func grant(user string, roles ...string) {
 	GinkgoHelper()
 	personRolesOnce.Do(func() {
-		for name, resource := range map[string]string{roleChatPeople: "chats", roleTaskWord: "tasks"} {
+		for name, resource := range personRoles {
 			mustCreate(&rbacv1.ClusterRole{ObjectMeta: metav1.ObjectMeta{Name: name}, Rules: []rbacv1.PolicyRule{{
 				APIGroups: []string{c4v1beta1.GroupVersion.Group}, Resources: []string{resource},
-				Verbs: []string{"get", "list", "watch", "create", "update", "patch"}}}})
+				Verbs: personVerbs}}})
 		}
 	})
 	for _, role := range roles {
@@ -78,6 +86,25 @@ func grant(user string, roles ...string) {
 			Subjects: []rbacv1.Subject{{Kind: rbacv1.UserKind, APIGroup: rbacv1.GroupName, Name: user}}}
 		Expect(client.IgnoreAlreadyExists(k8sClient.Create(ctx, binding))).To(Succeed())
 	}
+	// The API server's RBAC authorizer reads ClusterRoles and their bindings
+	// from its own cache: a request made the moment the binding is there
+	// may be refused. The Chat spec of #251 created its Chat as ada straight
+	// after this and got 403 Forbidden on CI, so wait for every verb the
+	// roles grant to be allowed.
+	Eventually(func(g Gomega) {
+		for _, role := range roles {
+			for _, verb := range personVerbs {
+				review := &authorizationv1.SubjectAccessReview{Spec: authorizationv1.SubjectAccessReviewSpec{
+					User: user,
+					ResourceAttributes: &authorizationv1.ResourceAttributes{
+						Group: c4v1beta1.GroupVersion.Group, Resource: personRoles[role], Verb: verb,
+					},
+				}}
+				g.Expect(k8sClient.Create(ctx, review)).To(Succeed())
+				g.Expect(review.Status.Allowed).To(BeTrue(), "%s may %s %s", user, verb, personRoles[role])
+			}
+		}
+	}).Should(Succeed())
 }
 
 // revoke takes the person role named from user.
