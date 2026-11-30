@@ -23,10 +23,12 @@ import (
 	"crypto/rand"
 	"go/build"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -265,6 +267,91 @@ func TestResolveNamesWhatIsMissing(t *testing.T) {
 		"Domain webshop"}
 	if !slices.Equal(missing, want) {
 		t.Errorf("missing %v, want %v", missing, want)
+	}
+}
+
+// copyAll is a deep copy of items.
+func copyAll[T any, PT interface {
+	*T
+	DeepCopy() *T
+}](items []T) []T {
+	if items == nil {
+		return nil
+	}
+	out := make([]T, len(items))
+	for i := range items {
+		out[i] = *PT(&items[i]).DeepCopy()
+	}
+	return out
+}
+
+// copyObjects is a deep copy of objs.
+func copyObjects(objs modelfacts.Objects) modelfacts.Objects {
+	out := modelfacts.Objects{
+		GitProviders: copyAll(objs.GitProviders), Bundles: copyAll(objs.Bundles),
+		Frameworks: copyAll(objs.Frameworks), Standards: copyAll(objs.Standards),
+		Computes: copyAll(objs.Computes), Deployments: copyAll(objs.Deployments),
+		Connectors: copyAll(objs.Connectors), Domains: copyAll(objs.Domains),
+		DataStores: copyAll(objs.DataStores), Relationships: copyAll(objs.Relationships),
+		Secrets: maps.Clone(objs.Secrets),
+	}
+	if objs.Project != nil {
+		out.Project = objs.Project.DeepCopy()
+	}
+	return out
+}
+
+// #314: the Container reconciler lists the catalog kinds with
+// client.UnsafeDisableDeepCopy, so the objects it hands modelfacts are the
+// cache's own. Everything the reconciler does with them before a scaffold
+// and through it (resolve, check, layers, CI, build, the checks, the
+// Provider's config and the rule), done for each of the webshop sample's
+// Containers, leaves every object as it was read.
+func TestScaffoldWritesNoListedObject314(t *testing.T) {
+	s := readSample(t, rand.Text())
+	before := copyObjects(s.objs)
+	now := time.Date(2026, 11, 14, 0, 0, 0, 0, time.UTC)
+	for i := range s.containers {
+		container := &s.containers[i]
+		t.Run(container.Name, func(t *testing.T) {
+			system := find(t, s.systems, container.Spec.SoftwareSystemRef.Name)
+			res, missing := modelfacts.Resolve(container, system, s.objs)
+			if len(missing) > 0 {
+				t.Fatalf("missing %v", missing)
+			}
+			if err := modelfacts.Check(container, res); err != nil {
+				t.Fatal(err)
+			}
+			view := container.DeepCopy()
+			view.Status.Bundle = res.Bundle.DeepCopy()
+			layers, err := modelfacts.FetchLayers(context.Background(), &templatesDir{t: t}, res)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ci, err := modelfacts.CI(res.Provider)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := modelfacts.Build(view, res, layers, ci, modelfacts.Packages(res.Provider).NpmScope,
+				modelfacts.License(container, s.objs.Project, now), modelfacts.Settings{}); err != nil {
+				t.Fatal(err)
+			}
+			_ = res.Checks(container)
+			_ = modelfacts.FrameworkEntry(res.Entries)
+			_ = modelfacts.Config(res.Provider, res.Credentials)
+			var standard *c4v1beta1.Standard
+			if res.Choices.Standard != "" {
+				standard = find(t, s.objs.Standards, res.Choices.Standard)
+			}
+			if _, _, err := modelfacts.Protection(view, res.Provider, standard); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	_ = modelfacts.Catalog(s.objs)
+	_ = modelfacts.Bundles(s.objs.Bundles)
+	if !reflect.DeepEqual(s.objs, before) {
+		t.Error("the scaffold wrote to an object it was given; the reconciler's lists share them with the cache")
 	}
 }
 
