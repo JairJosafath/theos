@@ -326,7 +326,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 | 8. Hosts: detection and `contract.NoCluster` | #269, reshaped | 1, 3, 4 | tier 1: the remote's host is read or asked for, never guessed; a `github.com` or `gitlab.com` address under another `provider` is refused; the ports' fake and `githubtest` pass `contract.NoCluster`; no catalog entry `init` writes ends in `UnsupportedCIError`; tier 3: Gitea passes the contract in `make test-gitea` |
 | 9. GitLab without a cluster | new: "GitLab for no-cluster" | 8 | tier 1: a GitLab adapter passes `contract.NoCluster` on a fake GitLab; `model.CI`'s new row has its table test; a GitLab Container renders with its Standard's new CI file; tier 2: `make validate-yaml` with the new pins |
 | 10. The guide, `docs/no-cluster.md` | new | 2 to 4, 6, 8 | `make doc-links`; a person walks one Task in Claude Code and one in a single-role runtime, with the host's pages as evidence |
-| 11. The host's rules merge | new: "The host's rules merge on Gitea, for agents with accounts of their own" | 4 | tier 1: the GitHost contract's new subtests on the fake (no merge without another account's approval; with it the authoring account merges, and can neither push to `main` nor merge a changed protected path), and `githubtest` refuses the rule; `model`'s merge table gains `rules`, `OneIdentity` and `HostHoldsNoPaths`; tier 3 on Gitea; tier 4: the operator's own merge is unchanged |
+| 11. The host's rules merge | #298, built (#378) | 4 | tier 1: the GitHost contract's new subtests on the fake (no merge without another account's approval; with it the authoring account merges, and can neither push to `main` nor merge a changed protected path), and `githubtest` refuses the rule; `model`'s merge table gains `rules`, `OneIdentity` and `HostHoldsNoPaths`; tier 3 on Gitea; tier 4: the operator's own merge is unchanged |
 
 **Step 5 as built** (`internal/modelfacts/story.go`, `internal/nocluster/plan.go`,
 `planmerge.go`, #293). Choices the plan left open:
@@ -592,7 +592,7 @@ Gitea Actions is byte for byte what it was (every combo of
 
 **To file.** Steps 4, 5, 6, 7, 9, 10 and 11, and one issue beside them:
 "GitLab as a Git host for the cluster", to follow #57 ("CI files for the
-catalog entries that ship Gitea's alone" is #300, built). What each issue is filed
+catalog entries that ship Gitea's alone" is #300, built; step 11 is #298, built). What each issue is filed
 with beyond its row (the package rows, the code that moves, the settings
 and what a step checks first) is in
 [no-cluster/to-file.md](no-cluster/to-file.md).
