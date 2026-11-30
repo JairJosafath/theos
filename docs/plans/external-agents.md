@@ -4,8 +4,9 @@ GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
 **Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
-5 (#309) and 6 (#310) are built; see their *as built* sections. The other
-steps are open.
+5 (#309), 6 (#310) and 9 (#313) are built; see their *as built* sections.
+Steps 7 (#311, a triager outside) and 8 (#312, the UI) are open. A
+person's walk of one Task with a real agent on a real cluster is #371.
 
 ## Goal
 
@@ -596,6 +597,40 @@ Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
 `cmd/theos`, on the ports' fake with the operator's login set. Output in
 [docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
 No protected path is changed.
+
+## Step 9, as built
+
+#313. [docs/external-agents.md](../external-agents.md) is the guide, and
+design.md's *Agents outside the cluster* and *Without a cluster* follow
+main. Choices the plan left open, and why:
+
+- **The guide's order is the person's.** The account, then the three
+  things on the chart's Gitea, then the Agent, then the client: an Agent
+  registered before its account exists is refused `AccountNotFound` and
+  offered nothing.
+- **A third token scope, `read:user`.** The plan named `repository` and
+  `issue`, both to write. `theos` also reads which account its token is of
+  (`GET /api/v1/user`, the Gitea adapter's `Login`), and the Gitea
+  contract test's collaborator token, in `make test-gitea`, holds
+  `write:repository`, `write:issue` and `read:user`; the guide names the
+  three and says where they come from. The walk (#371) checks they are
+  enough.
+- **The agent's model is a copy, with the forwarded address.** `theos`
+  reads the Crews and Containers from model files, and sends the token
+  only to the host it is for (`THEOS_GIT_HOST`), refusing a GitProvider
+  on another. On the chart's Gitea the GitProvider's `url` is the
+  in-cluster one, so the guide has the person import the namespace with
+  `theos import` and set the copy's `url` to the forwarded address.
+  Nothing applies the copy to the cluster. Not changed in code: a setting
+  that told `theos` the address the agent reaches the host by would be a
+  second name for one host, and #121 gives the chart's Gitea an address
+  of its own.
+- **The guide says of a host only what the code and its tests do.** No
+  walk has been made (#371); its *What is not tested yet* lists what the
+  walk settles. The sample's comment no longer says the operator offers no
+  run.
+
+Tests: `make doc-links`. No protected path is changed.
 
 ## Not covered
 

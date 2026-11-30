@@ -3,8 +3,10 @@
 # (docs/plans/external-agents.md). It has no image, model, credentials,
 # resources or env, and may stand only as an implementer, a spec writer or a
 # triager: a Crew that names it as its reviewer or verifier stops,
-# ExternalNotAllowed. The operator offers it no run yet; a Task that names it
-# waits, ExternalNotBuilt. Not in this sample's kustomization: a person
+# ExternalNotAllowed. The operator gives jane-agent write access to the
+# Container's repository and offers it the Task on the issue
+# (docs/external-agents.md); a triager's Task waits, ExternalNotBuilt, until
+# #311. Not in this sample's kustomization: a person
 # registers an external Agent by hand, as themselves, and delegateOf must be
 # their own name as the API server knows it (kubectl auth whoami); a
 # ServiceAccount or a node may not write spec.external at all
