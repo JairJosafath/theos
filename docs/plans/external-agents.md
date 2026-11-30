@@ -3,8 +3,8 @@
 GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
-**Status (2026-11-30):** steps 1 (#305), 2 (#306) and 6 (#310) are built;
-see their *as built* sections. The other steps are open.
+**Status (2026-11-30):** steps 1 (#305), 2 (#306), 5 (#309) and 6 (#310)
+are built; see their *as built* sections. The other steps are open.
 
 ## Goal
 
@@ -418,6 +418,59 @@ Gitea sends no word it does not know, so that subtest is skipped there and
 `TestAccountAccessReadsTheRole306` holds GitHub's roles, and an envtest
 spec the GitProvider's `operatorLogin`. Evidence is in
 `docs/screenshots/306-account-access-tests.txt`.
+
+## Step 5, as built
+
+#309. `config/policy/external_agent_policy.yaml`, the admission policy
+`external-agents-by-a-person`, and its chart copy,
+`dist/chart/templates/extras/external-agents-by-a-person.yaml` with its
+binding. Choices the plan left open, and why:
+
+- **What "sets or changes the block" means.** The policy compares
+  `spec.external` whole, old against new: present on one side only, or
+  any field different (CEL's equality of the two objects). The defaults
+  of `leaseMinutes` and `graceMinutes` are applied before admission, so a
+  write that only leaves them out changes nothing. A write that leaves
+  the block as it was passes whoever makes it: the Project reconciler's
+  adoption (ownerReference and labels), a label from a GitOps controller.
+- **Who is a machine.** A username that starts `system:serviceaccount:`
+  or `system:node:`, as decision 9 says, and nothing else: groups are not
+  read, so `system:admin` (k3s) and any person in `system:masters` pass.
+  The two refusals are separate rules with their own messages, so a
+  ServiceAccount that names itself in `delegateOf` hears it may not write
+  the block at all, not that it named the wrong person.
+- **A takeover is a registration.** A person who changes the block must
+  name themselves in `delegateOf`, even when the change is only to the
+  roles; so another person may take an Agent over by naming themselves,
+  and the delegate they replaced may then no longer change it. RBAC on
+  Agents decides who may try (decision 9).
+- **Deletion is not matched.** Removing an external Agent ends its access
+  (decision 13) and needs no person.
+- **The chart's copy is compared, not read side by side.**
+  `test/chart`'s `TestAdmissionPoliciesAreConfigs` renders the chart and
+  requires every policy and binding in `config/policy/*_policy.yaml` to
+  render, named after the release, with the same spec; it covers the
+  three policies before this one too. `config/policy/` is not added to the
+  factory-self Standard's protectedPaths: an agent that changes a policy
+  there fails that test unless it also changes `dist/chart/`, which is
+  protected.
+- **The specs' admin is a person.** envtest's admin is not a `system:`
+  user, so the specs that write external Agents as `k8sClient` name it,
+  read from a `SelfSubjectReview`, as `delegateOf` (`envtestAdmin()`).
+
+Tests: tier 4, `Who registers an external Agent` in
+`internal/controller/agent_policy_test.go`: a person's registration of
+their own delegate taken, and the Project reconciler's adoption of it, as
+the operator's ServiceAccount, and a later write of a label by it;
+`system:admin` taken; a GitOps controller's ServiceAccount and a kubelet
+refused, each naming itself; a `delegateOf` naming someone else refused;
+a change to the block refused from a ServiceAccount, from the operator's
+and from a person who leaves someone else in `delegateOf`, and taken from
+one who names themselves; an Agent the factory runs written by a
+ServiceAccount. Tier 2: `make validate-yaml` renders the chart with the
+policy, and `TestAdmissionPoliciesAreConfigs` compares it. Output in
+[docs/screenshots/external-agents-step5-309.txt](../screenshots/external-agents-step5-309.txt).
+Protected path changed: `dist/chart/` (the policy's two new templates).
 
 ## Step 6, as built
 

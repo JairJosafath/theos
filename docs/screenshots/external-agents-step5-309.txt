@@ -1,0 +1,37 @@
+# #309, step 5 of docs/plans/external-agents.md: who registers an external Agent
+# go test ./internal/controller/ -args -ginkgo.focus='Who registers|An external Agent' -ginkgo.v (envtest, Kubernetes 1.37)
+Who registers an external Agent takes a person's registration of their own delegate, and the operator's adoption of it
+Who registers an external Agent takes system:admin, k3s's administrator, as a person
+Who registers an external Agent refuses a ServiceAccount or a node that registers one, even as its own delegate a GitOps controller's ServiceAccount
+Who registers an external Agent refuses a ServiceAccount or a node that registers one, even as its own delegate a kubelet
+Who registers an external Agent refuses a delegateOf that names someone other than the writer
+Who registers an external Agent refuses a change to spec.external from a machine or from another person, and takes its delegate's
+Who registers an external Agent leaves an Agent the factory runs to whoever RBAC lets
+An external Agent's rules is taken with an account, roles and nothing of a sandbox, and gets the lease's defaults
+An external Agent's rules refuses a bad Agent a role outside the enum
+An external Agent's rules refuses a bad Agent an empty roles
+An external Agent's rules refuses a bad Agent external without the harness
+An external Agent's rules refuses a bad Agent the harness without external
+An external Agent's rules refuses a bad Agent an image beside it
+An external Agent's rules refuses a bad Agent a model beside it
+An external Agent's rules refuses a bad Agent a credentialsSecretRef beside it
+An external Agent's rules refuses a bad Agent resources beside it
+An external Agent's rules refuses a bad Agent resource requests beside it
+An external Agent's rules refuses a bad Agent env beside it
+An external Agent's rules refuses a bad Agent a sandbox Agent without an image
+An external Agent's rules refuses a bad Agent a lease under its bound
+An external Agent's rules refuses a bad Agent a lease over its bound
+An external Agent's rules refuses a bad Agent a grace under its bound
+An external Agent's rules refuses a bad Agent a grace over its bound
+An external Agent's rules refuses a bad Agent an account that is no login
+An external Agent's rules keeps its harness on either side of external
+Ran 25 of 923 Specs in 9.102 seconds
+SUCCESS! -- 25 Passed | 0 Failed | 0 Pending | 898 Skipped
+--- PASS: TestControllers (9.11s)
+ok  	github.com/JairJosafath/theos/internal/controller	12.544s
+
+# HELM=bin/helm (v4.3.0) go test ./test/chart/ -run TestAdmissionPoliciesAreConfigs -v
+=== RUN   TestAdmissionPoliciesAreConfigs
+--- PASS: TestAdmissionPoliciesAreConfigs (0.15s)
+PASS
+ok  	github.com/JairJosafath/theos/test/chart	0.169s

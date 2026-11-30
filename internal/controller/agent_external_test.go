@@ -17,10 +17,12 @@ limitations under the License.
 package controller
 
 import (
+	"sync"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	authenticationv1 "k8s.io/api/authentication/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -29,13 +31,34 @@ import (
 	"github.com/JairJosafath/theos/internal/model"
 )
 
+var (
+	envtestAdminOnce sync.Once
+	envtestAdminName string
+)
+
+// envtestAdmin is the user k8sClient authenticates as, which the API server
+// says: envtest's admin, in system:masters. A person, to
+// config/policy/external_agent_policy.yaml, so an external Agent k8sClient
+// writes names it as delegateOf (#309).
+func envtestAdmin() string {
+	GinkgoHelper()
+	envtestAdminOnce.Do(func() {
+		review := &authenticationv1.SelfSubjectReview{}
+		Expect(k8sClient.Create(ctx, review)).To(Succeed())
+		envtestAdminName = review.Status.UserInfo.Username
+	})
+	Expect(envtestAdminName).NotTo(BeEmpty())
+	Expect(envtestAdminName).NotTo(HavePrefix("system:"))
+	return envtestAdminName
+}
+
 // externalAgentNamed is an external Agent that works as account laptop and
-// may fill roles.
+// may fill roles, registered by envtest's admin as its own delegate.
 func externalAgentNamed(ns, name string, roles ...c4v1beta1.ExternalRole) *c4v1beta1.Agent {
 	return &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, name), Spec: c4v1beta1.AgentSpec{
 		Harness: c4v1beta1.HarnessExternal,
 		External: &c4v1beta1.AgentExternal{Account: "laptop", Roles: roles,
-			DelegateOf: "jane@example.com"},
+			DelegateOf: envtestAdmin()},
 	}}
 }
 
@@ -126,7 +149,7 @@ var _ = Describe("An external Agent's rules", func() {
 			inside.Spec.Harness = c4v1beta1.HarnessExternal
 			inside.Spec.Image = ""
 			inside.Spec.External = &c4v1beta1.AgentExternal{Account: "laptop",
-				Roles: []c4v1beta1.ExternalRole{c4v1beta1.ExternalImplementer}, DelegateOf: "jane@example.com"}
+				Roles: []c4v1beta1.ExternalRole{c4v1beta1.ExternalImplementer}, DelegateOf: envtestAdmin()}
 		})).To(MatchError(ContainSubstring("harness can't change to or from external")))
 
 		By("changing between the harnesses the factory runs, and an external Agent's roles")

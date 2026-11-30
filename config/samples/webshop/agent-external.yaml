@@ -5,7 +5,10 @@
 # triager: a Crew that names it as its reviewer or verifier stops,
 # ExternalNotAllowed. The operator offers it no run yet; a Task that names it
 # waits, ExternalNotBuilt. Not in this sample's kustomization: a person
-# registers an external Agent by hand, as themselves.
+# registers an external Agent by hand, as themselves, and delegateOf must be
+# their own name as the API server knows it (kubectl auth whoami); a
+# ServiceAccount or a node may not write spec.external at all
+# (config/policy/external_agent_policy.yaml).
 apiVersion: theos.factory.io/v1beta1
 kind: Agent
 metadata:
