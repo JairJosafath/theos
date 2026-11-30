@@ -240,12 +240,12 @@ func (g *Git) ReviewPullRequest(_ context.Context, repo ports.Repository, number
 	g.s.mu.Lock()
 	defer g.s.mu.Unlock()
 	key := fmt.Sprintf("%s/%s#%d", repo.Owner, repo.Name, number)
-	if g.s.agentState().authors[key] == g.cfg.Credentials.Username {
+	if g.s.agentState().authors[key] == g.who() {
 		return fmt.Errorf("review %s: approve your own pull is not allowed", key)
 	}
 	s := g.s.issueState()
 	s.reviews[key] = append(s.reviews[key], Review{Event: event, Body: body, Commit: commit,
-		User: g.cfg.Credentials.Username})
+		User: g.who()})
 	g.s.deliver(repo, EventPullRequest, number)
 	return nil
 }

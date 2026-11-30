@@ -508,8 +508,45 @@ func Done(ctx context.Context, env Env, m *Model, task, session, commit, verdict
 			}
 			commit = head
 		}
-		return model.DoneMarker(session, commit, verdict, summary)
+		text, err := model.DoneMarker(session, commit, verdict, summary)
+		if err != nil || t.outside || verdict != model.VerdictApprove || m.Settings.Merge != model.MergeRules {
+			return text, err
+		}
+		// Under merge: rules the host merges only once the reviewing
+		// account approved (#298): approve first, so a refused approval
+		// posts no verdict.
+		return text, approveOnHost(ctx, env, m, task, summary)
 	})
+}
+
+// approveOnHost approves task's pull request on the host, on its head, as
+// the credential's account, the reviewing one under merge: rules (#298).
+func approveOnHost(ctx context.Context, env Env, m *Model, task, summary string) error {
+	ls, err := leads(ctx, env, m)
+	if err != nil {
+		return err
+	}
+	l, _, err := leadOf(ls, task)
+	if err != nil {
+		return err
+	}
+	rec, err := l.rt.Store().Progress(ctx, task)
+	if err != nil {
+		return err
+	}
+	if rec.PullRequest == 0 {
+		return fmt.Errorf("%s has no pull request to approve", task)
+	}
+	pr, err := l.host.GetPullRequest(ctx, l.repo, rec.PullRequest)
+	if err != nil {
+		return err
+	}
+	if err := l.host.ReviewPullRequest(ctx, l.repo, rec.PullRequest, pr.HeadSHA, ports.ReviewApprove,
+		summary); err != nil {
+		return fmt.Errorf("approving %s on the host as %s, which merge: rules wants: %w", rec.PullRequestURL,
+			l.login, err)
+	}
+	return nil
 }
 
 // holderPost posts body as session's marker on task, when session holds it.

@@ -23,7 +23,8 @@ import (
 
 // #292: theos merge's table: a person merges an open pull request with a
 // counted approving verdict on its head from another session than its
-// author's, green checks and no protected path; merge: rules is not built.
+// author's, green checks and no protected path; #298: merge: rules wants
+// three accounts and a host that holds the protected paths.
 func TestDecidePersonMerge292(t *testing.T) {
 	m := runMarkers{t}
 	const head, older = "4f2a9c1d8e7b6a5f4e3d2c1b0a9f8e7d6c5b4a39", "0123456789abcdef0123456789abcdef01234567"
@@ -42,6 +43,7 @@ func TestDecidePersonMerge292(t *testing.T) {
 	}
 	with := func(more ...HostComment) []HostComment { return append(append([]HostComment{}, implement...), more...) }
 	approved := with(review(owner, "s2", VerdictApprove)...)
+	three := MergeAccounts{Person: owner, Merger: "shop-bot", Reviewer: "shop-reviewer"}
 	base := PersonMergeFacts{Open: true, Head: head, Rules: rules, Checks: checkSuccess,
 		Files: []string{"cart.go"}, Protected: []string{"AGENTS.md", ".github/"}}
 	for _, tt := range []struct {
@@ -65,9 +67,42 @@ func TestDecidePersonMerge292(t *testing.T) {
 		{"#292 a verdict from outside claimants counts for nothing", func(f *PersonMergeFacts) {
 			f.Comments = with(review(stranger, "s9", VerdictApprove)...)
 		}, ReasonNoVerdict},
-		{"#292 merge: rules is not built", func(f *PersonMergeFacts) {
-			f.Comments, f.Setting = approved, MergeRules
-		}, ReasonRulesMergeNotBuilt},
+		{"#298 merge: rules with three accounts on a host that holds the paths: merges", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host, f.Accounts = approved, MergeRules, "forgejo", three
+		}, ""},
+		{"#298 merge: rules with one account", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
+			f.Accounts = MergeAccounts{Person: owner, Merger: owner, Reviewer: owner}
+		}, ReasonOneIdentity},
+		{"#298 merge: rules with the reviewer the merging account", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
+			f.Accounts = MergeAccounts{Person: owner, Merger: "shop-bot", Reviewer: "shop-bot"}
+		}, ReasonOneIdentity},
+		{"#298 merge: rules with no reviewing account named", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
+			f.Accounts = MergeAccounts{Person: owner, Merger: "shop-bot"}
+		}, ReasonOneIdentity},
+		{"#298 merge: rules where the protecting account isn't known, as theos merge runs as the merger",
+			func(f *PersonMergeFacts) {
+				f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
+				f.Accounts = MergeAccounts{Merger: "shop-bot", Reviewer: "shop-reviewer"}
+			}, ""},
+		{"#298 merge: rules on GitHub", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host, f.Accounts = approved, MergeRules, "github", three
+		}, ReasonHostHoldsNoPaths},
+		{"#298 merge: rules still wants a counted verdict", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host, f.Accounts = with(), MergeRules, "forgejo", three
+		}, ReasonNoVerdict},
+		{"#298 merge: rules leaves a protected path to a person", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host, f.Accounts = approved, MergeRules, "forgejo", three
+			f.Files = []string{".github/workflows/check.yml"}
+		}, ReasonProtectedPaths},
+		{"#298 merge: on GitHub with person is unchanged", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host = approved, MergePerson, "github"
+		}, ""},
+		{"#298 an unknown merge setting", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting = approved, "bots"
+		}, ReasonUnknownMerge},
 		{"#292 merge: person is the default", func(f *PersonMergeFacts) {
 			f.Comments, f.Setting = approved, MergePerson
 		}, ""},

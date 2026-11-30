@@ -55,6 +55,16 @@ func TestGitHostContract(t *testing.T) {
 			g.SetRelease(repo.Owner, repo.Name, tag, body, fake.ReleaseFile{Name: asset, Data: []byte(content)})
 		},
 		Accounts: fakeAccounts(g),
+		// #298: two more accounts of the person's, by their tokens alone.
+		MergeAccounts: func(_ *testing.T, _ ports.GitHost, repo ports.Repository) (ports.GitHost, ports.GitHost) {
+			as := func(login string) ports.GitHost {
+				token := rand.Text()
+				g.SetLogin(token, login)
+				return g.For(ports.Config{URL: "http://host.test", Owner: repo.Owner,
+					Credentials: ports.Credentials{Token: token}})
+			}
+			return as("contract-author"), as("contract-reviewer")
+		},
 	})
 }
 

@@ -43,8 +43,15 @@ type Settings struct {
 	// login unless set (decision 10).
 	Claimants []string `json:"claimants,omitempty"`
 	// Merge is who merges: person, the default, with theos merge or on the
-	// host's pages; rules merges with no person, not built yet (#298).
+	// host's pages; rules lets the host's rule merge with no person (#298).
 	Merge string `json:"merge,omitempty"`
+	// MergeAccount and ReviewAccount are, for merge: rules, the logins of
+	// two accounts of the person's besides their own, each with write
+	// access to the Containers' repositories and no administration: the
+	// first opens and merges pull requests, the second approves them. They
+	// are the person's to make; theos holds no account for anyone.
+	MergeAccount  string `json:"mergeAccount,omitempty"`
+	ReviewAccount string `json:"reviewAccount,omitempty"`
 	// Operator holds the four flags an operator renders every scaffold with
 	// (cmd/main.go), so a Container scaffolded here is what an operator with
 	// the same flags scaffolds.
@@ -97,6 +104,12 @@ func DecodeSettings(data []byte, project string) (Settings, error) {
 		return Settings{}, err
 	}
 	return s, nil
+}
+
+// MergeAccounts are the accounts merge: rules names, person's the
+// protecting account's login, "" where it is not known.
+func (s Settings) MergeAccounts(person string) model.MergeAccounts {
+	return model.MergeAccounts{Person: person, Merger: s.MergeAccount, Reviewer: s.ReviewAccount}
 }
 
 // ClaimRules are the rules the markers count by: the lease, the grace, and

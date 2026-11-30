@@ -45,8 +45,10 @@ var ErrMergeRefused = errors.New("the merge is refused")
 // decision 8; no-cluster decision 10): only once a counted approving
 // verdict on its head is another session's than its author's, the checks
 // main requires passed on it and it changes no protected path, which theos
-// holds itself on every host. The host's merge holds what it holds besides.
-// The next tick sees the merge and ends the Task.
+// holds itself on every host. The host's merge holds what it holds besides:
+// under merge: rules (#298), the reviewing account's approval, for the
+// merging account the rule binds. The next tick sees the merge and ends the
+// Task.
 func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, error) {
 	if env.Operator != "" {
 		return MergeResult{}, fmt.Errorf("%s names the operator, which merges the Tasks it offers: theos merge "+
@@ -94,6 +96,7 @@ func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, er
 		return res, err
 	}
 	d := model.DecidePersonMerge(model.PersonMergeFacts{Setting: m.Settings.Merge,
+		Host: string(l.container.res.Provider.Spec.Provider), Accounts: m.Settings.MergeAccounts(""),
 		Open: pr.State == "open" && !pr.Merged, Head: pr.HeadSHA, Comments: comments, Rules: l.rules,
 		Checks: model.BaseState(rule.StatusContexts, checks.State, checks.Contexts), Files: files,
 		Protected: rule.ProtectedPaths})
@@ -102,8 +105,12 @@ func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, er
 		return res, fmt.Errorf("%w: %s: %s", ErrMergeRefused, d.Reason, d.Says)
 	}
 	title := engine.PullTitle(issueTitle(ctx, l.host, l.repo, issue), task)
+	by := "a person"
+	if m.Settings.Merge == model.MergeRules {
+		by = "the host's rule"
+	}
 	if err := l.host.MergePullRequest(ctx, l.repo, rec.PullRequest, pr.HeadSHA, title,
-		fmt.Sprintf("Task %s, round %d, merged by a person with theos merge.", task, rec.Progress.Round)); err != nil {
+		fmt.Sprintf("Task %s, round %d, merged by %s with theos merge.", task, rec.Progress.Round, by)); err != nil {
 		return res, err
 	}
 	res.Merged, res.Says = true, "merged; the next theos next ends the Task and closes its issue"
