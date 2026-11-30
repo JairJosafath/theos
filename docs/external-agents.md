@@ -300,7 +300,17 @@ must check the author itself.
 Shown in the Crew's `OutsideAgents` condition, on the last line of every
 work order and of the pull request's description (`Outside the cluster:
 NoFence, OwnModelCredential, NoCheckpoint, CostUnreported, OwnCredential,
-OfferIsAComment.`), and, once #312 is in, the UI's mark on the spot.
+OfferIsAComment.`), and in the UI:
+
+- an `outside` mark beside the Agent wherever the UI names it, with its
+  account and these words on hover;
+- on the Crew's page, a panel *Outside the cluster*: the `OutsideAgents`
+  condition's words, each outside spot with its Agent and account, whether
+  the account has write access, waits on its invitation or was refused and
+  why (the Container's `status.outsideAccounts`), and the table below;
+- on the Task's page, each run recorded with harness `external` marked,
+  with no cost recorded, and the turn under way shown as offered, claimed,
+  or done for a commit that is not the branch's head.
 
 | The sandbox gives | An outside spot | Said as |
 | --- | --- | --- |

@@ -14,6 +14,7 @@ import type { UsageView } from '../model/brief'
 import { absoluteTime } from '../model/format'
 import { useNow } from '../lib/hooks'
 import type { AgentRole } from '../model/factory'
+import { OUTSIDE_LOSSES, outsideTitle } from '../model/outside'
 import { AgentIcon, CheckIcon, ClockIcon, CrossIcon, HumanIcon, QuestionIcon } from './icons'
 import './bits.css'
 
@@ -61,7 +62,36 @@ export function AgentName({ role }: { role: AgentRole }) {
     <span className="agent-name">
       <span title={role.found ? role.name : `Agent ${role.name} was not found`}>{role.title}</span>
       {role.model ? <span className="model">{role.model}</span> : null}
+      {role.outside ? <OutsideMark account={role.outside.account} /> : null}
     </span>
+  )
+}
+
+/**
+ * The mark of an Agent, a spot or a run outside the cluster: the word
+ * "outside", with whose account it runs as and the loss line on hover and
+ * to a screen reader.
+ */
+export function OutsideMark({ account }: { account?: string }) {
+  const title = outsideTitle(account)
+  return (
+    <span className="outside-mark" title={title}>
+      outside<span className="visually-hidden"> ({title})</span>
+    </span>
+  )
+}
+
+/** What an outside spot loses, a row per loss: the reason word, and what is in the sandbox's place. */
+export function OutsideLosses() {
+  return (
+    <dl className="facts outside-losses">
+      {OUTSIDE_LOSSES.map((l) => (
+        <div key={l.reason} className="facts-row">
+          <dt className="mono">{l.reason}</dt>
+          <dd>{l.says}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 

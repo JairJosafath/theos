@@ -20,6 +20,8 @@ import { briefTarget } from '../k8s/crews'
 import { findCondition } from '../k8s/types'
 import { describeBriefPhase } from './brief'
 import { choicesOf } from './choices'
+import { isFinal } from './factory'
+import { outsideTurn } from './outside'
 import {
   describeContainerPhase,
   describeCrewPhase,
@@ -822,6 +824,23 @@ export function taskNextStep(task: Task): NextStep | undefined {
     return {
       text: `Its issue #${task.spec.issue} went back to you, labelled status/needs-human with why. Answer it there, then label it status/ready to try again, or close it.`,
       link: status.issueURL ? { href: status.issueURL, label: `Open issue #${task.spec.issue}` } : undefined,
+    }
+  }
+  const turn = isFinal(status?.phase) ? undefined : outsideTurn(task)
+  if (turn) {
+    // An outside turn (#312): no sandbox; the agent works on its own machine and the issue carries the run.
+    const issue = task.spec.issue ? `issue #${task.spec.issue}` : 'its issue'
+    const text = {
+      WaitingForAgent: `Its turn is offered on ${issue} to an agent outside the cluster, and nothing runs until the agent claims it. Unclaimed for one lease, the Task asks for you.`,
+      RunningOutside: `Nothing: an agent outside the cluster claimed its turn on ${issue}, writes the change on its own machine and pushes it to the branch.`,
+      DoneNotHead: `The agent outside the cluster said done on ${issue} for a commit that is not the branch’s head; the Task waits for it to push that commit or say done again.`,
+    }[turn.reason]
+    return {
+      text: text ?? turn.words,
+      link:
+        status?.issueURL && task.spec.issue
+          ? { href: status.issueURL, label: `Open issue #${task.spec.issue}` }
+          : undefined,
     }
   }
   return undefined

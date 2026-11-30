@@ -1,0 +1,21 @@
+ RUN  v5.1.1 /home/user/theos/ui
+ ✓ src/components/objects/outside.test.ts > the loss words (#312) > are internal/model’s, as testdata/outside/losses.json holds them (TestOutsideLossesAreTheUIs312) 2ms
+ ✓ src/components/objects/outside.test.ts > the loss words (#312) > make the loss line the operator ends every work order with 0ms
+ ✓ src/components/objects/outside.test.ts > the outside mark on an Agent (#312) > marks an external Agent wherever it is named, with its account and the loss line 9ms
+ ✓ src/components/objects/outside.test.ts > the outside mark on an Agent (#312) > leaves an Agent the factory runs unmarked 1ms
+ ✓ src/components/objects/outside.test.ts > the Crew’s outside spot (#312) > marks the spot, says the OutsideAgents condition’s words and what each loss is 11ms
+ ✓ src/components/objects/outside.test.ts > the Crew’s outside spot (#312) > says where the account stands: waiting on its invitation, or refused and why 13ms
+ ✓ src/components/objects/outside.test.ts > the Crew’s outside spot (#312) > names the spot before the operator has said so, and nothing for a Crew all inside 7ms
+ ✓ src/components/objects/outside.test.ts > the Crew’s outside spot (#312) > lists a spec writer, a triager and a route’s implementer outside 7ms
+ ✓ src/components/objects/outside.test.ts > each outside run (#312) > marks a run recorded with harness external, and says it recorded no cost 20ms
+ ✓ src/components/objects/outside.test.ts > each outside run (#312) > shows the turn under way, with no sandbox, while the Task says WaitingForAgent 7ms
+ ✓ src/components/objects/outside.test.ts > each outside run (#312) > shows the turn under way, with no sandbox, while the Task says RunningOutside 6ms
+ ✓ src/components/objects/outside.test.ts > each outside run (#312) > shows the turn under way, with no sandbox, while the Task says DoneNotHead 5ms
+ ✓ src/components/objects/outside.test.ts > each outside run (#312) > marks a run from the history alone, and starts none while the offer or the access waits 0ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  12:32:45
+   Duration  387ms (transform 38%, tests 33%, import 28%, worker 1%)
+--- PASS: TestOutsideLossesAreTheUIs312 (0.00s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/model	(cached)

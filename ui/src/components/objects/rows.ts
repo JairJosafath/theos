@@ -6,6 +6,7 @@ import { LABEL_CREW, type Agent, type Brief, type Crew, type Relationship, type 
 import { describeTaskPhase } from '../../model/describe'
 import { isFinal, taskHeadline } from '../../model/factory'
 import { runAgentName, runRole, type RunRole } from '../../model/tokens'
+import { HARNESS_EXTERNAL, OUTSIDE_NOT_RUNNING, outsideTurn } from '../../model/outside'
 import type { ChildRef, TimelineEntry } from '../ObjectHeader'
 import { pageHref } from './links'
 import { compareText } from '../../model/order'
@@ -83,21 +84,37 @@ export interface AgentRun {
   recorded?: boolean
   /** The sizes, in tokens, at which its sessions handed off; only a recorded run knows them. */
   handoffs?: number[]
+  /** Whether it ran outside the cluster: recorded with harness external, or the Task's outside turn under way. */
+  outside?: boolean
+  /** For an outside turn under way, where it stands: offered, claimed, or done for a commit that is not the head. */
+  outsideTurn?: string
 }
 
 /** History reasons on an Implementing or Reviewing step that mean no agent runs yet. */
-const NOT_RUNNING = new Set(['WaitingForSlot', 'AgentUnavailable', 'OverBudget', 'WaitingForEnvironment'])
+const NOT_RUNNING = new Set([
+  'WaitingForSlot',
+  'AgentUnavailable',
+  'OverBudget',
+  'WaitingForEnvironment',
+  ...OUTSIDE_NOT_RUNNING,
+])
+
+/** History reasons of an outside run under way. */
+const OUTSIDE_RUNNING = new Set(['RunningOutside', 'DoneNotHead'])
 
 /**
  * The Task's agent runs, oldest first. A Task records each run as it ends
- * (status.runs); the one in its sandbox now follows them. A Task that recorded
+ * (status.runs); the one in its sandbox now, or its outside turn, follows them. A Task that recorded
  * none derives them from status.history: each step into Implementing or
  * Reviewing starts one, unless it only waits for a slot, for the agent or at
  * its Crew's cost cap; later steps of the same run (its round and role) don't.
  */
 export function agentRuns(task: Task): AgentRun[] {
+  return withOutsideTurn(task, task.status?.runs?.length ? recordedRuns(task) : historyRuns(task))
+}
+
+function recordedRuns(task: Task): AgentRun[] {
   const recorded = task.status?.runs ?? []
-  if (!recorded.length) return historyRuns(task)
   const runs: AgentRun[] = recorded.map((r, i) => {
     const role = runRole(task, r)
     return {
@@ -109,6 +126,7 @@ export function agentRuns(task: Task): AgentRun[] {
       current: false,
       recorded: true,
       handoffs: r.sessionHandoffs ?? [],
+      ...(r.harness === HARNESS_EXTERNAL ? { outside: true } : {}),
     }
   })
   const status = task.status
@@ -125,6 +143,38 @@ export function agentRuns(task: Task): AgentRun[] {
       current: true,
     })
   }
+  return runs
+}
+
+/**
+ * The Task's runs with its outside turn under way, which has no sandbox: its
+ * Progressing condition says where it stands (offered, claimed, or done for a
+ * commit that is not the head). The run the history started for it is that
+ * turn; else the turn is the last run.
+ */
+function withOutsideTurn(task: Task, runs: AgentRun[]): AgentRun[] {
+  const status = task.status
+  const turn = isFinal(status?.phase) ? undefined : outsideTurn(task)
+  if (!turn) return runs
+  const last = runs[runs.length - 1]
+  if (last?.current && !last.recorded) {
+    last.outside = true
+    last.outsideTurn = turn.words
+    last.at = turn.since ?? last.at
+    return runs
+  }
+  const role = runRole(task, {})
+  const history = status?.history ?? []
+  runs.push({
+    n: runs.length + 1,
+    round: status?.round ?? 0,
+    role,
+    agent: runAgentName(task, role),
+    at: turn.since ?? history[history.length - 1]?.at ?? status?.phaseChangedAt ?? '',
+    current: true,
+    outside: true,
+    outsideTurn: turn.words,
+  })
   return runs
 }
 
@@ -158,7 +208,15 @@ function historyRuns(task: Task): AgentRun[] {
     const key = `${role}|${round}`
     if (key === last) continue
     last = key
-    runs.push({ n: runs.length + 1, round, role, agent: runAgentName(task, role), at: h.at, current: false })
+    runs.push({
+      n: runs.length + 1,
+      round,
+      role,
+      agent: runAgentName(task, role),
+      at: h.at,
+      current: false,
+      ...(h.reason && OUTSIDE_RUNNING.has(h.reason) ? { outside: true } : {}),
+    })
   }
   // The run the newest step belongs to runs now, unless the Task has ended.
   const end = runs[runs.length - 1]

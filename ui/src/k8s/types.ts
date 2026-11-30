@@ -288,10 +288,22 @@ export interface Container extends K8sObject {
     newestRelease?: string
     /** What runs at each of spec.deploy's targets, in its order. */
     deploys?: ContainerDeployStatus[]
+    /** The accounts of the external Agents its Crews name, and the write access the operator gave, waits on or refused. */
+    outsideAccounts?: ContainerOutsideAccount[]
     activeSessions?: number
     observedGeneration?: number
     conditions?: Condition[]
   }
+}
+
+/** An external Agent's account on a Container's repository. */
+export interface ContainerOutsideAccount {
+  agent: string
+  account: string
+  state: 'Given' | 'NotInvited' | 'Refused'
+  /** Why it was refused, or waits: AccountIsOperators, AccountInUse, AccountAlreadyWrites, AccountAdministers, AccountNotFound or AccountNotInvited. */
+  reason?: string
+  message?: string
 }
 
 /** One place a Container's releases ship to. */
@@ -755,6 +767,7 @@ export interface TaskAgentRun {
   sandbox?: string
   /** The Agent, harness and model the run ran on, as they were then; omitted for runs from before they were recorded. */
   agent?: string
+  /** external for a run outside the cluster, which records no cost. */
   harness?: string
   model?: string
   /** When the Task saw the run end. */
@@ -976,15 +989,35 @@ export interface Task extends K8sObject {
   }
 }
 
-export type AgentHarness = 'claude-code' | 'stand-in'
+export type AgentHarness = 'claude-code' | 'stand-in' | 'external'
+
+/** A spot an external Agent may fill. */
+export type ExternalRole = 'implementer' | 'specWriter' | 'triager'
+
+/**
+ * An Agent the factory does not run (harness external): its own account on
+ * the Git host, the spots it may fill, and the person it is a delegate of.
+ */
+export interface AgentExternal {
+  account: string
+  roles: ExternalRole[]
+  delegateOf: string
+  /** How long a claim or a renewal holds its run; the API server defaults it to 60. */
+  leaseMinutes?: number
+  /** How long past its lease a silent run is given; the API server defaults it to 5. */
+  graceMinutes?: number
+}
 
 export interface Agent extends K8sObject {
   spec: {
     displayName?: string
     description?: string
-    image: string
-    /** The agent program; the API server defaults it to claude-code. */
+    /** The sandbox's image; an external Agent has none. */
+    image?: string
+    /** The agent program; the API server defaults it to claude-code. external: the agent runs outside the cluster. */
     harness?: AgentHarness
+    /** Set exactly when the harness is external. */
+    external?: AgentExternal
     /** Such as claude-sonnet-5-5; empty means the harness's default. */
     model?: string
     maxRounds?: number

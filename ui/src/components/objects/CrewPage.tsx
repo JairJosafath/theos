@@ -30,11 +30,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useActs } from '../../lib/hooks'
 import { approvalAsks, approvalRuleFor, crewSummary, issueList, type CrewRouteSummary } from '../../model/crews'
 import { PUBLISH_MIGRATION_URL, RELEASE_RUN, publishFailure } from '../../model/releases'
-import type { AgentRole } from '../../model/factory'
+import { agentRole, type AgentRole } from '../../model/factory'
+import { crewOutside, describeAccess, type CrewOutside } from '../../model/outside'
 import { absoluteTime } from '../../model/format'
 import { crewNextStep } from '../../model/lifecycle'
 import { scheduleProposals, writtenZone, type ScheduleField, type ScheduleProposals } from '../../model/schedules'
-import { AgentName, When } from '../bits'
+import { AgentName, OutsideLosses, OutsideMark, When } from '../bits'
 import { ExternalLinkIcon } from '../icons'
 import { ObjectHeader, type OutLink } from '../ObjectHeader'
 import {
@@ -83,7 +84,17 @@ export function CrewPage({
   const links: OutLink[] = []
   if (container?.status?.repositoryURL) links.push({ href: container.status.repositoryURL, label: 'Its repository' })
   if (release?.runURL) links.push({ href: release.runURL, label: `Release ${release.tag}’s CI run` })
-  const overview = <CrewOverview crew={crew} writer={writer} summary={summary} proposals={proposals} />
+  const outside = crewOutside(crew, agents, container)
+  const overview = (
+    <CrewOverview
+      crew={crew}
+      agents={agents}
+      writer={writer}
+      summary={summary}
+      proposals={proposals}
+      outside={outside}
+    />
+  )
   const activity = <CrewReleasePanel crew={crew} writer={writer} briefs={briefs} briefWriter={briefWriter} />
   return (
     <div className="shell-page object-page">
@@ -122,17 +133,23 @@ export function CrewPage({
 
 function CrewOverview({
   crew,
+  agents,
   writer,
   summary,
   proposals,
+  outside,
 }: {
   crew: Crew
+  agents: Agent[]
   writer: CrewWriter
   summary: ReturnType<typeof crewSummary>
   proposals: ScheduleProposals
+  outside?: CrewOutside
 }) {
   const acts = useActs()
   const ns = crew.metadata.namespace ?? ''
+  const specWriter = crew.spec.specWriter && agentRole(agents, ns, crew.spec.specWriter.name)
+  const triager = crew.spec.triager && agentRole(agents, ns, crew.spec.triager.name)
   return (
     <>
       {acts === 'sign-in' ? (
@@ -155,6 +172,22 @@ function CrewOverview({
           <dd>
             <AgentName role={summary.reviewer} />
           </dd>
+          {specWriter ? (
+            <>
+              <dt>Writes specs</dt>
+              <dd>
+                <AgentName role={specWriter} />
+              </dd>
+            </>
+          ) : null}
+          {triager ? (
+            <>
+              <dt>Triages</dt>
+              <dd>
+                <AgentName role={triager} />
+              </dd>
+            </>
+          ) : null}
           <dt>Places</dt>
           <dd>
             {crew.spec.parallel
@@ -193,6 +226,7 @@ function CrewOverview({
         {acts === 'act' ? <ParallelForm crew={crew} writer={writer} /> : null}
       </section>
 
+      {outside ? <OutsidePanel outside={outside} /> : null}
       {summary.routes.length ? <RoutesPanel routes={summary.routes} /> : null}
       {crew.spec.approval?.length ? <ApprovalPanel rules={crew.spec.approval} /> : null}
       {crew.spec.schedules?.length ? <SchedulesPanel crew={crew} writer={acts === 'act' ? writer : undefined} /> : null}
@@ -200,6 +234,55 @@ function CrewOverview({
         <ProposalsPanel crew={crew} proposals={proposals} writer={acts === 'act' ? writer : undefined} />
       ) : null}
     </>
+  )
+}
+
+/**
+ * The Crew's spots filled outside the cluster: each with its Agent and
+ * account, what its OutsideAgents condition says in the operator's words,
+ * where each account's access to the repository stands, and what an outside
+ * spot loses. The page shows these; the operator decides them.
+ */
+function OutsidePanel({ outside }: { outside: CrewOutside }) {
+  return (
+    <section className="panel" aria-labelledby="crew-outside">
+      <h2 className="panel-title small-title" id="crew-outside">
+        Outside the cluster
+      </h2>
+      {outside.message ? (
+        <p className="panel-text" role="note">
+          {outside.message}
+        </p>
+      ) : (
+        <p className="panel-text muted">The operator has not said yet which of its spots it fills outside.</p>
+      )}
+      {outside.spots.length ? (
+        <ol className="routes">
+          {outside.spots.map((s) => {
+            const access = outside.accounts.find((a) => a.agent === s.agent)
+            return (
+              <li key={`${s.spot}|${s.agent}`}>
+                <span>{s.spot}</span>
+                <span className="muted"> · Agent </span>
+                <span className="mono">{s.agent}</span>
+                <OutsideMark account={s.account} />
+                <div className="muted">
+                  Account <span className="mono">{s.account}</span>{' '}
+                  {access ? describeAccess(access) : 'has no access to the repository recorded yet'}
+                  {access?.message ? `: ${access.message}` : access?.reason ? ` (${access.reason})` : ''}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      ) : null}
+      <h3 className="object-section">What an outside spot loses</h3>
+      <p className="panel-text">
+        The agent works on its own machine and account; the pull request, the checks, the review and the merge are the
+        factory’s as for any Task. In place of the sandbox:
+      </p>
+      <OutsideLosses />
+    </section>
   )
 }
 
