@@ -108,10 +108,14 @@ type TaskInput struct {
 	Now   time.Time
 	Log   Logger
 	// Facts, when set, reads the Task's facts in place of the engine's
-	// reads of the host, for a runtime that reads more than the engine does
-	// yet (the operator, #336: a Standard change, slots, budgets, pauses, a
-	// person's approval and rules). It gets the facts from the record and
-	// the run the Workers read back, and returns what is decided on.
+	// reads of the host: the port by which a runtime hands the engine what
+	// only it can see. The operator's is its reading of its cluster and the
+	// Crew (a Standard change, slots, budgets, pauses, a person's approval
+	// and rules, the runner pods' fate), and stays the operator's: no other
+	// runtime reads them, so no port of their own is built for them
+	// (docs/plans/lead-runtime.md, decision 11; #336). It gets the facts
+	// from the record and the run the Workers read back, and returns what is
+	// decided on.
 	Facts func(ctx context.Context, facts model.TaskFacts) (model.TaskFacts, error)
 	// Decided, when set, is told each step decided (model.NextTaskStep on
 	// the facts), before the engine carries it out: the step the runtime's
@@ -127,11 +131,14 @@ type TaskInput struct {
 	// turns a step into, as a rerun of checks the host refused), called
 	// before the Workers end the run: what the step says on the pull request
 	// and the issue, in place of the engine's own comment, review or hand
-	// back, and what the runtime keeps of the run before it goes. The
-	// operator posts as each Agent's own account, and keeps the review on
-	// the Task's status (#336). With Ending set, the engine reaches the host
-	// for none of these steps' words. A failure's record is read back from
-	// the store after it, as the runtime may keep there why it failed.
+	// back, and what the runtime keeps of the run before it goes: the
+	// runtime's voice on the host. The operator posts as each Agent's own
+	// account, and keeps the review and the verification on the Task's
+	// status (#336); that stays the operator's until a second runtime needs
+	// to speak as a role (docs/plans/lead-runtime.md, decision 11). With
+	// Ending set, the engine reaches the host for none of these steps'
+	// words. A failure's record is read back from the store after it, as
+	// the runtime may keep there why it failed.
 	// It also says what an approved change's branch updated with main
 	// (model.ActionUpdateBranch) says, which ends a turn only where the
 	// Workers keep no judging run (ports.Keeper); what a Task's own end and

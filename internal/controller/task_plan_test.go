@@ -227,11 +227,18 @@ var _ = Describe("Plan Task run", func() {
 		}, "20s").Should(Succeed())
 
 		By("resuming it with the planner's new image once the pod is gone")
+		var agent c4v1beta1.Agent
+		Expect(k8sClient.Get(ctx, key(ns, "planner"), &agent)).To(Succeed())
+		Expect(patch(&agent, func() { agent.Spec.Image = "theos/agent-go:new" })).To(Succeed())
+		// #214, for the planner: the Agent and the pod reach the operator's
+		// cache through separate informers, in no set order. The pod deleted
+		// at once woke the Task before its cache had the new Agent, and the
+		// run resumed with theos/agent-go:dev on CI: wait for the operator to
+		// see the new image first.
 		Eventually(func(g Gomega) {
-			var agent c4v1beta1.Agent
-			g.Expect(k8sClient.Get(ctx, key(ns, "planner"), &agent)).To(Succeed())
-			agent.Spec.Image = "theos/agent-go:new"
-			g.Expect(k8sClient.Update(ctx, &agent)).To(Succeed())
+			var cached c4v1beta1.Agent
+			g.Expect(managerClient.Get(ctx, key(ns, "planner"), &cached)).To(Succeed())
+			g.Expect(cached.Spec.Image).To(Equal("theos/agent-go:new"))
 		}).Should(Succeed())
 		Expect(k8sClient.Delete(ctx, &corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: name}},
 			client.GracePeriodSeconds(0))).To(Succeed())
