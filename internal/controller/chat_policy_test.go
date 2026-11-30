@@ -39,14 +39,16 @@ import (
 const chatUser = "system:serviceaccount:theos-system:theos-chat"
 
 // The roles a person gets in these specs: editing Chats, so they add
-// themselves; and writing Tasks, so their word from chat lands.
+// themselves; writing Tasks, so their word from chat lands; and writing
+// Agents, so they register an external one (agent_policy_test.go).
 const (
 	roleChatPeople = "test-chat-people"
 	roleTaskWord   = "test-task-word"
+	roleAgentWrite = "test-agent-write"
 )
 
 // personRoles is the resource each person role grants its verbs on.
-var personRoles = map[string]string{roleChatPeople: "chats", roleTaskWord: "tasks"}
+var personRoles = map[string]string{roleChatPeople: "chats", roleTaskWord: "tasks", roleAgentWrite: "agents"}
 
 // personVerbs are the verbs each person role grants.
 var personVerbs = []string{"get", "list", "watch", "create", "update", "patch"}
