@@ -71,7 +71,7 @@ func combined(contexts map[string]string) string {
 }
 
 // fakeAccounts is the GitHost contract's AccountsEnv on g (#306): fresh
-// accounts, an administrator in Gitea's word for one, owner, and a word no
+// accounts, an administrator in a host's word above admin for one, owner, and a word no
 // adapter knows.
 func fakeAccounts(g *fake.Git) contract.AccountsEnv {
 	accounts := 0

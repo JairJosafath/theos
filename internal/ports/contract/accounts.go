@@ -33,7 +33,7 @@ type AccountsEnv struct {
 	// returns its login.
 	Add func(t *testing.T, prefix string) string
 	// Administer makes login an administrator of repo the host's own way:
-	// on Gitea a site administrator, on GitHub a collaborator with admin.
+	// a site administrator where the host has one, else a collaborator with admin.
 	Administer func(t *testing.T, repo ports.Repository, login string)
 	// Unknown makes the host report login's access to repo in a word no
 	// adapter knows; nil on a host where nothing can.

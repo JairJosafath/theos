@@ -36,7 +36,7 @@ const (
 
 // AccessOf is the Access a host's word for a level reads as: none, read and
 // write as themselves, and every other word as AccessAdmin, so a level above
-// write (Gitea's "owner", GitHub's "maintain") or one an adapter does not
+// write (a host's "owner" or "maintain") or one an adapter does not
 // know refuses an account and never admits one. An adapter whose host has
 // another word for a level at or below write translates it first.
 func AccessOf(word string) Access {
