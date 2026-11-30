@@ -98,6 +98,7 @@ func main() {
 	var secureMetrics bool
 	var enableHTTP2 bool
 	var sessionStaleAfter time.Duration
+	var externalRecheck time.Duration
 	var scaffoldSettle time.Duration
 	var maxAgentSandboxes int
 	var leaseDuration time.Duration
@@ -183,6 +184,9 @@ func main() {
 	flag.DurationVar(&scaffoldSettle, "scaffold-settle", model.DefaultScaffoldSettle,
 		"How long a new Container waits after its creation before it is scaffolded, so the Relationships "+
 			"applied with it are there; 0 scaffolds at once (#43).")
+	flag.DurationVar(&externalRecheck, "external-recheck", 30*time.Second,
+		"How often a Task whose run is outside the cluster reads its issue's markers when no delivery of the "+
+			"Git host wakes it (docs/plans/external-agents.md, decision 10).")
 	flag.DurationVar(&sessionStaleAfter, "session-stale-after", model.DefaultStaleAfter,
 		"How long a Session may go without a heartbeat before it is marked Stale.")
 	flag.StringVar(&sessionFeature, "session-feature", features.SessionFeatureLocal,
@@ -559,6 +563,7 @@ func main() {
 		Recorder:          mgr.GetEventRecorder("task"),
 		GitEvents:         gitEvents,
 		TestEnvironments:  testEnvProviders,
+		ExternalRecheck:   externalRecheck,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "Failed to create controller", "controller", "task")
 		os.Exit(1)

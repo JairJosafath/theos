@@ -164,7 +164,7 @@ var _ = Describe("An external Agent's rules", func() {
 
 // #305: an external Agent stands only where decision 5 lets it; anywhere
 // else the Crew or the Task stops with ExternalNotAllowed and nothing runs.
-// An allowed spot waits for step 4, ExternalNotBuilt.
+// A hand-made Task runs outside only while a Crew names its Agent (#308).
 var _ = Describe("Where an external Agent may stand", func() {
 	It("stops a Crew whose reviewer is external, and starts no Task", func() {
 		ns := newProjectNamespace()
@@ -255,14 +255,14 @@ var _ = Describe("Where an external Agent may stand", func() {
 			task.Spec.ReviewerRef = &c4v1beta1.LocalRef{Name: "claude"}
 			return task
 		}, model.ReasonExternalNotAllowed, "needs a Task with an issue"),
-		Entry("its external implementer on an issue, allowed and waiting for the outside path",
+		Entry("#308 its external implementer on an issue, which no Crew of its Container names",
 			func(ns string) *c4v1beta1.Task {
 				task := newTask(ns, "outside", "")
 				task.Spec.Issue = 2
 				task.Spec.AgentRef = c4v1beta1.LocalRef{Name: "laptop"}
 				task.Spec.ReviewerRef = &c4v1beta1.LocalRef{Name: "claude"}
 				return task
-			}, model.ReasonExternalNotBuilt, "Agent laptop is external"),
+			}, model.ReasonExternalNotAllowed, "no Crew of Container orders-api names it as its implementer"),
 	)
 
 	It("stops a Triage Task whose external triager does not list the role", func() {

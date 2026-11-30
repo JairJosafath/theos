@@ -61,7 +61,7 @@ func (r *TaskReconciler) reconcileScore(ctx context.Context, task *c4v1beta1.Tas
 	if err != nil {
 		return ctrl.Result{}, err
 	}
-	if stop, err := r.stopsOutside(ctx, task, status); stop || err != nil {
+	if stop, _, err := r.stopsOutside(ctx, task, status); stop || err != nil {
 		if err != nil {
 			return ctrl.Result{}, err
 		}

@@ -23,6 +23,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+
+	"github.com/JairJosafath/theos/internal/model"
 )
 
 // agentSandbox creates an agent sandbox and, unless phase is empty, its pod in
@@ -86,6 +88,10 @@ var _ = Describe("Agent slots", func() {
 		agentSandbox(ns, "interrupted", "")
 		suspendAgentSandbox(ns, "interrupted", nil)
 
+		By("ending a run for its claim: its Sandbox, kept so the run reads back interrupted, gives its slot up (#308)")
+		agentSandbox(ns, "ended-for-claim", corev1.PodRunning)
+		suspendAgentSandbox(ns, "ended-for-claim", map[string]string{annotationEndedRun: model.EndSilent})
+
 		By("counting them as the operator, under its generated role")
 		operator, err := client.New(managerCfg, client.Options{Scheme: k8sClient.Scheme()})
 		Expect(err).NotTo(HaveOccurred())
@@ -97,6 +103,7 @@ var _ = Describe("Agent slots", func() {
 		Expect(held).NotTo(ContainElement(ns + "/failed-run"))
 		Expect(held).NotTo(ContainElement(ns + "/waits-for-agent"))
 		Expect(held).NotTo(ContainElement(ns + "/paused"))
+		Expect(held).NotTo(ContainElement(ns+"/ended-for-claim"), "#308: a run ended for its claim holds no slot")
 		Expect(held).To(ContainElements(ns+"/still-saving", ns+"/interrupted"),
 			"a pod still saving the run, and an interrupted run that resumes at once, keep their slots")
 	})

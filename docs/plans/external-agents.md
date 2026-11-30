@@ -3,8 +3,9 @@
 GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
-**Status (2026-11-30):** steps 1 (#305), 2 (#306), 5 (#309) and 6 (#310)
-are built; see their *as built* sections. The other steps are open.
+**Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
+5 (#309) and 6 (#310) are built; see their *as built* sections. The other
+steps are open.
 
 ## Goal
 
@@ -43,8 +44,8 @@ any Task: the pull request, the checks, the review and the merge.
   or a Benchmark's Agent (decisions 4 and 5).
 - **A silent agent loses its run after an hour.** Twice in a round the
   work is offered again at no cost; then the round fails (decision 3).
-- Step 3 (#307) and step 6 (#310) are built; the operator's side (step 4)
-  is not, so nothing offers an outside agent work yet.
+- The operator offers an implementer's and a spec writer's turns outside
+  (step 4, #308); a triager outside waits for step 7, `ExternalNotBuilt`.
 
 ## The related issues
 
@@ -418,6 +419,79 @@ Gitea sends no word it does not know, so that subtest is skipped there and
 `TestAccountAccessReadsTheRole306` holds GitHub's roles, and an envtest
 spec the GitProvider's `operatorLogin`. Evidence is in
 `docs/screenshots/306-account-access-tests.txt`.
+
+## Step 4, as built
+
+#308. The operator's outside path for an implementer and a spec writer
+(`docs/screenshots/308-outside-path.txt` has the evidence). Choices the
+plan left open, and why:
+
+- **The outside turn is a second Workers.** A Task whose `agentRef` stands
+  outside gets `taskWorkers`, which sends the implementer's role (a spec
+  writer's turn is the implementer's role of a Spec Task) to
+  `outsideWorkers` and every other role to the Sandboxes as before; the
+  engine's tick is unchanged. `outsideWorkers` makes the branch at main's
+  head when it is missing, posts the offer (`model.OutsideTurnMarker`,
+  then `method.OutsideWorkOrder`), reads the run with
+  `model.RunFromMarkers` and posts an `ended` for a silent or released run.
+  An outside turn is never suspended, resumed or paused in place, and
+  leases no test environment.
+- **Each turn names itself in the offer.** The offer's line gains `turn=`,
+  the name a Sandbox of that turn would have (round, restarts, review
+  attempts, reruns). A turn offered again after an `ended` is then a run
+  of its own, read back not started until its offer counts, as a new
+  Sandbox is; without it the next tick would read the ended run again and
+  count a second rerun. `theos` (#310) reads the line as before: the key is
+  one more word.
+- **The gate, before the tick.** A Task with an outside spot goes on only
+  when a Crew of its Container names the Agent in that spot (else
+  `ExternalNotAllowed`, which a hand-made Task meets), and the Container
+  lists the account as `Given`; until then it waits `WaitingForAccess`,
+  `AccountNotInvited`, or the refusal's own reason. It wakes on a change to
+  the Container's `outsideAccounts`.
+- **The record.** `status.outsideAccounts` is keyed by Agent, each with its
+  account and a state: `Given`, `NotInvited` (given, the host reads none:
+  an invitation on GitHub, and the record written just before the give)
+  or `Refused` (a reason of decision 7, or `AccountNotFound` for an
+  account the host does not have). A refused account was given nothing and
+  is never removed on the host. The finalizer `theos.factory.io/outside-access`
+  is on while a `Given` or `NotInvited` entry is listed. Two external
+  Agents naming one account are both refused, unless one was given first.
+  Access is given only to a Ready Container's repository, and a Crew that
+  stops `ExternalNotAllowed` gives none. The Container's reconciler now
+  watches Agents and hears of a Crew's spec change.
+- **The run's record and cost.** An outside run is recorded in
+  `status.runs` with `harness: external`, the Agent, its role and no cost,
+  and adds one to `runsWithoutCost`, when its turn ends for good (not at an
+  `ended` for its claim, whose rerun's end records it).
+- **Waits.** `WaitingForAgent` (offered, unclaimed), `RunningOutside`
+  (claimed) and `DoneNotHead` (a `done` whose commit is not the head);
+  each reads the issue again at `--external-recheck` (30 seconds; the
+  chart's `externalAgents.recheck`). An offer unclaimed for one lease is
+  the Task's `NeedsYou`, reason `WaitingForAgent`. A pause posts no offer
+  (the model's rule) and stops no run under way.
+- **The two last lines.** The work order ends with
+  `model.OutsideLossLine()`; the pull request's description gains
+  `model.OutsidePullLine` (the Agent, its account, harness `external`) and
+  then that line. The Crew's `OutsideAgents` condition lists the spots and
+  the same words.
+- **The operator's login** is the GitProvider's `status.operatorLogin`
+  (#306), else its credential's username.
+- **#336's leftover.** `slotHolders` no longer counts a Sandbox marked
+  `ended-run`; `Agent slots` holds a #308 case for it.
+
+Tests: `TestOutsideAccountRefusals308`, `TestFactoryAccountOutside308`,
+`TestOutsideTurnMarker308` and `TestOutsideWords308` in `internal/model`,
+`TestOutsideWorkOrder308` in `internal/method`; in envtest, `A Task outside
+the cluster` (offer to merge with no Sandbox and the bot's pull request, a
+`done` that waits for the head, a silent run offered twice more then a
+failed round, an outside approval of a spec counting for no person,
+access taken away for each of the five causes, a deletion held while the
+host fails and let go after the timeout, one whose GitProvider is gone let
+go at once, and each refused account), step 1's hand-made Task now stopped
+for want of a Crew, and `Agent slots`. Protected path changed:
+`dist/chart/` (the Container CRD's copy, `values.yaml`'s
+`externalAgents.recheck`, and the manager's `--external-recheck`).
 
 ## Step 5, as built
 

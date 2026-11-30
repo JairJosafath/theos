@@ -828,6 +828,19 @@ type ContainerStatus struct {
 	// +optional
 	Deploys []ContainerDeployStatus `json:"deploys,omitempty"`
 
+	// outsideAccounts are the Git accounts of the external Agents its Crews
+	// name, each with the write access the operator gave it on the
+	// repository, waits for, or refused (docs/plans/external-agents.md,
+	// decisions 7 and 13). The Container's reconciler alone writes it: an
+	// account is listed before its access is given and dropped after it is
+	// taken away, and the Container holds a finalizer while one it gave is
+	// listed.
+	// +listType=map
+	// +listMapKey=agent
+	// +kubebuilder:validation:MaxItems=64
+	// +optional
+	OutsideAccounts []ContainerOutsideAccount `json:"outsideAccounts,omitempty"`
+
 	// activeSessions is the number of Active Sessions on this Container.
 	// +optional
 	ActiveSessions int32 `json:"activeSessions"`
@@ -925,4 +938,51 @@ func refName(ref *LocalRef) string {
 		return ""
 	}
 	return ref.Name
+}
+
+// OutsideAccessState is where an external Agent's account stands on a
+// Container's repository.
+// +kubebuilder:validation:Enum=Given;NotInvited;Refused
+type OutsideAccessState string
+
+const (
+	// OutsideAccessGiven: the operator gave the account write access, and
+	// takes it away once no Crew of the Container leads to the Agent.
+	OutsideAccessGiven OutsideAccessState = "Given"
+	// OutsideAccessNotInvited: the operator gave it, and the host reads none
+	// until the account accepts its invitation (GitHub).
+	OutsideAccessNotInvited OutsideAccessState = "NotInvited"
+	// OutsideAccessRefused: the operator gave nothing, and offers the Agent
+	// no work; reason says why (decision 7).
+	OutsideAccessRefused OutsideAccessState = "Refused"
+)
+
+// ContainerOutsideAccount is an external Agent's account on the Container's
+// repository.
+type ContainerOutsideAccount struct {
+	// agent names the external Agent.
+	// +kubebuilder:validation:MaxLength=253
+	// +required
+	Agent string `json:"agent"`
+
+	// account is its spec.external.account.
+	// +kubebuilder:validation:MaxLength=40
+	// +required
+	Account string `json:"account"`
+
+	// state is Given, NotInvited or Refused.
+	// +required
+	State OutsideAccessState `json:"state"`
+
+	// reason is why it was refused, or waits: AccountIsOperators,
+	// AccountInUse, AccountAlreadyWrites, AccountAdministers or
+	// AccountNotInvited.
+	// +kubebuilder:validation:MaxLength=64
+	// +optional
+	Reason string `json:"reason,omitempty"`
+
+	// message says it in words.
+	// +kubebuilder:validation:MaxLength=1024
+	// +optional
+	Message string `json:"message,omitempty"`
 }

@@ -32,6 +32,9 @@ type accountStore struct {
 	// granted and words are by owner/name, then account.
 	granted map[string]map[string]bool
 	words   map[string]map[string]string
+	// removeFails, when set, is what RemoveAccountAccess fails with
+	// (FailAccessRemoval).
+	removeFails error
 }
 
 func (s *state) accountState() *accountStore {
@@ -119,6 +122,18 @@ func (g *Git) GiveWriteAccess(_ context.Context, repo ports.Repository, account 
 func (g *Git) RemoveAccountAccess(_ context.Context, repo ports.Repository, account string) error {
 	g.s.mu.Lock()
 	defer g.s.mu.Unlock()
-	delete(g.s.accountState().granted[repo.Owner+"/"+repo.Name], account)
+	s := g.s.accountState()
+	if s.removeFails != nil {
+		return s.removeFails
+	}
+	delete(s.granted[repo.Owner+"/"+repo.Name], account)
 	return nil
+}
+
+// FailAccessRemoval makes every RemoveAccountAccess fail with err, as a host
+// that is down would; nil lets them through again.
+func (g *Git) FailAccessRemoval(err error) {
+	g.s.mu.Lock()
+	defer g.s.mu.Unlock()
+	g.s.accountState().removeFails = err
 }

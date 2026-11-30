@@ -17,6 +17,8 @@ limitations under the License.
 package controller
 
 import (
+	"slices"
+
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -88,7 +90,8 @@ func containerPhaseChanges() builder.WatchesOption {
 // containerPhaseOrStandardRecorded passes what containerPhaseChanges passes,
 // and a Container's Standard being recorded (status.standard going from unset
 // to set): the Task and the Crew that wait for an adopted repository's
-// Standard to be on main go on then, not at their next timed recheck (#97).
+// Standard to be on main go on then, not at their next timed recheck (#97);
+// and a change to its outside accounts' access (#308).
 func containerPhaseOrStandardRecorded() builder.WatchesOption {
 	return builder.WithPredicates(phaseOrStandardRecorded())
 }
@@ -100,7 +103,10 @@ func phaseOrStandardRecorded() predicate.Funcs {
 			oldContainer, ok1 := e.ObjectOld.(*c4v1beta1.Container)
 			newContainer, ok2 := e.ObjectNew.(*c4v1beta1.Container)
 			return !ok1 || !ok2 || oldContainer.Status.Phase != newContainer.Status.Phase ||
-				(oldContainer.Status.Standard == nil && newContainer.Status.Standard != nil)
+				(oldContainer.Status.Standard == nil && newContainer.Status.Standard != nil) ||
+				// An outside account given, refused or taken away lets a Task
+				// offer its run outside, or stops it (#308).
+				!slices.Equal(oldContainer.Status.OutsideAccounts, newContainer.Status.OutsideAccounts)
 		},
 	}
 }

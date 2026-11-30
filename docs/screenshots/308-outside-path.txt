@@ -1,0 +1,34 @@
+# #308: the operator offers a Task to an outside agent (docs/plans/external-agents.md, step 4)
+
+## go test ./internal/model/ ./internal/method/ -run '308' -v
+=== RUN   TestOutsideAccountRefusals308
+=== RUN   TestOutsideAccountRefusals308/#308_an_account_of_its_own_is_taken
+=== RUN   TestOutsideAccountRefusals308/#308_the_operator's_own_account_is_refused
+=== RUN   TestOutsideAccountRefusals308/#308_a_Container's_bot_is_refused
+=== RUN   TestOutsideAccountRefusals308/#308_another_external_Agent's_account_is_refused
+--- PASS: TestOutsideAccountRefusals308 (0.00s)
+=== RUN   TestFactoryAccountOutside308
+--- PASS: TestFactoryAccountOutside308 (0.00s)
+=== RUN   TestOutsideTurnMarker308
+--- PASS: TestOutsideTurnMarker308 (0.00s)
+=== RUN   TestOutsideWords308
+--- PASS: TestOutsideWords308 (0.00s)
+ok  	github.com/JairJosafath/theos/internal/model	0.007s
+=== RUN   TestOutsideWorkOrder308
+--- PASS: TestOutsideWorkOrder308 (0.00s)
+ok  	github.com/JairJosafath/theos/internal/method	0.008s
+
+## envtest: go test ./internal/controller/ -ginkgo.focus 'outside the cluster|Where an external Agent|Agent slots|external Agent' -v
+Ran 45 of 936 Specs in 64.303 seconds
+SUCCESS! -- 45 Passed | 0 Failed | 0 Pending | 891 Skipped
+
+## make lint
+0 issues.
+
+## make check CHECK_STEPS="doc-links license-headers readers ui-test"
+
+make check: passed. 34 files changed since origin/main (b1befd22a57c); of the steps asked for (CHECK_STEPS), the steps that change selects:
+  doc-links           ran      1s; docs/design.md changed, and 1 more of its inputs
+  license-headers     ran      2s; api/v1beta1/container_types.go changed, and 27 more of its inputs
+  readers             ran      1s; internal/controller/agent_external_test.go changed, and 5 more of its inputs
+  ui-test             ran      50s; config/crd/bases/theos.factory.io_containers.yaml changed

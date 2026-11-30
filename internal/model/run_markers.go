@@ -141,6 +141,13 @@ type MarkerRun struct {
 // Role is the role the offer names.
 func (r MarkerRun) Role() string { return r.Offer.Attrs[markerKeyRole] }
 
+// Turn is the turn the offer names (OutsideTurnMarker), empty when it
+// names none.
+func (r MarkerRun) Turn() string { return r.Offer.Attrs[markerKeyTurn] }
+
+// Task is the Task the offer names.
+func (r MarkerRun) Task() string { return r.Offer.Attrs[markerKeyTask] }
+
 // Round is the round the offer names, 0 when it names none.
 func (r MarkerRun) Round() int {
 	n, _ := strconv.Atoi(r.Offer.Attrs[markerKeyRound])
