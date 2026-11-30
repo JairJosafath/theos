@@ -1,0 +1,31 @@
+# #298: the GitHost contract's merge: rules subtest on the fake host, on githubtest and on a local Gitea 1.27.3 (make test-gitea, 2026-11-30)
+
+$ go test ./internal/ports/fake/ -run "TestGitHostContract/merges_by" -v
+    githost.go:432: refused, as it should be, the author merge with no approval: pull request 1 has fewer than the 1 approvals the rule asks for
+    githost.go:434: refused, as it should be, the author approve its own pull request: review contract-1/contract#1: approve your own pull is not allowed
+    githost.go:440: refused, as it should be, the author merge an approved pull request with a red check: pull request 1: the checks ["check*"] have not passed on 5a00000000000000000000000000000000000001
+    githost.go:453: refused, as it should be, the author push to main: push main of contract-1/contract: contract-author may not push to a protected branch
+    githost.go:462: refused, as it should be, the author merge an approved change to a protected path: pull request 2 changes protected files
+    githost.go:464: refused, as it should be, the author force the merge of a change to a protected path: pull request 2: contract-author may not merge past the rule
+--- PASS: TestGitHostContract (0.00s)
+    --- PASS: TestGitHostContract/merges_by_the_rule,_with_another_account's_approval (0.00s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/ports/fake	0.005s
+
+$ go test ./internal/adapters/github/ -run "TestGitHostContract/merges_by" -v
+--- PASS: TestGitHostContract (0.09s)
+    --- PASS: TestGitHostContract/merges_by_the_rule,_with_another_account's_approval (0.07s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/adapters/github	0.096s
+
+$ make test-gitea  # the subtest alone: go test ./internal/adapters/gitea/ -run "TestGitHostContractIntegration/merges_by" -v
+    githost.go:432: refused, as it should be, the author merge with no approval: gitea: merging pull request 1 failed (HTTP 405): Does not have enough approvals
+    githost.go:434: refused, as it should be, the author approve its own pull request: gitea: reviewing pull request 1 failed (HTTP 422): approve your own pull is not allowed
+    githost.go:440: refused, as it should be, the author merge an approved pull request with a red check: gitea: merging pull request 1 failed (HTTP 405): Not all required status checks successful
+    githost.go:453: refused, as it should be, the author push to main: push main to http://127.0.0.1:<port>/contract-1796033656484011578/contract.git: command error on refs/heads/main: pre-receive hook declined
+    githost.go:462: refused, as it should be, the author merge an approved change to a protected path: gitea: merging pull request 2 failed (HTTP 405): Changed protected files
+    githost.go:464: refused, as it should be, the author force the merge of a change to a protected path: gitea: merging pull request 2 failed (HTTP 405): Changed protected files
+--- PASS: TestGitHostContractIntegration (3.28s)
+    --- PASS: TestGitHostContractIntegration/merges_by_the_rule,_with_another_account's_approval (3.28s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/adapters/gitea	3.288s

@@ -314,8 +314,15 @@ func (h *host) putRuleset(ctx context.Context, repo ports.Repository, rs ruleset
 // ProtectBranch keeps rule for MergePullRequest and fences branch with a
 // ruleset that names it. The rule is kept first: until the ruleset names
 // the new rule, merges into a branch fenced before are refused, never
-// checked against less.
+// checked against less. A rule that lets another account merge, or asks
+// for an approval, is ErrRuleNotHeld and changes nothing: no branch ruleset
+// holds protected paths, so an account the ruleset lets merge could merge
+// a changed workflow past MergePullRequest's check (#298).
 func (h *host) ProtectBranch(ctx context.Context, repo ports.Repository, branch string, rule ports.BranchRule) error {
+	if rule.MergesByRule() {
+		return fmt.Errorf("github: protecting %s of %s/%s with mergers %q and %d required approvals: %w", branch,
+			repo.Owner, repo.Name, rule.Mergers, rule.RequiredApprovals, ports.ErrRuleNotHeld)
+	}
 	if err := h.keepBranchRule(ctx, repo, branch, rule); err != nil {
 		return err
 	}

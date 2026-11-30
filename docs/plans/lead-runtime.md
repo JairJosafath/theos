@@ -542,10 +542,11 @@ Choices the plan left open:
   `AuthorsOwnVerdict`; one from outside `claimants` counts for nothing,
   so `NoApprovingVerdict`.
 - `merge` in `model/settings.yaml` is `person` (the default) or `rules`;
-  any other is refused at decode, and `rules` is refused at the merge,
-  `RulesMergeNotBuilt`, until #298.
+  any other is refused at decode. `rules` (#298, no-cluster.md's *Step 11
+  as built*) wants `mergeAccount` and `reviewAccount` and a host that
+  holds the protected paths, else `OneIdentity` or `HostHoldsNoPaths`.
 - Away from a terminal (stdin no character device) `theos merge` is
-  refused, a speed bump for an agent, not a fence; `theos mcp` has no
+  refused, unless `merge: rules`, a speed bump for an agent, not a fence; `theos mcp` has no
   merge tool. The next tick sees the merge and ends the Task Merged, its
   issue closed.
 - Not run here: the merge on the fake GitHub and on Gitea. The checks and

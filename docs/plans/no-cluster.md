@@ -20,10 +20,10 @@ cluster made can be worked without one.
   engine (not a session) creates a Task's branch, and Crews and Agents are
   read from `model/setup.yaml`. Its *What this changes* table lists each
   change; the rest of this plan stands.
-- **A person merges every pull request until step 11.** `merge: rules` is
-  refused, `RulesMergeNotBuilt`, until then, and step 11 builds it for
-  Gitea and Forgejo alone, for a person who makes three accounts there:
-  on GitHub it stays refused, `HostHoldsNoPaths` (decision 10).
+- **A person merges every pull request unless `merge: rules`.** Step 11
+  (#298) built `rules` for Gitea and Forgejo alone, for a person who makes
+  three accounts there: with fewer it is refused, `OneIdentity`, and on
+  GitHub, `HostHoldsNoPaths` (decision 10; *Step 11 as built*).
 - **A claim is written on the issue:** a claim comment, about one renewal comment per half hour of work,
   and a release. A session that dies between its branch and its first comment leaves a lock a person
   clears (`LockWithoutClaim`, decision 8).
@@ -198,7 +198,8 @@ Code is cited as it is on main at fa3c409.
    Gitea it needs a site administrator's token (`gitea_agents.go:207`), on
    GitHub an App.
 10. **A person merges. `merge: rules` is refused, `RulesMergeNotBuilt`,
-    until step 11 builds it, for Gitea and Forgejo.** Why not now:
+    until step 11 builds it, for Gitea and Forgejo** (built: *Step 11 as
+    built*, #298). Why not now:
     `ports.BranchRule` holds checks, protected paths and whether the
     protecting account may push, and cannot ask a host for a review
     (`internal/ports/githost.go:143-152`). The account that may merge is
@@ -318,10 +319,10 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 | 1. `cmd/theos`: `init`, `scaffold`, `protect`, `status` | #268, reshaped | | tier 1: `modelfacts` gives the webshop sample's tree and branch rule, and the reconciler's envtest specs pass on it (tier 4); a model that leaves a defaulted field out renders the tree of one that spells it; an unknown field and an unknown `provider` are refused; with a token alone the rule names the token's account; a second `scaffold` pushes nothing; a test like `taskfacts`'s `TestImports` keeps controller-runtime and client-go out |
 | 2. The method bundle and `theos agents` | #266, reshaped | 1 | tier 1: both sets of files render every role and the playbook; the reviewer's subagent file lists no `Agent` tool and its verdict is never delegated; an implementer never merges; every work order names the Container's `AGENTS.md`; every reason word of the loss table is in the playbook |
 | 3. Claims: `next`, `claim`, `heartbeat`, `release`, `done` | #267, reshaped | 1 | tier 1: `model`'s claim table has a row for each sentence of decision 8's lease and each case of its rule, a refused `claim` posting nothing; on the fake and `githubtest`, of two claims of a free issue one `CreateBranch` goes through, and the comment contract holds; tier 3: the same on Gitea |
-| 4. `review` and `merge` by a person | new: "A person merges without the operator" | 2, 3 | tier 1: `model`'s merge table (no verdict, the author's own session's, one on an older head and one from outside `claimants` are refused; `rules` reads `RulesMergeNotBuilt`); `merge` away from a terminal is refused; on the fake and `githubtest`, a pull request merged, one with a red check and one that touches a protected path refused; tier 3 on Gitea |
+| 4. `review` and `merge` by a person | new: "A person merges without the operator" | 2, 3 | tier 1: `model`'s merge table (no verdict, the author's own session's, one on an older head and one from outside `claimants` are refused; `rules` read `RulesMergeNotBuilt` until #298); `merge` away from a terminal is refused; on the fake and `githubtest`, a pull request merged, one with a red check and one that touches a protected path refused; tier 3 on Gitea |
 | 5. `theos plan` | new: "Plan from an idea without a Brief" | 1 | tier 1: a refused plan files nothing and prints `CheckPlan`'s refusals; an applied one writes `model/model.yaml`, keeps `adopt`, `license`, `checkCommand` and `deploy`, and files its issues in `FilingOrder`; a model that carries those fields still plans; tier 4: the Brief's envtest specs pass on the moved mappings |
 | 6. `theos mcp` | new: "The local tool as an MCP server" | 2 to 5 | tier 1: an in-process client lists and calls every tool on the ports' fake, over stdio and over HTTP on localhost; there is no merge tool; the playbook and a work order come back as tool results; every result fences issue text and none carries the credential |
-| 7. `update`, `export`, `import` | new: "Move a project to a cluster and back" | 1 | tier 1: `update` plans what the operator's update plans for the same trees; `export` puts `adopt: true` on every Container that has a repository; tier 2: an exported Gitea project under `config/samples/` passes `make validate-yaml`; tier 4: envtest adopts a repository the tool scaffolded on the fake host, with no pull request opened |
+| 7. `update`, `export`, `import` | new: "Move a project to a cluster and back" | 1 | tier 1: `update` plans what the operator's update plans for the same trees; `export` puts `adopt: true` on every Container that has a repository; tier 2: an exported Gitea project under `config/samples/` passes `make validate-yaml`; tier 4: envtest adopts a repository the tool scaffolded on the fake host, with no pull request opened, and `theos scaffold` pushes, for each of the webshop sample's Containers, the tree, first-commit message and rule on main the Container reconciler does on a fake of its own (#317) |
 | 8. Hosts: detection and `contract.NoCluster` | #269, reshaped | 1, 3, 4 | tier 1: the remote's host is read or asked for, never guessed; a `github.com` or `gitlab.com` address under another `provider` is refused; the ports' fake and `githubtest` pass `contract.NoCluster`; no catalog entry `init` writes ends in `UnsupportedCIError`; tier 3: Gitea passes the contract in `make test-gitea` |
 | 9. GitLab without a cluster | new: "GitLab for no-cluster" | 8 | tier 1: a GitLab adapter passes `contract.NoCluster` on a fake GitLab; `model.CI`'s new row has its table test; a GitLab Container renders with its Standard's new CI file; tier 2: `make validate-yaml` with the new pins |
 | 10. The guide, `docs/no-cluster.md` | new | 2 to 4, 6, 8 | `make doc-links`; a person walks one Task in Claude Code and one in a single-role runtime, with the host's pages as evidence |
@@ -483,6 +484,62 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   Bitbucket (decision 11), and the guide's page per host (step 10).
   Evidence: [no-cluster-hosts-269.txt](../screenshots/no-cluster-hosts-269.txt).
 
+**Step 11 as built** (`internal/ports/githost.go`, `internal/adapters/gitea/gitea_agents.go`,
+`internal/adapters/github/github_host_rules.go`, `internal/model/person_merge.go`,
+`internal/nocluster/commands.go`, `lead.go`, `merge.go`, #298). Choices the plan left open:
+- *The rule.* `ports.BranchRule` gained `RequiredApprovals`, `Approvers`
+  and `Mergers`. Gitea's adapter sends them as `required_approvals`, the
+  approvals allowlist (on when `Approvers` names any), the merge allowlist
+  (the protecting account and `Mergers`) and `dismiss_stale_approvals`
+  (on with any required approval, so an approval of an older head counts
+  for nothing), beside the checks and protected file patterns it sent
+  already. The operator's rule names none of them, so its protection
+  (`internal/controller/protection.go`, unchanged) and merge are as before.
+- *GitHub refuses, in the adapter.* Its `ProtectBranch` returns the new
+  `ports.ErrRuleNotHeld` for a rule with mergers or approvals and changes
+  nothing; `theos protect` says it as `HostHoldsNoPaths`. The model names
+  GitHub as the host that holds no paths, not Gitea as the one that does
+  (`internal/model` may not name Gitea), so a future host passes the model
+  and is stopped by its adapter until it holds the rule.
+- *Settings.* `model/settings.yaml` takes `mergeAccount` and
+  `reviewAccount`, logins of the person's own making. `theos protect`
+  under `rules` refuses unless they are named and differ from each other
+  and from the protecting account (`OneIdentity`), and puts one required
+  approval by `reviewAccount` and `mergeAccount` as the merger into the
+  rule. Gitea leaves an account without write access out of an allowlist
+  without a word, so `protect` says each needs write access; giving it is
+  the person's (or #306's ports'), not this step's.
+- *Who approves, who merges.* A reviewer's `done -verdict approve` under
+  `rules` first approves the pull request's head on the host as the
+  session's account, the reviewing one; a refused approval fails `done`
+  and posts no marker, so the verdict and the host's review never
+  disagree. `theos merge` under `rules` runs away from a terminal too: the
+  lead runs it as the merging account. It still wants a counted verdict,
+  green checks and no protected path, as for a person, and calls the
+  host's ordinary merge, never a forced one, so the host holds the
+  approval, the checks and the paths besides. What touches a protected
+  path stays a person's.
+- *Status.* Under `rules` on a host that holds it, `theos status` drops
+  the losses `PersonMerges` and `ReviewNotEnforced` and says who merges
+  once whom approved; on GitHub it prints `HostHoldsNoPaths` instead. The
+  Crew note `PersonMerges` (the runtime itself merges nothing) and the
+  playbook's loss list are unchanged.
+- *The fake host* now knows who acts: a pull request's author, a review's
+  user and the protecting account are the credential's login. An account
+  the rule binds (a known one other than the protecting one) can't push to
+  `main`, can't force a merge, and merges only as a merger, with the
+  approvals and the required checks; the protecting account's merges are
+  as before.
+- *Read first, and found:* on Gitea 1.27.3 (`make test-gitea`) an
+  allowlisted account with write access and no administration is refused
+  a merge with too few approvals, with a red required check, and of a
+  changed protected file, forced or not, and its push to `main`; and it
+  merges once another account approved. Each refusal's message is in the
+  evidence. Not read: what a hosted Gitea's or Forgejo's terms say of one
+  person holding three accounts; codeberg.org and about.gitea.com were not
+  reachable from the session that built this, so it is a manual check,
+  #377 under #361. Evidence: [rules-merge-298.txt](../screenshots/rules-merge-298.txt).
+
 **CI files for the catalog entries that shipped Gitea's alone, as built**
 (#300; `templates/*/.theos/ci/githubActions/`,
 `internal/scaffold/ci_catalog_test.go`). `hello-html` v1.2.0,
@@ -596,7 +653,7 @@ their public documentation as read on 2026-11-14.
   docs.gitea.com/usage/access-control/protected-branches.
 - What a host's terms say of one person holding several accounts. github.com's allow one free machine
   account beside a personal one, which covers decision 9's second account there. A hosted Gitea's or
-  Forgejo's were not read: step 11 reads them before `rules` asks anyone for three.
+  Forgejo's were not read: step 11's session could not reach them, so it is a manual check, #377 under #361.
 - Rulesets and the administrator's bypass on a personal GitHub account,
   which is what one developer has, and #269's "required check runs green
   on GitHub Actions and on GitLab CI": runs on the real host, a person's,

@@ -45,6 +45,12 @@ type GitHostEnv struct {
 	Release func(t *testing.T, repo ports.Repository, tag, commit, body, asset, content string)
 	// Accounts makes the accounts whose access the suite gives and reads.
 	Accounts AccountsEnv
+	// MergeAccounts returns GitHosts of h's owner as two accounts other than the
+	// protecting one, each with write access to repo and no administration:
+	// one that opens and merges pull requests and one that reviews them
+	// (#298). Nil for a host that refuses a rule with Mergers,
+	// ports.ErrRuleNotHeld, which the suite then checks instead.
+	MergeAccounts func(t *testing.T, h ports.GitHost, repo ports.Repository) (author, reviewer ports.GitHost)
 	// Cannot names the subtests the host can't run, with why; they are
 	// skipped.
 	Cannot map[string]string
@@ -91,7 +97,8 @@ var (
 // tags; branch rules; the credential's own login; a named account's access
 // given, read and removed (#306); pull requests, opened
 // once, ErrPullRequestNotFound, a merge on a stale head refused, a merge past
-// the rule forced,
+// the rule forced, a merge by an account the rule names once another
+// account approved (or the rule refused, ErrRuleNotHeld),
 // UpdatePullRequest and ErrConflict, and their files a rename's old path
 // included; combined statuses; releases; and ReadSource.
 func GitHost(t *testing.T, env GitHostEnv) {
@@ -118,6 +125,7 @@ var gitHostTests = []subtest[suite]{
 	{"names an account the host does not have", suite.namesMissingAccount},
 	{"opens and merges a pull request", suite.mergesPullRequest},
 	{"refuses a merge past the rule and forces it", suite.forcesMerge},
+	{"merges by the rule, with another account's approval", suite.mergesByRule},
 	{"updates a pull request, or reports a conflict", suite.updatesPullRequest},
 	{"lists a pull request's files, a rename's old path too", suite.listsPullRequestFiles},
 	{"combines the statuses of a commit", suite.combinesStatuses},
@@ -381,6 +389,85 @@ func (s suite) forcesMerge(t *testing.T) {
 	}
 	files, _ := must2(h.ReadFiles(s.ctx, repo, ports.DefaultBranch, []string{docsA}))(t)
 	wantTree(t, files, scaffold.Tree{docsA: {Data: []byte("A\n")}})
+}
+
+// mergesByRule: the rule of merge: rules (#298). An account the rule names
+// may merge once another account approved the head, and the rule binds it:
+// it can't approve its own pull request, push to main, or merge, forced or
+// not, a pull request that changes a protected path. A host that can't
+// hold the protected paths at such a merge refuses the rule.
+func (s suite) mergesByRule(t *testing.T) {
+	const checkContext = "check-rule"
+	h, repo, head := s.seeded(t)
+	if s.env.MergeAccounts == nil {
+		err := h.ProtectBranch(s.ctx, repo, ports.DefaultBranch, ports.BranchRule{ProtectedPaths: []string{docsDir},
+			RequiredApprovals: 1, Approvers: []string{"contract-reviewer"}, Mergers: []string{"contract-author"}})
+		if !errors.Is(err, ports.ErrRuleNotHeld) {
+			t.Errorf("ProtectBranch() of a rule with mergers on a host that holds no paths = %v, want ErrRuleNotHeld",
+				err)
+		}
+		return
+	}
+	author, reviewer := s.env.MergeAccounts(t, h, repo)
+	authorLogin, reviewerLogin := must(author.Login(s.ctx))(t), must(reviewer.Login(s.ctx))(t)
+	if err := h.ProtectBranch(s.ctx, repo, ports.DefaultBranch, ports.BranchRule{StatusContexts: []string{checkGlob},
+		ProtectedPaths: []string{docsDir}, RequiredApprovals: 1, Approvers: []string{reviewerLogin},
+		Mergers: []string{authorLogin}}); err != nil {
+		t.Fatal(err)
+	}
+
+	sha := must(author.PushBranch(s.ctx, repo, head, "task/a", scaffold.Tree{newTxt: {Data: []byte("new\n")}}, nil,
+		"Add new.txt", contractAuthor))(t)
+	pr := must(author.OpenPullRequest(s.ctx, repo, "task/a", ports.DefaultBranch, "Add new.txt", ""))(t)
+	mergeable(s.ctx, t, author, repo, pr.Number)
+	s.env.SetStatus(t, repo, sha, checkContext, ports.CheckSuccess)
+	refused := func(err error, what string) {
+		t.Helper()
+		if err == nil {
+			t.Fatalf("the host let %s", what)
+		}
+		t.Logf("refused, as it should be, %s: %v", what, err)
+	}
+	refused(author.MergePullRequest(s.ctx, repo, pr.Number, sha, "Add new.txt", ""),
+		"the author merge with no approval")
+	refused(author.ReviewPullRequest(s.ctx, repo, pr.Number, sha, ports.ReviewApprove, "Mine."),
+		"the author approve its own pull request")
+	if err := reviewer.ReviewPullRequest(s.ctx, repo, pr.Number, sha, ports.ReviewApprove, "Approved."); err != nil {
+		t.Fatal(err)
+	}
+	s.env.SetStatus(t, repo, sha, checkContext, ports.CheckFailure)
+	refused(author.MergePullRequest(s.ctx, repo, pr.Number, sha, "Add new.txt", ""),
+		"the author merge an approved pull request with a red check")
+	s.env.SetStatus(t, repo, sha, checkContext, ports.CheckSuccess)
+	if err := author.MergePullRequest(s.ctx, repo, pr.Number, sha, "Add new.txt", ""); err != nil {
+		t.Fatalf("the author's merge once another account approved = %v", err)
+	}
+	if merged := must(author.GetPullRequest(s.ctx, repo, pr.Number))(t); !merged.Merged {
+		t.Errorf("GetPullRequest() after the author's merge = %+v, want merged", merged)
+	}
+
+	mainHead := must(h.BranchCommit(s.ctx, repo, ports.DefaultBranch))(t)
+	_, err := author.PushDefaultBranch(s.ctx, repo, mainHead, scaffold.Tree{aTxt: {Data: []byte("a\n")}}, nil,
+		"Past the rule", contractAuthor)
+	refused(err, "the author push to main")
+	docs := must(author.PushBranch(s.ctx, repo, mainHead, "task/docs", scaffold.Tree{docsA: {Data: []byte("A\n")}},
+		nil, "Edit docs", contractAuthor))(t)
+	edit := must(author.OpenPullRequest(s.ctx, repo, "task/docs", ports.DefaultBranch, "Edit docs", ""))(t)
+	mergeable(s.ctx, t, author, repo, edit.Number)
+	if err := reviewer.ReviewPullRequest(s.ctx, repo, edit.Number, docs, ports.ReviewApprove, "Approved."); err != nil {
+		t.Fatal(err)
+	}
+	s.env.SetStatus(t, repo, docs, checkContext, ports.CheckSuccess)
+	refused(author.MergePullRequest(s.ctx, repo, edit.Number, docs, "Edit docs", ""),
+		"the author merge an approved change to a protected path")
+	refused(author.ForceMergePullRequest(s.ctx, repo, edit.Number, docs, "Edit docs", ""),
+		"the author force the merge of a change to a protected path")
+	if got := must(h.GetPullRequest(s.ctx, repo, edit.Number))(t); got.Merged {
+		t.Errorf("GetPullRequest() of the protected change = %+v, want it open", got)
+	}
+	if after := must(h.BranchCommit(s.ctx, repo, ports.DefaultBranch))(t); after != mainHead {
+		t.Errorf("main moved to %s past the rule, want %s", after, mainHead)
+	}
 }
 
 func (s suite) updatesPullRequest(t *testing.T) {

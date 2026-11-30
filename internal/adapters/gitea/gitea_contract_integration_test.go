@@ -17,7 +17,9 @@ limitations under the License.
 package gitea
 
 import (
+	"bytes"
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -70,7 +72,56 @@ func TestGitHostContractIntegration(t *testing.T) {
 			"reads a level it does not know as administration": "Gitea answers only its own words; " +
 				"TestAccountAccessReadsAnUnknownWordAsAdministration306 sends another",
 		},
+		// #298: two users of the person's, each a collaborator with write
+		// access and a token of its own, as merge: rules wants.
+		MergeAccounts: func(t *testing.T, h ports.GitHost, repo ports.Repository) (ports.GitHost, ports.GitHost) {
+			as := func(role string) ports.GitHost {
+				user := fmt.Sprintf("it-%s-%d", role, time.Now().UnixNano())
+				account := accountWithWrite(t, base, creds.Token, repo, user)
+				p, err := (Client{}).Provider(ports.Config{URL: base, Owner: repo.Owner, Credentials: account})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return p
+			}
+			return as("author"), as("reviewer")
+		},
 	})
+}
+
+// accountWithWrite makes user, a collaborator of repo with write access and
+// no administration, and a token of its own, with the site administrator's
+// token; the user goes when t ends.
+func accountWithWrite(t *testing.T, base, admin string, repo ports.Repository, user string) ports.Credentials {
+	t.Helper()
+	password := rand.Text() + "-Aa1"
+	giteaJSON(t, base, admin, http.MethodPost, "/api/v1/admin/users", map[string]any{
+		"username": user, "email": user + "@theos.factory.io", "password": password, "must_change_password": false,
+	}, nil)
+	t.Cleanup(func() {
+		giteaJSON(t, base, admin, http.MethodDelete, "/api/v1/admin/users/"+user+"?purge=true", nil, nil)
+	})
+	giteaJSON(t, base, admin, http.MethodPut, "/api/v1/repos/"+repo.Owner+"/"+repo.Name+"/collaborators/"+user,
+		map[string]string{"permission": "write"}, nil)
+	body, _ := json.Marshal(map[string]any{"name": "contract", "scopes": []string{"write:repository", "write:issue",
+		"read:user"}})
+	req, _ := http.NewRequest(http.MethodPost, strings.TrimSuffix(base, "/")+"/api/v1/users/"+user+"/tokens",
+		bytes.NewReader(body))
+	req.SetBasicAuth(user, password)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	var token struct {
+		SHA1 string `json:"sha1"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&token); err != nil || resp.StatusCode != http.StatusCreated ||
+		token.SHA1 == "" {
+		t.Fatalf("making a token for %s: HTTP %d, %v", user, resp.StatusCode, err)
+	}
+	return ports.Credentials{Username: user, Token: token.SHA1}
 }
 
 // giteaAccounts is the GitHost contract's AccountsEnv on the Gitea at base,
