@@ -200,3 +200,27 @@ func TestTallyScoresAndLimits(t *testing.T) {
 		t.Error("the day is not UTC's")
 	}
 }
+
+// #336: a Score Task's end says how its judge judged the change, as the
+// operator's reconcile said it: a verdict past the criteria counts none, and
+// any verdict but Pass and Fail is unclear.
+func TestScoredMessage336(t *testing.T) {
+	criteria := []string{"It validates orders.", "It logs.", "It is fast."}
+	for _, tc := range []struct {
+		name     string
+		verdicts []ScoreCriterion
+		want     string
+	}{
+		{"none", nil, "Judged add-orders: 0 passed, 0 failed, 0 unclear"},
+		{"each kind", []ScoreCriterion{{Verdict: ScorePass}, {Verdict: ScoreFail}, {Verdict: ScoreUnclear}},
+			"Judged add-orders: 1 passed, 1 failed, 1 unclear"},
+		{"past the criteria", []ScoreCriterion{{Verdict: ScorePass}, {Verdict: ScorePass}, {Verdict: ScorePass},
+			{Verdict: ScoreFail}}, "Judged add-orders: 3 passed, 0 failed, 0 unclear"},
+		{"fewer than the criteria", []ScoreCriterion{{Verdict: ScoreFail}},
+			"Judged add-orders: 0 passed, 1 failed, 0 unclear"},
+	} {
+		if got := ScoredMessage("add-orders", criteria, tc.verdicts); got != tc.want {
+			t.Errorf("%s: ScoredMessage() = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

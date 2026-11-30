@@ -96,7 +96,7 @@ func reviewed(t *testing.T, w *sandboxWorkers, c client.Client, verdict string) 
 // #336: an approved change's merge and its branch's update are the engine's:
 // in review, and in Checking with or without the review's Sandbox kept for
 // the merge, the reconciler told the step notes it; a round no agent judged
-// drops an earlier verdict first, as apply does.
+// drops an earlier verdict first, as apply did.
 func TestTaskTurnLeavesTheEngineTheMerge336(t *testing.T) {
 	for action, engines := range map[model.TaskAction]bool{
 		model.ActionMerge: true, model.ActionUpdateBranch: true, model.ActionOpenPR: false,
@@ -171,7 +171,7 @@ func TestTaskTurnKeepsTheVerdictForTheMerge336(t *testing.T) {
 }
 
 // #336: what a merge or a branch's update the engine carried out says is the
-// reconciler's, after the tick, as apply's merge and updateBranch say it.
+// reconciler's, after the tick, as apply's merge and updateBranch said it.
 func TestTaskTurnSaysWhatAMergeSays336(t *testing.T) {
 	ctx := context.Background()
 	task := workersTask("apps")
@@ -219,7 +219,7 @@ func TestTaskTurnSaysWhatAMergeSays336(t *testing.T) {
 	}
 
 	// A failure the engine carried out goes back to a person, as fail does;
-	// a step apply carried out says nothing more here.
+	// a step decided not noted as a merge's (merges) says nothing more here.
 	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskFailed, Round: 1}
 	failed := model.TaskStep{Action: model.ActionFail, Reason: "GatedMergeRefused", Message: "refused"}
 	turn := &taskTurn{r: r, task: task, status: status, merges: true, failed: &failed}
@@ -232,7 +232,7 @@ func TestTaskTurnSaysWhatAMergeSays336(t *testing.T) {
 	turn = &taskTurn{r: r, task: task, status: status}
 	turn.mergeCarried(ctx, model.TaskStep{Action: model.ActionUpdateBranch})
 	if len(status.Conditions) != 0 || status.PhaseChangedAt != nil {
-		t.Errorf("a step apply carried out: conditions %+v, phase changed at %v; want nothing more",
+		t.Errorf("a step not noted as a merge's: conditions %+v, phase changed at %v; want nothing more",
 			status.Conditions, status.PhaseChangedAt)
 	}
 }

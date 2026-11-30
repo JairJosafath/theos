@@ -23,7 +23,6 @@ import (
 
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
@@ -170,23 +169,6 @@ func (r *TaskReconciler) waitingPull(ctx context.Context, task *c4v1beta1.Task, 
 	pull.People = model.CombineVerdicts(model.PersonReviews(seen, factory, status.Commit), chat)
 	pull.Ignored = ignored
 	return nil
-}
-
-// applySpec does a step of a pull request that waits for a person: a spec
-// waits for its approval or fails as declined, and a change its Crew's
-// approval rules hold waits for its own. On the engine's Task tick the
-// engine carries both out, with the same words (taskTurn.ending, #336).
-func (r *TaskReconciler) applySpec(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	if step.Action == model.ActionSpecDeclined {
-		return ctrl.Result{}, r.failWith(ctx, task, status, container, model.SpecDeclined(status.PullRequestURL))
-	}
-	r.approveForPerson(ctx, task, status, container, agents)
-	if err := r.endRun(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	setProgress(status, model.AwaitApproval(progressOf(status)))
-	return r.awaitingPerson(ctx, task, status, step), nil
 }
 
 // syncNeedsYou sets the Task's NeedsYou condition while its spec, or its

@@ -98,7 +98,7 @@ func TestTaskTurnProposesAsTheReconciler336(t *testing.T) {
 }
 
 // #336: what a Task's own end or the Standard change the engine carried out
-// says in the status is the reconciler's, after the tick, as apply's say it:
+// says in the status is the reconciler's, after the tick, as apply's said it:
 // a Task Blocked on its change waits for it, a resumed Task goes on, and a
 // pull request put up for a person waits for them, an earlier head's
 // approval dropped, and looks again; another step says nothing here.

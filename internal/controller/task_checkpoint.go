@@ -27,7 +27,6 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
-	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
@@ -195,35 +194,6 @@ func ranBefore(sandbox *unstructured.Unstructured) time.Duration {
 	return time.Duration(seconds) * time.Second
 }
 
-// applyInterrupted ends an interrupted run, or a paused one that can't
-// resume, and runs its step again, or suspends its sandbox to resume it in
-// place, or resumes a suspended one.
-func (r *TaskReconciler) applyInterrupted(ctx context.Context, task *c4v1beta1.Task,
-	status *c4v1beta1.TaskStatus, container *c4v1beta1.Container, agents taskAgents,
-	step model.TaskStep) (ctrl.Result, error) {
-	switch step.Action {
-	case model.ActionSuspendRun:
-		return ctrl.Result{}, r.suspendRun(ctx, task, status, step, suspendInterrupted) // the status write triggers the next step
-	case model.ActionPauseRun:
-		return ctrl.Result{}, r.suspendRun(ctx, task, status, step, suspendPaused)
-	case model.ActionSuspendForAgent:
-		return ctrl.Result{}, r.suspendRun(ctx, task, status, step, suspendForAgent)
-	case model.ActionResumeRun:
-		return r.resumeRun(ctx, task, status, container, agents, step)
-	}
-	if err := r.endRun(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	if step.Action == model.ActionRerunPaused {
-		// A pause costs no rerun, even when it costs the checkpoint (#1995).
-		setProgress(status, model.RerunPaused(progressOf(status)))
-	} else {
-		setProgress(status, model.Rerun(progressOf(status)))
-	}
-	r.turnEnded(ctx, task, status, step)
-	return ctrl.Result{}, nil // the status write triggers the next step
-}
-
 // resumable reports whether an interrupted run in the sandbox can resume in
 // place: it has the checkpoint volume, and has not expired, which leaves
 // Agent Sandbox done with it.
@@ -258,24 +228,6 @@ func (r *TaskReconciler) withSuspendedFor(run model.RunState) model.RunState {
 		run.SuspendedFor = r.now().Sub(run.SuspendedAt)
 	}
 	return run
-}
-
-// suspendRun counts what the interrupted run cost and the resume, and
-// suspends its sandbox once the status that counts them is written
-// (suspendCurrent), saying so in the status (runSuspended). The Task's own
-// reconcile suspends through its Workers on the engine's tick
-// (sandboxWorkers.Suspend, #336); the Plan, Triage and Score reconciles
-// suspend here.
-func (r *TaskReconciler) suspendRun(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	step model.TaskStep, kind suspendKind) error {
-	fresh, err := r.suspendCurrent(ctx, task, status, kind, model.AgentBackAt(step.RetryAt, r.now()))
-	if fresh {
-		if kind == suspendInterrupted {
-			setProgress(status, model.SuspendRun(progressOf(status)))
-		}
-		r.runSuspended(task, status, step)
-	}
-	return err
 }
 
 // suspendCurrent counts what the current run cost, and suspends its sandbox
@@ -320,9 +272,8 @@ func (r *TaskReconciler) suspendCurrent(ctx context.Context, task *c4v1beta1.Tas
 
 // runSuspended says in the status that step suspended the Task's run afresh:
 // its Progressing reason, Interrupted, Paused or AgentUnavailable, the last
-// with when the agent is due back. The Task's reconcile says it after the
-// engine's tick (taskTurn.keptInPlace), the others as they suspend
-// (suspendRun).
+// with when the agent is due back, after the engine's tick
+// (taskTurn.keptInPlace).
 func (r *TaskReconciler) runSuspended(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, step model.TaskStep) {
 	reason, message := model.ReasonPaused, step.Message
 	switch step.Action {
@@ -367,8 +318,8 @@ func runPod(status *c4v1beta1.TaskStatus, run model.RunState) string {
 }
 
 // runCounted reports whether the sandbox's current run is counted already:
-// its sandbox is suspended, which suspendRun counted, or the pod it started
-// on is the one suspendRun counted before its suspend failed.
+// its sandbox is suspended, which suspendCurrent counted, or the pod it
+// started on is the one suspendCurrent counted before its suspend failed.
 func runCounted(status *c4v1beta1.TaskStatus, run model.RunState) bool {
 	if run.Suspended {
 		return true
@@ -437,42 +388,6 @@ func (r *TaskReconciler) podRan(ctx context.Context, sandbox *unstructured.Unstr
 		}
 	}
 	return model.PodRunTime(pod.Status.StartTime.Time, ended), nil
-}
-
-// resumeRun resumes a Container's Task's suspended run with what a new run
-// of its role would get now: the current Agent, runner and fence.
-func (r *TaskReconciler) resumeRun(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	role := runRole(status.Phase)
-	in, result, err := r.runInputs(ctx, task, status, container, agents, role)
-	if in == nil {
-		return result, err
-	}
-	envs, wait, err := r.leaseEnvironments(ctx, task, status, container, role, status.Sandbox, in.labels)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	if wait != nil {
-		return r.waitForEnvironment(task, status, wait), nil
-	}
-	fresh, err := r.runSandbox(ctx, task, status, container, agents, role, status.Sandbox, in, envs)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	return ctrl.Result{}, r.resumeWith(ctx, task, status, agents.forRole(role), fresh, step)
-}
-
-// resumeWith resumes the Task's suspended sandbox in place (resumeInPlace),
-// and says in the status that its run runs. The Task's own reconcile
-// resumes through its Workers on the engine's tick (sandboxWorkers.Resume,
-// #336); the Plan, Triage and Score reconciles resume here.
-func (r *TaskReconciler) resumeWith(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	agent *c4v1beta1.Agent, fresh *unstructured.Unstructured, step model.TaskStep) error {
-	if err := r.resumeInPlace(ctx, task, status, agent, fresh); err != nil {
-		return err
-	}
-	r.runResumed(task, status, step)
-	return nil
 }
 
 // runResumed says in the status that step resumed the Task's run in place.

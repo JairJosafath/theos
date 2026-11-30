@@ -88,26 +88,6 @@ func briefPauseReason(brief string) string {
 	return fmt.Sprintf("Brief %s paused its runs", brief)
 }
 
-// syncPause brings the Task's current sandbox in line with the pause of its
-// runs: a working run's pod template carries the pause annotation exactly
-// while model.PauseRequest says, and a suspended run whose resume the pause
-// holds loses its shutdown time, so the pause can last past it. name is the
-// sandbox of the Task's phase and round; another one is not the Task's run.
-func (r *TaskReconciler) syncPause(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	name string, facts model.TaskFacts) error {
-	run := facts.Run
-	if name == "" || name != status.Sandbox || !run.Started {
-		return nil
-	}
-	switch {
-	case run.Suspended && facts.Pause != "":
-		return r.holdSandbox(ctx, task.Namespace, name)
-	case !run.Done && !run.Suspended:
-		return r.askPause(ctx, task.Namespace, name, model.PauseRequest(facts))
-	}
-	return nil
-}
-
 // askPause sets the pause annotation on the sandbox's pod template to pause,
 // or takes it off when pause is empty. Only the annotation changes: it is the
 // one thing the operator changes under a running agent.

@@ -285,6 +285,23 @@ func TallyScores(criteria []string, scores [][]ScoreCriterion) []ScoreCount {
 	return out
 }
 
+// ScoredMessage says how a judge judged the change of Task judged on
+// criteria: how many of its verdicts passed, failed and were unclear, a
+// verdict past the criteria counting none.
+func ScoredMessage(judged string, criteria []string, verdicts []ScoreCriterion) string {
+	pass, fail, unclear := ScoreTotals(criteria, verdicts)
+	return fmt.Sprintf("Judged %s: %d passed, %d failed, %d unclear", judged, pass, fail, unclear)
+}
+
+// ScoreTotals counts one judge's verdicts on criteria that passed, failed
+// and were unclear, a verdict past the criteria counting none.
+func ScoreTotals(criteria []string, verdicts []ScoreCriterion) (pass, fail, unclear int) {
+	for _, c := range TallyScores(criteria, [][]ScoreCriterion{verdicts}) {
+		pass, fail, unclear = pass+c.Pass, fail+c.Fail, unclear+c.Unclear
+	}
+	return pass, fail, unclear
+}
+
 // The reasons a Scorer's Ready condition gives.
 const (
 	ScorerReady           = "Judging"

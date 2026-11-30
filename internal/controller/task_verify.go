@@ -20,8 +20,6 @@ import (
 	"context"
 	"fmt"
 
-	ctrl "sigs.k8s.io/controller-runtime"
-
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
 	"github.com/JairJosafath/theos/internal/model"
 )
@@ -59,28 +57,6 @@ func verifyFacts(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, facts *mode
 	}
 	status.Verification = &c4v1beta1.TaskVerification{Verdict: run.Result.Verdict, Summary: run.Result.Summary,
 		Commit: commit, Open: taskOpen(run.Result.Open)}
-}
-
-// applyVerify does a step only a verified Task takes: have the change the
-// reviewer approved verified, or run the verifier again after a run without a
-// verdict.
-func (r *TaskReconciler) applyVerify(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	if step.Action == model.ActionRetryVerify {
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		setProgress(status, model.RetryReview(progressOf(status)))
-		r.turnEnded(ctx, task, status, step)
-		return ctrl.Result{}, nil // the status write triggers the next step
-	}
-	r.approveForVerify(ctx, task, status, container, agents)
-	if err := r.endRun(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	setProgress(status, model.VerifyChange(progressOf(status)))
-	r.turnEnded(ctx, task, status, step)
-	return ctrl.Result{}, nil // the status write triggers the next step
 }
 
 // approveForVerify keeps the approving review in the status, with what it

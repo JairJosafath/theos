@@ -192,7 +192,7 @@ func TestTaskTurnLeavesTheEngineATurnsEnd336(t *testing.T) {
 // #336: what a turn's end the engine carried out says is the reconciler's:
 // before the run ends, a round no agent judged drops an earlier verdict and
 // a conflict to resolve keeps the review; after the tick, the status says
-// the step's Progressing reason, as apply's own turn ends do (turnEnded),
+// the step's Progressing reason, as apply's own turn ends did (turnEnded),
 // and nothing when the tick carried out another step.
 func TestTaskTurnSaysWhatATurnsEndSays336(t *testing.T) {
 	ctx := context.Background()

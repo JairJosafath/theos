@@ -35,7 +35,6 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/engine"
 	"github.com/JairJosafath/theos/internal/model"
 	"github.com/JairJosafath/theos/internal/ports"
 )
@@ -56,108 +55,6 @@ func (a taskAgents) forRole(role string) *c4v1beta1.Agent {
 	return a.implementer
 }
 
-// apply does one step of a Plan, Triage or Score Task and records it in
-// status. A build's and a Spec Task's steps are the engine's Task tick's,
-// what they say the reconciler's (task_tick.go, #336); a turn's start (a
-// start action) is not here for any.
-func (r *TaskReconciler) apply(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	if step.Unreviewed {
-		// No agent judged this round's change (its Crew's approval rules ask
-		// for no review): an earlier round's verdict is not its own, and
-		// must not go on the pull request as an approval of it.
-		status.Review, status.Verification = nil, nil
-	}
-	switch step.Action {
-	case model.ActionWait:
-		return r.wait(ctx, task, status, step), nil
-
-	case model.ActionVerify, model.ActionRetryVerify:
-		return r.applyVerify(ctx, task, status, container, agents, step)
-
-	case model.ActionOpenPR:
-		return r.openPR(ctx, task, status, container, agents, step)
-
-	case model.ActionPropose:
-		return r.propose(ctx, task, status, container, step)
-
-	case model.ActionResume:
-		r.resume(ctx, task, status, container, step)
-		return ctrl.Result{}, nil // the status write triggers the next step
-
-	case model.ActionDoneByStandardChange:
-		return ctrl.Result{}, r.doneByStandardChange(ctx, task, status, container, step)
-
-	case model.ActionNothingToDo:
-		return ctrl.Result{}, r.nothingToDo(ctx, task, status, container, step)
-
-	case model.ActionRetryReview:
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		setProgress(status, model.RetryReview(progressOf(status)))
-		r.turnEnded(ctx, task, status, step)
-		return ctrl.Result{}, nil // the status write triggers the next step
-
-	case model.ActionMerge:
-		return r.merge(ctx, task, status, container, agents, step)
-
-	case model.ActionUpdateBranch:
-		return r.updateBranch(ctx, task, status, container, agents, step)
-
-	case model.ActionResolveConflicts:
-		review := r.sayConflicts(ctx, task, status, container, step)
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		status.Review = review
-		setProgress(status, model.ResolveConflicts(progressOf(status), step.Feedback))
-		r.turnEnded(ctx, task, status, step)
-		return ctrl.Result{}, nil // the status write triggers the next step
-
-	case model.ActionRerun, model.ActionRerunPaused, model.ActionSuspendRun, model.ActionResumeRun,
-		model.ActionPauseRun, model.ActionSuspendForAgent:
-		return r.applyInterrupted(ctx, task, status, container, agents, step)
-
-	case model.ActionRerunChecks:
-		return r.rerunChecks(ctx, task, status, container, agents, step)
-
-	case model.ActionAgentUnavailable:
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		status.AgentBackAt = &metav1.Time{Time: model.AgentBackAt(step.RetryAt, r.now())}
-		return r.waitForAgent(ctx, task, status, step), nil
-
-	case model.ActionRetry:
-		return ctrl.Result{}, r.nextRound(ctx, task, status, container, agents, step) // the status write triggers the next step
-
-	case model.ActionReviewAgain:
-		r.comment(ctx, task, status, container, step.Message+".")
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		setProgress(status, model.ReviewAgain(progressOf(status)))
-		r.turnEnded(ctx, task, status, step)
-		return ctrl.Result{}, nil // the status write triggers the next step
-
-	case model.ActionAwaitApproval, model.ActionSpecDeclined:
-		return r.applySpec(ctx, task, status, container, agents, step)
-
-	case model.ActionFail:
-		if review := r.reviewFrom(ctx, task, status); review != nil {
-			status.Review = review
-		}
-		status.Feedback = step.Feedback
-		reason := model.ReasonFailed
-		if step.Reason != "" {
-			reason = step.Reason
-		}
-		return ctrl.Result{}, r.fail(ctx, task, status, container, reason, step.Message)
-	}
-	return ctrl.Result{}, nil
-}
-
 // startRole is the role of the run a start action starts.
 func startRole(action model.TaskAction) string {
 	switch action {
@@ -167,22 +64,6 @@ func startRole(action model.TaskAction) string {
 		return model.RoleVerifier
 	}
 	return model.RoleImplementer
-}
-
-// nextRound starts the Task's next round with the step's feedback, after
-// saying why on the pull request (sayNotAccepted).
-func (r *TaskReconciler) nextRound(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) error {
-	review := r.sayNotAccepted(ctx, task, status, container, agents, step)
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	if review != nil {
-		status.Review = review
-	}
-	setProgress(status, model.NextRound(progressOf(status), step.Feedback))
-	r.turnEnded(ctx, task, status, step)
-	return nil
 }
 
 // sayNotAccepted says on the pull request why the round was not accepted: a
@@ -256,8 +137,8 @@ const reasonAgentUnavailable = "AgentUnavailable"
 
 // waitForAgent says in the status that step ended the Task's run as its
 // agent is unavailable, and when it is tried again (status.agentBackAt), and
-// is when to look again then. apply's AgentUnavailable and the engine's
-// (taskTurn.ended, #336) say it alike.
+// is when to look again then, after the engine's tick ended the run
+// (taskTurn.ended, #336).
 func (r *TaskReconciler) waitForAgent(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
 	step model.TaskStep) ctrl.Result {
 	back := r.now()
@@ -306,55 +187,12 @@ func (r *TaskReconciler) wait(ctx context.Context, task *c4v1beta1.Task, status 
 // agent looks again: it is due back already.
 const agentBackRecheck = time.Second
 
-// openPR opens the round's pull request as the agent bot, and moves on to the checks.
-func (r *TaskReconciler) openPR(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	log := logf.FromContext(ctx)
-	provider, repo, err := r.agentGitRepo(ctx, container)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	run, err := runState(ctx, r.Client, task.Namespace, status.Sandbox, status.SandboxPod)
-	if err != nil || run.Result == nil {
-		return ctrl.Result{}, fmt.Errorf("reading the implement result of %s: %v", status.Sandbox, err)
-	}
-	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-	defer cancel()
-	pr, err := provider.OpenPullRequest(gitCtx, repo, status.Branch, ports.DefaultBranch,
-		pullTitle(task, status), pullBody(task, agents, status.Round, run.Result.Summary, run.Result.Extra))
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	log.Info("Opened pull request", "url", pr.URL, "commit", run.Result.Commit, "round", status.Round)
-	reopened := status.PullRequest != 0
-	ended, err := r.recordRun(ctx, task, status)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	if step.Action == model.ActionRerunChecks {
-		setProgress(status, model.PushedAgain(progressOf(status), run.Result.Commit))
-	} else {
-		setProgress(status, model.OpenedPR(progressOf(status), run.Result.Commit))
-	}
-	status.Summary = run.Result.Summary
-	status.PullRequest, status.PullRequestURL = int32(pr.Number), pr.URL
-	r.progress(task, status, metav1.ConditionTrue, "Checking", step.Message+"; waiting for checks")
-	// Write the status before the sandbox goes and the notes are posted: when
-	// the write fails, the next pass finds the run's result again, the pull
-	// request open already, and no note posted yet (#906).
-	if err := r.writeStatus(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	r.pullOpened(ctx, task, status, container, run.Result, reopened)
-	return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, r.dropRun(ctx, task, ended)
-}
-
 // pullOpened says what the round's pull request, opened, says once the
 // status that records it is written: a spec's is labelled for its review, a
 // later round's names the files a Standard change changes besides its own
 // (its description stays the first round's), and a check that fails on main
-// in the agent's workspace too is noted, with its Event. apply's openPR and
-// the engine's (taskTurn.opened, #336) say it alike.
+// in the agent's workspace too is noted, with its Event, after the engine's
+// tick opened it (taskTurn.opened, #336).
 func (r *TaskReconciler) pullOpened(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
 	container *c4v1beta1.Container, res *model.RunResult, reopened bool) {
 	if isSpec(task) {
@@ -449,17 +287,6 @@ func (r *TaskReconciler) runInputs(ctx context.Context, task *c4v1beta1.Task, st
 		in.labels = issue.Labels
 	}
 	return in, ctrl.Result{}, nil
-}
-
-// runSandbox builds the Sandbox named name for a run of role on the Container.
-func (r *TaskReconciler) runSandbox(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, role, name string, in *runInput,
-	envs []runEnvironment) (*unstructured.Unstructured, error) {
-	run, err := r.sandboxRunOf(ctx, task, status, container, agents, role, name, in, envs)
-	if err != nil {
-		return nil, err
-	}
-	return buildSandbox(run, r.Scheme, r.now())
 }
 
 // sandboxRunOf is what the Sandbox named name for a run of role on the
@@ -646,100 +473,6 @@ func (r *TaskReconciler) revokeOldAgentTokensOnce(ctx context.Context, namespace
 	return nil
 }
 
-// merge squashes the approved pull request into main.
-func (r *TaskReconciler) merge(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	if task.Spec.Benchmark != nil {
-		// A Benchmark's Task never merges: approved, it ends Approved, and its
-		// Benchmark closes its pull request once its Scorers judged it.
-		status.Review = r.reviewFrom(ctx, task, status)
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		r.end(task, status, model.BenchmarkApproved())
-		logf.FromContext(ctx).Info("Approved Benchmark Task", "url", status.PullRequestURL, "round", status.Round)
-		return ctrl.Result{}, nil
-	}
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	if hold, err := r.waitForRelease(ctx, task, status, provider, repo); err != nil || hold != "" {
-		return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, err
-	}
-	reviewRun := r.reviewRun(ctx, task, status)
-	if len(task.Spec.AllowedProtectedPaths) > 0 && status.MergeWhenChecksPass && reviewRun == nil {
-		// The model reviews such a change again (ApprovalEnded); never merge it
-		// without the approval of a review run that lasts.
-		return ctrl.Result{}, r.failWith(ctx, task, status, container, model.GatedMergeRefused(
-			"the review run that approved it ended while CI ran again with main merged in"))
-	}
-	status.Review = r.reviewFrom(ctx, task, status)
-	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-	defer cancel()
-	pr, err := provider.GetPullRequest(gitCtx, repo, int(status.PullRequest))
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	action := model.DecideMerge(model.PullFacts{Merged: pr.Merged, Closed: pr.State == stateClosed,
-		HeadSHA: pr.HeadSHA}, status.Commit)
-	var skip *pushSkip
-	switch action {
-	case model.MergeFailClosed:
-		if isSpec(task) {
-			// A person closed the spec's pull request: the spec is declined.
-			return ctrl.Result{}, r.failWith(ctx, task, status, container, model.SpecDeclined(status.PullRequestURL))
-		}
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		r.end(task, status, model.PullRequestClosed(status.PullRequestURL))
-		return ctrl.Result{}, nil
-	case model.MergeRecheck:
-		// Someone pushed after the review: check and review that commit instead.
-		setProgress(status, model.Recheck(progressOf(status), pr.HeadSHA))
-		r.progress(task, status, metav1.ConditionTrue, "BranchMoved",
-			"The branch moved after the review; checking "+pr.HeadSHA)
-		return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, r.endRun(ctx, task, status)
-	case model.MergeSquash:
-		var refusal string
-		refusal, skip, err = r.mergeReviewed(ctx, provider, repo, task, status, container, agents, pr.Behind)
-		pending := errors.Is(err, errChecksPending)
-		if err != nil && !pending {
-			return ctrl.Result{}, err
-		}
-		switch model.AfterSquash(pending, refusal) {
-		case model.SquashWaitForChecks:
-			// Waits while the review run lasts; if it ends first, the merge is refused.
-			r.progress(task, status, metav1.ConditionTrue, "WaitingForChecks",
-				"Approved; CI runs again on "+status.Commit+", merging once it passes")
-			return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, nil
-		case model.SquashRefused:
-			return ctrl.Result{}, r.failWith(ctx, task, status, container, model.GatedMergeRefused(refusal))
-		}
-	}
-	if err := r.endRun(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	status.MergeCommit = pr.MergeCommit
-	if action == model.MergeSquash {
-		status.MergeCommit = r.mergeCommit(ctx, provider, repo, status)
-		r.carryChecks(ctx, provider, repo, status, skip)
-	}
-	r.recordPull(ctx, provider, repo, status)
-	if isSpec(task) {
-		if err := r.specMerged(ctx, provider, repo, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-	} else if task.Spec.Issue > 0 {
-		followUps, open, openBy := mergeFindings(task, status, agents, reviewRun)
-		status.FollowUps = r.closeIssue(ctx, provider, repo, task, status, agents.reviewer, openBy, followUps, open)
-	}
-	r.finish(task, status, c4v1beta1.TaskMerged, metav1.ConditionTrue, "Merged", step.Message)
-	logf.FromContext(ctx).Info("Merged Task", "url", status.PullRequestURL, "round", status.Round)
-	return ctrl.Result{}, nil
-}
-
 // waitForRelease holds a Crew's Task at its merge while the Crew's cut
 // release waits for its tag, unless the Task's issue is in that release
 // (docs/plans/done/release-cadence.md, C10): merged now, its work would land under
@@ -785,44 +518,6 @@ func (r *TaskReconciler) waitForRelease(ctx context.Context, task *c4v1beta1.Tas
 func waitsForRelease(t *c4v1beta1.Task) bool {
 	cond := apimeta.FindStatusCondition(t.Status.Conditions, ConditionProgressing)
 	return !isFinal(t.Status.Phase) && cond != nil && cond.Reason == model.ReasonWaitingForRelease
-}
-
-// updateBranch merges main into an approved change's branch, as main moved since
-// its checks ran, and waits for the checks on the new head, which merges once
-// they pass. The review run stays for its follow-ups, and the verdict goes into
-// status. A branch that conflicts with main goes back to its implementer: the
-// merge, not the Git host's mergeable flag, tells a conflict.
-func (r *TaskReconciler) updateBranch(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-	defer cancel()
-	up, err := engine.UpdateBranch(gitCtx, provider, repo, int(status.PullRequest))
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	if up.Conflict {
-		return r.apply(ctx, task, status, container, agents, model.ConflictStep(int(status.Round)))
-	}
-	if up.Head == status.Commit {
-		// Nothing merged: the branch had main already, and the Git host had not
-		// yet seen it. Look again once it has.
-		return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, nil
-	}
-	status.Review = r.reviewFrom(ctx, task, status)
-	r.comment(ctx, task, status, container, step.Message+".")
-	setProgress(status, model.UpdatedBranch(progressOf(status), up.Head))
-	// The checks' wait starts again on the new head, also when main moved again
-	// while the Task was already waiting for checks.
-	now := metav1.NewTime(r.now())
-	status.PhaseChangedAt = &now
-	r.progress(task, status, metav1.ConditionTrue, "UpdatingBranch", step.Message)
-	logf.FromContext(ctx).Info("Merged main into an approved Task's branch", "round", status.Round,
-		"commit", up.Head)
-	return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, nil
 }
 
 // mergeCommit reads the commit the pull request's merge made on the default
@@ -1004,8 +699,9 @@ type endedRun struct {
 }
 
 // recordRun adds what the current run cost to the Task's, records the run,
-// unless suspendRun did, and takes its sandbox out of status; dropRun then deletes it. An empty
-// sandbox means no run was current.
+// unless its suspend did (suspendCurrent), and takes its sandbox out of
+// status; dropRun then deletes it. An empty sandbox means no run was
+// current.
 func (r *TaskReconciler) recordRun(ctx context.Context, task *c4v1beta1.Task,
 	status *c4v1beta1.TaskStatus) (endedRun, error) {
 	if status.Sandbox == "" {
@@ -1015,8 +711,8 @@ func (r *TaskReconciler) recordRun(ctx context.Context, task *c4v1beta1.Task,
 	if err != nil {
 		return endedRun{}, err
 	}
-	// A run suspendRun counted, its sandbox suspended or its suspend failed,
-	// is not counted again.
+	// A run suspendCurrent counted, its sandbox suspended or its suspend
+	// failed, is not counted again.
 	if !runCounted(status, run) {
 		r.countRun(status, run)
 	}
@@ -1159,83 +855,6 @@ func (r *TaskReconciler) finish(task *c4v1beta1.Task, status *c4v1beta1.TaskStat
 	setCondition(&status.Conditions, task.Generation, ConditionSucceeded, succeeded, reason, message)
 }
 
-// rerunChecks runs again the failed jobs of the CI runs at the round's commit,
-// which the machine killed for lack of memory or the round pushed again, and
-// waits for their result in the same round. Ending an implement run, it opens
-// the pull request first, and the checks run again once Checking. It waits while a run at the commit still runs, as the
-// Git host runs a run's jobs again only once it ended. A rerun the Git host
-// refuses fails the Task at no try.
-func (r *TaskReconciler) rerunChecks(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, step model.TaskStep) (ctrl.Result, error) {
-	if status.Phase == c4v1beta1.TaskImplementing {
-		return r.openPR(ctx, task, status, container, agents, step)
-	}
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-	defer cancel()
-	found, err := provider.CommitRuns(gitCtx, repo, status.Commit)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	runs := engine.WorkflowRuns(found)
-	if !model.RunsEnded(runs) {
-		r.progress(task, status, metav1.ConditionTrue, "Waiting",
-			step.Message+"; waiting for the CI runs at the commit to end first")
-		return ctrl.Result{RequeueAfter: hostRecheck(ctx, r.checksRecheck())}, nil
-	}
-	failed := model.FailedCommitRuns(runs)
-	if len(failed) == 0 && status.ChecksRerunDue {
-		// Nothing to run again: the failure is read as it stands.
-		status.ChecksRerunDue = false
-		r.progress(task, status, metav1.ConditionTrue, "Checking", fmt.Sprintf(
-			"The Git host lists no failed CI run at %s to run again; reading its checks", status.Commit))
-		return ctrl.Result{}, nil
-	}
-	if len(failed) == 0 {
-		return ctrl.Result{}, r.fail(ctx, task, status, container, model.ReasonNoCIResult, fmt.Sprintf(
-			"%s, but the Git host lists no failed CI run at %s to run again", step.Message, status.Commit))
-	}
-	for _, run := range failed {
-		if err := provider.RerunFailedJobs(gitCtx, repo, run.ID); err != nil {
-			why := "failed through its runner's fault"
-			if status.ChecksRerunDue {
-				why = "failed at a commit the agent pushed again"
-			}
-			return ctrl.Result{}, r.fail(ctx, task, status, container, model.ReasonNoCIResult, fmt.Sprintf(
-				"CI run %s %s, and the Git host refused to run its failed jobs again: %v", run.URL, why, err))
-		}
-	}
-	log := logf.FromContext(ctx)
-	if status.ChecksRerunDue {
-		setProgress(status, model.RerunPushedChecks(progressOf(status), r.now()))
-		log.Info("Rerunning the checks of a commit pushed again", "round", status.Round, "commit", status.Commit,
-			"runs", len(failed))
-	} else {
-		setProgress(status, model.RerunChecks(progressOf(status), r.now()))
-		log.Info("Rerunning checks the runner failed", "round", status.Round,
-			"commit", status.Commit, "checksReruns", status.ChecksReruns, "runs", len(failed))
-	}
-	r.progress(task, status, metav1.ConditionTrue, "RerunningChecks", step.Message)
-	return ctrl.Result{}, nil
-}
-
-// fail ends the run and fails the Task for reason, saying why on its pull request
-// and handing its issue back to a person.
-func (r *TaskReconciler) fail(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, reason, message string) error {
-	r.comment(ctx, task, status, container, "The Task failed. "+message)
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	r.dropProposal(ctx, task, status, container)
-	r.finish(task, status, c4v1beta1.TaskFailed, metav1.ConditionFalse, reason, message)
-	r.failed(ctx, task, container, reason, message)
-	return nil
-}
-
 // failed hands a failed Task's issue back to a person, saying why, and says
 // in the log that it failed. fail and the engine's failure
 // (taskTurn.carried, #336) say it alike.
@@ -1262,12 +881,6 @@ func (r *TaskReconciler) failed(ctx context.Context, task *c4v1beta1.Task, conta
 	}
 	r.handBack(ctx, task, container, why)
 	logf.FromContext(ctx).Info("Failed Task", "reason", reason, "message", message)
-}
-
-// failWith fails the Task as the model decided.
-func (r *TaskReconciler) failWith(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, e model.TaskEnd) error {
-	return r.fail(ctx, task, status, container, e.Reason, e.Message)
 }
 
 // comment adds a note to the Task's pull request, if it has one. The pull request

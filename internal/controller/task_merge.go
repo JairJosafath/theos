@@ -33,10 +33,10 @@ import (
 // the engine reads the approved pull request, decides on it, ends the
 // judging run and the Task; the reconciler holds the merge (a Benchmark's
 // Task, a cut release's tag, a gated merge whose approving run ended),
-// merges as each Agent's own account (merge's mergeReviewed), and records and
+// merges as each Agent's own account (mergeReviewed), and records and
 // files what the merge leaves (the merge commit, the head's checks carried
 // onto it, the pull request's size, the follow-ups and the by-hand issue, a
-// spec's criteria), as apply's merge does. What a merge or a branch's update
+// spec's criteria). What a merge or a branch's update
 // says in the status is the reconciler's, after the tick (mergeCarried).
 
 // failure is the step that fails a Task as e says.
@@ -141,8 +141,8 @@ func (t *taskTurn) Merged(ctx context.Context, _ model.TaskFacts, pr ports.PullR
 }
 
 // mergeCarried says in the status what a merge or a branch's update the tick
-// carried out did (step is the tick's result), as apply's merge and
-// updateBranch say it: a failure's issue goes back to a person; a conflict
+// carried out did (step is the tick's result): a failure's issue goes back
+// to a person; a conflict
 // with main goes back to the implementer (turnEnded); a wait (a release's
 // tag, CI on the reviewed commit, a branch the host has not seen take in
 // main) says why and looks again; an updated branch waits for its checks

@@ -63,7 +63,9 @@ import (
 // (decided) and carries out none. A status that names a Sandbox the
 // counters don't name is the Workers' to settle (sandboxWorkers.adopt, and
 // the kept run in a phase with no run: sandboxWorkers.turn). The status is
-// written once, after the tick.
+// written once, after the tick. A Plan, Triage or Score Task's reconcile
+// runs on the same tick and Workers, its run readied, built and said its own
+// way (task_kinds.go).
 
 // taskTurn is one reconcile of a Task on the engine's Task tick: the
 // ports.Runtime the tick runs on, and what the reconcile keeps between the
@@ -114,6 +116,11 @@ type taskTurn struct {
 	in            *runInput
 	envs          []runEnvironment
 	firstIssueRun bool
+	// brief and briefRound are a Plan Task's Brief and the round it plans,
+	// and planReady says prepareKind readied its run (task_kinds.go).
+	brief      *c4v1beta1.Brief
+	briefRound int
+	planReady  bool
 }
 
 var (
@@ -163,6 +170,11 @@ func (t *taskTurn) input(ctx context.Context) engine.TaskInput {
 // readFacts reads the Task's facts as the reconciler does, with the run the
 // tick read through the Workers.
 func (t *taskTurn) readFacts(ctx context.Context, facts model.TaskFacts) (model.TaskFacts, error) {
+	if t.isKind() {
+		read, err := t.kindFacts(ctx, facts.Run)
+		t.facts = read
+		return read, err
+	}
 	read, err := t.r.facts(ctx, t.task, t.status, t.container, t.agents.implementer, facts.Run)
 	t.facts = read
 	return read, err
@@ -215,11 +227,10 @@ func mergeStep(action model.TaskAction) bool {
 
 // decided notes the step the tick decided, before the engine carries it out
 // (engine.TaskInput.Decided): it logs it, and keeps what the reconcile says
-// after the tick, which reads the step decided, as apply's steps say it: the
-// kind of step it is (endsTurn, inPlace, byHost, merges, changes), and
-// whether the Task had a pull request before it (reopened). A round no
-// agent judged drops an earlier verdict, as apply drops it for every step,
-// before the step's words read the status. It carries out nothing: every
+// after the tick, which reads the step decided: the kind of step it is
+// (endsTurn, inPlace, byHost, merges, changes), and whether the Task had a
+// pull request before it (reopened). A round no agent judged drops an
+// earlier verdict, before the step's words read the status. It carries out nothing: every
 // step is the engine's, a wait among them, whose words the reconcile says
 // after the tick (waited).
 func (t *taskTurn) decided(ctx context.Context, _ model.TaskFacts, step model.TaskStep) {
@@ -238,12 +249,17 @@ func (t *taskTurn) decided(ctx context.Context, _ model.TaskFacts, step model.Ta
 }
 
 // waited says in the status what the Task waits for, and when to look again
-// (step is the tick's result), as apply's wait says it, where the step
-// decided was a wait: the engine's wait does nothing, and the reason and the
+// (step is the tick's result), where the step decided was a wait: the engine's wait does nothing, and the reason and the
 // requeue are the operator's status vocabulary (Waiting, WaitingForSlot,
-// BaseRed, OverBudget, Paused, WaitingForStandardChange, an agent due back).
+// BaseRed, OverBudget, Paused, WaitingForStandardChange, an agent due back;
+// a Plan Task's WaitingForBrief, which the Brief's verdict wakes).
 func (t *taskTurn) waited(ctx context.Context, step model.TaskStep) {
 	if t.step.Action != model.ActionWait || step.Action != model.ActionWait {
+		return
+	}
+	if t.task.Spec.Kind == c4v1beta1.TaskPlan && t.status.Phase == c4v1beta1.TaskChecking {
+		// The Brief's verdict is an annotation on the Task, which wakes it.
+		t.r.progress(t.task, t.status, metav1.ConditionTrue, "WaitingForBrief", step.Message)
 		return
 	}
 	t.result = t.r.wait(ctx, t.task, t.status, step)
@@ -254,11 +270,14 @@ func (t *taskTurn) waited(ctx context.Context, step model.TaskStep) {
 // the engine carries out (engine.TaskInput.Ending), before the Workers end
 // the run: what the step says on the pull request and the issue, as each
 // Agent's own account, and the verdict the status keeps once the review's
-// run is gone. A round no agent
-// judged drops an earlier round's verdict first, as apply does. A failure
-// says so on the pull request and drops a Blocked Task's proposal, as fail
-// does; its issue goes back to a person after the tick (carried).
+// run is gone. A round no agent judged drops an earlier round's verdict
+// first. A failure says so on the pull request and drops a Blocked Task's
+// proposal; its issue goes back to a person after the tick (carried). A
+// Plan, Triage or Score Task's are its own (kindEnding).
 func (t *taskTurn) ending(ctx context.Context, _ model.TaskFacts, step model.TaskStep) error {
+	if t.isKind() {
+		return t.kindEnding(ctx, step)
+	}
 	r, task, status, container := t.r, t.task, t.status, t.container
 	if step.Unreviewed {
 		status.Review, status.Verification = nil, nil
@@ -276,7 +295,7 @@ func (t *taskTurn) ending(ctx context.Context, _ model.TaskFacts, step model.Tas
 		r.comment(ctx, task, status, container, step.Message+".")
 	case model.ActionUpdateBranch:
 		// The judging run is kept for the merge; its verdict goes into the
-		// status as the branch takes in main, as updateBranch has it.
+		// status as the branch takes in main.
 		status.Review = r.reviewFrom(ctx, task, status)
 		r.comment(ctx, task, status, container, step.Message+".")
 	case model.ActionAwaitApproval:
@@ -295,7 +314,7 @@ func (t *taskTurn) ending(ctx context.Context, _ model.TaskFacts, step model.Tas
 		}
 	case model.ActionFail:
 		if t.step.Action == model.ActionFail {
-			// The step decided, as apply's: the review's verdict stays, and
+			// The step decided: the review's verdict stays, and
 			// the feedback says why, which the engine reads back.
 			if review := r.reviewFrom(ctx, task, status); review != nil {
 				status.Review = review
@@ -311,8 +330,8 @@ func (t *taskTurn) ending(ctx context.Context, _ model.TaskFacts, step model.Tas
 }
 
 // ended says in the status that the tick ended a turn and moved the Task on
-// (step is the tick's result): the Progressing reason the step writes, as
-// apply's own turn ends write it (turnEnded). The engine saved the progress;
+// (step is the tick's result): the Progressing reason the step writes
+// (turnEnded). The engine saved the progress;
 // the status write after the tick triggers the next step, and a restarted
 // turn is offered then, readied as any other (ports.Preparer).
 func (t *taskTurn) ended(ctx context.Context, step model.TaskStep) {
@@ -329,8 +348,7 @@ func (t *taskTurn) ended(ctx context.Context, step model.TaskStep) {
 }
 
 // carried says in the status what a step of hostStep the tick carried out
-// did (step is the tick's result), as apply's openPR, rerunChecks and fail
-// say it: a pull request opened waits for its checks, and its notes follow
+// did (step is the tick's result): a pull request opened waits for its checks, and its notes follow
 // the status write (afterWrite); checks run again, or a wait for their runs
 // to end first, or a failure read as it stands; a failed Task's issue goes
 // back to a person.
@@ -391,7 +409,7 @@ func (t *taskTurn) afterWrite(ctx context.Context) {
 
 // pull is the round's pull request as the operator writes it
 // (engine.TaskInput.Pull): from the Task's branch, which may be an earlier
-// try's it continues, titled and described as openPR's.
+// try's it continues, titled and described as pullTitle and pullBody have it.
 func (t *taskTurn) pull(facts model.TaskFacts) engine.PullDraft {
 	var summary string
 	var extra []string
@@ -405,9 +423,8 @@ func (t *taskTurn) pull(facts model.TaskFacts) engine.PullDraft {
 // keptInPlace says in the status that the tick suspended or resumed the
 // phase's run in place (step is the tick's result): the Progressing reason a
 // fresh suspend writes (runSuspended), or that the resumed run runs
-// (runResumed), as the Plan, Triage and Score reconciles say it. A resume
-// its Workers held says why itself (readyResume), and a run suspended
-// already says nothing more.
+// (runResumed). A resume its Workers held says why itself (readyResume),
+// and a run suspended already says nothing more.
 func (t *taskTurn) keptInPlace(step model.TaskStep) {
 	if !t.inPlace || step.Action != t.step.Action {
 		return
@@ -423,12 +440,15 @@ func (t *taskTurn) keptInPlace(step model.TaskStep) {
 	}
 }
 
-// readyResume readies a suspended run's resume, as the reconciler always
-// has (resumeRun): the Agent's credentials and the Container's agent Git
+// readyResume readies a suspended run's resume: the Agent's credentials and the Container's agent Git
 // access, the Standard on main and the issue open (runInputs), and the test
 // environments the run needs leased again under its Sandbox's name. Not
-// ready, the status says why and result when to look again.
+// ready, the status says why and result when to look again. A Plan, Triage
+// or Score Task's is readied as its offer is (prepareKind).
 func (t *taskTurn) readyResume(ctx context.Context, order ports.WorkOrder, name string) (bool, error) {
+	if t.isKind() {
+		return t.prepareKind(ctx, order.Role, false)
+	}
 	r, task, status, role := t.r, t.task, t.status, order.Role
 	in, result, err := r.runInputs(ctx, task, status, t.container, t.agents, role)
 	if in == nil {
@@ -454,8 +474,12 @@ func (t *taskTurn) readyResume(ctx context.Context, order ports.WorkOrder, name 
 // is green and unreviewed; the test environments the run needs are leased,
 // under the name the Sandbox will have; and a Benchmark's branch starts at
 // its pinned base. Not ready, the status says why and result when to look
-// again.
+// again. A Plan, Triage or Score Task's run is readied its own way
+// (prepareKind).
 func (t *taskTurn) prepare(ctx context.Context, order ports.WorkOrder, name string) (bool, error) {
+	if t.isKind() {
+		return t.prepareKind(ctx, order.Role, true)
+	}
 	r, task, status, role := t.r, t.task, t.status, order.Role
 	in, result, err := r.runInputs(ctx, task, status, t.container, t.agents, role)
 	if in == nil {
@@ -501,6 +525,9 @@ func (t *taskTurn) prepare(ctx context.Context, order ports.WorkOrder, name stri
 
 // build is the Sandbox of an offered turn, from the inputs prepare read.
 func (t *taskTurn) build(ctx context.Context, order ports.WorkOrder, name string) (sandboxRun, error) {
+	if t.isKind() {
+		return t.buildKind(ctx, order.Role, name)
+	}
 	if t.in == nil {
 		return sandboxRun{}, fmt.Errorf("the turn of sandbox %s was offered before it was readied", name)
 	}
