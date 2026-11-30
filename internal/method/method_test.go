@@ -176,7 +176,7 @@ func TestOutsideWorkOrder308(t *testing.T) {
 	o := model.WorkOrder{Task: "orders-api-3", Issue: 3, Branch: "task/orders-api-3", Round: 2,
 		Role: model.RoleImplementer, Agent: "laptop", Goal: goal, Feedback: "Handle an empty order.",
 		Lease: 30 * time.Minute}
-	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos")
+	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", nil)
 	for _, want := range []string{"@outside-dev", "THEOS_OPERATOR=theos", model.IssueBlock(goal),
 		"Handle an empty order.", "Your claim holds for 30 minutes", method.ToolDone} {
 		if !strings.Contains(got, want) {
@@ -185,5 +185,25 @@ func TestOutsideWorkOrder308(t *testing.T) {
 	}
 	if !strings.HasSuffix(got, model.OutsideLossLine()+"\n") {
 		t.Errorf("#308 the outside work order does not end with the loss line:\n%s", got)
+	}
+}
+
+// #311: an outside triager's offer reads main, says how to end with the
+// decision, and names the project's test environments it may name; an
+// implementer's names none.
+func TestOutsideTriageWorkOrder311(t *testing.T) {
+	o := model.WorkOrder{Task: "orders-api-4-triage", Issue: 4, Branch: "main", Round: 1,
+		Role: model.RoleTriager, Agent: "laptop"}
+	envs := []string{"browser", "android"}
+	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", envs)
+	for _, want := range []string{"the triager's turn for issue #4", "on branch `main`", "Change nothing",
+		`"decision": "ready"`, "`browser`, `android`", `name them in "environments"`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("#311 the outside triager's work order does not say %q:\n%s", want, got)
+		}
+	}
+	o.Role = model.RoleImplementer
+	if got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", envs); strings.Contains(got, "browser") {
+		t.Errorf("#311 an implementer's work order names the triager's environments:\n%s", got)
 	}
 }

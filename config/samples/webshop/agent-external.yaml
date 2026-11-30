@@ -3,8 +3,9 @@
 # (docs/plans/external-agents.md). It has no image, model, credentials,
 # resources or env, and may stand only as an implementer, a spec writer or a
 # triager: a Crew that names it as its reviewer or verifier stops,
-# ExternalNotAllowed. The operator offers it no run yet; a Task that names it
-# waits, ExternalNotBuilt. Not in this sample's kustomization: a person
+# ExternalNotAllowed. The operator offers its turns on the Task's issue,
+# once a Crew names it and its account has access, and reads them back from
+# its markers (theos next, claim, done). Not in this sample's kustomization: a person
 # registers an external Agent by hand, as themselves, and delegateOf must be
 # their own name as the API server knows it (kubectl auth whoami); a
 # ServiceAccount or a node may not write spec.external at all

@@ -1,0 +1,53 @@
+# #311: a triager outside the cluster (docs/plans/external-agents.md, step 7)
+
+## go test ./internal/model/ ./internal/method/ -run '311|337' -v -count=1
+=== RUN   TestParseTriage337
+--- PASS: TestParseTriage337 (0.00s)
+=== RUN   TestParseVerdict337
+--- PASS: TestParseVerdict337 (0.00s)
+=== RUN   TestTaskNameKind337
+--- PASS: TestTaskNameKind337 (0.00s)
+=== RUN   TestHostTriageTask337
+--- PASS: TestHostTriageTask337 (0.00s)
+=== RUN   TestKeepFindings337
+--- PASS: TestKeepFindings337 (0.00s)
+=== RUN   TestClaimRulesOurs337
+--- PASS: TestClaimRulesOurs337 (0.00s)
+=== RUN   TestRunAnswers337
+--- PASS: TestRunAnswers337 (0.00s)
+=== RUN   TestOutsideTriage311
+=== RUN   TestOutsideTriage311/ready,_fenced
+=== RUN   TestOutsideTriage311/park,_unfenced
+=== RUN   TestOutsideTriage311/duplicate
+=== RUN   TestOutsideTriage311/unknown_decision
+=== RUN   TestOutsideTriage311/no_decision
+--- PASS: TestOutsideTriage311 (0.00s)
+    --- PASS: TestOutsideTriage311/ready,_fenced (0.00s)
+    --- PASS: TestOutsideTriage311/park,_unfenced (0.00s)
+    --- PASS: TestOutsideTriage311/duplicate (0.00s)
+    --- PASS: TestOutsideTriage311/unknown_decision (0.00s)
+    --- PASS: TestOutsideTriage311/no_decision (0.00s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/model	0.009s
+=== RUN   TestBoundaries337
+--- PASS: TestBoundaries337 (0.00s)
+=== RUN   TestWorkOrder337
+--- PASS: TestWorkOrder337 (0.00s)
+=== RUN   TestOutsideTriageWorkOrder311
+--- PASS: TestOutsideTriageWorkOrder311 (0.00s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/method	0.005s
+
+## envtest, the #311 spec: go test -v ./internal/controller/ -ginkgo.focus='#311' -ginkgo.v
+A triager outside the cluster #311 offers the triage on the issue, refuses a malformed decision as today, and applies a good one
+  STEP: offering the triager's turn on main, with no Sandbox and no branch
+  STEP: failing the Triage Task, as today, when the done carries no decision
+  STEP: offering the Crew's next try, and applying the decision its done carries
+Ran 1 of 937 Specs in 12.715 seconds
+SUCCESS! -- 1 Passed | 0 Failed | 0 Pending | 936 Skipped
+ok  	github.com/JairJosafath/theos/internal/controller	16.879s
+
+## envtest, every outside, triage and external-Agent spec: -ginkgo.focus='311|triager outside|Crew triage|Triage Task|A Task outside|Where an external'
+Ran 33 of 937 Specs in 83.634 seconds
+SUCCESS! -- 33 Passed | 0 Failed | 0 Pending | 904 Skipped
+ok  	github.com/JairJosafath/theos/internal/controller	87.644s

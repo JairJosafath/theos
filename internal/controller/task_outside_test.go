@@ -444,3 +444,89 @@ func mustMarker(body string, err error) string {
 	Expect(err).NotTo(HaveOccurred())
 	return body
 }
+
+// #311: a triager outside the cluster (docs/plans/external-agents.md, step
+// 7). Its done carries the decision, which the operator reads with the
+// runner's parser (model.ParseTriage) and applies as any triage's; a done
+// with no decision fails the Triage Task as a sandbox triage's does.
+var _ = Describe("A triager outside the cluster", func() {
+	It("#311 offers the triage on the issue, refuses a malformed decision as today, and applies a good one", func() {
+		ns := newProjectNamespace()
+		readyContainer(ns)
+		crewAgents(ns, 2)
+		gitFake.AddAccount(outsideAccount)
+		laptop := externalAgentNamed(ns, "laptop", c4v1beta1.ExternalTriager)
+		laptop.Spec.External.Account = outsideAccount
+		mustCreate(laptop)
+		crew := newCrew(ns)
+		crew.Spec.Triager = &c4v1beta1.LocalRef{Name: "laptop"}
+		n := gitFake.AddIssue(ns, "orders-api", "Validate orders", "Reject orders that have no lines.",
+			[]string{model.LabelProposed})
+		mustCreate(crew)
+		name := fmt.Sprintf("orders-api-%d-triage", n)
+		expectAccessGiven(ns, outsideAccount)
+
+		By("offering the triager's turn on main, with no Sandbox and no branch")
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, name)
+			g.Expect(task.Spec.Kind).To(Equal(c4v1beta1.TaskTriage))
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskImplementing))
+			g.Expect(progressOfTask(g, ns, name).Reason).To(Equal(model.ReasonWaitingForAgent))
+			offers := operatorMarkers(g, ns, n, model.MarkerOffer)
+			g.Expect(offers).To(HaveLen(1))
+			g.Expect(offers[0]).To(ContainSubstring("role=" + model.RoleTriager))
+			g.Expect(offers[0]).To(ContainSubstring("account=" + outsideAccount))
+			g.Expect(offers[0]).To(ContainSubstring("the triager's turn for issue #" + fmt.Sprint(n)))
+			g.Expect(offers[0]).To(ContainSubstring("on branch `main`"))
+			g.Expect(offers[0]).To(HaveSuffix(model.OutsideLossLine() + "\n"))
+		}).Should(Succeed())
+		Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, name+"-r1-triage"), newSandbox()))).To(BeTrue(),
+			"an outside triage has no Sandbox")
+		Expect(gitFake.BranchExists(ns, "orders-api", "task/"+name)).To(BeFalse(), "a triage pushes nothing")
+
+		By("failing the Triage Task, as today, when the done carries no decision")
+		agentSays(ns, n, mustMarker(model.SessionMarker(model.MarkerClaim, "s1")))
+		Eventually(func(g Gomega) {
+			g.Expect(progressOfTask(g, ns, name).Reason).To(Equal(model.ReasonRunningOutside))
+		}).Should(Succeed())
+		agentSays(ns, n, mustMarker(model.DoneMarker("s1", "", "", "It looks small, but I did not decide.")))
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, name)
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskFailed))
+			g.Expect(task.Status.Triage).To(BeNil())
+			g.Expect(condition(task.Status.Conditions, ConditionSucceeded)).To(HaveField("Message",
+				"The triage failed: the triager gave no JSON decision"))
+			issue := gitFake.Issue(ns, "orders-api", n)
+			g.Expect(issue.Labels).To(Equal([]string{model.LabelProposed}))
+			g.Expect(issue.Comments).To(ContainElement(
+				ContainSubstring("Triage by Task " + name + " failed: the triager gave no JSON decision")))
+		}, 20*time.Second).Should(Succeed())
+		Expect(getTask(Default, ns, name).Status.Runs).To(ContainElement(And(
+			HaveField("Harness", model.HarnessExternal), HaveField("Agent", "laptop"),
+			HaveField("Role", model.RoleTriager), HaveField("CostMilliUSD", BeNil()))))
+
+		By("offering the Crew's next try, and applying the decision its done carries")
+		again := name + "-2"
+		Eventually(func(g Gomega) {
+			g.Expect(getTask(g, ns, again).Status.Phase).To(Equal(c4v1beta1.TaskImplementing))
+			g.Expect(operatorMarkers(g, ns, n, model.MarkerOffer)).To(HaveLen(2))
+		}).Should(Succeed())
+		agentSays(ns, n, mustMarker(model.SessionMarker(model.MarkerClaim, "s2")))
+		agentSays(ns, n, mustMarker(model.DoneMarker("s2", "", "", "Small and clear.\n"+
+			`{"decision": "ready", "reason": "Small and clear.", "criteria": ["An order without lines is rejected"]}`)))
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, again)
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskMerged))
+			g.Expect(task.Status.Triage).NotTo(BeNil())
+			g.Expect(task.Status.Triage.Decision).To(Equal(model.TriageReady))
+			g.Expect(condition(task.Status.Conditions, ConditionSucceeded)).To(HaveField("Reason", reasonTriaged))
+			issue := gitFake.Issue(ns, "orders-api", n)
+			g.Expect(issue.Labels).NotTo(ContainElement(model.LabelProposed))
+			g.Expect(issue.Body).To(Equal("Reject orders that have no lines.\n\n## Acceptance criteria\n\n" +
+				"- [ ] An order without lines is rejected\n"))
+			g.Expect(issue.Comments).To(ContainElement(
+				ContainSubstring("Triaged by Task " + again + ": ready to build. Small and clear.")))
+		}).Should(Succeed())
+		Expect(getTask(Default, ns, again).Status.RunsWithoutCost).To(BeNumerically(">=", 1))
+	})
+})

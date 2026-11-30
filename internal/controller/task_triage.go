@@ -80,17 +80,21 @@ func (r *TaskReconciler) reconcileTriage(ctx context.Context, task *c4v1beta1.Ta
 	if err != nil {
 		return ctrl.Result{}, err
 	}
-	if stop, _, err := r.stopsOutside(ctx, task, status); stop || err != nil {
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		return ctrl.Result{}, r.writeStatus(ctx, task, status)
+	outside, stopped, err := r.outsideOrStop(ctx, task, status)
+	if stopped || err != nil {
+		return ctrl.Result{}, err
 	}
 
 	// The engine's Task tick reads the facts, decides and carries out the
 	// step, the decision's writes to the issue through the Task's host;
-	// what it says in the status is the reconciler's (task_kinds.go).
-	return r.tickKind(ctx, r.newTaskTurn(task, status, &container, taskAgents{implementer: &agent, reviewer: &agent}))
+	// what it says in the status is the reconciler's (task_kinds.go). An
+	// external triager's turn is offered on the issue and read back from
+	// its markers (#311): its done carries the decision.
+	turn := r.newTaskTurn(task, status, &container, taskAgents{implementer: &agent, reviewer: &agent})
+	if outside != nil {
+		turn.goOutside(outside)
+	}
+	return r.tickKind(ctx, turn)
 }
 
 // triageFacts gathers what a Triage Task's next step depends on: its one

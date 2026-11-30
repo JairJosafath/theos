@@ -2151,9 +2151,10 @@ it: a Crew starts only `status/ready` issues, and a session never takes a
 ## Agents outside the cluster
 
 *Decided; the API, where an external Agent may stand and the operator's
-outside path for an implementer and a spec writer are built* (#260, #305,
-#308, [plans/external-agents.md](plans/external-agents.md)): a Triage Task
-an external Agent may run waits, `ExternalNotBuilt`.
+outside path for an implementer, a spec writer and a triager are built*
+(#260, #305, #308, #311, [plans/external-agents.md](plans/external-agents.md)):
+a triager's `done` carries its decision, which the operator reads with the
+runner's parser and applies as it applies any.
 
 An Agent with `harness: external` is one the factory does not run: a
 teammate's local agent, a cloud session, a hosted agent or a person. For
