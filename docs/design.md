@@ -2025,10 +2025,10 @@ code or writes rollouts ([plans/done/deploy.md](plans/done/deploy.md)).
 
 ## Without a cluster
 
-*Being built* (#265, [plans/no-cluster.md](plans/no-cluster.md); for
-Claude Code, #331, [plans/lead-runtime.md](plans/lead-runtime.md)).
-`theos init`, `scaffold`, `protect` and `status` are built (#268), and
-`theos plan` (#293); the loop is not yet.
+*Built* (#265, [plans/no-cluster.md](plans/no-cluster.md); for Claude
+Code, #331, [plans/lead-runtime.md](plans/lead-runtime.md));
+[no-cluster.md](no-cluster.md) is the guide. A person's walk of one Task
+in Claude Code is #297.
 
 theos has two **runtimes**, named by who drives. In the `operator` runtime
 theos's reconcilers start the agents on a cluster. In the `lead` runtime an
@@ -2150,11 +2150,12 @@ it: a Crew starts only `status/ready` issues, and a session never takes a
 
 ## Agents outside the cluster
 
-*Decided; the API, where an external Agent may stand and the operator's
-outside path for an implementer, a spec writer and a triager are built*
-(#260, #305, #308, #311, [plans/external-agents.md](plans/external-agents.md)):
-a triager's `done` carries its decision, which the operator reads with the
-runner's parser and applies as it applies any.
+*Built for an implementer, a spec writer and a triager* (#260, #305 to
+#311, [plans/external-agents.md](plans/external-agents.md));
+[external-agents.md](external-agents.md) is the guide. A triager's `done`
+carries its decision, which the operator reads with the runner's parser and
+applies as it applies any. Not yet walked with a real agent on a real
+cluster (#371).
 
 An Agent with `harness: external` is one the factory does not run: a
 teammate's local agent, a cloud session, a hosted agent or a person. For
@@ -2174,11 +2175,24 @@ the first offer, waits for the checks, runs the reviewer and merges.
   line; a comment that quotes one is none. An outside agent holds no
   credential of the cluster.
 - **The operator schedules, the agent answers.** The work order is a
-  counted marker and mentions the account. In a Crew's repository
-  `theos`, told the operator's login, takes only an issue the operator
-  offered the account, with a claim on the branch as it is: never a
-  `status/ready` issue, which is the Crew's to start. Only the client
-  holds a session to that (`OwnCredential`).
+  counted marker: its first line names the Task, the round, the role, the
+  Agent, the account, the lease and the grace, and the text after it
+  mentions the account. `theos`, told the operator's login
+  (`THEOS_OPERATOR`, which the GitProvider's `status.operatorLogin`
+  holds), lists and claims only an issue whose last offer from that login
+  names the credential's account, with a claim on the branch as it is: it
+  runs no tick, makes no branch and never takes a `status/ready` issue,
+  which is the Crew's to start. An implementer's `done` names the
+  branch's head, and `theos merge` merges nothing there. Nothing but the
+  client makes an agent check the offer's author (`OfferIsAComment`).
+- **What the Task shows.** It waits `WaitingForAccess` until the account
+  has its access, `WaitingForAgent` while the offer is unclaimed,
+  `RunningOutside` once claimed, and `DoneNotHead` for a `done` whose
+  commit is not the head yet; it reads the issue again every
+  `--external-recheck` (30 seconds) besides the host's delivery of a
+  comment. Each outside run is recorded in `status.runs` with `harness:
+  external` and no cost. A pause posts no offer and stops no run under
+  way.
 - **A silent agent loses its run.** Once its lease and the grace are past
   (60 and 5 minutes unless the Agent says otherwise), by the times the
   host stamped, the operator ends the run and offers it again, as it runs
@@ -2197,11 +2211,14 @@ the first offer, waits for the checks, runs the reviewer and merges.
   status; it takes the access away once no Crew of the Container leads to
   the account, and before a deleted Container goes. When the Git host
   cannot be asked, or fails for ten minutes, the Container goes all the
-  same and an Event names the account left there. Its token is its
-  holder's and never enters the cluster. An account that is the
-  operator's, a bot's or another Agent's, that writes the repository some other way, that
-  administers it, or that the host does not have, is refused, and an access level the operator does not
-  know reads as administration. The account is one of the factory's: its
+  same and an Event names the account left there (`OutsideAccessLeft`).
+  The Container's `status.outsideAccounts` lists each account as `Given`,
+  `NotInvited` (on GitHub, an invitation not yet accepted) or `Refused`.
+  Its token is its holder's and never enters the cluster. An account that
+  is the operator's, a bot's or another Agent's, that writes the
+  repository some other way, that administers it, or that the host does
+  not have, is refused, and an access level the operator does not know
+  reads as administration. The account is one of the factory's: its
   review of a pull request is no person's approval.
 - **A person registers it, as themselves.** The admission policy refuses a
   ServiceAccount's or a node's write that sets or changes an Agent's
@@ -2209,9 +2226,12 @@ the first offer, waits for the checks, runs the reviewer and merges.
   Agent is, in the API server's words.
 - **Where the agent reaches the host.** The chart's Gitea answers in the
   cluster and on a port-forward, which a person runs, and registration is
-  off there: its site administrator makes the agent's account. An agent
-  anywhere else needs a Gitea the user runs at an address it reaches, or
-  GitHub once a GitProvider can name it.
+  off there: its site administrator makes the agent's account, and the
+  account's holder makes its token, with write on `repository` and on
+  `issue`. An agent anywhere else needs a Gitea the user runs at an
+  address it reaches, or GitHub once a GitProvider can name it (#81). The
+  agent's copy of the model names the host at the address the agent
+  reaches it by, as `theos` sends the token to that host alone.
 
 What the spot is without, in the words the Crew's status, each work order
 and each pull request carry: `NoFence` (no NetworkPolicy, tokenless pod or

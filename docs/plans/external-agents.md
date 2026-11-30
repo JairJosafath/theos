@@ -4,8 +4,9 @@ GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
 **Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
-5 (#309), 6 (#310) and 7 (#311) are built; see their *as built* sections.
-The other steps are open.
+5 (#309), 6 (#310), 7 (#311) and 9 (#313) are built; see their *as built*
+sections. Step 8 (#312, the UI) is open. A person's walk of one Task with
+a real agent on a real cluster is #371.
 
 ## Goal
 
@@ -641,19 +642,62 @@ the plan left open, and why:
   a `done` with none, or one that cannot be applied, fails the Triage Task
   with the issue's comment, and the Crew tries again, up to three. A
   silent triager is ended and offered again, twice, as an implementer is.
+- **`theos next` reads proposed issues too.** Step 6's client read only
+  `status/in-progress` issues, but a Triage Task's issue stays
+  `status/proposed` while it is triaged, so an outside triager never saw
+  its offer. `next` now reads both labels; a `status/ready` issue is
+  still never read. Claim and done already worked: a Triage Task's work
+  branch is `main`, and a triager's `done` names no commit.
+  `TestOutsideTriage311` in `cmd/theos` failed before the change.
+- **The guide.** [docs/external-agents.md](../external-agents.md) says how
+  a triager answers, merged with step 9's guide.
 - **Needs you.** A Triage Task whose offer waits a lease unclaimed is a
   Needs-you item, `WaitingForAgent`, as an Implement Task's; the Triage
   reconcile drops it once the offer is claimed, as it has no other
   Needs-you item to keep.
 
-Tests: tier 1, `TestOutsideTriage311` in `internal/model` and
-`TestOutsideTriageWorkOrder311` in `internal/method`; tier 4, `A triager
+Tests: tier 1, `TestOutsideTriage311` in `internal/model` and in
+`cmd/theos`, and `TestOutsideTriageWorkOrder311` in `internal/method`; tier 4, `A triager
 outside the cluster` in `internal/controller/task_outside_test.go`: a
 Crew's triage offered on main with no Sandbox and no branch, a `done`
 with no decision failing the Triage Task with the issue's comment as
 today, and the Crew's next try's decision applied to the issue (labels,
 criteria, comment), each run recorded external with no cost. No protected
 path is changed.
+
+## Step 9, as built
+
+#313. [docs/external-agents.md](../external-agents.md) is the guide, and
+design.md's *Agents outside the cluster* and *Without a cluster* follow
+main. Choices the plan left open, and why:
+
+- **The guide's order is the person's.** The account, then the three
+  things on the chart's Gitea, then the Agent, then the client: an Agent
+  registered before its account exists is refused `AccountNotFound` and
+  offered nothing.
+- **A third token scope, `read:user`.** The plan named `repository` and
+  `issue`, both to write. `theos` also reads which account its token is of
+  (`GET /api/v1/user`, the Gitea adapter's `Login`), and the Gitea
+  contract test's collaborator token, in `make test-gitea`, holds
+  `write:repository`, `write:issue` and `read:user`; the guide names the
+  three and says where they come from. The walk (#371) checks they are
+  enough.
+- **The agent's model is a copy, with the forwarded address.** `theos`
+  reads the Crews and Containers from model files, and sends the token
+  only to the host it is for (`THEOS_GIT_HOST`), refusing a GitProvider
+  on another. On the chart's Gitea the GitProvider's `url` is the
+  in-cluster one, so the guide has the person import the namespace with
+  `theos import` and set the copy's `url` to the forwarded address.
+  Nothing applies the copy to the cluster. Not changed in code: a setting
+  that told `theos` the address the agent reaches the host by would be a
+  second name for one host, and #121 gives the chart's Gitea an address
+  of its own.
+- **The guide says of a host only what the code and its tests do.** No
+  walk has been made (#371); its *What is not tested yet* lists what the
+  walk settles. The sample's comment no longer says the operator offers no
+  run.
+
+Tests: `make doc-links`. No protected path is changed.
 
 ## Not covered
 

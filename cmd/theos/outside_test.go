@@ -217,6 +217,51 @@ func (w *leadWorld) checkDone(t *testing.T, ours string) {
 	}
 }
 
+// #311: an outside triager answers the operator's offer of a Triage Task,
+// on an issue that stays status/proposed: next lists it, a claim holds it
+// on main with no branch made, and done posts the decision in its text
+// and names no commit.
+func TestOutsideTriage311(t *testing.T) {
+	w := outsideWorld(t)
+	ctx := context.Background()
+	issue := w.g.AddIssue(w.owner, "orders-api", "Export orders", "As CSV.", []string{model.LabelProposed})
+	task := model.TriageTaskName("orders-api", issue, 0)
+	line, err := model.OutsideOfferMarker(task, 1, model.RoleTriager, "claude", outsideAccount, 30*time.Minute,
+		2*time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.g.CommentAs(w.owner, "orders-api", issue, outsideOperator, line+"\n\n@"+outsideAccount+" Triage it.")
+
+	var next nocluster.NextResult
+	w.json(t, &next, "next")
+	if len(next.Offers) != 1 || next.Offers[0].Task != task || next.Offers[0].Role != model.RoleTriager {
+		t.Fatalf("#311 theos next = %+v, want the operator's triage offer on the proposed issue", next)
+	}
+	var c nocluster.ClaimResult
+	w.json(t, &c, "claim", "-task", task, "-session", "laptop-1")
+	if !c.Held || c.Branch != ports.DefaultBranch {
+		t.Fatalf("#311 claim = %+v, want held on main", c)
+	}
+	if has, err := w.host.HasBranch(ctx, w.repo, model.TaskBranch(task)); err != nil || has {
+		t.Errorf("#311 a triage's claim made a branch (%v, %v)", has, err)
+	}
+	decision := `{"decision": "spec", "reason": "Too big."}`
+	before := len(w.comments(t, task))
+	w.json(t, &c, "done", "-task", task, "-session", "laptop-1", "-summary", "Too big.\n"+decision)
+	if c.Step != "Done" || len(w.comments(t, task)) != before+1 {
+		t.Fatalf("#311 done = %+v; want one marker posted", c)
+	}
+	posted := w.comments(t, task)[before]
+	done, ok := model.ParseMarker(model.HostComment{Body: posted})
+	if !ok || done.Kind != model.MarkerDone || done.Attrs["commit"] != "" || !strings.Contains(posted, decision) {
+		t.Errorf("#311 done posted %q, want a done with the decision and no commit", posted)
+	}
+	if d, err := model.ParseTriage(posted); err != nil || d.Decision != model.TriageSpec {
+		t.Errorf("#311 the runner's parser reads %+v, %v from the done", d, err)
+	}
+}
+
 // #310: the MCP tools answer the operator's offer as the commands do.
 func TestOutsideTools310(t *testing.T) {
 	w := outsideWorld(t)

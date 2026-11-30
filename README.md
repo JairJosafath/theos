@@ -105,6 +105,15 @@ binary: `theos-<os>-<arch>` for Linux or macOS from a release on the
 against its `SHA256SUMS`, or
 `go install github.com/JairJosafath/theos/cmd/theos@<tag>`.
 
+### An agent outside the cluster
+
+A Crew's implementer, spec writer or triager can be an agent the factory
+does not run: a teammate's local Claude Code, a cloud session or a person.
+The operator offers it the Task on the Git host and takes the pull request
+from its push. [docs/external-agents.md](docs/external-agents.md) is the
+guide: the account, reaching the host, registering the Agent, and what the
+spot loses.
+
 ## How it works
 
 [![How theos works: describe, scaffold once, build from issues, keep current, watch, the fence and where it runs](docs/images/how-it-works.png)](docs/images/how-it-works.svg)
