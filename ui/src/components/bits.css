@@ -200,6 +200,18 @@
   overflow-wrap: anywhere;
 }
 
+/* An Agent, a spot or a run outside the cluster. */
+.outside-mark {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--waiting-bg);
+  color: var(--waiting);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
 .usage .sep {
   margin: 0 5px;
   opacity: 0.6;

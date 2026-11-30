@@ -16,7 +16,8 @@ operator gives and takes on Gitea and GitHub (#306), the operator's offer,
 wait and end of an implementer's and a spec writer's run (#308), the
 admission policy that lets only a person register one (#309), the
 `theos` client's answers (#310), and a triager's run, whose `done` carries
-its decision (#311). The UI's mark on an outside spot is #312.
+its decision (#311); and the UI's mark on an outside spot, tested with
+`make ui-test` (#312).
 Nobody has yet walked a Task with a real agent on a real cluster: that is
 [#371](https://github.com/JairJosafath/theos/issues/371), and
 [What is not tested yet](#what-is-not-tested-yet) lists what it settles.
@@ -312,7 +313,17 @@ must check the author itself.
 Shown in the Crew's `OutsideAgents` condition, on the last line of every
 work order and of the pull request's description (`Outside the cluster:
 NoFence, OwnModelCredential, NoCheckpoint, CostUnreported, OwnCredential,
-OfferIsAComment.`), and, once #312 is in, the UI's mark on the spot.
+OfferIsAComment.`), and in the UI:
+
+- an `outside` mark beside the Agent wherever the UI names it, with its
+  account and these words on hover;
+- on the Crew's page, a panel *Outside the cluster*: the `OutsideAgents`
+  condition's words, each outside spot with its Agent and account, whether
+  the account has write access, waits on its invitation or was refused and
+  why (the Container's `status.outsideAccounts`), and the table below;
+- on the Task's page, each run recorded with harness `external` marked,
+  with no cost recorded, and the turn under way shown as offered, claimed,
+  or done for a commit that is not the branch's head.
 
 | The sandbox gives | An outside spot | Said as |
 | --- | --- | --- |
