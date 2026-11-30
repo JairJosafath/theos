@@ -1,0 +1,66 @@
+# A person registers an external Agent, as themselves
+# (docs/plans/external-agents.md, decision 9). An external Agent hands the
+# factory's work to an account the factory does not run, so only a person
+# says which account that is:
+# - a write that sets or changes an Agent's spec.external must not come from
+#   a ServiceAccount or a node (system:serviceaccount:, system:node:): not
+#   the operator, the UI acting as itself, the Session client, an agent or
+#   a GitOps controller. Not every system: name, as the chat annotations'
+#   policy has it: k3s's administrator is system:admin, a person;
+# - on such a write spec.external.delegateOf must be the writer's own name,
+#   request.userInfo.username, which only the API server says, so the Agent
+#   says whose delegate it is.
+# A write that leaves spec.external as it was is anyone's whom RBAC lets:
+# the operator's ownerReference, a label. Which person may write: the
+# cluster's RBAC on Agents in the project's namespace. The chart's copy,
+# dist/chart/templates/extras/external-agents-by-a-person.yaml, is kept by
+# hand: change both (test/chart's TestAdmissionPoliciesAreConfigs compares
+# them).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: external-agents-by-a-person
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["theos.factory.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["agents"]
+  variables:
+    - name: hasNew
+      expression: "has(object.spec) && has(object.spec.external)"
+    - name: hasOld
+      expression: "oldObject != null && has(oldObject.spec) && has(oldObject.spec.external)"
+    # This write sets, changes or removes spec.external.
+    - name: changed
+      expression: >-
+        variables.hasNew != variables.hasOld ||
+        (variables.hasNew && object.spec.external != oldObject.spec.external)
+    - name: machine
+      expression: >-
+        request.userInfo.username.startsWith('system:serviceaccount:') ||
+        request.userInfo.username.startsWith('system:node:')
+  validations:
+    - expression: "!variables.changed || !variables.machine"
+      messageExpression: >-
+        request.userInfo.username + ' may not set or change spec.external: ' +
+        'a person registers an external Agent, as themselves'
+      reason: Forbidden
+    - expression: >-
+        !variables.changed || !variables.hasNew ||
+        object.spec.external.delegateOf == request.userInfo.username
+      messageExpression: >-
+        'spec.external.delegateOf must name the writer, ' + request.userInfo.username +
+        ': a person registers an external Agent as their own delegate, not ' +
+        object.spec.external.delegateOf + "'s"
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: external-agents-by-a-person-binding
+spec:
+  policyName: external-agents-by-a-person
+  validationActions: [Deny]

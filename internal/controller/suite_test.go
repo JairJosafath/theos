@@ -372,7 +372,7 @@ var _ = BeforeSuite(func() {
 
 	By("installing the admission policies")
 	for _, file := range []string{"project_name_policy.yaml", "task_chat_annotations_policy.yaml",
-		"chat_people_policy.yaml"} {
+		"chat_people_policy.yaml", "external_agent_policy.yaml"} {
 		Expect(applyManifests(ctx, filepath.Join("..", "..", "config", "policy", file))).To(Succeed())
 	}
 

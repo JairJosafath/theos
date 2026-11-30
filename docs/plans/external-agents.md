@@ -3,9 +3,9 @@
 GitHub issue #260, written 2026-11-14. The plan, not the build: every step
 below is an issue to file. Code is cited as it is on main at 13bf6f6.
 
-**Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308)
-and 6 (#310) are built; see their *as built* sections. The other steps are
-open.
+**Status (2026-11-30):** steps 1 (#305), 2 (#306), 3 (#307), 4 (#308),
+5 (#309) and 6 (#310) are built; see their *as built* sections. The other
+steps are open.
 
 ## Goal
 
@@ -420,57 +420,6 @@ Gitea sends no word it does not know, so that subtest is skipped there and
 spec the GitProvider's `operatorLogin`. Evidence is in
 `docs/screenshots/306-account-access-tests.txt`.
 
-## Step 6, as built
-
-#310. `theos next`, `claim`, `heartbeat`, `release` and `done`, and their
-MCP tools, answer an operator's offer once `THEOS_OPERATOR` names the
-operator's login; without it they are the lead runtime's, unchanged.
-Choices the plan left open, and why:
-
-- **The offer names the account and the lease in its marker line.**
-  `model.OutsideOfferMarker` adds `account=`, `lease=` and `grace=` (whole
-  minutes, decision 10's bounds) to #307's offer line; step 4 posts it,
-  with a mention of the account in the text after it so the host tells
-  its holder. The client reads only the line: a mention can be typed by
-  anyone, the line counts only from the operator. A lease or a grace out
-  of bounds reads as the default, so a damaged offer still has a lease.
-  `model.ReadOutsideOffer` finds the last offer counted from the operator,
-  then replays the markers with that offer's lease and grace, as the
-  operator will.
-- **Which repositories.** The client reads the project repository's
-  model files, as no-cluster's does, and looks at the Containers its Crews
-  name: the outside agent's person keeps the model (`theos import` writes
-  it from a cluster). On each it reads only the `status/in-progress`
-  issues, which the operator labels the Tasks it started; a
-  `status/ready` issue is never read, listed or claimed.
-- **next runs no tick.** It lists the offers that name the credential's
-  account, that no counted `done`, `blocked`, `nothing` or `ended`
-  closed, and that no claim holds within its lease and grace; `tasks` is
-  empty. It writes nothing on the host.
-- **claim, heartbeat, release, done.** Each first checks that the last
-  operator's offer on the Task's issue names the account and the Task;
-  otherwise it posts nothing and says so. Then they are the lead
-  runtime's steps with the offer's rules, sharing one path in
-  `internal/nocluster/lead.go`. A claim never makes the branch: with none
-  there it is not offered.
-- **done names the head.** For an implementer's (and a spec writer's,
-  whose offer's role is the implementer's) turn, `done` reads the head of
-  the Task's branch and names it; `-commit` may be left out, and one that
-  is not the head is refused with nothing posted, as the operator would
-  only wait on it (decision 3, *Done*). A triager's names no commit.
-- **theos merge refuses.** With `THEOS_OPERATOR` set the operator merges;
-  theos merge says so and merges nothing.
-- **The login is a variable, not read from the cluster.** Step 2 puts the
-  operator's login in the GitProvider's status; an outside agent holds
-  nothing of the cluster (decision 2), so its person copies it into
-  `THEOS_OPERATOR`.
-
-Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
-`internal/model`; `TestOutsideClient310` and `TestOutsideTools310` in
-`cmd/theos`, on the ports' fake with the operator's login set. Output in
-[docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
-No protected path is changed.
-
 ## Step 4, as built
 
 #308. The operator's outside path for an implementer and a spec writer
@@ -543,6 +492,110 @@ go at once, and each refused account), step 1's hand-made Task now stopped
 for want of a Crew, and `Agent slots`. Protected path changed:
 `dist/chart/` (the Container CRD's copy, `values.yaml`'s
 `externalAgents.recheck`, and the manager's `--external-recheck`).
+
+## Step 5, as built
+
+#309. `config/policy/external_agent_policy.yaml`, the admission policy
+`external-agents-by-a-person`, and its chart copy,
+`dist/chart/templates/extras/external-agents-by-a-person.yaml` with its
+binding. Choices the plan left open, and why:
+
+- **What "sets or changes the block" means.** The policy compares
+  `spec.external` whole, old against new: present on one side only, or
+  any field different (CEL's equality of the two objects). The defaults
+  of `leaseMinutes` and `graceMinutes` are applied before admission, so a
+  write that only leaves them out changes nothing. A write that leaves
+  the block as it was passes whoever makes it: the Project reconciler's
+  adoption (ownerReference and labels), a label from a GitOps controller.
+- **Who is a machine.** A username that starts `system:serviceaccount:`
+  or `system:node:`, as decision 9 says, and nothing else: groups are not
+  read, so `system:admin` (k3s) and any person in `system:masters` pass.
+  The two refusals are separate rules with their own messages, so a
+  ServiceAccount that names itself in `delegateOf` hears it may not write
+  the block at all, not that it named the wrong person.
+- **A takeover is a registration.** A person who changes the block must
+  name themselves in `delegateOf`, even when the change is only to the
+  roles; so another person may take an Agent over by naming themselves,
+  and the delegate they replaced may then no longer change it. RBAC on
+  Agents decides who may try (decision 9).
+- **Deletion is not matched.** Removing an external Agent ends its access
+  (decision 13) and needs no person.
+- **The chart's copy is compared, not read side by side.**
+  `test/chart`'s `TestAdmissionPoliciesAreConfigs` renders the chart and
+  requires every policy and binding in `config/policy/*_policy.yaml` to
+  render, named after the release, with the same spec; it covers the
+  three policies before this one too. `config/policy/` is not added to the
+  factory-self Standard's protectedPaths: an agent that changes a policy
+  there fails that test unless it also changes `dist/chart/`, which is
+  protected.
+- **The specs' admin is a person.** envtest's admin is not a `system:`
+  user, so the specs that write external Agents as `k8sClient` name it,
+  read from a `SelfSubjectReview`, as `delegateOf` (`envtestAdmin()`).
+
+Tests: tier 4, `Who registers an external Agent` in
+`internal/controller/agent_policy_test.go`: a person's registration of
+their own delegate taken, and the Project reconciler's adoption of it, as
+the operator's ServiceAccount, and a later write of a label by it;
+`system:admin` taken; a GitOps controller's ServiceAccount and a kubelet
+refused, each naming itself; a `delegateOf` naming someone else refused;
+a change to the block refused from a ServiceAccount, from the operator's
+and from a person who leaves someone else in `delegateOf`, and taken from
+one who names themselves; an Agent the factory runs written by a
+ServiceAccount. Tier 2: `make validate-yaml` renders the chart with the
+policy, and `TestAdmissionPoliciesAreConfigs` compares it. Output in
+[docs/screenshots/external-agents-step5-309.txt](../screenshots/external-agents-step5-309.txt).
+Protected path changed: `dist/chart/` (the policy's two new templates).
+
+## Step 6, as built
+
+#310. `theos next`, `claim`, `heartbeat`, `release` and `done`, and their
+MCP tools, answer an operator's offer once `THEOS_OPERATOR` names the
+operator's login; without it they are the lead runtime's, unchanged.
+Choices the plan left open, and why:
+
+- **The offer names the account and the lease in its marker line.**
+  `model.OutsideOfferMarker` adds `account=`, `lease=` and `grace=` (whole
+  minutes, decision 10's bounds) to #307's offer line; step 4 posts it,
+  with a mention of the account in the text after it so the host tells
+  its holder. The client reads only the line: a mention can be typed by
+  anyone, the line counts only from the operator. A lease or a grace out
+  of bounds reads as the default, so a damaged offer still has a lease.
+  `model.ReadOutsideOffer` finds the last offer counted from the operator,
+  then replays the markers with that offer's lease and grace, as the
+  operator will.
+- **Which repositories.** The client reads the project repository's
+  model files, as no-cluster's does, and looks at the Containers its Crews
+  name: the outside agent's person keeps the model (`theos import` writes
+  it from a cluster). On each it reads only the `status/in-progress`
+  issues, which the operator labels the Tasks it started; a
+  `status/ready` issue is never read, listed or claimed.
+- **next runs no tick.** It lists the offers that name the credential's
+  account, that no counted `done`, `blocked`, `nothing` or `ended`
+  closed, and that no claim holds within its lease and grace; `tasks` is
+  empty. It writes nothing on the host.
+- **claim, heartbeat, release, done.** Each first checks that the last
+  operator's offer on the Task's issue names the account and the Task;
+  otherwise it posts nothing and says so. Then they are the lead
+  runtime's steps with the offer's rules, sharing one path in
+  `internal/nocluster/lead.go`. A claim never makes the branch: with none
+  there it is not offered.
+- **done names the head.** For an implementer's (and a spec writer's,
+  whose offer's role is the implementer's) turn, `done` reads the head of
+  the Task's branch and names it; `-commit` may be left out, and one that
+  is not the head is refused with nothing posted, as the operator would
+  only wait on it (decision 3, *Done*). A triager's names no commit.
+- **theos merge refuses.** With `THEOS_OPERATOR` set the operator merges;
+  theos merge says so and merges nothing.
+- **The login is a variable, not read from the cluster.** Step 2 puts the
+  operator's login in the GitProvider's status; an outside agent holds
+  nothing of the cluster (decision 2), so its person copies it into
+  `THEOS_OPERATOR`.
+
+Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
+`internal/model`; `TestOutsideClient310` and `TestOutsideTools310` in
+`cmd/theos`, on the ports' fake with the operator's login set. Output in
+[docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
+No protected path is changed.
 
 ## Not covered
 
