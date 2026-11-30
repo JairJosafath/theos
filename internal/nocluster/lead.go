@@ -477,7 +477,7 @@ func heldStep(ctx context.Context, env Env, m *Model, task, session string, clai
 func Release(ctx context.Context, env Env, m *Model, task, session string) (ClaimResult, error) {
 	return holderPost(ctx, env, m, task, session, stepReleased, func() (string, error) {
 		return model.SessionMarker(model.MarkerRelease, session)
-	})
+	}, nil)
 }
 
 // Done says session's turn on task is done: an implementer's commit, which
@@ -489,14 +489,42 @@ func Done(ctx context.Context, env Env, m *Model, task, session, commit, verdict
 		return ClaimResult{}, fmt.Errorf("verdict %q: give %s or %s", verdict, model.VerdictApprove,
 			model.VerdictChanges)
 	}
+	var approve func(context.Context, lead) error
+	if verdict == model.VerdictApprove && m.Settings.Merge == model.MergeRules {
+		approve = func(ctx context.Context, l lead) error { return l.approve(ctx, task, summary) }
+	}
 	return holderPost(ctx, env, m, task, session, stepDone, func() (string, error) {
 		return model.DoneMarker(session, commit, verdict, summary)
-	})
+	}, approve)
 }
 
-// holderPost posts body as session's marker on task, when session holds it.
+// approve approves task's pull request on the host, on its head, as the
+// reviewing account under merge: rules, whose rule merges only once it did
+// (#298).
+func (l lead) approve(ctx context.Context, task, summary string) error {
+	rec, err := l.rt.Store().Progress(ctx, task)
+	if err != nil {
+		return err
+	}
+	if rec.PullRequest == 0 {
+		return fmt.Errorf("%s has no pull request to approve", task)
+	}
+	pr, err := l.host.GetPullRequest(ctx, l.repo, rec.PullRequest)
+	if err != nil {
+		return err
+	}
+	if err := l.host.ReviewPullRequest(ctx, l.repo, rec.PullRequest, pr.HeadSHA, ports.ReviewApprove,
+		summary); err != nil {
+		return fmt.Errorf("approving %s on the host as %s, which merge: rules wants: %w", rec.PullRequestURL,
+			l.login, err)
+	}
+	return nil
+}
+
+// holderPost posts body as session's marker on task, when session holds it,
+// after before, when given, did its part on the host.
 func holderPost(ctx context.Context, env Env, m *Model, task, session, step string,
-	body func() (string, error)) (ClaimResult, error) {
+	body func() (string, error), before func(context.Context, lead) error) (ClaimResult, error) {
 	if err := model.CheckSessionName(session); err != nil {
 		return ClaimResult{}, err
 	}
@@ -520,6 +548,11 @@ func holderPost(ctx context.Context, env Env, m *Model, task, session, step stri
 	text, err := body()
 	if err != nil {
 		return ClaimResult{}, err
+	}
+	if before != nil {
+		if err := before(ctx, l); err != nil {
+			return ClaimResult{}, err
+		}
 	}
 	if _, err := l.host.PostIssueComment(ctx, l.repo, issue, text); err != nil {
 		return ClaimResult{}, err

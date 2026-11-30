@@ -449,6 +449,10 @@ func (g *Git) PushDefaultBranch(_ context.Context, repo ports.Repository, base s
 	if r == nil || len(r.commits) == 0 || r.commits[len(r.commits)-1].Hash != base {
 		return "", fmt.Errorf("push %s of %s: %s is not its head", ports.DefaultBranch, key, base)
 	}
+	if g.bound(key) {
+		return "", fmt.Errorf("push %s of %s: %s may not push to a protected branch", ports.DefaultBranch, key,
+			g.who())
+	}
 	edits := map[string]*scaffold.File{}
 	for _, filePath := range removes {
 		if _, ok := r.files[filePath]; ok {
@@ -513,24 +517,27 @@ func treeID(files scaffold.Tree) string {
 // agentStore is what the fake host keeps for the agent loop: protected
 // branches, check states, bot users and pull requests, per owner/name.
 type agentStore struct {
-	protected map[string][]string             // owner/name -> branches
-	rules     map[string]ports.BranchRule     // owner/name -> rule of the default branch
-	tags      map[string][]string             // owner/name -> protected tag patterns
-	checks    map[string]ports.CheckStatus    // owner/name@ref
-	agents    map[string]string               // owner/name -> bot user
-	pulls     map[string][]*ports.PullRequest // owner/name
-	comments  map[string][]string             // owner/name#number
-	branches  map[string]string               // owner/name@branch -> head sha
-	authors   map[string]string               // owner/name#number -> who opened it
-	texts     map[string][2]string            // owner/name#number -> its title and body
-	log       string                          // served for every CI job
-	files     map[string][]string             // owner/name#number -> paths the pull request changes
-	commits   map[string][]ports.PullCommit   // owner/name#number -> the pull request's commits
-	forced    map[string][]int                // owner/name -> pull requests force-merged
-	conflicts map[string]bool                 // owner/name#N -> conflicts with its base
-	gone      map[string]bool                 // owner/name#number -> pull request deleted
-	readErrs  map[string]int                  // owner/name#number -> reads left to fail
-	unnamed   map[string]bool                 // owner/name -> merge commits the host doesn't name
+	protected map[string][]string         // owner/name -> branches
+	rules     map[string]ports.BranchRule // owner/name -> rule of the default branch
+	// protectors are the accounts that protected the default branch, by
+	// owner/name: the rule binds every other known account (#298).
+	protectors map[string]string
+	tags       map[string][]string             // owner/name -> protected tag patterns
+	checks     map[string]ports.CheckStatus    // owner/name@ref
+	agents     map[string]string               // owner/name -> bot user
+	pulls      map[string][]*ports.PullRequest // owner/name
+	comments   map[string][]string             // owner/name#number
+	branches   map[string]string               // owner/name@branch -> head sha
+	authors    map[string]string               // owner/name#number -> who opened it
+	texts      map[string][2]string            // owner/name#number -> its title and body
+	log        string                          // served for every CI job
+	files      map[string][]string             // owner/name#number -> paths the pull request changes
+	commits    map[string][]ports.PullCommit   // owner/name#number -> the pull request's commits
+	forced     map[string][]int                // owner/name -> pull requests force-merged
+	conflicts  map[string]bool                 // owner/name#N -> conflicts with its base
+	gone       map[string]bool                 // owner/name#number -> pull request deleted
+	readErrs   map[string]int                  // owner/name#number -> reads left to fail
+	unnamed    map[string]bool                 // owner/name -> merge commits the host doesn't name
 	// edits are what the commit PushBranch made on a branch changes on main,
 	// by owner/name@branch: a path's new file, or nil when it removes it.
 	edits map[string]map[string]*scaffold.File
@@ -560,7 +567,7 @@ func (s *state) agentState() *agentStore {
 	if s.agent == nil {
 		s.agent = &agentStore{
 			protected: map[string][]string{}, checks: map[string]ports.CheckStatus{},
-			rules: map[string]ports.BranchRule{}, tags: map[string][]string{},
+			rules: map[string]ports.BranchRule{}, tags: map[string][]string{}, protectors: map[string]string{},
 			agents: map[string]string{}, pulls: map[string][]*ports.PullRequest{},
 			comments: map[string][]string{}, branches: map[string]string{}, authors: map[string]string{},
 			texts: map[string][2]string{},
@@ -689,7 +696,31 @@ func (g *Git) ProtectBranch(_ context.Context, repo ports.Repository, branch str
 		s.protected[key] = append(s.protected[key], branch)
 	}
 	s.rules[key] = rule
+	s.protectors[key] = g.who()
 	return nil
+}
+
+// who is the account this view's credential is of, "" when the host knows
+// none: the Config's Username, else the account SetLogin made its token the
+// credential of. g.s.mu is held.
+func (g *Git) who() string {
+	if g.cfg.Credentials.Username != "" {
+		return g.cfg.Credentials.Username
+	}
+	if g.cfg.Credentials.Token == "" {
+		return ""
+	}
+	return g.s.logins[g.cfg.Credentials.Token]
+}
+
+// bound reports whether owner/name's rule binds this view's account: a
+// known account other than the known one that protected the branch, as no
+// rule binds the protecting account on a host (#298). g.s.mu is held.
+func (g *Git) bound(key string) bool {
+	s := g.s.agentState()
+	protector, ok := s.protectors[key]
+	me := g.who()
+	return ok && protector != "" && me != "" && me != protector
 }
 
 // SetLogin makes token the credential of account login, as the host knows

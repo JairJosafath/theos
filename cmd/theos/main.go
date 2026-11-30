@@ -83,6 +83,10 @@ heartbeat, release and done are the same on the command line. There is no
 merge tool: a person merges, on the host's pages or with theos merge, which
 runs only at a terminal and merges only a pull request a session other than
 its author's approved on its head, with green checks and no protected path.
+With merge: rules in model/settings.yaml, on a host whose rule holds the
+protected paths, theos protect lets mergeAccount merge once reviewAccount
+approved, a reviewer's approving done approves on the host, and theos merge
+runs anywhere, as mergeAccount.
 
 theos plan turns an idea into the model and filed issues, with the Brief's
 plan format and checks and no Brief. With no plan/model.yaml it starts a

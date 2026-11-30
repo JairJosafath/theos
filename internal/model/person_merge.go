@@ -28,32 +28,81 @@ import (
 // approved pull request from a person's terminal, and holds what no host
 // is trusted to hold for it there: a counted approving verdict on the
 // pull request's head from a session other than its author's, the checks
-// main requires, and the protected paths.
+// main requires, and the protected paths. With merge: rules (#298) the
+// host holds a review besides: an account of the person's that the rule
+// binds merges once another account approved, so no person need be there.
 
 // The merge settings of model/settings.yaml.
 const (
 	// MergePerson is the default: a person merges.
 	MergePerson = "person"
-	// MergeRules lets the merge rules merge with no person (#298), not built.
+	// MergeRules lets the host's rule merge with no person (#298): an
+	// account the rule binds merges once another approved, on a host that
+	// holds the protected paths at that merge.
 	MergeRules = "rules"
 )
 
 // The reasons a person's merge is refused.
 const (
-	ReasonRulesMergeNotBuilt = "RulesMergeNotBuilt"
-	ReasonPullNotOpen        = "PullRequestNotOpen"
-	ReasonNoVerdict          = "NoApprovingVerdict"
-	ReasonAuthorsVerdict     = "AuthorsOwnVerdict"
-	ReasonVerdictOlderHead   = "VerdictOnAnOlderHead"
-	ReasonChecksNotGreen     = "ChecksNotGreen"
-	ReasonProtectedPaths     = "ProtectedPathsChanged"
+	ReasonUnknownMerge     = "UnknownMergeSetting"
+	ReasonOneIdentity      = "OneIdentity"
+	ReasonHostHoldsNoPaths = "HostHoldsNoPaths"
+	ReasonPullNotOpen      = "PullRequestNotOpen"
+	ReasonNoVerdict        = "NoApprovingVerdict"
+	ReasonAuthorsVerdict   = "AuthorsOwnVerdict"
+	ReasonVerdictOlderHead = "VerdictOnAnOlderHead"
+	ReasonChecksNotGreen   = "ChecksNotGreen"
+	ReasonProtectedPaths   = "ProtectedPathsChanged"
 )
+
+// noRulesHosts are the hosts whose branch rule can't hold the protected
+// paths at the merge of an account it lets merge: no branch ruleset on
+// GitHub holds paths (#298). Every other provider theos knows holds them;
+// a host's adapter refuses a rule it can't hold, ports.ErrRuleNotHeld,
+// whatever this says.
+var noRulesHosts = []string{"github"}
+
+// MergeAccounts are the three accounts of the person's that merge: rules
+// needs (#298): the person's own, which protected main and which no rule
+// binds; one that opens and merges pull requests; and one that reviews
+// them, for no host counts an approval by a pull request's author.
+type MergeAccounts struct {
+	// Person is the protecting account's login, "" where it is not known,
+	// as when theos merge runs as the merging account.
+	Person, Merger, Reviewer string
+}
+
+// RulesMergeRefusal is why merge: rules can't hold on host (a
+// GitProvider's provider) with accounts, with what it says; "" when it
+// can.
+func RulesMergeRefusal(host string, a MergeAccounts) (reason, says string) {
+	if host == "" || slices.Contains(noRulesHosts, host) {
+		return ReasonHostHoldsNoPaths, fmt.Sprintf("merge: rules needs a host whose rule holds the protected "+
+			"paths at the merge of an account it binds, and %s's holds none: a person merges", cmp.Or(host,
+			"no host"))
+	}
+	named := []string{a.Merger, a.Reviewer}
+	if a.Person != "" {
+		named = append(named, a.Person)
+	}
+	distinct := slices.Compact(slices.Sorted(slices.Values(named)))
+	if slices.Contains(named, "") || len(distinct) < len(named) {
+		return ReasonOneIdentity, fmt.Sprintf("merge: rules needs three accounts of the person's: their own "+
+			"(%q), mergeAccount (%q) to open and merge pull requests and reviewAccount (%q) to approve them, "+
+			"each its own; with fewer a person merges", a.Person, a.Merger, a.Reviewer)
+	}
+	return "", ""
+}
 
 // PersonMergeFacts are what a person's merge of a Task's pull request is
 // decided on.
 type PersonMergeFacts struct {
 	// Setting is model/settings.yaml's merge, "" for person.
 	Setting string
+	// Host is the GitProvider's provider, and Accounts the accounts
+	// merge: rules names; both are read only under rules.
+	Host     string
+	Accounts MergeAccounts
 	// Open means the pull request is open and not merged.
 	Open bool
 	// Head is the pull request's head.
@@ -85,13 +134,15 @@ func DecidePersonMerge(f PersonMergeFacts) PersonMergeDecision {
 	refuse := func(reason, says string) PersonMergeDecision {
 		return PersonMergeDecision{Reason: reason, Says: says}
 	}
+	if f.Setting == MergeRules {
+		if reason, says := RulesMergeRefusal(f.Host, f.Accounts); reason != "" {
+			return refuse(reason, says)
+		}
+	}
 	switch {
-	case f.Setting == MergeRules:
-		return refuse(ReasonRulesMergeNotBuilt, "merge: rules in model/settings.yaml merges with no person, which "+
-			"is not built yet (#298)")
-	case f.Setting != "" && f.Setting != MergePerson:
-		return refuse(ReasonRulesMergeNotBuilt, fmt.Sprintf("merge: %q in model/settings.yaml is not %s",
-			f.Setting, MergePerson))
+	case f.Setting != "" && f.Setting != MergePerson && f.Setting != MergeRules:
+		return refuse(ReasonUnknownMerge, fmt.Sprintf("merge: %q in model/settings.yaml is neither %s nor %s",
+			f.Setting, MergePerson, MergeRules))
 	case !f.Open:
 		return refuse(ReasonPullNotOpen, "the pull request is not open")
 	}

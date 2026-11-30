@@ -69,6 +69,8 @@ func TestTaskHostKeepsTheHostContracts336(t *testing.T) {
 			g.SetTag(repo.Owner, repo.Name, tag, commit)
 			g.SetRelease(repo.Owner, repo.Name, tag, body, fake.ReleaseFile{Name: asset, Data: []byte(content)})
 		},
+		Cannot: map[string]string{"merges by the rule, with another account's approval": "the operator merges " +
+			"itself; merge: rules is the lead runtime's, kept by the fake host's own contract (#298)"},
 	})
 	contract.Issues(t, contract.IssuesEnv{
 		New: func(*testing.T) (ports.GitHost, ports.Issues) {

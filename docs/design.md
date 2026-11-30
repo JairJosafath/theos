@@ -2096,12 +2096,18 @@ sessions do the work.
 - **A person merges.** Either with `theos merge` from their terminal,
   which merges through the host adapter and wants an approving verdict
   from a session other than the author's, or in the host's pages. Agents
-  merging under the host's rules (`merge: rules`) waits for a branch rule
-  that can require a review and name who merges, and is refused until
-  then. It is for Gitea and Forgejo, where the host holds the protected
-  paths, and for a project with three accounts of the person's: their
-  own, one that opens and merges pull requests, and one that reviews. On
-  GitHub it stays refused while no branch rule there holds a path.
+  merge under the host's rules with `merge: rules`: the branch rule then
+  asks for one approval by the reviewing account and lets the merging
+  account merge, and binds both, so the host holds the review, the checks
+  and the protected paths at that merge; a reviewer's approving verdict
+  is also its approval on the host, and the lead runs `theos merge` as
+  the merging account. It is for Gitea and Forgejo, where the host holds
+  the protected paths, and for a project with three accounts of the
+  person's, named in `model/settings.yaml`: their own, one that opens and
+  merges pull requests (`mergeAccount`), and one that reviews
+  (`reviewAccount`). With fewer it is refused, `OneIdentity`; on GitHub,
+  where no branch rule holds a path, `HostHoldsNoPaths`. What changes a
+  protected path a person still merges.
 
 What the Git host still holds, for an account its rule binds: `main` takes
 no push and a change arrives as a pull request; on Gitea and Forgejo, also

@@ -257,14 +257,16 @@ func stdinTerminal() bool {
 var errNotATerminal = errors.New("theos merge runs at a person's terminal only: a person merges, " +
 	"here or on the host's pages")
 
-// mergeCommand merges task's pull request for the person at the terminal.
+// mergeCommand merges task's pull request for the person at the terminal,
+// or, under merge: rules, for whoever runs it: the host's rule holds that
+// merge (#298).
 func mergeCommand(ctx context.Context, env nocluster.Env, d deps, dir, task string) error {
-	if d.terminal == nil || !d.terminal() {
-		return errNotATerminal
-	}
 	m, err := nocluster.Read(os.DirFS(dir))
 	if err != nil {
 		return err
+	}
+	if m.Settings.Merge != model.MergeRules && (d.terminal == nil || !d.terminal()) {
+		return errNotATerminal
 	}
 	res, err := nocluster.Merge(ctx, env, m, task)
 	if err != nil {

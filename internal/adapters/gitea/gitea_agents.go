@@ -50,7 +50,13 @@ var agentTokenName = func() string {
 const agentTokenPrefix = "theos-agent"
 
 // ProtectBranch makes branch accept changes only through pull requests whose
-// status checks matching statusContexts (glob patterns) pass.
+// status checks matching statusContexts (glob patterns) pass, that change no
+// protected path, and that have the approvals the rule asks for, merged by
+// the token's account or one of the rule's Mergers. Gitea's settings, as its
+// documentation names them: required approvals, the approvals allowlist,
+// the merge allowlist and protected file patterns; an approval of an older
+// head is dismissed (#298). Gitea leaves out of an allowlist, without a
+// word, an account that may not write to the repository.
 func (g *gitea) ProtectBranch(ctx context.Context, repo ports.Repository, branch string, rule ports.BranchRule) error {
 	login, err := g.Login(ctx)
 	if err != nil {
@@ -64,16 +70,20 @@ func (g *gitea) ProtectBranch(ctx context.Context, repo ports.Repository, branch
 		patterns = append(patterns, p)
 	}
 	body, _ := json.Marshal(map[string]any{
-		"rule_name":                 branch,
-		"enable_push":               rule.OperatorPushes,
-		"enable_push_whitelist":     rule.OperatorPushes,
-		"push_whitelist_usernames":  pushers(rule, login),
-		"enable_status_check":       len(rule.StatusContexts) > 0,
-		"status_check_contexts":     rule.StatusContexts,
-		"block_on_outdated_branch":  false,
-		"enable_merge_whitelist":    true,
-		"merge_whitelist_usernames": []string{login},
-		"protected_file_patterns":   strings.Join(patterns, ";"),
+		"rule_name":                    branch,
+		"enable_push":                  rule.OperatorPushes,
+		"enable_push_whitelist":        rule.OperatorPushes,
+		"push_whitelist_usernames":     pushers(rule, login),
+		"enable_status_check":          len(rule.StatusContexts) > 0,
+		"status_check_contexts":        rule.StatusContexts,
+		"block_on_outdated_branch":     false,
+		"enable_merge_whitelist":       true,
+		"merge_whitelist_usernames":    append([]string{login}, rule.Mergers...),
+		"protected_file_patterns":      strings.Join(patterns, ";"),
+		"required_approvals":           rule.RequiredApprovals,
+		"enable_approvals_whitelist":   len(rule.Approvers) > 0,
+		"approvals_whitelist_username": append([]string{}, rule.Approvers...),
+		"dismiss_stale_approvals":      rule.RequiredApprovals > 0,
 	})
 	base := "/api/v1/repos/" + repoPath(repo) + "/branch_protections"
 	status, data, err := g.do(ctx, http.MethodPost, base, body)
