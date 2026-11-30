@@ -57,10 +57,11 @@ const (
 
 // noRulesHosts are the hosts whose branch rule can't hold the protected
 // paths at the merge of an account it lets merge: no branch ruleset on
-// GitHub holds paths (#298). Every other provider theos knows holds them;
+// GitHub holds paths (#298), and GitLab's protected branches hold none
+// either (#296; code owners' approvals are a paid tier's). Every other provider theos knows holds them;
 // a host's adapter refuses a rule it can't hold, ports.ErrRuleNotHeld,
 // whatever this says.
-var noRulesHosts = []string{hostGitHub}
+var noRulesHosts = []string{hostGitHub, ProviderGitLab}
 
 // hostGitHub is GitHub's GitProvider provider.
 const hostGitHub = "github"

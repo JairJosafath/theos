@@ -90,6 +90,9 @@ func TestDecidePersonMerge292(t *testing.T) {
 		{"#298 merge: rules on GitHub", func(f *PersonMergeFacts) {
 			f.Comments, f.Setting, f.Host, f.Accounts = approved, MergeRules, "github", three
 		}, ReasonHostHoldsNoPaths},
+		{"#296 merge: rules on GitLab", func(f *PersonMergeFacts) {
+			f.Comments, f.Setting, f.Host, f.Accounts = approved, MergeRules, "gitlab", three
+		}, ReasonHostHoldsNoPaths},
 		{"#298 merge: rules still wants a counted verdict", func(f *PersonMergeFacts) {
 			f.Comments, f.Setting, f.Host, f.Accounts = with(), MergeRules, "forgejo", three
 		}, ReasonNoVerdict},

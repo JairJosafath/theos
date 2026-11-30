@@ -39,8 +39,8 @@ func giteaActions(t *testing.T) model.CI {
 	return ci
 }
 
-// gitlabCI stands in for a CI system no template supports yet.
-var gitlabCI = model.CI{Name: "gitlabCI", CheckContexts: []string{"check"}, ProtectedPaths: []string{".gitlab-ci.yml"}}
+// otherCI stands in for a CI system no template supports.
+var otherCI = model.CI{Name: "otherCI", CheckContexts: []string{"check"}, ProtectedPaths: []string{".other-ci.yml"}}
 
 // todaysLayout moves a layer's Gitea Actions files back to the root, where
 // they were before templates kept them under .theos/ci/giteaActions/, and
@@ -127,7 +127,7 @@ func TestTemplatesRefuseACISystemTheyDontSupport(t *testing.T) {
 	for _, c := range templateCombos {
 		t.Run(c.name, func(t *testing.T) {
 			in, layers := loadCombo(t, c.typ, c.layers, "")
-			in.CI = gitlabCI
+			in.CI = otherCI
 			var first string
 			var supported []string
 			for _, l := range layers {
@@ -147,7 +147,7 @@ func TestTemplatesRefuseACISystemTheyDontSupport(t *testing.T) {
 			if !ok {
 				t.Fatalf("Build() = %v, want an UnsupportedCIError", err)
 			}
-			want := &UnsupportedCIError{Layer: first, CI: "gitlabCI", Supported: supported}
+			want := &UnsupportedCIError{Layer: first, CI: "otherCI", Supported: supported}
 			if !reflect.DeepEqual(unsupported, want) {
 				t.Errorf("Build() = %+v, want %+v", unsupported, want)
 			}
@@ -165,7 +165,8 @@ func TestTemplatesKeepingCIFiles(t *testing.T) {
 		_, layers := loadCombo(t, c.typ, c.layers, "")
 		for _, l := range layers {
 			for _, p := range l.Files.Paths() {
-				if strings.HasPrefix(p, ".gitea/") || strings.HasPrefix(p, ".github/") {
+				if strings.HasPrefix(p, ".gitea/") || strings.HasPrefix(p, ".github/") ||
+					strings.HasPrefix(p, ".gitlab/") || p == ".gitlab-ci.yml" {
 					t.Errorf("%s keeps %s outside %s", l.Name, p, ciDir)
 				}
 			}
@@ -185,7 +186,7 @@ func TestRenderLayerCI(t *testing.T) {
 	files := tree(
 		"Makefile", "check:",
 		ciDir+"giteaActions/.gitea/workflows/check.yaml.tmpl", "name: {{ .CI.Name }} for {{ .Container }}",
-		ciDir+"gitlabCI/.gitlab-ci.yml", "check:",
+		ciDir+"otherCI/.other-ci.yml", "check:",
 		metaDir+"README.md", "about",
 	)
 	tests := []struct {
@@ -199,21 +200,25 @@ func TestRenderLayerCI(t *testing.T) {
 			"Makefile", "check:",
 			".gitea/workflows/check.yaml", "name: giteaActions for orders-api",
 		)},
-		{name: "another CI system renders its own folder only", ci: gitlabCI, files: files, want: tree(
+		{name: "another CI system renders its own folder only", ci: otherCI, files: files, want: tree(
 			"Makefile", "check:",
-			".gitlab-ci.yml", "check:",
+			".other-ci.yml", "check:",
 		)},
-		{name: "a layer without CI files works with any CI system", ci: gitlabCI,
+		{name: "a layer without CI files works with any CI system", ci: otherCI,
 			files: tree("main.go", "package main"), want: tree("main.go", "package main")},
 		{name: "a CI system without a folder is refused", ci: model.CI{Name: "jenkins"}, files: files,
-			wantErr: "std doesn't support jenkins; it supports giteaActions, gitlabCI"},
+			wantErr: "std doesn't support jenkins; it supports giteaActions, otherCI"},
 		{name: "no CI system is refused by a layer with CI files", files: files,
-			wantErr: "std doesn't support no CI system; it supports giteaActions, gitlabCI"},
-		{name: "a file beside the CI folders names no CI system", ci: gitlabCI,
+			wantErr: "std doesn't support no CI system; it supports giteaActions, otherCI"},
+		{name: "a file beside the CI folders names no CI system", ci: otherCI,
 			files: tree("main.go", "package main", ciDir+"README.md", "about"), want: tree("main.go", "package main")},
 		{name: "CI files can't write the template's own folder", ci: gitea,
 			files:   tree(ciDir+"giteaActions/.theos/x", "y"),
 			wantErr: "std: .theos/ci/giteaActions/.theos/x: CI files can't write .theos/"},
+		{name: "#296 no layer writes GitLab CI's entry file, the scaffold's", ci: model.CI{Name: model.CIGitLabCI,
+			ProtectedPaths: []string{".gitlab/", ".gitlab-ci.yml"}, Entry: ".gitlab-ci.yml"},
+			files:   tree(ciDir+"gitlabCI/.gitlab-ci.yml", "check:"),
+			wantErr: "std and the operator both write .gitlab-ci.yml"},
 		{name: "a CI file and a root file on one path conflict", ci: gitea,
 			files:   tree("Makefile", "a", ciDir+"giteaActions/Makefile", "b"),
 			wantErr: "std and std both write Makefile"},
@@ -276,6 +281,39 @@ func reportedContexts(ci model.CI, w namedWorkflow) []string {
 	}
 	slices.Sort(contexts)
 	return contexts
+}
+
+// gitlabKeywords are the top-level keys of a GitLab CI file that are no job.
+var gitlabKeywords = []string{"default", "include", "stages", "variables", "workflow", "image", "services",
+	"cache", "before_script", "after_script"}
+
+// gitlabJobs are the names of the jobs a GitLab CI file at p defines, the
+// contexts GitLab reports their statuses under (#296): every top-level key
+// but the keywords and hidden ones, each with a script. A GitLab file reads
+// no Actions expression.
+func gitlabJobs(t *testing.T, p string, data []byte) []string {
+	t.Helper()
+	var doc map[string]any
+	if err := yaml.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("%s: %v", p, err)
+	}
+	if strings.Contains(string(data), "${{") {
+		t.Errorf("%s holds an Actions expression, which GitLab CI doesn't read", p)
+	}
+	var jobs []string
+	for key, value := range doc {
+		if slices.Contains(gitlabKeywords, key) || strings.HasPrefix(key, ".") {
+			continue
+		}
+		job, ok := value.(map[string]any)
+		if _, script := job["script"]; !ok || !script {
+			t.Errorf("%s: %s is no job with a script", p, key)
+			continue
+		}
+		jobs = append(jobs, key)
+	}
+	slices.Sort(jobs)
+	return jobs
 }
 
 // pinnedAction is an action named by a commit, never by a tag or a branch.
@@ -355,10 +393,15 @@ func testStandardCI(t *testing.T, in Input, layer Layer) {
 		workflows++
 		data := string(files[p].Data)
 		var w namedWorkflow
-		if err := yaml.Unmarshal(files[p].Data, &w); err != nil {
-			t.Fatalf("%s: %v", p, err)
+		var contexts []string
+		if in.CI.Name == model.CIGitLabCI {
+			contexts = gitlabJobs(t, p, files[p].Data)
+		} else {
+			if err := yaml.Unmarshal(files[p].Data, &w); err != nil {
+				t.Fatalf("%s: %v", p, err)
+			}
+			contexts = reportedContexts(in.CI, w)
 		}
-		contexts := reportedContexts(in.CI, w)
 		if len(contexts) == 0 {
 			t.Errorf("%s has no job", p)
 		}

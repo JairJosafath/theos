@@ -8,7 +8,8 @@ says how to ship them yourself, with Argo CD, Flux, a pipeline or by hand.
 - **Supports:** `service`, `worker`, `static-site`, and (since v1.9.0) `job`
 - **Writes:** `Dockerfile`, `.dockerignore`, (since v1.6.0, for Gitea Actions)
   `.gitea/workflows/image.yaml` or (since v1.10.0, #300, for GitHub Actions)
-  `.github/workflows/image.yaml`, and in `deploy/k8s/`: `kustomization.yaml`,
+  `.github/workflows/image.yaml` or (since v1.11.0, #296, for GitLab CI)
+  `.gitlab/workflows/image.yaml`, and in `deploy/k8s/`: `kustomization.yaml`,
   `deployment.yaml` (for a `job`, `job.yaml` instead), `service.yaml` for
   types `service` and `static-site`, and (since v1.4.0) `README.md`: how to
   build the image, set it, preview and apply the manifests, what the other
@@ -82,3 +83,13 @@ repository, as a label and as an annotation of the index: GitHub links a
 package to a repository by it, and the operator, which pushes the archive to
 `ghcr.io` (or an Enterprise Server's `containers.<host>`), cannot link it
 afterwards. The workflow token creates the release and uploads; no secrets.
+
+**On GitLab CI** (since v1.11.0, #296), `.gitlab/workflows/image.yaml`, which
+the `.gitlab-ci.yml` theos writes takes in, has the job `build-image` on each
+`v*` tag: `docker buildx` on a Docker-in-Docker service (a runner that runs
+privileged services, as GitLab.com's shared ones do), with the same
+platforms, SBOM scanner and provenance, labelled with the project. Without a
+cluster no operator pushes the image, so the job pushes it itself, to the
+project's own container registry as `$CI_REGISTRY_IMAGE:<tag>`, with the
+job's registry credentials; GitLab as a cluster's host (#299) may move the
+push.

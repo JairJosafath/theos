@@ -43,6 +43,26 @@ type CI struct {
 	// scaffolded has its workflows where the system looks first; one it
 	// adopted may have them here (ForAdopted).
 	FallbackPaths []string
+	// Entry is the one file the CI system reads its pipeline from, which no
+	// template writes, as two templates of one repository would both write
+	// it: the scaffold writes EntryText there, taking in every workflow the
+	// templates keep under the system's folder (Dir() + "workflows/"). ""
+	// for a system that reads each workflow file of its folder itself.
+	Entry, EntryText string
+	// PullTemplate is where the system's host reads the template of a pull
+	// request's description; "" for Dir() + "PULL_REQUEST_TEMPLATE.md".
+	PullTemplate string
+}
+
+// PullRequestTemplate is the path of the template a pull request's
+// description follows, which a Standard's guides name as
+// {{ .CI.PullRequestTemplate }}: PULL_REQUEST_TEMPLATE.md in the system's
+// folder, or GitLab's default merge request template on GitLab.
+func (ci CI) PullRequestTemplate() string {
+	if ci.PullTemplate != "" {
+		return ci.PullTemplate
+	}
+	return ci.Dir() + "PULL_REQUEST_TEMPLATE.md"
 }
 
 // ForAdopted is the CI system as a Container that adopts its repository
@@ -116,24 +136,61 @@ const CIGiteaActions = "giteaActions"
 // (docs/plans/github-host.md, step 5).
 const CIGitHubActions = "githubActions"
 
+// CIGitLabCI names GitLab CI/CD, the CI system of a GitLab host
+// (docs/plans/no-cluster.md, step 9; #296).
+const CIGitLabCI = "gitlabCI"
+
+// gitlabEntry is the .gitlab-ci.yml the scaffold writes for GitLab CI: a
+// pipeline for each merge request, and one for a push to a branch that has
+// none open or of a tag, with every workflow under .gitlab/workflows/ in it.
+// GitLab reads this one file, so no template writes it: two templates of a
+// Container each keep their workflow beside the other's instead.
+const gitlabEntry = `# Written by theos when it scaffolded the repository. GitLab CI reads this
+# file alone; the jobs are the templates' workflows under .gitlab/workflows/.
+# A merge request runs a pipeline, and so do main, a branch with no merge
+# request open, and a tag; a branch's push while its merge request is open
+# runs none of its own, so each check reports once.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+include:
+  - local: .gitlab/workflows/*.yaml
+`
+
+// checkContexts are the contexts of the factory's own checks, "check" and
+// "check (full)", wherever the system reports them.
+const checkContexts = "check*"
+
 // ciSystems are the CI systems the factory knows, by name.
 var ciSystems = map[string]CI{
 	// Gitea Actions reports a context per workflow, job and event, such as
 	// "check / check (pull_request)", and reads .gitea/.
 	// It reads .github/workflows/ when a repository has no workflows where it
 	// looks first.
-	CIGiteaActions: {Name: CIGiteaActions, CheckContexts: []string{"check*"}, ProtectedPaths: []string{".gitea/"},
+	CIGiteaActions: {Name: CIGiteaActions, CheckContexts: []string{checkContexts}, ProtectedPaths: []string{".gitea/"},
 		FallbackPaths: []string{".github/workflows/"}},
 	// GitHub Actions reports each job as a check run under the job's name,
 	// such as "check", whatever the event, and reads .github/workflows/ and
 	// nowhere else. All of .github/ is the platform's there: the issue and
 	// pull request templates and the code owners beside the workflows.
-	CIGitHubActions: {Name: CIGitHubActions, CheckContexts: []string{"check*"}, ProtectedPaths: []string{".github/"}},
+	CIGitHubActions: {Name: CIGitHubActions, CheckContexts: []string{checkContexts}, ProtectedPaths: []string{".github/"}},
+	// GitLab CI reports each job as a commit status under the job's name,
+	// such as "check", and reads .gitlab-ci.yml at the root and nothing
+	// else; .gitlab/ holds the workflows that file takes in, and the issue
+	// and merge request templates and the code owners (#296).
+	CIGitLabCI: {Name: CIGitLabCI, CheckContexts: []string{checkContexts},
+		ProtectedPaths: []string{".gitlab/", ".gitlab-ci.yml"}, Entry: ".gitlab-ci.yml", EntryText: gitlabEntry,
+		PullTemplate: ".gitlab/merge_request_templates/Default.md"},
 }
 
 // hostCI is each Git host's own CI system, which a Container uses unless its
 // GitProvider names another.
-var hostCI = map[string]string{"gitea": CIGiteaActions, ProviderGitHub: CIGitHubActions}
+var hostCI = map[string]string{"gitea": CIGiteaActions, ProviderGitHub: CIGitHubActions, ProviderGitLab: CIGitLabCI}
 
 // Dir is the folder the CI system reads in a repository, such as .github/:
 // where its workflows and its issue and pull request templates are. A
@@ -183,6 +240,12 @@ func WorkflowDirs() []string {
 	var own, fallback []string
 	for _, name := range slices.Sorted(maps.Keys(ciSystems)) {
 		ci := ciSystems[name]
+		if ci.Entry != "" {
+			// A system that reads one entry file finds no workflow of an
+			// adopted repository in a folder: GitLab's is .gitlab-ci.yml,
+			// and adopting a repository on GitLab waits for #299.
+			continue
+		}
 		for _, dir := range ci.ProtectedPaths {
 			if strings.HasSuffix(dir, "/") {
 				own = append(own, dir+"workflows/")

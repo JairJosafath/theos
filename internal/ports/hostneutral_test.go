@@ -188,6 +188,7 @@ var giteaAllowlist = map[string]int{
 	"internal/ports/githost_test.go":                              9,
 	"internal/scaffold/check_skip_test.go":                        2,
 	"internal/scaffold/ci_catalog_test.go":                        21,
+	"internal/scaffold/ci_gitlab_test.go":                         3, // #296: the release Deployment's catalog name
 	"internal/scaffold/checks_test.go":                            3,
 	"internal/scaffold/ci_test.go":                                29,
 	"internal/scaffold/scaffold.go":                               1,

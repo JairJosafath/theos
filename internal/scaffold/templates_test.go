@@ -1615,7 +1615,8 @@ func TestOperatorStandardDockerBuildxRemovesTheBuilder(t *testing.T) {
 // TestFactorySelfWritesItsCheckAsIs checks that factory-self writes one file,
 // its Gitea workflow, with the template's bytes (it is no .tmpl), and that the
 // workflow's one job is check and runs make check (#1890). Beside it the layer
-// keeps its GitHub Actions check (#300), which this repository never gets.
+// keeps its GitHub Actions check (#300) and its GitLab CI one (#296), which
+// this repository never gets.
 func TestFactorySelfWritesItsCheckAsIs(t *testing.T) {
 	const workflow = ".gitea/workflows/check.yaml"
 	layers, result := renderCombo(t, "operator", []side{
@@ -1624,8 +1625,9 @@ func TestFactorySelfWritesItsCheckAsIs(t *testing.T) {
 	})
 	src := ciDir + "giteaActions/" + workflow
 	github := ciDir + "githubActions/.github/workflows/check.yaml.tmpl"
-	if got := layers[1].Files.Paths(); !slices.Equal(got, []string{src, github}) {
-		t.Errorf("factory-self holds %v, want only %s and %s", got, src, github)
+	gitlab := ciDir + "gitlabCI/.gitlab/workflows/check.yaml.tmpl"
+	if got := layers[1].Files.Paths(); !slices.Equal(got, []string{src, github, gitlab}) {
+		t.Errorf("factory-self holds %v, want only %s, %s and %s (#296)", got, src, github, gitlab)
 	}
 	if written := result.Files.Paths(); slices.ContainsFunc(written, func(p string) bool {
 		return strings.HasPrefix(p, ".github/")

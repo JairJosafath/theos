@@ -57,9 +57,15 @@ func NoClusterLosses(host string, ownerCredential bool) []NoClusterLoss {
 	}
 	losses = append(losses, NoClusterLoss{LossReviewNotEnforced,
 		"no host is asked for a review, and a session's name is its own word"})
-	if host == ProviderGitHub {
+	switch host {
+	case ProviderGitHub:
 		losses = append(losses,
 			NoClusterLoss{LossChecksByMerge, "the host does not hold the required checks at a merge in its pages"},
+			NoClusterLoss{LossProtectedPathsByMerge, "the host does not hold the protected paths at a merge in its pages"})
+	case ProviderGitLab:
+		// GitLab holds a passing pipeline at a merge in its pages, which runs
+		// the checks, but no protected path (#296).
+		losses = append(losses,
 			NoClusterLoss{LossProtectedPathsByMerge, "the host does not hold the protected paths at a merge in its pages"})
 	}
 	return append(losses, NoClusterLoss{LossRulesNotValidated,

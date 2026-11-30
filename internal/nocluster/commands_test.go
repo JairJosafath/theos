@@ -570,8 +570,8 @@ func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 
 // #269: the remote's host is read or asked for, never guessed. github.com
 // and gitlab.com name their provider, however the address spells them, and
-// init asks for neither; another provider under either is refused, and so
-// is gitlab.com until theos works on GitLab. Any other host is asked for,
+// init asks for neither; another provider under either is refused. Since
+// #296 theos works on GitLab, so gitlab.com is no longer refused. Any other host is asked for,
 // whatever its name looks like. A model file that puts github.com under
 // another provider is refused as it is decoded.
 func TestInitReadsTheHost269(t *testing.T) {
@@ -591,8 +591,7 @@ func TestInitReadsTheHost269(t *testing.T) {
 			want: "github"},
 		{name: "#269 github.com under another provider", remote: "https://github.com/acme/x", provider: "forgejo",
 			refused: "github.com is github's address"},
-		{name: "#269 gitlab.com, not worked on yet", remote: "git@gitlab.com:acme/theos-shop.git",
-			refused: "does not work on gitlab yet"},
+		{name: "#296 gitlab.com over SSH", remote: "git@gitlab.com:acme/theos-shop.git", want: "gitlab"},
 		{name: "#269 gitlab.com under another provider", remote: "https://gitlab.com/acme/x", provider: "github",
 			refused: "gitlab.com is gitlab's address"},
 		{name: "#269 a host whose name looks like GitHub's is asked for", remote: "https://github.example.com/acme/x",

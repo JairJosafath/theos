@@ -44,7 +44,9 @@ import (
 	// The one Git host adapter beside GitHub's; the operator's, as in cmd/main.go.
 	hostadapter "github.com/JairJosafath/theos/internal/adapters/gitea"
 	"github.com/JairJosafath/theos/internal/adapters/github"
+	"github.com/JairJosafath/theos/internal/adapters/gitlab"
 	"github.com/JairJosafath/theos/internal/buildinfo"
+	"github.com/JairJosafath/theos/internal/model"
 	"github.com/JairJosafath/theos/internal/modelfacts"
 	"github.com/JairJosafath/theos/internal/nocluster"
 	"github.com/JairJosafath/theos/internal/ports"
@@ -382,13 +384,16 @@ func releaseTag() string {
 // clients that follow a redirect only where the request began (sameOrigin).
 type hosts struct{}
 
-// hostTimeout is hostadapter's own default timeout, kept; GitHub's GitHost
-// has none, its ctx bounds each call.
+// hostTimeout is hostadapter's own default timeout, kept; GitHub's and
+// GitLab's GitHosts have none, their ctx bounds each call.
 const hostTimeout = 30 * time.Second
 
 func (hosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
-	if cfg.Kind == "github" {
+	switch cfg.Kind {
+	case model.ProviderGitHub:
 		return github.Client{HTTP: &http.Client{CheckRedirect: sameOrigin}}.GitHost(cfg)
+	case model.ProviderGitLab:
+		return gitlab.Client{HTTP: &http.Client{CheckRedirect: sameOrigin}}.GitHost(cfg)
 	}
 	return hostadapter.Client{HTTP: &http.Client{Timeout: hostTimeout, CheckRedirect: sameOrigin}}.Provider(cfg)
 }

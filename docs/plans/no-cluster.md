@@ -324,7 +324,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 | 6. `theos mcp` | new: "The local tool as an MCP server" | 2 to 5 | tier 1: an in-process client lists and calls every tool on the ports' fake, over stdio and over HTTP on localhost; there is no merge tool; the playbook and a work order come back as tool results; every result fences issue text and none carries the credential |
 | 7. `update`, `export`, `import` | new: "Move a project to a cluster and back" | 1 | tier 1: `update` plans what the operator's update plans for the same trees; `export` puts `adopt: true` on every Container that has a repository; tier 2: an exported Gitea project under `config/samples/` passes `make validate-yaml`; tier 4: envtest adopts a repository the tool scaffolded on the fake host, with no pull request opened, and `theos scaffold` pushes, for each of the webshop sample's Containers, the tree, first-commit message and rule on main the Container reconciler does on a fake of its own (#317) |
 | 8. Hosts: detection and `contract.NoCluster` | #269, reshaped | 1, 3, 4 | tier 1: the remote's host is read or asked for, never guessed; a `github.com` or `gitlab.com` address under another `provider` is refused; the ports' fake and `githubtest` pass `contract.NoCluster`; no catalog entry `init` writes ends in `UnsupportedCIError`; tier 3: Gitea passes the contract in `make test-gitea` |
-| 9. GitLab without a cluster | new: "GitLab for no-cluster" | 8 | tier 1: a GitLab adapter passes `contract.NoCluster` on a fake GitLab; `model.CI`'s new row has its table test; a GitLab Container renders with its Standard's new CI file; tier 2: `make validate-yaml` with the new pins |
+| 9. GitLab without a cluster | #296, built | 8 | tier 1: a GitLab adapter passes `contract.NoCluster` on a fake GitLab; `model.CI`'s new row has its table test; a GitLab Container renders with its Standard's new CI file; tier 2: `make validate-yaml` with the new pins |
 | 10. The guide, `docs/no-cluster.md` | new | 2 to 4, 6, 8 | `make doc-links`; a person walks one Task in Claude Code and one in a single-role runtime, with the host's pages as evidence |
 | 11. The host's rules merge | #298, built (#378) | 4 | tier 1: the GitHost contract's new subtests on the fake (no merge without another account's approval; with it the authoring account merges, and can neither push to `main` nor merge a changed protected path), and `githubtest` refuses the rule; `model`'s merge table gains `rules`, `OneIdentity` and `HostHoldsNoPaths`; tier 3 on Gitea; tier 4: the operator's own merge is unchanged |
 
@@ -484,6 +484,91 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   Bitbucket (decision 11), and the guide's page per host (step 10).
   Evidence: [no-cluster-hosts-269.txt](../screenshots/no-cluster-hosts-269.txt).
 
+**Step 9 as built** (`internal/adapters/gitlab/gitlab_host*.go`,
+`internal/adapters/gitlab/gitlabtest/host*.go`, `internal/model/ci.go`,
+`internal/scaffold/scaffold.go`, the templates' `.theos/ci/gitlabCI/`, #296).
+Choices the plan left open:
+- *The adapter* is `gitlab.Client.Host` beside the deploy target's
+  GitLab client, and serves GitHost, Issues and IssueComments. The
+  instance is the GitProvider's `url` (gitlab.com when empty, any address
+  and a path under it otherwise, `model.GitLabHostsOf`, the deploy target's
+  own rule); the owner is a group, a subgroup or the token's user. Files and
+  branches go over Git as on GitHub (`internal/adapters/git`, user `oauth2`
+  with the token), the rest through `/api/v4` with the token as a bearer.
+  Pull requests are merge requests, numbered by their iid; issues by
+  theirs. `theos` builds it for `provider: gitlab` (`cmd/theos`, behind the
+  same redirect rule as GitHub's, `TestRedirectToAnotherHost268`).
+  What no project without a cluster calls answers an error naming #299:
+  accounts' access, `CommitTree`, releases and the source at a tag.
+- *Merges.* `EnsureRepository` makes the project private and empty, with
+  squash always on, merge method `merge` and the source branch removed on
+  merge, so a branch behind main merges without a rebase, as GitHub's
+  squash does; main's new head is the merge commit (`MergeCommit`). A merge
+  passes the head it was decided on (`sha`), which GitLab refuses once the
+  branch moved.
+- *The rule.* A protected branch nobody pushes to (maintainers when the
+  rule lets the operator push), maintainers merge, no force push; a rule
+  with checks also turns on "pipelines must succeed". GitLab's free tier
+  holds no paths at a merge and lets no other account merge, so a rule with
+  mergers or approvals is refused, `ErrRuleNotHeld`, and `merge: rules` is
+  `HostHoldsNoPaths` on GitLab as on GitHub (`model.noRulesHosts`).
+  `theos merge` holds the checks and paths of a person's merge
+  (`DecidePersonMerge`), and `theos status` names
+  `ProtectedPathsByMerge` on GitLab but not `ChecksByMerge`, since GitLab
+  holds the pipeline at a merge in its pages. The rule's file,
+  `gitlab_host_rules.go`, joins factory-self's `protectedPaths`, as
+  GitHub's did (#298).
+- *Free tier only.* Two things GitLab sells are done as GitHub's adapter
+  does them: an exclusive scoped label is a description ending in
+  "(one per issue)", and a dependency is a marker at the end of the
+  issue's description, `<!-- theos:blocked-by group/project#3 -->`, which
+  GitLab renders as nothing; the adapter reads the markers off every issue
+  it returns, keeps them through `EditIssueBody`, and `CloseIssue` refuses
+  an issue one of whose dependencies is open, `ErrOpenDependencies`.
+  GitLab's own "blocks" links are a paid tier's, so a project on the free
+  tier would have none.
+- *GitLab CI.* `model.CI`'s row `gitlabCI`: contexts `check*` (GitLab
+  reports each job under its name), protected paths `.gitlab/` and
+  `.gitlab-ci.yml`. GitLab reads one file, which two templates of one
+  Container (a Standard and k8s-manifests, say) can't both write, so the
+  row names it as its `Entry` and the scaffold writes it, a layer that
+  writes it conflicting with the operator: a pipeline per merge request and
+  per push to a branch with none open or of a tag, taking in
+  `.gitlab/workflows/*.yaml`, where each template keeps its workflow. The
+  Standards' guides say `{{ .CI.Dir }}workflows/check.yaml` and that holds
+  on GitLab too; their pull request template is now
+  `{{ .CI.PullRequestTemplate }}`, GitLab's default merge request template
+  there and what it was elsewhere. A job may not be named `image` (a
+  top-level `image` is GitLab's default image), so the image job is
+  `build-image`. Without a cluster no operator pushes an image, so on
+  GitLab the job pushes it to the project's own registry
+  (`$CI_REGISTRY_IMAGE:<tag>`) and an operator's release names
+  `$CI_REGISTRY_IMAGE@<digest>`; #299 may move the push to the operator.
+  Release files go to the generic package registry and are linked from the
+  tag's release. The pins: aws-standard v1.27.0, factory-self v1.2.0,
+  gitea-release v1.11.0, go-standard and go-operator-standard v1.9.0,
+  hello-html v1.3.0, hello-standard v1.4.0, k8s-manifests v1.11.0,
+  python-standard v1.12.0, ts-standard v1.12.0. What every template renders
+  for Gitea Actions and GitHub Actions is unchanged but aws-standard's
+  `SOURCES.md`, which names the new Standards' versions.
+- *`gitlab.com`* reads as GitLab in `theos init` now, and
+  `model.CheckAddressProvider` no longer refuses it.
+- Tests (tier 1): `TestNoClusterContract296` runs `contract.NoCluster` on
+  the fake GitLab (`gitlabtest.Host`: git-http-backend for Git, the REST
+  calls GitLab documents, real squash merges), at an instance's root and
+  under `/gitlab`; `TestIssuesContract296` the whole Issues and
+  IssueComments contracts; `TestProtectBranchHoldsWhatGitLabCan296`,
+  `TestDependenciesOutliveAnEditedBody296`, `TestHostAddress296`;
+  `TestHostCI`'s GitLab row; `TestGitLabContainersTakeInEveryWorkflow296`,
+  `TestGitLabReleaseNamesTheImageItPushed296`,
+  `TestCatalogPinsCarryTheirGitLabCI296`, and #300's
+  `TestEveryComboBuildsOnEveryCISystem300` and
+  `TestStandardsRenderForEveryCISystem` on the new row. Tier 2: `make
+  validate-yaml` with the new pins. Not tested before release: a real
+  GitLab, its pipelines and its job token's reach to the release and
+  package APIs, #369 under #361. Evidence:
+  [no-cluster-gitlab-296.txt](../screenshots/no-cluster-gitlab-296.txt).
+
 **Step 11 as built** (`internal/ports/githost.go`, `internal/adapters/gitea/gitea_agents.go`,
 `internal/adapters/github/github_host_rules.go`, `internal/model/person_merge.go`,
 `internal/nocluster/commands.go`, `lead.go`, `merge.go`, #298). Choices the plan left open:
@@ -600,7 +685,7 @@ and what a step checks first) is in
 **Protected paths,** the owner's session's; a Crew's agent given the step
 says so and stops (AGENTS.md). Steps 1 and 2: the depguard rules for the
 new packages, in `.golangci.yml`; step 2 also `internal/agentrunner/`.
-Step 9: the chart's template pins, in `dist/chart/`. Step 11: `internal/adapters/gitea/gitea_agents.go`, `internal/adapters/github/github_host_rules.go` (its `ProtectBranch` refuses a rule with mergers), and `internal/controller/protection.go` if the operator's rule changes. Any
+Step 9: the chart's template pins, in `dist/chart/`, and factory-self's `protectedPaths` there, which gained `internal/adapters/gitlab/gitlab_host_rules.go` (built, #296). Step 11: `internal/adapters/gitea/gitea_agents.go`, `internal/adapters/github/github_host_rules.go` (its `ProtectBranch` refuses a rule with mergers), and `internal/controller/protection.go` if the operator's rule changes. Any
 step that adds a make target: `Makefile`.
 
 ## Cluster-only, and not covered
@@ -654,6 +739,12 @@ their public documentation as read on 2026-11-14.
 - What a host's terms say of one person holding several accounts. github.com's allow one free machine
   account beside a personal one, which covers decision 9's second account there. A hosted Gitea's or
   Forgejo's were not read: step 11's session could not reach them, so it is a manual check, #377 under #361.
+- GitLab (#296) was read from docs.gitlab.com on 2026-11-30 and run against
+  a fake only: that a wildcard `include: local` takes in
+  `.gitlab/workflows/*.yaml`, that the job token may create a release, link
+  its assets and upload generic packages, that a merge request's `sha`
+  refuses a moved head, and which tier sells blocking links and scoped
+  labels. A person checks them on a real GitLab group in #369.
 - Rulesets and the administrator's bypass on a personal GitHub account,
   which is what one developer has, and #269's "required check runs green
   on GitHub Actions and on GitLab CI": runs on the real host, a person's,

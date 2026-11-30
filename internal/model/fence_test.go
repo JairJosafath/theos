@@ -140,6 +140,8 @@ func TestFactorySelfProtectedPathsAreTheFence(t *testing.T) {
 		"internal/adapters/gitea/gitea_agents.go",
 		"internal/adapters/github/github_host_agents.go",
 		"internal/adapters/github/github_host_rules.go",
+		// #296: GitLab's branch rule, which refuses one it can't hold.
+		"internal/adapters/gitlab/gitlab_host_rules.go",
 		"dist/chart/",
 		"Makefile",
 		".golangci.yml",

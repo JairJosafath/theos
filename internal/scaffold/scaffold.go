@@ -316,6 +316,9 @@ func Build(in Input, layers []Layer, opts Options) (Result, error) {
 		return Result{}, err
 	}
 	out[IdentityPath] = File{Data: identity}
+	if entry, ok := ciEntry(in, out); ok {
+		out[in.CI.Entry] = entry
+	}
 	if in.License.ID != "" {
 		text, err := licenseText(in.License)
 		if err != nil {
@@ -398,9 +401,27 @@ func CheckCI(name string, files Tree, ci string) error {
 }
 
 // isOperatorPath says the operator writes p, so no layer may: the identity
-// file, .devcontainer/, and LICENSE while a license is set.
+// file, .devcontainer/, LICENSE while a license is set, and the CI system's
+// entry file (model.CI.Entry), such as GitLab's .gitlab-ci.yml.
 func (in Input) isOperatorPath(p string) bool {
-	return p == IdentityPath || strings.HasPrefix(p, devcontainerDir) || (in.License.ID != "" && p == LicensePath)
+	return p == IdentityPath || strings.HasPrefix(p, devcontainerDir) || (in.License.ID != "" && p == LicensePath) ||
+		(in.CI.Entry != "" && p == in.CI.Entry)
+}
+
+// ciEntry is the CI system's entry file, which takes in the workflows the
+// layers keep under its folder (#296): GitLab CI reads .gitlab-ci.yml alone,
+// and two layers of one Container each keep a workflow. A repository with
+// no workflow there gets none, as a pipeline of nothing fails on GitLab.
+func ciEntry(in Input, files Tree) (File, bool) {
+	if in.CI.Entry == "" || in.CI.Dir() == "" {
+		return File{}, false
+	}
+	for _, p := range files.Paths() {
+		if strings.HasPrefix(p, in.CI.Dir()+"workflows/") {
+			return File{Data: []byte(in.CI.EntryText)}, true
+		}
+	}
+	return File{}, false
 }
 
 // renderLayer returns the files a layer adds to the repository: everything except
