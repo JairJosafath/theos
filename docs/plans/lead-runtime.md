@@ -1260,8 +1260,10 @@ none. Every Task envtest spec passes unchanged. Choices the plan left open:
   reads nothing more, and its behaviour is unchanged (docs/no-cluster.md is
   unchanged).
 - **The fallback for a status that names a Sandbox the counters don't name
-  is the Workers', not a step of `apply`'s.** An envtest run with every such
-  step logged reached none (every Task spec), so the fallback served only
+  is the Workers', not a step of `apply`'s.** The envtest suite run on
+  slice 7 with each step `Carry` carried out logged (all 890 specs) logged
+  1,218 such steps, every one a wait: no spec reached the fallback, which
+  served only
   states a failed write or a status written before the counters named
   Sandboxes so leave. The Workers settle them as `endRun` would have:
   - the current turn's Sandbox a status lost (the status write after its
