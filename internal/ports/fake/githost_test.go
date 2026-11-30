@@ -54,6 +54,7 @@ func TestGitHostContract(t *testing.T) {
 			g.SetTag(repo.Owner, repo.Name, tag, commit)
 			g.SetRelease(repo.Owner, repo.Name, tag, body, fake.ReleaseFile{Name: asset, Data: []byte(content)})
 		},
+		Accounts: fakeAccounts(g),
 	})
 }
 
@@ -67,4 +68,25 @@ func combined(contexts map[string]string) string {
 		}
 	}
 	return ports.CheckSuccess
+}
+
+// fakeAccounts is the GitHost contract's AccountsEnv on g (#306): fresh
+// accounts, an administrator in a host's word above admin for one, owner, and a word no
+// adapter knows.
+func fakeAccounts(g *fake.Git) contract.AccountsEnv {
+	accounts := 0
+	return contract.AccountsEnv{
+		Add: func(_ *testing.T, prefix string) string {
+			accounts++
+			login := fmt.Sprintf("%s-%d", prefix, accounts)
+			g.AddAccount(login)
+			return login
+		},
+		Administer: func(_ *testing.T, repo ports.Repository, login string) {
+			g.SetAccess(repo.Owner, repo.Name, login, "owner")
+		},
+		Unknown: func(_ *testing.T, repo ports.Repository, login string) {
+			g.SetAccess(repo.Owner, repo.Name, login, "custom-role")
+		},
+	}
 }

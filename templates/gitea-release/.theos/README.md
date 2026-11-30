@@ -60,3 +60,21 @@ expressions are Gitea's, not the factory's, written as `{{`${{ … }}`}}`. It pu
 npm's cache in the runner's memory-backed `/tmp`, uv's cache
 and Python in `.uv/` in the memory-backed checkout, and leaves Go's build cache
 where the runner points `GOCACHE`: the `go-release` pod's own.
+
+**On GitHub Actions** (since v1.10.0, #300) the entry keeps its name and
+writes `.github/workflows/release.yaml`, which does what the Gitea one does
+against the tag's GitHub release, through the API with the workflow's token
+(`contents: write`, `packages: read`): the `release` job runs in the Go
+toolchain image (`THEOS_CI_IMAGE_GO`, else the factory release's pinned one,
+#263) on GitHub's runners or the organization's (`THEOS_CI_RUNS_ON`), says
+where the owner's packages are with the Standards' own step, runs `make dist`
+and attaches `dist/`. The `image` job runs on the runner itself and builds with
+`docker buildx` as k8s-manifests' GitHub workflow does, labelling the image
+with the repository. An operator's release names
+`ghcr.io/<owner>/<repository>@<digest>` (`containers.<host>` on an Enterprise
+Server), lowercase, and asks that registry for the tag first with a bearer
+token the job's token gets: 200 names the digest it holds; 401, 403 and 404
+name the digest just built, since the registry answers alike for an image
+that is not there and one the token may not read (were the tag another
+image's, the operator's push reports `TagTaken`); anything else fails.
+`RELEASING.md` names the host's folder, release page and runners.

@@ -130,7 +130,7 @@ var _ = Describe("Container adoption of a repository theos scaffolded without a 
 			&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
 				Spec: newCatalogSpec(templatesURL+"small", "v1.1.0", service)},
 			&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.9.1", service)},
+				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.10.0", service)},
 			&c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres"),
 				Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.3.0", service)}},
 			newStandard(ns, "python-strict", "python-fastapi"))

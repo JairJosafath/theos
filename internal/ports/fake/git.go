@@ -95,6 +95,8 @@ type state struct {
 	copyImage ImageCopier
 	// logins are the accounts tokens are of, by token (SetLogin).
 	logins map[string]string
+	// accounts are the host's accounts and their grants (accounts.go).
+	accounts *accountStore
 	// commentIDs is the ID of the last comment made.
 	commentIDs int64
 }
