@@ -30,11 +30,11 @@ import (
 // host refuses a review of one's own pull request, so the operator's account
 // could not review them otherwise. The engine's other host calls of the
 // steps it carries for the operator (the CI runs read and their failed jobs
-// run again) are the operator's account's, as apply's were.
+// run again) are the operator's account's.
 type taskHost struct {
 	engine.TaskHost
 	// agent is the Container's repository as its agent bot sees it, read
-	// when the pull request is opened, as openPR read it.
+	// when the pull request is opened.
 	agent func(ctx context.Context) (ports.GitHost, ports.Repository, error)
 }
 

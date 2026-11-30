@@ -48,7 +48,7 @@ import (
 const annotationEndedRun = "theos.factory.io/ended-run"
 
 // sandboxBuild is what an offered turn's Sandbox is made from: the run's
-// inputs as the reconciler reads them (runSandbox's), for the turn order
+// inputs as the reconciler reads them (sandboxRunOf's), for the turn order
 // names, in the Sandbox called name.
 type sandboxBuild func(ctx context.Context, order ports.WorkOrder, name string) (sandboxRun, error)
 
@@ -228,7 +228,8 @@ func (w *sandboxWorkers) Run(ctx context.Context, task string, round int, role s
 }
 
 // adopt names in the status the Sandbox of the Task's current turn (the
-// phase's role, in the status's round) where the status names another or
+// phase's role, in the status's round: a Plan, Triage or Score Task's
+// planner, triager or judge in Implementing, taskRunRole) where the status names another or
 // none: the status write after its offer failed, and the status lost it, as
 // Offer finds it made and names it. A run the status names instead, which
 // the counters don't name, is ended first, as the reconciler's endRun ends
@@ -238,7 +239,7 @@ func (w *sandboxWorkers) Run(ctx context.Context, task string, round int, role s
 // deleted is no run to adopt.
 func (w *sandboxWorkers) adopt(ctx context.Context, sandbox *unstructured.Unstructured, round int, role string) error {
 	name, s := sandbox.GetName(), w.status
-	if name == s.Sandbox || role != runRole(s.Phase) || round != int(s.Round) ||
+	if name == s.Sandbox || role != taskRunRole(w.task, s.Phase) || round != int(s.Round) ||
 		sandbox.GetDeletionTimestamp() != nil {
 		return nil
 	}
@@ -312,7 +313,7 @@ func (w *sandboxWorkers) endSandbox(ctx context.Context, name, why string) error
 
 // current refuses a turn whose Sandbox is not the Task's current one: the
 // run the reconciler suspends and resumes in place is the one its status
-// names (suspendRun, resumeRun).
+// names.
 func (w *sandboxWorkers) current(task string, round int, role, what string) (string, error) {
 	if err := w.own(task); err != nil {
 		return "", err
@@ -345,8 +346,8 @@ func (w *sandboxWorkers) Suspend(ctx context.Context, task string, round int, ro
 	return fresh, err
 }
 
-// Resume resumes the suspended run of the turn order names in place, as the
-// reconciler resumes one (resumeRun): readied first (resume, the run's
+// Resume resumes the suspended run of the turn order names in place:
+// readied first (resume, the run's
 // credentials and test environments under its Sandbox's name), its
 // Sandbox gets the pod template a new run of the role would get now (build),
 // with what is left of its time, once the status that forgets its old pod
@@ -381,7 +382,7 @@ func (w *sandboxWorkers) Resume(ctx context.Context, order ports.WorkOrder) (boo
 // boundary, or takes the ask back for an empty why: the pause annotation on
 // its Sandbox's pod template (askPause), the one thing the operator changes
 // under a running agent. A turn that is not the Task's current run is left
-// as it is, as the reconciler leaves it (syncPause).
+// as it is.
 func (w *sandboxWorkers) AskPause(ctx context.Context, task string, round int, role, why string) error {
 	if err := w.own(task); err != nil {
 		return err
@@ -409,7 +410,7 @@ func (w *sandboxWorkers) HoldSuspended(ctx context.Context, task string, round i
 // Kept is the role whose done run of round the Task keeps past its turn,
 // for its merge: the Sandbox the status still names in a phase that runs no
 // role, as the reconciler keeps the approving review's or verification's
-// through the branch's update with main (updateBranch). Empty for none.
+// through the branch's update with main. Empty for none.
 func (w *sandboxWorkers) Kept(_ context.Context, task string, round int) (string, error) {
 	if err := w.own(task); err != nil {
 		return "", err

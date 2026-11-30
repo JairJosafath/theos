@@ -19,7 +19,6 @@ package controller
 import (
 	"context"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
@@ -39,26 +38,6 @@ import (
 // one with a pull request, whose branch a reviewer judges as it is.
 func withoutNothing(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, run model.RunState) model.RunState {
 	return model.WithoutNothing(run, int(task.Spec.Issue), status.PullRequest != 0, task.Spec.Benchmark != nil)
-}
-
-// nothingToDo ends a Task whose agent found its issue needs no change: it
-// closes the issue with the agent's reason and ends the Task Merged, reason
-// NothingToDo, with nothing merged. On the engine's Task tick the engine
-// ends it, and taskTurn.ending closes the issue the same way (#336).
-func (r *TaskReconciler) nothingToDo(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, step model.TaskStep) error {
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return err
-	}
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	status.Summary = model.Clip(step.Feedback, 2000)
-	r.closeNothing(ctx, provider, repo, task, step.Feedback)
-	r.finish(task, status, c4v1beta1.TaskMerged, metav1.ConditionTrue, model.ReasonNothingToDo, step.Message)
-	logNothing(ctx, task, step)
-	return nil
 }
 
 // closeNothing closes the Task's issue with its agent's reason, note, and how

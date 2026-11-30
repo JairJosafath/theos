@@ -26,7 +26,6 @@ import (
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
@@ -42,42 +41,6 @@ import (
 // defaultStandardChangeRecheck: the Git host doesn't call back when the change's
 // issue closes.
 const defaultStandardChangeRecheck = time.Minute
-
-// propose files the implementer's proposal as a Standard change issue, authored
-// by the operator, which blocks the Task's issue; the Task is Blocked until it
-// merges. A repeated step reuses the issue it filed before. A Task without an
-// issue or a Crew, or whose issue a person closed during the round, fails
-// instead. On the engine's Task tick, taskTurn.Propose files it the same way
-// (fileProposal), and the engine ends the run and blocks the Task (#336).
-func (r *TaskReconciler) propose(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, step model.TaskStep) (ctrl.Result, error) {
-	run, err := runState(ctx, r.Client, task.Namespace, status.Sandbox, status.SandboxPod)
-	if err != nil {
-		return ctrl.Result{}, fmt.Errorf("reading the proposal of %s: %w", status.Sandbox, err)
-	}
-	filed, err := r.fileProposal(ctx, task, status, container, run)
-	switch {
-	case err != nil:
-		return ctrl.Result{}, err
-	case filed.refusal != "":
-		return ctrl.Result{}, r.fail(ctx, task, status, container, model.ReasonFailed, filed.refusal)
-	case filed.closed != nil:
-		// Nobody waits for a change any more.
-		if err := r.endRun(ctx, task, status); err != nil {
-			return ctrl.Result{}, err
-		}
-		r.end(task, status, *filed.closed)
-		return ctrl.Result{}, nil
-	}
-	if err := r.endRun(ctx, task, status); err != nil {
-		return ctrl.Result{}, err
-	}
-	setProgress(status, model.Proposed(progressOf(status), run.Result.Commit))
-	status.Summary = run.Result.Summary
-	status.StandardChange = filed.change
-	r.proposed(ctx, task, status, step)
-	return ctrl.Result{}, nil // the status write triggers the next step
-}
 
 // filedProposal is what filing an implementer's proposal came to: the change
 // filed, else the proposal refused, which fails the Task, or the end of a
@@ -256,15 +219,6 @@ func resumedRun(status *c4v1beta1.TaskStatus) bool {
 	return status.Phase == c4v1beta1.TaskImplementing && change != nil && change.ResumedRound == status.Round
 }
 
-// resume puts a Task whose Standard change merged back to work, in the round it
-// was in, telling the implementer the change is in main.
-func (r *TaskReconciler) resume(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, step model.TaskStep) {
-	r.sayResumed(ctx, task, status, container)
-	setProgress(status, model.ResumeRound(progressOf(status), step.Feedback))
-	r.resumed(ctx, task, status, step)
-}
-
 // sayResumed says on the Task's issue that its Standard change merged and the
 // Task goes on, and deletes the change's proposal branch, which nothing reads
 // any more.
@@ -294,24 +248,6 @@ func (r *TaskReconciler) resumed(ctx context.Context, task *c4v1beta1.Task, stat
 // reasonDoneByStandardChange ends a Task its Standard change finished: it is
 // Merged with no merge of its own, and a release counts the change's merge.
 const reasonDoneByStandardChange = model.ReasonDoneByStandardChange
-
-// doneByStandardChange ends a resumed Task whose branch has nothing beyond main:
-// its Standard change did the whole issue. It closes the Task's pull request from
-// an earlier round, if any, and the issue, with a comment naming the change.
-func (r *TaskReconciler) doneByStandardChange(ctx context.Context, task *c4v1beta1.Task,
-	status *c4v1beta1.TaskStatus, container *c4v1beta1.Container, step model.TaskStep) error {
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return err
-	}
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	r.closeDoneByChange(ctx, provider, repo, task, status)
-	r.finish(task, status, c4v1beta1.TaskMerged, metav1.ConditionTrue, reasonDoneByStandardChange, step.Message)
-	logDoneByChange(ctx, status)
-	return nil
-}
 
 // closeDoneByChange closes what a Task its Standard change finished leaves
 // open: its pull request from an earlier round, if any, the change's proposal

@@ -18,9 +18,7 @@ package controller
 
 import (
 	"context"
-	"fmt"
 	"slices"
-	"strings"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -29,7 +27,6 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/engine"
 	"github.com/JairJosafath/theos/internal/model"
 	"github.com/JairJosafath/theos/internal/ports"
 )
@@ -84,31 +81,17 @@ func (r *TaskReconciler) reconcileTriage(ctx context.Context, task *c4v1beta1.Ta
 		return ctrl.Result{}, err
 	}
 
-	facts, err := r.triageFacts(ctx, task, status)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	step := model.NextTaskStep(facts)
-	logf.FromContext(ctx).V(1).Info("Took Task step", "phase", status.Phase, "action", step.Action,
-		"message", step.Message)
-	if status.Phase == c4v1beta1.TaskImplementing {
-		if err := r.syncPause(ctx, task, status, sandboxName(task, status, model.RoleTriager), facts); err != nil {
-			return ctrl.Result{}, err
-		}
-	}
-	result, err := r.applyTriage(ctx, task, status, &container, &agent, step)
-	if err != nil {
-		return result, err
-	}
-	r.setPaused(task, status, step, facts.Pause)
-	r.queueForSlot(status, step, &result)
-	return result, r.writeStatus(ctx, task, status)
+	// The engine's Task tick reads the facts, decides and carries out the
+	// step, the decision's writes to the issue through the Task's host;
+	// what it says in the status is the reconciler's (task_kinds.go).
+	return r.tickKind(ctx, r.newTaskTurn(task, status, &container, taskAgents{implementer: &agent, reviewer: &agent}))
 }
 
-// triageFacts gathers what a Triage Task's next step depends on: its one run,
-// the slots, and its Crew's cost cap and pause.
+// triageFacts gathers what a Triage Task's next step depends on: its one
+// run, which the engine's Task tick read through the Task's Workers, the
+// slots, and its Crew's cost cap and pause.
 func (r *TaskReconciler) triageFacts(ctx context.Context, task *c4v1beta1.Task,
-	status *c4v1beta1.TaskStatus) (model.TaskFacts, error) {
+	status *c4v1beta1.TaskStatus, run model.RunState) (model.TaskFacts, error) {
 	facts := model.TaskFacts{
 		Phase:     string(status.Phase),
 		Container: task.Spec.ContainerRef.Name,
@@ -118,6 +101,7 @@ func (r *TaskReconciler) triageFacts(ctx context.Context, task *c4v1beta1.Task,
 		Resumes:   int(status.Resumes),
 		Feedback:  status.Feedback,
 		Triage:    true,
+		Run:       run,
 	}
 	if status.PhaseChangedAt != nil {
 		facts.InPhase = r.now().Sub(status.PhaseChangedAt.Time)
@@ -135,195 +119,7 @@ func (r *TaskReconciler) triageFacts(ctx context.Context, task *c4v1beta1.Task,
 	if _, err := r.crewFacts(ctx, task, status, &facts); err != nil {
 		return facts, err
 	}
-	if status.Phase == c4v1beta1.TaskImplementing {
-		name := sandboxName(task, status, model.RoleTriager)
-		startedOn := ""
-		if name == status.Sandbox {
-			startedOn = status.SandboxPod
-		}
-		run, err := runState(ctx, r.Client, task.Namespace, name, startedOn)
-		if err != nil {
-			return facts, err
-		}
-		if name == status.Sandbox && startedOn == "" {
-			status.SandboxPod = run.Pod // the pod the run started on
-		}
-		facts.Run = r.withSuspendedFor(run)
-	}
 	return facts, nil
-}
-
-// applyTriage does one step of a Triage Task and records it in status.
-func (r *TaskReconciler) applyTriage(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agent *c4v1beta1.Agent, step model.TaskStep) (ctrl.Result, error) {
-	agents := taskAgents{implementer: agent, reviewer: agent}
-	switch step.Action {
-	case model.ActionWait:
-		return r.wait(ctx, task, status, step), nil
-
-	case model.ActionStartImplement:
-		return r.startTriage(ctx, task, status, container, agents, step.Message)
-
-	case model.ActionRerun, model.ActionRerunPaused, model.ActionAgentUnavailable, model.ActionSuspendRun,
-		model.ActionPauseRun, model.ActionSuspendForAgent:
-		// None reads the role, which a triage run's sandbox name holds.
-		return r.apply(ctx, task, status, container, agents, step)
-
-	case model.ActionResumeRun:
-		in, result, err := r.runInputs(ctx, task, status, container, agents, model.RoleTriager)
-		if in == nil {
-			return result, err
-		}
-		listed, err := listedEnvironments(ctx, r.Client, task.Namespace)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		fresh, err := r.runSandbox(ctx, task, status, container, agents, model.RoleTriager, status.Sandbox, in, listed)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		return ctrl.Result{}, r.resumeWith(ctx, task, status, agent, fresh, step)
-
-	case model.ActionTriaged:
-		return ctrl.Result{}, r.applyDecision(ctx, task, status, container)
-
-	case model.ActionFail:
-		return ctrl.Result{}, r.failTriage(ctx, task, status, container, step)
-	}
-	return ctrl.Result{}, nil
-}
-
-// startTriage creates the triager's sandbox on the Container's repository,
-// with the issue as it reads now. The run clones the base and pushes nothing.
-func (r *TaskReconciler) startTriage(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, agents taskAgents, message string) (ctrl.Result, error) {
-	in, result, err := r.runInputs(ctx, task, status, container, agents, model.RoleTriager)
-	if in == nil {
-		return result, err
-	}
-	// The triager reads the project's test environments, which it may
-	// name for the issue (docs/plans/done/test-environments.md, T13).
-	listed, err := listedEnvironments(ctx, r.Client, task.Namespace)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	setProgress(status, model.StartRun(progressOf(status), model.RoleTriager))
-	name := sandboxName(task, status, model.RoleTriager)
-	sandbox, err := r.runSandbox(ctx, task, status, container, agents, model.RoleTriager, name, in, listed)
-	if err != nil {
-		return ctrl.Result{}, err
-	}
-	if err := r.Create(ctx, sandbox); err != nil && !apierrors.IsAlreadyExists(err) {
-		return ctrl.Result{}, err
-	}
-	status.Sandbox, status.SandboxPod, status.AgentBackAt = name, "", nil
-	r.progress(task, status, metav1.ConditionTrue, "Running", fmt.Sprintf("%s in sandbox %s", message, name))
-	logf.FromContext(ctx).Info("Started agent sandbox", "sandbox", name, "role", model.RoleTriager,
-		"issue", task.Spec.Issue)
-	return ctrl.Result{}, nil
-}
-
-// applyDecision applies the triager's decision to the issue as it reads now
-// (model.PlanTriage), records it in status and ends the Task Merged. Its
-// status label goes on last: a write that fails before it is tried again on
-// an issue still status/proposed.
-func (r *TaskReconciler) applyDecision(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container) error {
-	log := logf.FromContext(ctx)
-	run, err := runState(ctx, r.Client, task.Namespace, status.Sandbox, status.SandboxPod)
-	if err != nil || run.Result == nil || run.Result.Triage == nil {
-		return fmt.Errorf("reading the triage of %s: %v", status.Sandbox, err)
-	}
-	decision := model.NormalTriage(*run.Result.Triage)
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err != nil {
-		return err
-	}
-	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-	defer cancel()
-	issue, err := provider.GetIssue(gitCtx, repo, int(task.Spec.Issue))
-	if err != nil {
-		return err
-	}
-	envs, err := projectEnvironments(ctx, r.Client, task.Namespace)
-	if err != nil {
-		return err
-	}
-	names := make([]string, 0, len(envs))
-	for _, e := range envs {
-		names = append(names, e.Name)
-	}
-	actions := model.PlanTriage(task.Name, model.TriageIssue{Number: issue.Number, Body: issue.Body,
-		Labels: issue.Labels, Closed: issue.State == stateClosed, Environments: names}, decision)
-	if actions.Problem != "" {
-		return r.failTriage(ctx, task, status, container, model.TaskStep{Action: model.ActionFail,
-			Feedback: actions.Problem, Message: "The triage failed: " + actions.Problem})
-	}
-	applied := actions.Skip
-	if applied == "" {
-		// A Crew keeps the labels; a Triage Task made by hand may come first.
-		labels := issueLabels()
-		for _, l := range actions.EnvLabels {
-			env := model.EnvLabel(strings.TrimPrefix(l, model.LabelEnvPrefix))
-			labels = append(labels, ports.Label{Name: env.Name, Color: env.Color, Description: env.Description})
-		}
-		if err := provider.EnsureLabels(gitCtx, repo, labels); err != nil {
-			return err
-		}
-		if applied, err = r.applyTriageActions(gitCtx, provider, repo, issue.Number, actions); err != nil {
-			return err
-		}
-	}
-	status.Triage = &c4v1beta1.TriageDecision{Decision: decision.Decision, Reason: decision.Reason,
-		Criteria: decision.Criteria, Question: decision.Question, Duplicate: int32(decision.Duplicate), Applied: applied,
-		Environments: decision.Environments, Risk: decision.Risk}
-	status.Summary = decision.Reason
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	message := fmt.Sprintf("The triager decided %s: %s", decision.Decision, applied)
-	r.finish(task, status, c4v1beta1.TaskMerged, metav1.ConditionTrue, reasonTriaged, message)
-	log.Info("Triaged issue", "issue", issue.Number, "decision", decision.Decision, "applied", applied)
-	return nil
-}
-
-// applyTriageActions writes a decision's actions to the issue and says what
-// it did (engine.ApplyTriageActions, which the lead runtime calls too).
-func (r *TaskReconciler) applyTriageActions(ctx context.Context, provider ports.Issues, repo ports.Repository,
-	number int, actions model.TriageActions) (string, error) {
-	return engine.ApplyTriageActions(ctx, provider, repo, number, actions)
-}
-
-// failTriage ends the run and fails the Triage Task, and says so on the
-// issue, which stays status/proposed: its Crew starts another Triage Task
-// until MaxIssueAttempts of them failed.
-func (r *TaskReconciler) failTriage(ctx context.Context, task *c4v1beta1.Task, status *c4v1beta1.TaskStatus,
-	container *c4v1beta1.Container, step model.TaskStep) error {
-	log := logf.FromContext(ctx)
-	if err := r.endRun(ctx, task, status); err != nil {
-		return err
-	}
-	why := step.Feedback
-	if why == "" {
-		why = step.Message
-	}
-	tries, err := r.failedTriages(ctx, task)
-	if err != nil {
-		return err
-	}
-	provider, repo, err := r.gitRepo(ctx, container)
-	if err == nil {
-		gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
-		err = provider.CommentIssue(gitCtx, repo, int(task.Spec.Issue), model.TriageFailedComment(task.Name, why, tries))
-		cancel()
-	}
-	if err != nil {
-		log.Info("Could not comment on the issue", "issue", task.Spec.Issue, "error", err.Error())
-	}
-	status.Feedback = step.Feedback
-	r.finish(task, status, c4v1beta1.TaskFailed, metav1.ConditionFalse, model.ReasonFailed, step.Message)
-	log.Info("Failed Task", "reason", model.ReasonFailed, "message", step.Message)
-	return nil
 }
 
 // failedTriages counts the failed Triage Tasks of task's issue, task with

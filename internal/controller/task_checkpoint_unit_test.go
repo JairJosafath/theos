@@ -33,6 +33,7 @@ import (
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
 	"github.com/JairJosafath/theos/internal/agentrunner"
 	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/theos/internal/ports"
 )
 
 // Step 11 of docs/plans/self-hosting.md: every sandbox has the checkpoint
@@ -233,7 +234,9 @@ func interruptedSandbox(name string) (*unstructured.Unstructured, *corev1.Pod) {
 
 // The review of step 11: when the suspend's patch failed after the status that
 // counted the run was written, the next pass found the same evicted pod and
-// counted its cost, its run record and the resume again.
+// counted its cost, its run record and the resume again. The Workers suspend
+// it now (#336, slice 9): the second suspend is not fresh, so the engine
+// counts no second resume.
 func TestSuspendRunCountsARunOnce(t *testing.T) {
 	const name = "add-crop-r1-implement"
 	sandbox, pod := interruptedSandbox(name)
@@ -250,19 +253,20 @@ func TestSuspendRunCountsARunOnce(t *testing.T) {
 	r := &TaskReconciler{Client: c, Now: func() time.Time { return now }}
 	task := &c4v1beta1.Task{ObjectMeta: objectMeta("apps", "add-crop")}
 	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskImplementing, Round: 1, Sandbox: name, SandboxPod: "pod-1"}
-	step := model.TaskStep{Action: model.ActionSuspendRun, Message: "resumes in place"}
+	workers := r.workers(task, status, nil)
+	why := ports.Suspension{Kind: ports.SuspendInterrupted}
 
-	if err := r.suspendRun(context.Background(), task, status, step, suspendInterrupted); err == nil {
-		t.Fatal("suspendRun() = nil, want the failed patch's error")
+	if fresh, err := workers.Suspend(context.Background(), task.Name, 1, model.RoleImplementer, why); err == nil || !fresh {
+		t.Fatalf("Suspend() = %v, %v; want a fresh suspend and the failed patch's error", fresh, err)
 	}
 	failPatch = false
-	if err := r.suspendRun(context.Background(), task, status, step, suspendInterrupted); err != nil {
-		t.Fatal(err)
+	if fresh, err := workers.Suspend(context.Background(), task.Name, 1, model.RoleImplementer, why); err != nil || fresh {
+		t.Fatalf("Suspend() again = %v, %v; want a suspend that is not fresh, which counts no second resume",
+			fresh, err)
 	}
-	if status.Resumes != 1 || status.RunsWithoutCost != 1 || len(status.Runs) != 1 || status.CountedPod != "pod-1" {
-		t.Errorf("after a failed suspend and its retry: resumes %d, runs without cost %d, %d run records, "+
-			"counted pod %q; want 1, 1, 1 and pod-1", status.Resumes, status.RunsWithoutCost, len(status.Runs),
-			status.CountedPod)
+	if status.RunsWithoutCost != 1 || len(status.Runs) != 1 || status.CountedPod != "pod-1" {
+		t.Errorf("after a failed suspend and its retry: runs without cost %d, %d run records, "+
+			"counted pod %q; want 1, 1 and pod-1", status.RunsWithoutCost, len(status.Runs), status.CountedPod)
 	}
 	got := newSandbox()
 	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "apps", Name: name}, got); err != nil {
@@ -273,7 +277,7 @@ func TestSuspendRunCountsARunOnce(t *testing.T) {
 			now.Format(time.RFC3339))
 	}
 
-	// A run suspendRun counted is not counted again when it ends: its suspended
+	// A run its suspend counted is not counted again when it ends: its suspended
 	// sandbox could not resume, and is rerun.
 	if _, err := r.recordRun(context.Background(), task, status); err != nil {
 		t.Fatal(err)

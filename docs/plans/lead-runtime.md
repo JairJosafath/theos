@@ -1326,6 +1326,130 @@ What the remaining slices of #336 must do:
 - `slotHolders` leaves out a Sandbox marked `ended-run` once a runtime on a
   cluster ends a run for its claim (#260).
 
+**Step 12 as built (slice 9: the Plan, Triage and Score Tasks on the tick, and `apply` removed)** (`internal/controller/task_kinds.go`,
+`internal/engine/task_kinds.go`, `engine.Outcome`). The Plan, Triage and Score
+Tasks' reconciles run on `engine.TaskTick` too, on the same Workers as a
+build's turns: every Task's reconcile is the tick now. `TaskReconciler.apply`
+served only them and is gone, with every step it alone carried out
+(`applyInterrupted`, `suspendRun`, `resumeRun`, `resumeWith`, `syncPause`,
+`openPR`, `rerunChecks`, `nextRound`, `merge`, `updateBranch`, `fail`,
+`failWith`, `propose`, `resume`, `doneByStandardChange`, `nothingToDo`,
+`applySpec`, `applyVerify`, `runSandbox`) and each kind's own `start*`,
+`apply*` and result steps. Every Task envtest spec passes unchanged. Choices
+the plan left open:
+- **One turn, readied and built by kind.** `taskTurn` serves every kind: its
+  `prepare`, `readyResume` and `build` hand a Plan, Triage or Score Task's
+  run to `prepareKind` and `buildKind`, which do what `startPlan`,
+  `planSandbox`, `startTriage` and `startScore` did (a planner's Agent
+  credentials and the Brief bot's Secret, its Sandbox on the brief
+  repository with the Brief round's branch; a triager's and a judge's
+  `runInputs`, a triager's listed test environments). Its `readFacts` and
+  `ending` hand them to `kindFacts` (`planFacts`, `triageFacts` and
+  `scoreFacts`, which now take the run the tick read through the Workers)
+  and `kindEnding`. `tickKind` runs the tick and says after it what the
+  step did, as `Reconcile` does for a build: `waited` (a Plan Task in
+  Checking says `WaitingForBrief` and looks again at nothing: the Brief's
+  verdict wakes it), `started`, `ended`, `keptInPlace` and `kindCarried`
+  (`WaitingForBrief` for a pushed plan, the logs). The pre-tick steps stay
+  each reconciler's: a Plan Task's missing Brief or round label, a Triage
+  Task's adoption and its answer from chat.
+- **The engine learned a Plan and a Score Task.** `TaskInput.Plan` and
+  `TaskInput.Score` mark them, as `Triage` does: `RunRole` is the planner's
+  or the judge's in Implementing, a Score Task has one round, as a Triage
+  Task has, and a judge, like a triager, works on main. `TaskInput.Branch`
+  is the branch a turn works on in place of `model.TaskBranch`, a Plan
+  Task's `plan/<round>`. The engine carries out `AwaitPlanCheck` (the
+  planner's run ended, `model.PlanPushed` saved with the run's summary),
+  `PlanAccepted` (the Task ended Merged, `PlanAccepted`) and `Scored` (the
+  Task ended Merged, `Scored`, saying how the judged change did,
+  `model.ScoredMessage` on `TaskInput.Judged` and `ScoreCriteria`), none of
+  which reaches the host; before, each waited `NotBuilt`. Whether the Brief
+  accepted a plan is the runtime's fact (`TaskFacts.PlanChecked`, which only
+  `TaskInput.Facts` gives): the lead runtime has no Brief, so its Plan
+  Tasks, if it had any, would wait for one.
+- **What a run decided is the runtime's to keep, through `TaskInput.Outcome`,**
+  an optional hook the engine calls before the run ends and the Task with
+  it: a triager's decision and what the tick applied of it to the issue
+  (`engine.Outcome.Triage`, `Applied`), a judge's verdicts (`Score`). The
+  operator keeps them in `status.triage` and `status.score` (`outcome`),
+  which no record field holds; a record field would have needed every store
+  to keep what only the operator shows. `Ending` would not do: it is called
+  before the step is carried out, and what was applied is known only after.
+- **A Triage Task's failure is said through `Ending`** where the runtime has
+  its own words, as every other Task's: the operator comments on the issue
+  counting the issue's failed Triage Tasks itself (`failedTriages`) and
+  keeps going when the Git host can't be reached, as `failTriage` did, so a
+  triage's failure needs no host. The engine's own words (the comment with
+  `TaskInput.TriageFailed`) stay the lead runtime's, which gives no
+  `Ending`; its behaviour is unchanged, and
+  [no-cluster.md](../no-cluster.md) is unchanged. A judge run's failure
+  keeps every criterion Unclear with why; a Plan Task's keeps the feedback
+  for its Brief; neither has a pull request or hands an issue back.
+- **The triager's decision is applied by the engine's `triaged`**, which
+  the lead runtime already ran, on the operator's host (`taskHost`), in
+  place of `applyDecision`: the same `PlanTriage`, the same labels
+  (`engine.TriageLabels`, the factory's and the environments'), the same
+  `ApplyTriageActions`, the project's test environments named in
+  `TaskInput.Environments`.
+- **The Workers settle a kind's lost Sandbox too.** `sandboxWorkers.adopt`
+  reads the phase's role with `taskRunRole`, the planner, triager or judge
+  in a Plan, Triage or Score Task's Implementing, so a Sandbox whose status
+  write failed after its offer is named again and its run counted and
+  ended, as a build's is since slice 8; before, such a run was not recorded
+  and its Sandbox was left.
+- **What changes for these Tasks, each unseen by a spec.** The engine brings
+  a Score Task's run's pause up to date as every Task's (`AskPause` with no
+  pause, which changes nothing on a Sandbox that carries none; its
+  reconciler never asked). A Plan Task's failure takes the step's reason, as
+  every Task's does, where `failPlan` always wrote `Failed`: only a plan
+  refused for its scope twice (`ReasonBlocked`) differs. And a planner's
+  `nothing` marker, which the runner reports only for an issue's build, is
+  read as `model.WithoutNothing` reads it for any run with no issue, a
+  round with no change, its feedback `NoChangeError`'s.
+- **Tier-1 tests changed.** `TestSuspendRunCountsARunOnce` and
+  `TestPausedRunSuspendsAndResumes` called `suspendRun`, which only the
+  Plan, Triage and Score reconciles used; they suspend through the Workers
+  (`sandboxWorkers.Suspend`, `suspendCurrent`) now, and the first asks for a
+  suspend that is not fresh on the retry, which is how the engine counts no
+  second resume, where it read `status.resumes`, which `suspendRun` saved.
+- Tests: tier 1, `TestTaskTickRunsAPlanTaskToItsRuntimesCheck336`,
+  `TestTaskTickEndsAScoreTaskWithItsJudgesVerdicts336` and
+  `TestTaskTickLeavesATriagesWordsAndDecisionToTheRuntime336` in the
+  engine, each of which failed before
+  ([evidence](../screenshots/336-slice9-kinds-before.txt): a Plan's and
+  a Score's round offered to the implementer on the Task's branch, a
+  triage's failure commented by the engine, its decision kept nowhere);
+  `TestScoredMessage336` in the model; `TestTaskTurnKeepsWhatAKindsRunDecided336`,
+  `TestTaskTurnSaysWhatAKindsStepSays336` and
+  `TestTaskTurnReadiesAPlanRunAsItsReconcilerDid336` on the operator's
+  turn. Tier 4: every Task envtest spec, unchanged, among them "Plan Task
+  run", "Crew triage", "Scorer", the Brief's and "Paused runs", now runs
+  the Plan, Triage and Score Tasks on the tick.
+
+What remains of #336 after this slice:
+- **`TaskInput.Facts`**: the engine still takes the operator's facts whole
+  (`TaskReconciler.facts`, `planFacts`, `triageFacts`, `scoreFacts`): the
+  Crew's pause, budget and approval rules, a Brief's pause and verdict on a
+  plan, the agent slots (its Sandboxes and other Tasks, `slotHolders`), the
+  runner pod's fate, the base's and the round's checks with the host's
+  deliveries, the pull request's mergeability, a spec's state, an earlier
+  try, the Standard change's outcome. Each needs a port for what only the
+  operator reads (its Crews, Briefs, Agents and other Tasks) before the
+  engine can read it itself.
+- **`TaskInput.Ending`**: the operator still says a turn's end, a failure,
+  a branch's update, a Task's own end, a resume and a pull request put up
+  for a person itself, as each Agent's own account (a review as the
+  reviewer's, the verifier's approval as the verifier's), and keeps the
+  verdict in the status (`status.review`, `status.verification`). A port
+  for a role's own voice on the host and record fields for the verdict
+  would let the engine say them.
+- `slotHolders` leaves out a Sandbox marked `ended-run` once a runtime on a
+  cluster ends a run for its claim (#260).
+- Done when's tier-1 item, `contract.Workers` on the operator's adapter, and
+  tier 4, every Task envtest spec unchanged on the tick, are met; #336
+  closes once `Facts` and `Ending` go or are recorded as the operator's for
+  good.
+
 **Step 13 as built** (`internal/engine/triage.go`, `internal/engine/task_roles.go`,
 `internal/model/answers.go`, `internal/model/lead_roles.go`). All three
 roles are built; none is left `RoleNotBuilt`. Choices the plan left open:

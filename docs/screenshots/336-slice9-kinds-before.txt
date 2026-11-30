@@ -1,0 +1,23 @@
+# #336, slice 9: the engine's new Plan, Score and Triage tests run on the engine before the slice
+# (internal/engine/task.go and triage.go at 50123be, task_kinds.go absent). The tests ran with
+# the new TaskInput fields left out: a Plan's and a Score's kind given by TaskInput.Facts alone,
+# no Outcome hook. go test ./internal/engine -run '...336' -count=1
+
+--- FAIL: TestTaskTickRunsAPlanTaskToItsRuntimesCheck336 (0.00s)
+    task_kinds_test.go:74: offers = [{Task:orders-api-1 Issue:0 Branch:task/orders-api-1 Round:1 Role:implement Agent:implementer Goal: Feedback: Spec:false Lease:1h0m0s Text:}], want round 1 to the planner on plan/2
+--- FAIL: TestTaskTickEndsAScoreTaskWithItsJudgesVerdicts336 (0.00s)
+    --- FAIL: TestTaskTickEndsAScoreTaskWithItsJudgesVerdicts336/scored (0.00s)
+        task_kinds_test.go:151: offers = [{Task:orders-api-1 Issue:0 Branch:task/orders-api-1 Round:1 Role:implement Agent:implementer Goal: Feedback: Spec:false Lease:1h0m0s Text:}], want round 1 to the judge on main
+    --- FAIL: TestTaskTickEndsAScoreTaskWithItsJudgesVerdicts336/no_verdicts (0.00s)
+        task_kinds_test.go:151: offers = [{Task:orders-api-1 Issue:0 Branch:task/orders-api-1 Round:1 Role:implement Agent:implementer Goal: Feedback: Spec:false Lease:1h0m0s Text:}], want round 1 to the judge on main
+    --- FAIL: TestTaskTickEndsAScoreTaskWithItsJudgesVerdicts336/run_failed (0.00s)
+        task_kinds_test.go:151: offers = [{Task:orders-api-1 Issue:0 Branch:task/orders-api-1 Round:1 Role:implement Agent:implementer Goal: Feedback: Spec:false Lease:1h0m0s Text:}], want round 1 to the judge on main
+--- FAIL: TestTaskTickLeavesATriagesWordsAndDecisionToTheRuntime336 (0.00s)
+    --- FAIL: TestTaskTickLeavesATriagesWordsAndDecisionToTheRuntime336/failed (0.00s)
+        task_kinds_test.go:224: said [], want [Fail]
+        task_kinds_test.go:230: issue comments ["Triage by Task orders-api-1 failed: the triager gave no JSON decision\n\nThe issue stays status/proposed; the Crew triages it again (try 1 of 3 failed)."], want none the engine posted: the failure is the runtime's to say
+    --- FAIL: TestTaskTickLeavesATriagesWordsAndDecisionToTheRuntime336/decided (0.00s)
+        task_kinds_test.go:239: kept [], end "The triager decided ready: Labelled status/ready"; want the decision and what was applied of it
+FAIL
+FAIL	github.com/JairJosafath/theos/internal/engine	0.009s
+FAIL

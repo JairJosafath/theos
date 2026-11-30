@@ -179,7 +179,7 @@ func (t *taskTick) triaged(ctx context.Context, facts model.TaskFacts, step mode
 	if actions.Problem != "" {
 		failed := model.TaskStep{Action: model.ActionFail, Feedback: actions.Problem,
 			Message: "The triage failed: " + actions.Problem}
-		return failed, t.failTriage(ctx, failed)
+		return failed, t.failTriage(ctx, facts, failed)
 	}
 	applied := actions.Skip
 	if applied == "" {
@@ -190,6 +190,14 @@ func (t *taskTick) triaged(ctx context.Context, facts model.TaskFacts, step mode
 			return step, &HostError{Err: err}
 		}
 	}
+	if t.in.Outcome != nil {
+		if err := t.in.Outcome(ctx, Outcome{Triage: &decision, Applied: applied}); err != nil {
+			return step, err
+		}
+		if err := t.reread(ctx); err != nil {
+			return step, err
+		}
+	}
 	t.rec.Summary = decision.Reason
 	step.Message = fmt.Sprintf("The triager decided %s: %s", decision.Decision, applied)
 	return step, t.end(ctx, model.RoleTriager, model.TaskEnd{Phase: model.TaskMerged, Reason: reasonTriaged,
@@ -198,15 +206,26 @@ func (t *taskTick) triaged(ctx context.Context, facts model.TaskFacts, step mode
 
 // failTriage ends the run and fails the Triage Task, and says so on the
 // issue, which stays status/proposed: its Crew starts another Triage Task
-// until model.MaxIssueAttempts of them failed.
-func (t *taskTick) failTriage(ctx context.Context, step model.TaskStep) error {
-	why := cmpOr(step.Feedback, step.Message)
-	hostCtx, cancel := context.WithTimeout(ctx, t.in.hostTimeout())
-	err := t.host.CommentIssue(hostCtx, t.in.Repo, t.in.Issue,
-		model.TriageFailedComment(t.in.Task, why, t.in.TriageFailed+1))
-	cancel()
-	if err != nil {
-		t.in.Log.Info("Could not comment on the issue", "issue", t.in.Issue, "error", err.Error())
+// until model.MaxIssueAttempts of them failed. The words are the runtime's
+// where it has them (TaskInput.Ending), which counts the issue's failed
+// Triage Tasks itself, and the record is read back after them (#336).
+func (t *taskTick) failTriage(ctx context.Context, facts model.TaskFacts, step model.TaskStep) error {
+	if t.in.Ending != nil {
+		if err := t.in.Ending(ctx, facts, step); err != nil {
+			return err
+		}
+		if err := t.reread(ctx); err != nil {
+			return err
+		}
+	} else {
+		why := cmpOr(step.Feedback, step.Message)
+		hostCtx, cancel := context.WithTimeout(ctx, t.in.hostTimeout())
+		err := t.host.CommentIssue(hostCtx, t.in.Repo, t.in.Issue,
+			model.TriageFailedComment(t.in.Task, why, t.in.TriageFailed+1))
+		cancel()
+		if err != nil {
+			t.in.Log.Info("Could not comment on the issue", "issue", t.in.Issue, "error", err.Error())
+		}
 	}
 	p := t.rec.Progress
 	p.Feedback = step.Feedback

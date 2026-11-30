@@ -30,11 +30,10 @@ import (
 // for a person; the reconciler files the proposal as a Standard change and
 // keeps it on the status (Propose), says on the issue and the pull request
 // what each step says (taskTurn.ending), and says in the status what the
-// step did, after the tick (changeCarried), as apply's propose, resume,
-// doneByStandardChange, nothingToDo and applySpec do.
+// step did, after the tick (changeCarried).
 
 // Propose files the proposal the implementer's run reports as a Standard
-// change, as propose does (fileProposal), and keeps the change on the
+// change (fileProposal), and keeps the change on the
 // status, which the engine reads back before it blocks the Task. A refused
 // proposal fails the Task, in ending's words; a Task whose issue a person
 // closed during the round ends, IssueClosed, with nothing more said.

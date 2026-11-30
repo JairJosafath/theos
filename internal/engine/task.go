@@ -63,11 +63,35 @@ type TaskInput struct {
 	SpecApproval string
 	// Triage means a Triage Task: one triager run decides the issue
 	// (model.PlanTriage). TriageFailed counts its issue's Triage Tasks that
-	// failed before this one, and Environments are the project's test
-	// environments by name, which a ready decision may name.
+	// failed before this one, for the engine's own words on a failure (a
+	// runtime with Ending counts them itself), and Environments are the
+	// project's test environments by name, which a ready decision may name.
 	Triage       bool
 	TriageFailed int
 	Environments []string
+	// Plan means a Plan Task, one round of a Brief (docs/plans/done/brief.md):
+	// the planner's run pushes a plan to Branch, and the runtime's own
+	// check of it (TaskFacts.PlanChecked and PlanRefusals, which only
+	// TaskInput.Facts gives) accepts it, which ends the Task Merged, or
+	// refuses it, which costs a round (#336).
+	Plan bool
+	// Score means a Score Task (docs/plans/done/measure-and-improve.md): one
+	// judge run gives a verdict on each of ScoreCriteria for Judged, the
+	// judged Task's change, which ends the Score Task Merged; a judge run
+	// that fails fails it, with no second round (#336).
+	Score         bool
+	Judged        string
+	ScoreCriteria []string
+	// Branch, when set, is the branch the Task's turns work on, in place of
+	// model.TaskBranch: a Plan Task's plan/<round> (model.PlanBranch).
+	Branch string
+	// Outcome, when set, keeps what a Task's last run decided, before the
+	// run ends and the Task with it: a triager's decision as the tick
+	// applied it (model.ActionTriaged), a judge's verdicts
+	// (model.ActionScored). The operator keeps them in the Task's status,
+	// which no record field holds (#336); nil keeps them nowhere but in the
+	// record's summary and the Task's end.
+	Outcome func(ctx context.Context, o Outcome) error
 	// Ours reports whether a pull request review's user is one of theos's
 	// own accounts (model.ClaimRules.Ours): a person's review is anyone
 	// else's. nil counts every reviewer a person.
@@ -116,7 +140,9 @@ type TaskInput struct {
 	// request closed, the proposal's branch deleted), and what a pull request
 	// put up for a person's approval says (model.ActionAwaitApproval: the
 	// agents' approvals as their own accounts). The record is read back after
-	// each of these, as the runtime may keep there what the step leaves.
+	// each of these, as the runtime may keep there what the step leaves. A
+	// Triage Task's failure is said here too, in place of the engine's
+	// comment on its issue (#336, slice 9).
 	Ending func(ctx context.Context, facts model.TaskFacts, step model.TaskStep) error
 	// Host, when set, reaches the Git host for a tick whose host was not
 	// given, the first time a step needs it: the host and the Task's
@@ -150,6 +176,15 @@ type TaskInput struct {
 	// (model.ActionDoneByStandardChange). Without one those steps wait, not
 	// built (#336).
 	Proposer Proposer
+}
+
+// Outcome is what a Task's last run decided (TaskInput.Outcome): a
+// triager's decision and what the tick applied of it to the issue, or a
+// judge's verdicts.
+type Outcome struct {
+	Triage  *model.Triage
+	Applied string
+	Score   []model.ScoreCriterion
 }
 
 // PullDraft is a round's pull request as a runtime writes it
@@ -238,8 +273,8 @@ func TaskTick(ctx context.Context, rt ports.Runtime, host TaskHost, in TaskInput
 	}
 	in.Log = logOr(in.Log)
 	switch {
-	case in.Triage:
-		in.MaxRounds = 1 // a failed triage fails, and its Crew tries again
+	case in.Triage, in.Score:
+		in.MaxRounds = 1 // a failed triage or judge run fails, and its Crew or Scorer tries again
 	case in.MaxRounds == 0:
 		in.MaxRounds = defaultMaxRounds
 	}
@@ -311,8 +346,11 @@ func (t *taskTick) hostFree(action model.TaskAction) bool {
 	case model.ActionRetry, model.ActionResolveConflicts, model.ActionReviewAgain:
 		return t.in.Ending != nil
 	case model.ActionFail:
-		// A Triage Task's failure says so on its issue, the engine's words.
-		return t.in.Ending != nil && !t.in.Triage
+		// A Triage Task's failure says so on its issue: the engine's words,
+		// where the runtime has none.
+		return t.in.Ending != nil
+	case model.ActionAwaitPlanCheck, model.ActionPlanAccepted, model.ActionScored:
+		return true
 	case model.ActionMerge:
 		return t.in.Benchmark // ends Approved, merging nothing
 	}
@@ -334,11 +372,19 @@ func final(phase string) bool {
 	return phase == model.TaskMerged || phase == model.TaskFailed || phase == model.TaskApproved
 }
 
-// RunRole is the role whose run the Task waits on in phase: the triager's
-// in a Triage Task's Implementing, else RunRole's.
+// RunRole is the role whose run the Task waits on in phase: the triager's,
+// the planner's or the judge's in a Triage, Plan or Score Task's
+// Implementing, else RunRole's.
 func (in TaskInput) RunRole(phase string) string {
-	if in.Triage && phase == model.TaskImplementing {
-		return model.RoleTriager
+	if phase == model.TaskImplementing {
+		switch {
+		case in.Triage:
+			return model.RoleTriager
+		case in.Plan:
+			return model.RolePlanner
+		case in.Score:
+			return model.RoleScorer
+		}
 	}
 	return RunRole(phase)
 }
@@ -362,7 +408,8 @@ func (t *taskTick) facts(ctx context.Context) (model.TaskFacts, error) {
 	facts := model.TaskFacts{Phase: p.Phase, Container: in.Container, Round: p.Round, MaxRounds: in.MaxRounds,
 		ContainerReady: in.ContainerReady, Protected: in.Protected, ReviewAttempts: p.ReviewAttempts,
 		ReviewAgains: p.ReviewAgains, Reruns: p.Reruns, Resumes: p.Resumes, Feedback: p.Feedback,
-		MergeWhenChecksPass: p.MergeWhenChecksPass, Triage: in.Triage, Spec: in.Spec, Verify: in.Verifier != ""}
+		MergeWhenChecksPass: p.MergeWhenChecksPass, Triage: in.Triage, Spec: in.Spec, Verify: in.Verifier != "",
+		Plan: in.Plan, Score: in.Score}
 	if in.Spec {
 		facts.SpecApproval = cmpOr(in.SpecApproval, model.SpecApprovalPerson)
 	}
@@ -475,6 +522,13 @@ func (t *taskTick) carry(ctx context.Context, facts model.TaskFacts, step model.
 			Reason: model.ReasonSpecDeclined, Message: model.SpecDeclinedMessage(t.rec.PullRequestURL)})
 	case model.ActionTriaged:
 		return t.triaged(ctx, facts, step)
+	case model.ActionAwaitPlanCheck:
+		return step, t.planPushed(ctx, facts, role)
+	case model.ActionPlanAccepted:
+		return step, t.end(ctx, role, model.TaskEnd{Phase: model.TaskMerged, Reason: reasonPlanAccepted,
+			Message: step.Message})
+	case model.ActionScored:
+		return t.scored(ctx, facts, step, role)
 	case model.ActionOpenPR:
 		return step, t.openPR(ctx, facts, false)
 	case model.ActionRerunChecks:
@@ -488,7 +542,7 @@ func (t *taskTick) carry(ctx context.Context, facts model.TaskFacts, step model.
 		return t.merge(ctx, facts, step, role)
 	case model.ActionFail:
 		if t.in.Triage {
-			return step, t.failTriage(ctx, step)
+			return step, t.failTriage(ctx, facts, step)
 		}
 		return step, t.fail(ctx, facts, role, step)
 	}
@@ -722,9 +776,9 @@ func (t *taskTick) order(role string) (model.TaskProgress, model.WorkOrder) {
 		agent = t.in.Verifier
 	}
 	p := model.StartRun(t.rec.Progress, role)
-	branch := model.TaskBranch(t.in.Task)
-	if t.in.Triage {
-		branch = ports.DefaultBranch // a triager reads main, and pushes nothing
+	branch := cmpOr(t.in.Branch, model.TaskBranch(t.in.Task))
+	if t.in.Triage || t.in.Score {
+		branch = ports.DefaultBranch // a triager or a judge reads main, and pushes nothing
 	}
 	order := model.WorkOrder{Task: t.in.Task, Issue: t.in.Issue, Branch: branch, Role: role,
 		Agent: agent, Round: p.Round, Lease: t.in.Lease, Goal: t.in.Goal, Spec: t.in.Spec}

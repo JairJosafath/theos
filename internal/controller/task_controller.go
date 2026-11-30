@@ -648,6 +648,23 @@ func runRole(phase c4v1beta1.TaskPhase) string {
 	return ""
 }
 
+// taskRunRole is the role whose run task waits on in phase: a Plan, Triage
+// or Score Task's planner, triager or judge while Implementing, else
+// runRole's.
+func taskRunRole(task *c4v1beta1.Task, phase c4v1beta1.TaskPhase) string {
+	if phase == c4v1beta1.TaskImplementing {
+		switch task.Spec.Kind {
+		case c4v1beta1.TaskPlan:
+			return model.RolePlanner
+		case c4v1beta1.TaskTriage:
+			return model.RoleTriager
+		case c4v1beta1.TaskScore:
+			return model.RoleScorer
+		}
+	}
+	return runRole(phase)
+}
+
 func sandboxName(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, role string) string {
 	return model.SandboxName(task.Name, int(status.Round), int(status.Restarts), role,
 		int(status.ReviewAttempts+status.ReviewAgains)+1, int(status.Reruns))

@@ -120,9 +120,13 @@ func TestPausedRunSuspendsAndResumes(t *testing.T) {
 	if step.Action != model.ActionPauseRun {
 		t.Fatalf("NextTaskStep() = %+v, want PauseRun", step)
 	}
-	if err := r.suspendRun(ctx, task, status, step, suspendPaused); err != nil {
-		t.Fatal(err)
+	// The Workers suspend it (suspendCurrent), and the reconcile says so
+	// after the tick (#336, slice 9).
+	fresh, err := r.suspendCurrent(ctx, task, status, suspendPaused, time.Time{})
+	if err != nil || !fresh {
+		t.Fatalf("Suspend() = %v, %v; want a fresh suspend", fresh, err)
 	}
+	r.runSuspended(task, status, step)
 	if err := r.dropEndedRuns(withEndedRuns(ctx), task); err != nil {
 		t.Fatal(err)
 	}
