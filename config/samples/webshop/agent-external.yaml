@@ -1,0 +1,23 @@
+# An Agent the factory does not run: a teammate's own Claude Code, working
+# orders-api's issues as its own account on the Git host
+# (docs/plans/external-agents.md). It has no image, model, credentials,
+# resources or env, and may stand only as an implementer, a spec writer or a
+# triager: a Crew that names it as its reviewer or verifier stops,
+# ExternalNotAllowed. The operator offers it no run yet; a Task that names it
+# waits, ExternalNotBuilt. Not in this sample's kustomization: a person
+# registers an external Agent by hand, as themselves.
+apiVersion: theos.factory.io/v1beta1
+kind: Agent
+metadata:
+  name: jane-laptop
+spec:
+  description: Jane's local Claude Code, which implements orders-api's issues and writes their specs.
+  harness: external
+  external:
+    account: jane-agent
+    roles:
+    - implementer
+    - specWriter
+    delegateOf: jane@example.com
+    leaseMinutes: 60
+    graceMinutes: 5

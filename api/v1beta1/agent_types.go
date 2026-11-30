@@ -22,7 +22,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
-// AgentSpec is who does a Task's work, and the image it runs in.
+// AgentSpec is who does a Task's work, and the image it runs in, or, for an
+// external Agent, the Git host account it works as.
+// +kubebuilder:validation:XValidation:rule="has(self.external) == (has(self.harness) && self.harness == 'external')",message="set external exactly when harness is external"
+// +kubebuilder:validation:XValidation:rule="has(self.image) || (has(self.harness) && self.harness == 'external')",message="image is required unless harness is external"
+// +kubebuilder:validation:XValidation:rule="!has(self.harness) || self.harness != 'external' || (!has(self.image) && !has(self.model) && !has(self.credentialsSecretRef) && !has(self.env) && (!has(self.resources) || (!has(self.resources.limits) && !has(self.resources.requests) && !has(self.resources.claims))))",message="an external Agent has no image, model, credentialsSecretRef, resources or env: the factory runs nothing for it"
+// +kubebuilder:validation:XValidation:rule="(has(self.harness) && self.harness == 'external') == (has(oldSelf.harness) && oldSelf.harness == 'external')",message="harness can't change to or from external; create a new Agent"
 type AgentSpec struct {
 	// displayName is a human-friendly name.
 	// +kubebuilder:validation:MaxLength=100
@@ -34,16 +39,19 @@ type AgentSpec struct {
 	// +optional
 	Description string `json:"description,omitempty"`
 
-	// image runs theos-agent, the agent CLI and the toolchain of the Containers it works on.
+	// image runs theos-agent, the agent CLI and the toolchain of the Containers it
+	// works on. Every Agent but an external one has an image.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=512
-	// +required
-	Image string `json:"image"`
+	// +optional
+	Image string `json:"image,omitempty"`
 
 	// harness is the agent program theos-agent runs: claude-code (Claude Code, headless)
 	// or stand-in (a scripted change, review and plan from the catalog, for tests
-	// and demos).
-	// +kubebuilder:validation:Enum=claude-code;stand-in
+	// and demos). external is an agent the factory does not run, which works as
+	// its own account on the Git host (docs/plans/external-agents.md); spec.external
+	// says which. It can't change to or from external.
+	// +kubebuilder:validation:Enum=claude-code;stand-in;external
 	// +kubebuilder:default=claude-code
 	// +optional
 	Harness AgentHarness `json:"harness,omitempty"`
@@ -92,7 +100,72 @@ type AgentSpec struct {
 	// +listMapKey=name
 	// +optional
 	Env []corev1.EnvVar `json:"env,omitempty"`
+
+	// external is an Agent the factory does not run: the account it works as on
+	// the Git host, the roles it may fill outside the cluster, and its lease. It
+	// is set exactly when harness is external. timeoutMinutes and
+	// sessionTokenLimit mean nothing for it.
+	// +optional
+	External *AgentExternal `json:"external,omitempty"`
 }
+
+// AgentExternal is how an agent outside the cluster fills a Crew's spot
+// (docs/plans/external-agents.md, decisions 5, 7, 9 and 10).
+type AgentExternal struct {
+	// account is the agent's own login on the Container's Git host, one that does
+	// not administer the repository. The factory gives it write access to the
+	// repository while a Crew names the Agent, and takes it away after; its token
+	// is its holder's and never enters the cluster.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=40
+	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9][A-Za-z0-9._-]*$`
+	// +required
+	Account string `json:"account"`
+
+	// roles are the spots the Agent may fill outside the cluster: implementer,
+	// specWriter and triager. A reviewer, verifier, planner, a Scorer's judge
+	// and a Benchmark's Agent always run in the cluster: an external Agent named
+	// there, or in a role it does not list, stops the Crew or the Task with
+	// ExternalNotAllowed.
+	// +listType=set
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=3
+	// +required
+	Roles []ExternalRole `json:"roles"`
+
+	// delegateOf is the person, as the API server names them, whose delegate the
+	// agent is: the one who registered it.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=512
+	// +required
+	DelegateOf string `json:"delegateOf"`
+
+	// leaseMinutes is how long a claim or a renewal of the agent's holds its run.
+	// +kubebuilder:validation:Minimum=10
+	// +kubebuilder:validation:Maximum=1440
+	// +kubebuilder:default=60
+	// +optional
+	LeaseMinutes int32 `json:"leaseMinutes,omitempty"`
+
+	// graceMinutes is how long past its lease a silent run is given before the
+	// operator ends it.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=60
+	// +kubebuilder:default=5
+	// +optional
+	GraceMinutes int32 `json:"graceMinutes,omitempty"`
+}
+
+// ExternalRole is a spot an external Agent may fill.
+// +kubebuilder:validation:Enum=implementer;specWriter;triager
+type ExternalRole string
+
+// External roles.
+const (
+	ExternalImplementer ExternalRole = "implementer"
+	ExternalSpecWriter  ExternalRole = "specWriter"
+	ExternalTriager     ExternalRole = "triager"
+)
 
 // AgentHarness is the agent program an Agent runs.
 type AgentHarness string
@@ -101,6 +174,9 @@ type AgentHarness string
 const (
 	HarnessClaudeCode AgentHarness = "claude-code"
 	HarnessStandIn    AgentHarness = "stand-in"
+	// HarnessExternal is an agent the factory does not run: the operator
+	// starts nothing and reads the run from the Git host.
+	HarnessExternal AgentHarness = "external"
 )
 
 // +kubebuilder:object:root=true
