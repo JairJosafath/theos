@@ -172,9 +172,10 @@ func outsideRepo(ctx context.Context, crew c4v1beta1.Crew, c container) (target,
 
 // outsideNext lists the operator's open offers to the credential's account:
 // on the issues labelled status/in-progress, which the operator labels the
-// Tasks it started, the last offer counted from the operator names the
-// account, nothing answered or ended it, and no live claim holds it. It
-// runs no tick, so it starts no Task and makes no branch.
+// Tasks it started, and status/proposed, where a Triage Task's offer is
+// (#311), the last offer counted from the operator names the account,
+// nothing answered or ended it, and no live claim holds it. It runs no
+// tick, so it starts no Task and makes no branch.
 func outsideNext(ctx context.Context, env Env, m *Model) (NextResult, error) {
 	rs, err := outsideRepos(ctx, env, m)
 	if err != nil {
@@ -182,7 +183,7 @@ func outsideNext(ctx context.Context, env Env, m *Model) (NextResult, error) {
 	}
 	res := NextResult{Offers: []Offer{}, Tasks: []TaskLine{}}
 	for _, r := range rs {
-		issues, err := r.host.ListIssues(ctx, r.repo, model.LabelInProgress)
+		issues, err := offeredIssues(ctx, r)
 		if errors.Is(err, ports.ErrRepositoryNotFound) {
 			continue // not scaffolded yet: nothing is offered there
 		}
@@ -205,4 +206,24 @@ func outsideNext(ctx context.Context, env Env, m *Model) (NextResult, error) {
 		}
 	}
 	return res, nil
+}
+
+// offeredIssues are the issues of r's repository an operator's offer may be
+// on: status/in-progress, an Implement or Spec Task's, and status/proposed,
+// a Triage Task's, which stays proposed while it is triaged (#311). Never a
+// status/ready issue, which is the Crew's to start.
+func offeredIssues(ctx context.Context, r target) ([]ports.Issue, error) {
+	var out []ports.Issue
+	for _, label := range []string{model.LabelInProgress, model.LabelProposed} {
+		issues, err := r.host.ListIssues(ctx, r.repo, label)
+		if err != nil {
+			return nil, err
+		}
+		for _, i := range issues {
+			if !slices.ContainsFunc(out, func(o ports.Issue) bool { return o.Number == i.Number }) {
+				out = append(out, i)
+			}
+		}
+	}
+	return out, nil
 }

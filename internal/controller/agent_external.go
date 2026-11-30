@@ -93,13 +93,13 @@ func externalRefused(ctx context.Context, c client.Client, ns string, spots []mo
 }
 
 // stopsOutside stops a Task that names an external Agent where it may not
-// stand, ExternalNotAllowed. Where it may, an implementer's or a spec
-// writer's run is offered outside (#308): the Task goes on, with outside the
-// external Agent, once a Crew of its Container names the Agent in that spot
-// and the Container lists its account's access as given; until then it
-// waits, saying why. A triager outside waits for step 7, ExternalNotBuilt.
-// Either way nothing runs while it stops, and the Agent's change, the
-// Crew's and the Container's wake the Task.
+// stand, ExternalNotAllowed. Where it may, an implementer's, a spec
+// writer's (#308) or a triager's (#311) run is offered outside: the Task
+// goes on, with outside the external Agent, once a Crew of its Container
+// names the Agent in that spot and the Container lists its account's access
+// as given; until then it waits, saying why. Either way nothing runs while
+// it stops, and the Agent's change, the Crew's and the Container's wake the
+// Task.
 func (r *TaskReconciler) stopsOutside(ctx context.Context, task *c4v1beta1.Task,
 	status *c4v1beta1.TaskStatus) (bool, *c4v1beta1.Agent, error) {
 	work := model.TaskWork{Kind: string(task.Spec.Kind), Benchmark: task.Spec.Benchmark != nil,
@@ -122,12 +122,6 @@ func (r *TaskReconciler) stopsOutside(ctx context.Context, task *c4v1beta1.Task,
 		return false, nil, nil
 	}
 	spot := outside[0]
-	if spot.Spot == model.SpotTriager {
-		r.progress(task, status, metav1.ConditionFalse, model.ReasonExternalNotBuilt,
-			fmt.Sprintf("Agent %s is external, and the operator does not offer a triage outside the cluster yet",
-				spot.Agent))
-		return true, nil, nil
-	}
 	named, err := crewNames(ctx, r.Client, task.Namespace, task.Spec.ContainerRef.Name, spot)
 	if err != nil {
 		return false, nil, err

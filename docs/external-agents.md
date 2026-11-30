@@ -14,9 +14,10 @@ cluster*, is the rule. This page is how to use it.
 the `external` harness and where it may stand (#305), the access the
 operator gives and takes on Gitea and GitHub (#306), the operator's offer,
 wait and end of an implementer's and a spec writer's run (#308), the
-admission policy that lets only a person register one (#309), and the
-`theos` client's answers (#310). A triager outside still waits,
-`ExternalNotBuilt` (#311), and the UI's mark on an outside spot is #312.
+admission policy that lets only a person register one (#309), the
+`theos` client's answers (#310), and a triager's run, whose `done` carries
+its decision (#311); and the UI's mark on an outside spot, tested with
+`make ui-test` (#312).
 Nobody has yet walked a Task with a real agent on a real cluster: that is
 [#371](https://github.com/JairJosafath/theos/issues/371), and
 [What is not tested yet](#what-is-not-tested-yet) lists what it settles.
@@ -260,6 +261,18 @@ MCP tools.
   Task's branch, so push first; a `-commit` that is not the head is
   refused, with nothing posted. `theos merge` merges nothing here: the
   operator merges.
+- **A triager** gets its offer on an issue labelled `status/proposed`,
+  which `next` lists too, on `main`: a triage changes nothing and has no
+  branch. Its `done` names no commit, and its summary ends with the
+  decision as one line of JSON, as the work order says:
+  `{"decision": "ready", "spec", "park" or "duplicate", "reason": "...",
+  "criteria": ["..."], "question": "...", "duplicate": <issue>,
+  "environments": ["..."], "risk": "high" or ""}`. The operator reads it
+  with the parser it reads a sandbox triager's output with, and applies it
+  to the issue as it applies any; a `done` with no decision, or one it
+  cannot apply, fails the Triage Task with a comment on the issue, and the
+  Crew triages it again, up to three tries. The work order names the
+  project's test environments a ready issue may name.
 
 What the operator does meanwhile, on the Task's `Progressing` condition:
 
