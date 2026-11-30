@@ -306,8 +306,10 @@ func (h *Host) namespaceOf(id int64) string {
 	return ""
 }
 
+// repoDir is where a project's bare repository is: named by its ID, so no
+// request names a directory; serveGit maps the project's path to it.
 func (h *Host) repoDir(p *hostProject) string {
-	return filepath.Join(h.dir, filepath.FromSlash(p.namespace), p.name+".git")
+	return filepath.Join(h.dir, strconv.FormatInt(p.id, 10)+".git")
 }
 
 func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
@@ -360,8 +362,8 @@ func (h *Host) serveGit(w http.ResponseWriter, r *http.Request, path string) {
 	_, password, ok := r.BasicAuth()
 	h.mu.Lock()
 	_, known := h.tokens[password]
-	full, _, _ := strings.Cut(path, ".git/")
-	_, exists := h.projects[full]
+	full, rest, _ := strings.Cut(path, ".git/")
+	p, exists := h.projects[full]
 	h.mu.Unlock()
 	switch {
 	case !ok || !known:
@@ -370,14 +372,26 @@ func (h *Host) serveGit(w http.ResponseWriter, r *http.Request, path string) {
 	case !exists:
 		http.Error(w, "The project you were looking for could not be found.", http.StatusNotFound)
 	default:
-		h.git.ServeHTTP(w, r)
+		// git-http-backend serves the repository at the project's ID.
+		in := r.Clone(r.Context())
+		in.URL.Path = h.root + "/" + strconv.FormatInt(p.id, 10) + ".git/" + rest
+		in.URL.RawPath = ""
+		h.git.ServeHTTP(w, in)
 	}
 }
 
 // gitIn runs git in a project's repository and returns its trimmed output.
+// Its arguments are the fake's own words and what git printed: a name a
+// request gave goes to git on its input, gitStdin's, never as an argument.
 func (h *Host) gitIn(p *hostProject, args ...string) (string, error) {
+	return h.gitStdin(p, "", args...)
+}
+
+// gitStdin is gitIn with input on git's standard input.
+func (h *Host) gitStdin(p *hostProject, input string, args ...string) (string, error) {
 	//nolint:gosec // a test fake running git on its own temporary repositories
 	cmd := exec.Command("git", append([]string{"-C", h.repoDir(p)}, args...)...)
+	cmd.Stdin = strings.NewReader(input)
 	cmd.Env = append(os.Environ(), "GIT_COMMITTER_NAME=gitlab", "GIT_COMMITTER_EMAIL=noreply@gitlab.test",
 		"GIT_AUTHOR_NAME=gitlab", "GIT_AUTHOR_EMAIL=noreply@gitlab.test",
 		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null")
@@ -402,17 +416,34 @@ func validRef(ref string) bool {
 	return refName.MatchString(ref) && !strings.Contains(ref, "..")
 }
 
+// commitOf is the commit the first of names that names one is, "" when
+// none does: git reads the names on its input.
+func (h *Host) commitOf(p *hostProject, names ...string) string {
+	var input strings.Builder
+	for _, n := range names {
+		input.WriteString(n + "^{commit}\n")
+	}
+	out, err := h.gitStdin(p, input.String(), "cat-file", "--batch-check=%(objectname)")
+	if err != nil {
+		return ""
+	}
+	for line := range strings.SplitSeq(out, "\n") {
+		if commitName.MatchString(line) {
+			return line
+		}
+	}
+	return ""
+}
+
+// commitName is a commit's full name, as git prints it.
+var commitName = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
 // resolve is the commit ref names (a SHA, a branch or a tag), "" when none.
 func (h *Host) resolve(p *hostProject, ref string) string {
 	if !validRef(ref) {
 		return ""
 	}
-	for _, name := range []string{"refs/heads/" + ref, "refs/tags/" + ref, ref} {
-		if sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", name+"^{commit}"); err == nil && sha != "" {
-			return sha
-		}
-	}
-	return ""
+	return h.commitOf(p, "refs/heads/"+ref, "refs/tags/"+ref, ref)
 }
 
 // branch is the commit branch is at, and whether there is the branch.
@@ -420,8 +451,14 @@ func (h *Host) branch(p *hostProject, name string) (string, bool) {
 	if !validRef(name) {
 		return "", false
 	}
-	sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", "refs/heads/"+name)
-	return sha, err == nil && sha != ""
+	c := h.commitOf(p, "refs/heads/"+name)
+	return c, c != ""
+}
+
+// updateRefs runs update-ref's commands, one a line, all or none.
+func (h *Host) updateRefs(p *hostProject, commands ...string) error {
+	_, err := h.gitStdin(p, strings.Join(commands, "\n")+"\n", "update-ref", "--stdin")
+	return err
 }
 
 func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
@@ -555,7 +592,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 		}
 		// Created only where there is no such branch: of creations at once,
 		// one goes through.
-		if _, err := h.gitIn(p, "update-ref", "refs/heads/"+body.Branch, sha, strings.Repeat("0", len(sha))); err != nil {
+		if err := h.updateRefs(p, "create refs/heads/"+body.Branch+" "+sha); err != nil {
 			reply(w, http.StatusBadRequest, msg("Branch already exists"))
 			return
 		}
@@ -565,7 +602,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 			reply(w, http.StatusNotFound, msg("404 Branch Not Found"))
 			return
 		}
-		if _, err := h.gitIn(p, "update-ref", "-d", "refs/heads/"+rest[0]); err != nil {
+		if err := h.updateRefs(p, "delete refs/heads/"+rest[0]); err != nil {
 			reply(w, http.StatusInternalServerError, msg(err.Error()))
 			return
 		}
@@ -578,8 +615,8 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
 	switch {
 	case r.Method == http.MethodGet && len(rest) == 1 && validRef(rest[0]):
-		sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", "refs/tags/"+rest[0]+"^{commit}")
-		if err != nil || sha == "" {
+		sha := h.commitOf(p, "refs/tags/"+rest[0])
+		if sha == "" {
 			reply(w, http.StatusNotFound, msg("404 Tag Not Found"))
 			return
 		}
@@ -594,7 +631,7 @@ func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest
 			reply(w, http.StatusBadRequest, msg("tag_name is missing"))
 			return
 		}
-		if _, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", "refs/tags/"+body.Tag); err == nil {
+		if h.commitOf(p, "refs/tags/"+body.Tag) != "" {
 			reply(w, http.StatusBadRequest, msg("Tag "+body.Tag+" already exists"))
 			return
 		}
@@ -603,11 +640,19 @@ func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest
 			reply(w, http.StatusBadRequest, msg("Target "+body.Ref+" is invalid"))
 			return
 		}
-		args := []string{"tag", body.Tag, sha}
+		// A tag with a message is an annotated one; git reads the tag's
+		// name and message on its input.
+		object := sha
 		if body.Message != "" {
-			args = []string{"tag", "-a", "-m", body.Message, body.Tag, sha}
+			tag, err := h.gitStdin(p, fmt.Sprintf("object %s\ntype commit\ntag %s\ntagger gitlab <noreply@gitlab.test> %d +0000\n\n%s\n",
+				sha, body.Tag, h.tick().Unix(), body.Message), "mktag")
+			if err != nil {
+				reply(w, http.StatusInternalServerError, msg(err.Error()))
+				return
+			}
+			object = tag
 		}
-		if _, err := h.gitIn(p, args...); err != nil {
+		if err := h.updateRefs(p, "create refs/tags/"+body.Tag+" "+object); err != nil {
 			reply(w, http.StatusInternalServerError, msg(err.Error()))
 			return
 		}

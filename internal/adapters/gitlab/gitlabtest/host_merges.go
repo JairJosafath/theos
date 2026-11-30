@@ -268,17 +268,17 @@ func (h *Host) merge(w http.ResponseWriter, r *http.Request, p *hostProject, m *
 	if body.Squash {
 		headTree, err := h.gitIn(p, "rev-parse", m.sha+"^{tree}")
 		if err == nil {
-			head, err = h.gitIn(p, "commit-tree", headTree, "-p", fork, "-m", orTitle(body.SquashMessage, m.title))
+			head, err = h.gitStdin(p, orTitle(body.SquashMessage, m.title), "commit-tree", headTree, "-p", fork, "-F", "-")
 		}
 		if err != nil {
 			reply(w, http.StatusInternalServerError, msg(err.Error()))
 			return
 		}
 	}
-	commit, err := h.gitIn(p, "commit-tree", tree, "-p", target, "-p", head, "-m",
-		orTitle(body.MergeMessage, "Merge branch '"+m.source+"' into '"+m.target+"'"))
+	commit, err := h.gitStdin(p, orTitle(body.MergeMessage, "Merge branch '"+m.source+"' into '"+m.target+"'"),
+		"commit-tree", tree, "-p", target, "-p", head, "-F", "-")
 	if err == nil {
-		_, err = h.gitIn(p, "update-ref", "refs/heads/"+m.target, commit, target)
+		err = h.updateRefs(p, "update refs/heads/"+m.target+" "+commit+" "+target)
 	}
 	if err != nil {
 		reply(w, http.StatusInternalServerError, msg(err.Error()))
@@ -289,7 +289,7 @@ func (h *Host) merge(w http.ResponseWriter, r *http.Request, p *hostProject, m *
 		m.squash = head
 	}
 	if body.RemoveSource != nil && *body.RemoveSource || body.RemoveSource == nil && m.removeSource {
-		_, _ = h.gitIn(p, "update-ref", "-d", "refs/heads/"+m.source)
+		_ = h.updateRefs(p, "delete refs/heads/"+m.source)
 	}
 	reply(w, http.StatusOK, h.mergeRequestJSON(p, m))
 }
@@ -374,9 +374,9 @@ func (h *Host) rebase(w http.ResponseWriter, p *hostProject, m *hostMergeRequest
 	}
 	// The branch's commits replayed on the target, as one: what the fake
 	// needs of a rebase is the target in the branch.
-	commit, err := h.gitIn(p, "commit-tree", tree, "-p", target, "-m", "Rebased "+m.source)
+	commit, err := h.gitStdin(p, "Rebased "+m.source, "commit-tree", tree, "-p", target, "-F", "-")
 	if err == nil {
-		_, err = h.gitIn(p, "update-ref", "refs/heads/"+m.source, commit, m.sha)
+		err = h.updateRefs(p, "update refs/heads/"+m.source+" "+commit+" "+m.sha)
 	}
 	if err != nil {
 		reply(w, http.StatusInternalServerError, msg(err.Error()))
