@@ -107,7 +107,7 @@ func worstState(contexts map[string]string) string {
 }
 
 // #336: the round's pull request is opened as the Container's agent bot, as
-// apply's openPR opened it, so the operator's own account can review it;
+// apply's openPR did, so the operator's own account can review it;
 // the host's other calls are the operator's account's.
 func TestTaskHostOpensThePullRequestAsTheAgent336(t *testing.T) {
 	ctx := context.Background()
@@ -147,7 +147,7 @@ func TestTaskHostOpensThePullRequestAsTheAgent336(t *testing.T) {
 // #336: the reconciler leaves the engine a pull request opened, checks run
 // again and a failure: told the step decided, it notes whether the Task had a
 // pull request; a round no agent judged drops an earlier verdict first, as
-// apply does.
+// apply did.
 func TestTaskTurnLeavesTheEngineTheHostSteps336(t *testing.T) {
 	for action, engines := range map[model.TaskAction]bool{
 		model.ActionOpenPR: true, model.ActionRerunChecks: true, model.ActionFail: true,
@@ -172,7 +172,7 @@ func TestTaskTurnLeavesTheEngineTheHostSteps336(t *testing.T) {
 }
 
 // #336: what a host step the engine carried out says is the reconciler's, as
-// apply's openPR, rerunChecks and fail say it: the Progressing reason after
+// apply's openPR, rerunChecks and fail said it: the Progressing reason after
 // the tick, when to look again, the opened pull request's notes after the
 // status write, and a failure's words before the run ends, its issue handed
 // back once the Task failed.
@@ -225,16 +225,16 @@ func TestTaskTurnSaysWhatAHostStepSays336(t *testing.T) {
 		}
 	}
 
-	// A step the reconciler carried out itself says nothing more here.
+	// A step decided not noted as the host's (byHost) says nothing more here.
 	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskChecking, Round: 1}
 	turn := &taskTurn{r: r, task: task, status: status, step: rerun}
 	turn.carried(ctx, rerun)
 	if len(status.Conditions) != 0 {
-		t.Errorf("conditions = %+v, want none for a step apply carried out", status.Conditions)
+		t.Errorf("conditions = %+v, want none for a step not noted as the host's", status.Conditions)
 	}
 
 	// A failure decided keeps the review's verdict and why in the status, as
-	// apply's; one the engine turned a rerun into leaves the feedback. (A
+	// apply's did; one the engine turned a rerun into leaves the feedback. (A
 	// Task with no issue has none to hand back.)
 	task.Spec.Issue = 0
 	for _, decided := range []model.TaskAction{model.ActionFail, model.ActionRerunChecks} {
@@ -263,7 +263,7 @@ func TestTaskTurnSaysWhatAHostStepSays336(t *testing.T) {
 
 // #336: an agent's outage the engine carried out says, after the tick, that
 // the Task waits for the agent until the record's agentBackAt, and looks
-// again then, as apply's does.
+// again then, as apply's did.
 func TestTaskTurnSaysWhenTheAgentIsBack336(t *testing.T) {
 	ctx := context.Background()
 	now := time.Date(2026, 11, 27, 9, 0, 0, 0, time.UTC)

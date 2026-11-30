@@ -1425,6 +1425,16 @@ the plan left open:
   turn. Tier 4: every Task envtest spec, unchanged, among them "Plan Task
   run", "Crew triage", "Scorer", the Brief's and "Paused runs", now runs
   the Plan, Triage and Score Tasks on the tick.
+- Verified on 4b63a1a: the unit tests (`go test ./internal/... ./cmd/theos`
+  with the envtest suite run on its own), lint (0 issues), the full envtest
+  suite (`internal/controller`, every spec, in 1,484 s) and `make check`'s
+  generate, fmt, vet, lint, doc-links, license-headers, readers and test
+  steps pass, with no generated file changed. Two failures here are not the
+  slice's: validate-yaml stops at its download of the Kubernetes OpenAPI
+  schemas (403 from this sandbox's proxy; CI runs it), and
+  `features`' `TestInstallVerifiesTheDownload` fails the same way on the
+  commit before the slice (install.sh leaves its `.sums` and `.tmp` files
+  in this sandbox).
 
 What remains of #336 after this slice:
 - **`TaskInput.Facts`**: the engine still takes the operator's facts whole
