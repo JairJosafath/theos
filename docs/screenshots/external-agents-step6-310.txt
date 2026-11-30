@@ -1,0 +1,24 @@
+=== RUN   TestReadOutsideOffer310
+=== RUN   TestReadOutsideOffer310/#310_no_offer:_nothing_named,_nothing_open
+=== RUN   TestReadOutsideOffer310/#310_an_unclaimed_offer_naming_the_account_is_open,_with_its_lease
+=== RUN   TestReadOutsideOffer310/#310_an_offer_from_any_other_account_counts_for_nothing
+=== RUN   TestReadOutsideOffer310/#310_the_account's_own_offer_counts_for_nothing
+=== RUN   TestReadOutsideOffer310/#310_an_offer_naming_another_account_is_not_this_client's
+=== RUN   TestReadOutsideOffer310/#310_an_offer_naming_no_account_is_not_this_client's
+=== RUN   TestReadOutsideOffer310/#310_a_live_claim_holds_the_offer
+=== RUN   TestReadOutsideOffer310/#310_the_offer's_lease,_not_the_default,_ends_the_claim
+=== RUN   TestReadOutsideOffer310/#310_a_done_answers_the_offer
+=== RUN   TestReadOutsideOffer310/#310_an_ended_closes_the_offer
+=== RUN   TestReadOutsideOffer310/#310_a_released_offer_is_open_again
+=== RUN   TestReadOutsideOffer310/#310_the_next_round's_offer_is_open_again
+--- PASS: TestReadOutsideOffer310 (0.00s)
+=== RUN   TestOutsideOfferBounds310
+--- PASS: TestOutsideOfferBounds310 (0.00s)
+PASS
+ok  	github.com/JairJosafath/theos/internal/model	0.005s
+=== RUN   TestOutsideClient310
+--- PASS: TestOutsideClient310 (0.26s)
+=== RUN   TestOutsideTools310
+--- PASS: TestOutsideTools310 (0.05s)
+PASS
+ok  	github.com/JairJosafath/theos/cmd/theos	0.329s
