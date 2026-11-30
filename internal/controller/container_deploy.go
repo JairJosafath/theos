@@ -517,7 +517,9 @@ func displayName(container *c4v1beta1.Container) string {
 }
 
 // lastReleaseChanges passes a Crew whose last release or its runs changed: a
-// release whose runs succeeded ships.
+// release whose runs succeeded ships. It also passes a change to its spec,
+// as one may name another Agent in a spot an external Agent filled, whose
+// account's access the Container takes away (#308).
 func lastReleaseChanges() builder.WatchesOption {
 	release := func(c *c4v1beta1.Crew) string {
 		if r := c.Status.LastRelease; r != nil {
@@ -529,7 +531,8 @@ func lastReleaseChanges() builder.WatchesOption {
 		UpdateFunc: func(e event.UpdateEvent) bool {
 			oldCrew, ok1 := e.ObjectOld.(*c4v1beta1.Crew)
 			newCrew, ok2 := e.ObjectNew.(*c4v1beta1.Crew)
-			return !ok1 || !ok2 || release(oldCrew) != release(newCrew)
+			return !ok1 || !ok2 || release(oldCrew) != release(newCrew) ||
+				oldCrew.Generation != newCrew.Generation
 		},
 	})
 }

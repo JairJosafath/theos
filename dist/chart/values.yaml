@@ -1075,6 +1075,15 @@ catalog:
         standardRef: {name: go-standard}
         deploymentRef: {name: gitea-release}
 
+## Agents outside the cluster (docs/plans/external-agents.md): an Agent with
+## harness external is offered its Task on the Task's issue, and the operator
+## reads its run back from the issue's marker comments. The host's deliveries
+## wake the Task; recheck is how often it reads the issue when none comes
+## (--external-recheck, a Go duration).
+##
+externalAgents:
+  recheck: 30s
+
 ## For each of gitea.projects, the four Agents a Brief's plan and its Crews use
 ## by default: Claude Code on the release's Go and Node toolchain image, reading
 ## Secret claude-credentials (key CLAUDE_CODE_OAUTH_TOKEN, from

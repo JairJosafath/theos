@@ -858,6 +858,56 @@ spec:
                 required:
                 - operations
                 type: object
+              outsideAccounts:
+                description: |-
+                  outsideAccounts are the Git accounts of the external Agents its Crews
+                  name, each with the write access the operator gave it on the
+                  repository, waits for, or refused (docs/plans/external-agents.md,
+                  decisions 7 and 13). The Container's reconciler alone writes it: an
+                  account is listed before its access is given and dropped after it is
+                  taken away, and the Container holds a finalizer while one it gave is
+                  listed.
+                items:
+                  description: |-
+                    ContainerOutsideAccount is an external Agent's account on the Container's
+                    repository.
+                  properties:
+                    account:
+                      description: account is its spec.external.account.
+                      maxLength: 40
+                      type: string
+                    agent:
+                      description: agent names the external Agent.
+                      maxLength: 253
+                      type: string
+                    message:
+                      description: message says it in words.
+                      maxLength: 1024
+                      type: string
+                    reason:
+                      description: |-
+                        reason is why it was refused, or waits: AccountIsOperators,
+                        AccountInUse, AccountAlreadyWrites, AccountAdministers or
+                        AccountNotInvited.
+                      maxLength: 64
+                      type: string
+                    state:
+                      description: state is Given, NotInvited or Refused.
+                      enum:
+                      - Given
+                      - NotInvited
+                      - Refused
+                      type: string
+                  required:
+                  - account
+                  - agent
+                  - state
+                  type: object
+                maxItems: 64
+                type: array
+                x-kubernetes-list-map-keys:
+                - agent
+                x-kubernetes-list-type: map
               phase:
                 description: phase is Pending, Scaffolding, then Ready or Failed.
                 enum:

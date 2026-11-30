@@ -155,6 +155,10 @@ type TaskReconciler struct {
 	// EnvironmentRecheck is how often a Task whose run waits for a test
 	// environment looks again; zero means 15 seconds.
 	EnvironmentRecheck time.Duration
+	// ExternalRecheck is how often a Task whose run is outside the cluster
+	// reads its issue's markers when no delivery of the host wakes it
+	// (--external-recheck); zero means 30 seconds.
+	ExternalRecheck time.Duration
 }
 
 // eventSessionHandedOff is the Normal Event of a run whose agent sessions
@@ -282,7 +286,8 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 			return ctrl.Result{}, err
 		}
 	}
-	if stop, err := r.stopsOutside(ctx, &task, status); stop || err != nil {
+	stop, outside, err := r.stopsOutside(ctx, &task, status)
+	if stop || err != nil {
 		if err != nil {
 			return ctrl.Result{}, err
 		}
@@ -299,6 +304,9 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	// person (task_change.go); and a wait, which does nothing. What each says
 	// in the status is the reconciler's, after the tick (task_tick.go).
 	turn := r.newTaskTurn(&task, status, &container, agents)
+	if outside != nil {
+		turn.goOutside(outside)
+	}
 	res, err := engine.TaskTick(ctx, turn, nil, turn.input(ctx))
 	if err != nil {
 		return turn.result, err
@@ -313,6 +321,7 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	r.setPaused(&task, status, turn.step, turn.facts.Pause)
 	r.queueForSlot(status, turn.step, &turn.result)
 	syncNeedsYou(&task, status)
+	turn.syncOutsideNeedsYou()
 	if err := r.writeStatus(ctx, &task, status); err != nil {
 		return turn.result, err
 	}
@@ -576,11 +585,10 @@ func (r *TaskReconciler) noFreeSlot(ctx context.Context, task *c4v1beta1.Task) (
 // every one whose run hasn't ended. A sandbox kept after its pod succeeded or
 // failed, a reviewer's while its Task waits for CI, holds none; nor does a
 // suspended one whose run paused or waits for its agent, once its pod is
-// gone (#1996): its resume waits for a free slot. A Sandbox marked ended-run
-// (annotationEndedRun) still holds one while it lasts, which is only until
-// the same tick's restart ends its turn: nothing ends a Sandbox's run for
-// its claim yet. Leaving it out belongs with the first run that has a claim
-// on a cluster, an outside agent's (#308, step 4 of #260).
+// gone (#1996): its resume waits for a free slot. Nor does a Sandbox marked
+// ended-run (annotationEndedRun): its run was ended for its claim, it is
+// kept suspended only so its run reads back interrupted, and its turn is
+// offered afresh in a new Sandbox (#308).
 func (r *TaskReconciler) slotHolders(ctx context.Context) ([]string, error) {
 	sandboxes := &unstructured.UnstructuredList{}
 	sandboxes.SetGroupVersionKind(SandboxGVK.GroupVersion().WithKind("SandboxList"))
@@ -606,6 +614,7 @@ func (r *TaskReconciler) slotHolders(ctx context.Context) ([]string, error) {
 		own := pod != nil && metav1.IsControlledBy(pod, sandbox)
 		switch {
 		case own && (pod.Status.Phase == corev1.PodSucceeded || pod.Status.Phase == corev1.PodFailed):
+		case sandbox.GetAnnotations()[annotationEndedRun] != "":
 		case !own && waitsSuspended(sandbox):
 		default:
 			held = append(held, name)

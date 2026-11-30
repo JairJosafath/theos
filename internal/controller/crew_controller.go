@@ -434,12 +434,38 @@ func (r *CrewReconciler) waitsOnAgents(ctx context.Context, crew *c4v1beta1.Crew
 			return false, err
 		}
 	}
-	refused, _, err := externalRefused(ctx, r.Client, crew.Namespace, crewSpots(&crew.Spec), true)
-	if err != nil || refused == "" {
+	refused, outside, err := externalRefused(ctx, r.Client, crew.Namespace, crewSpots(&crew.Spec), true)
+	if err != nil {
 		return false, err
+	}
+	setOutsideAgents(crew, status, outside)
+	if refused == "" {
+		return false, nil
 	}
 	r.wait(crew, status, model.ReasonExternalNotAllowed, refused)
 	return true, nil
+}
+
+// ConditionOutsideAgents lists a Crew's spots filled outside the cluster and
+// what each loses (docs/plans/external-agents.md, the loss table); a Crew
+// with none has no such condition.
+const ConditionOutsideAgents = "OutsideAgents"
+
+// setOutsideAgents sets the Crew's OutsideAgents condition from the spots
+// its external Agents fill, each once.
+func setOutsideAgents(crew *c4v1beta1.Crew, status *c4v1beta1.CrewStatus, outside []model.NamedSpot) {
+	var spots []model.NamedSpot
+	for _, s := range outside {
+		if !slices.Contains(spots, s) {
+			spots = append(spots, s)
+		}
+	}
+	if len(spots) == 0 {
+		apimeta.RemoveStatusCondition(&status.Conditions, ConditionOutsideAgents)
+		return
+	}
+	setCondition(&status.Conditions, crew.Generation, ConditionOutsideAgents, metav1.ConditionTrue,
+		model.ReasonOutsideAgents, model.OutsideAgentsMessage(spots))
 }
 
 // crewAgentNames names every Agent a Crew may start a Task with: its own two,

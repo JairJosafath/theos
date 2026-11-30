@@ -77,6 +77,12 @@ type taskTurn struct {
 	container *c4v1beta1.Container
 	agents    taskAgents
 	workers   *sandboxWorkers
+	// outside runs the implementer's turns on the Git host when its Agent is
+	// external (#308; goOutside); nil runs every turn in a Sandbox.
+	outside *outsideWorkers
+	// needsYou is why an outside offer needs a person, empty when it does
+	// not (waitedOutside).
+	needsYou string
 
 	// step is the step decided, facts what it was decided on, and result
 	// when the reconcile looks again.
@@ -144,7 +150,12 @@ func (t *taskTurn) Store() ports.TaskStore {
 	return &statusStore{r: t.r, task: t.task, status: t.status}
 }
 
-func (t *taskTurn) Workers() ports.Workers { return t.workers }
+func (t *taskTurn) Workers() ports.Workers {
+	if t.outside != nil {
+		return &taskWorkers{sandbox: t.workers, outside: t.outside}
+	}
+	return t.workers
+}
 
 func (t *taskTurn) Capabilities() ports.Capabilities { return operatorCapabilities }
 
@@ -263,6 +274,7 @@ func (t *taskTurn) waited(ctx context.Context, step model.TaskStep) {
 		return
 	}
 	t.result = t.r.wait(ctx, t.task, t.status, step)
+	t.waitedOutside(step)
 }
 
 // ending is the reconciler's half of a turn's end, a failure, a branch's
@@ -416,8 +428,14 @@ func (t *taskTurn) pull(facts model.TaskFacts) engine.PullDraft {
 	if res := facts.Run.Result; res != nil {
 		summary, extra = res.Summary, res.Extra
 	}
-	return engine.PullDraft{Head: t.status.Branch, Title: pullTitle(t.task, t.status),
-		Body: pullBody(t.task, t.agents, t.status.Round, summary, extra)}
+	body := pullBody(t.task, t.agents, t.status.Round, summary, extra)
+	if t.outside != nil {
+		// Who wrote the change, as the host can't tell it from the bot that
+		// opens the pull request, and what the spot lost, last (decision 8).
+		body += "\n" + model.OutsidePullLine(t.outside.agent.Name, t.outside.account()) + "\n\n" +
+			model.OutsideLossLine() + "\n"
+	}
+	return engine.PullDraft{Head: t.status.Branch, Title: pullTitle(t.task, t.status), Body: body}
 }
 
 // keptInPlace says in the status that the tick suspended or resumed the
@@ -541,6 +559,11 @@ func (t *taskTurn) build(ctx context.Context, order ports.WorkOrder, name string
 // nothing, as the status write after the Sandbox's making failed, and the
 // comments are there (#906).
 func (t *taskTurn) started(ctx context.Context, step model.TaskStep) {
+	if offers(t.step.Action) && step.Action == t.step.Action && t.outside != nil &&
+		outsideRole(startRole(t.step.Action)) {
+		t.startedOutside(ctx)
+		return
+	}
 	if !offers(t.step.Action) || step.Action != t.step.Action || t.status.Sandbox == "" {
 		return // no offer, or one its Workers held
 	}
