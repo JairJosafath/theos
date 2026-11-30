@@ -21,12 +21,16 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
 	"github.com/JairJosafath/theos/internal/ports"
 	"github.com/JairJosafath/theos/internal/ports/contract"
 )
+
+// groups numbers the groups the tests make, each host's own.
+var groups atomic.Int64
 
 const (
 	hostLogin = "ada"
@@ -36,11 +40,9 @@ const (
 // noClusterEnv is contract.NoCluster's environment on gl, each host in a
 // group of its own, a check reported as a GitLab job reports one.
 func noClusterEnv(gl *gitlabtest.Host) contract.NoClusterEnv {
-	groups := 0
 	newHost := func(t *testing.T) Host {
 		t.Helper()
-		groups++
-		group := fmt.Sprintf("no-cluster-%d", groups)
+		group := fmt.Sprintf("no-cluster-%d", groups.Add(1))
 		gl.AddGroup(group)
 		h, err := (Client{}).Host(ports.Config{Kind: "gitlab", URL: gl.URL(), Owner: group,
 			Credentials: ports.Credentials{Token: hostToken}})

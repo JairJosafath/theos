@@ -190,7 +190,8 @@ Done when:
    | `internal/controller/task_sandbox.go`, `internal/controller/project_agent_network.go`, `internal/controller/ci_runner_pod.go`, `internal/controller/protection.go` | the sandbox pod, its NetworkPolicy, egress, branch protection |
    | `internal/gitprovider/gitea_agents.go` | bot users and protected-file patterns |
    | `internal/adapters/github/github_host_agents.go`, `internal/adapters/github/github_host_rules.go` | the same on GitHub: the agents' tokens, the rulesets and the merge's own check (#77) |
-   | `internal/adapters/gitlab/gitlab_host_rules.go` | GitLab's branch rule, which refuses one it can't hold (#296) |
+   | `internal/adapters/gitlab/gitlab_host_rules.go` | GitLab's branch rule, which refuses one it can't hold (#296), and keeps the paths and checks a merge is held to (#299) |
+   | `internal/adapters/gitlab/gitlab_host_agents.go` | GitLab's agent tokens: a developer's project access token of one project (#299) |
    | `dist/chart/` | what the cluster runs |
    | `Makefile`, `.golangci.yml`, `.custom-gcl.yml` | the check and the guards |
    | `.claude/`, `CLAUDE.md`, `GOVERNANCE.md` | the agents' settings and rules |

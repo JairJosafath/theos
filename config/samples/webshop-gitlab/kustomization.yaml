@@ -2,13 +2,15 @@
 # (deploytarget.yaml), next to the GitHub target first-app ships to. A cli
 # Container on gitea-release is what a gitlab target ships today: the image
 # of a k8s-manifests Container (the webshop's orders-api) follows in #1806,
-# and the source in #1805.
+# and the source in #1805. gitprovider.yaml is a GitProvider of provider
+# gitlab, GitLab as the Git host itself (#299).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: webshop
 resources:
 - ../first-app
 - deploytarget.yaml
+- gitprovider.yaml
 patches:
 - target:
     group: theos.factory.io

@@ -19,6 +19,7 @@ package gitlabtest
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/cgi" //nolint:gosec // a test fake on Go 1.26, long past the 1.6.3 Httpoxy fix
@@ -75,6 +76,16 @@ type Host struct {
 	clock    time.Time
 	unserved []string
 	acting   string
+	// admin is the instance's first account, which administers every
+	// project (host_cluster.go has the roles of the others).
+	admin            string
+	projectTokens    map[int64]*projectToken
+	groupHooks       map[string][]*hostHook
+	outbox           []delivery
+	groupHooksOff    bool
+	projectTokensOff bool
+	// registry is the container registry's host, "" for none.
+	registry string
 }
 
 // hostProject is what the fake keeps of a project beside its Git.
@@ -91,6 +102,12 @@ type hostProject struct {
 	milestones          []*hostMilestone
 	mergeRequests       []*hostMergeRequest
 	nextIssue, nextMRID int
+	members             map[string]int
+	variables           map[string]string
+	releases            []*hostRelease
+	packages            map[string][]byte
+	pipelines           []*hostPipeline
+	hooks               []*hostHook
 }
 
 type protectedBranch struct {
@@ -139,25 +156,46 @@ func NewHost(t *testing.T, username, token string) *Host { return NewHostUnder(t
 // a self-managed instance served under a path.
 func NewHostUnder(t *testing.T, root, username, token string) *Host {
 	t.Helper()
+	dir := t.TempDir()
+	h, err := StartHost(dir, root, username, token)
+	if errors.Is(err, ErrNoGitBackend) {
+		t.Skip(err.Error())
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(h.Close)
+	return h
+}
+
+// ErrNoGitBackend is StartHost's error where Git has no git-http-backend.
+var ErrNoGitBackend = errors.New("git has no git-http-backend")
+
+// StartHost starts a fake GitLab under root, its repositories in dir, as
+// NewHostUnder does, for a suite with no testing.T; Close stops it.
+func StartHost(dir, root, username, token string) (*Host, error) {
 	out, err := exec.Command("git", "--exec-path").Output()
 	if err != nil {
-		t.Skipf("no git on PATH: %v", err)
+		return nil, fmt.Errorf("%w: no git on PATH: %w", ErrNoGitBackend, err)
 	}
 	backend := filepath.Join(strings.TrimSpace(string(out)), "git-http-backend")
 	if _, err := os.Stat(backend); err != nil {
-		t.Skipf("git has no git-http-backend: %v", err)
+		return nil, fmt.Errorf("%w: %w", ErrNoGitBackend, err)
 	}
 	root = strings.TrimRight(root, "/")
-	h := &Host{root: root, dir: t.TempDir(), tokens: map[string]string{}, users: map[string]int64{},
-		groups: map[string]int64{}, projects: map[string]*hostProject{},
+	h := &Host{root: root, dir: dir, tokens: map[string]string{}, users: map[string]int64{},
+		groups: map[string]int64{}, projects: map[string]*hostProject{}, admin: username,
+		projectTokens: map[int64]*projectToken{}, groupHooks: map[string][]*hostHook{},
 		clock: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
 	h.git = &cgi.Handler{Path: backend, Root: root,
 		Env: []string{"GIT_PROJECT_ROOT=" + h.dir, "GIT_HTTP_EXPORT_ALL=1"}}
 	h.AddUser(username, token)
 	h.srv = httptest.NewServer(http.HandlerFunc(h.serve))
-	t.Cleanup(h.srv.Close)
-	return h
+	return h, nil
 }
+
+// Close stops the fake.
+func (h *Host) Close() { h.srv.Close() }
 
 // URL is the instance's address, its relative root included: a
 // GitProvider's spec.url.
@@ -224,6 +262,7 @@ func (h *Host) serve(w http.ResponseWriter, r *http.Request) {
 	if bearer, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok {
 		token = bearer
 	}
+	defer h.flush()
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	user, known := h.tokens[token]
@@ -247,9 +286,18 @@ func (h *Host) serve(w http.ResponseWriter, r *http.Request) {
 		h.namespace(w, seg[1])
 	case r.Method == http.MethodPost && api == segProjects:
 		h.createProject(w, r)
+	case len(seg) >= 3 && seg[0] == "groups" && seg[2] == "hooks":
+		h.groupHooksAPI(w, r, seg[1], seg[3:])
 	case len(seg) >= 2 && seg[0] == segProjects:
 		p := h.projects[seg[1]]
 		if p == nil {
+			for _, q := range h.projects {
+				if strconv.FormatInt(q.id, 10) == seg[1] {
+					p = q
+				}
+			}
+		}
+		if p == nil || h.level(p, user) == 0 {
 			reply(w, http.StatusNotFound, msg("404 Project Not Found"))
 			return
 		}
@@ -336,7 +384,8 @@ func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
 	}
 	h.nextID++
 	p := &hostProject{id: h.nextID, namespace: namespace, name: body.Path, description: body.Description,
-		protectedBranches: map[string]protectedBranch{}, statuses: map[string][]hostStatus{}}
+		protectedBranches: map[string]protectedBranch{}, statuses: map[string][]hostStatus{},
+		members: map[string]int{}, variables: map[string]string{}, packages: map[string][]byte{}}
 	dir := h.repoDir(p)
 	for _, args := range [][]string{{"init", "--quiet", "--bare", "--initial-branch=main", dir},
 		{"-C", dir, "config", "http.receivepack", "true"}} {
@@ -346,24 +395,49 @@ func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The project's protected branches and tags hold a push in this hook.
+	hook := filepath.Join(dir, "hooks", "pre-receive")
+	err := os.MkdirAll(filepath.Dir(hook), 0o750)
+	if err == nil {
+		//nolint:gosec // a hook has to be executable, and the directory is the test's own
+		err = os.WriteFile(hook, []byte(preReceive), 0o700)
+	}
+	if err != nil {
+		reply(w, http.StatusInternalServerError, msg(err.Error()))
+		return
+	}
 	h.projects[full] = p
 	reply(w, http.StatusCreated, h.projectJSON(p))
 }
 
 func (h *Host) projectJSON(p *hostProject) map[string]any {
 	full := p.namespace + "/" + p.name
-	return map[string]any{"id": p.id, keyPath: p.name, "path_with_namespace": full, keyDescription: p.description,
+	return map[string]any{"id": p.id, keyPath: p.name, keyFullPath: full, keyDescription: p.description,
 		keyWebURL: h.URL() + "/" + full, "http_url_to_repo": h.URL() + "/" + full + ".git", "default_branch": "main",
-		"only_allow_merge_if_pipeline_succeeds": p.onlyIfPipelinePass, "visibility": "private"}
+		"only_allow_merge_if_pipeline_succeeds": p.onlyIfPipelinePass, "visibility": "private",
+		"container_registry_image_prefix": h.imagePrefix(p)}
 }
 
-// serveGit serves Git's smart HTTP on a project to a token's account.
+// serveGit serves Git's smart HTTP on a project to a token's account: a
+// project's bot reaches its own project alone, and a push meets the
+// project's protected branches and tags in the pre-receive hook.
 func (h *Host) serveGit(w http.ResponseWriter, r *http.Request, path string) {
 	_, password, ok := r.BasicAuth()
+	defer h.flush()
 	h.mu.Lock()
-	_, known := h.tokens[password]
+	user, known := h.tokens[password]
 	full, rest, _ := strings.Cut(path, ".git/")
 	p, exists := h.projects[full]
+	held := ""
+	var before map[string]string
+	push := strings.HasSuffix(rest, "git-receive-pack") && r.Method == http.MethodPost
+	if exists && known {
+		exists = h.level(p, user) > 0
+		held = h.held(p, user)
+		if push {
+			before = h.refs(p)
+		}
+	}
 	h.mu.Unlock()
 	switch {
 	case !ok || !known:
@@ -376,7 +450,14 @@ func (h *Host) serveGit(w http.ResponseWriter, r *http.Request, path string) {
 		in := r.Clone(r.Context())
 		in.URL.Path = h.root + "/" + strconv.FormatInt(p.id, 10) + ".git/" + rest
 		in.URL.RawPath = ""
-		h.git.ServeHTTP(w, in)
+		git := *h.git
+		git.Env = append(slices.Clone(h.git.Env), "GITLAB_FAKE_HELD="+held)
+		git.ServeHTTP(w, in)
+		if push {
+			h.mu.Lock()
+			h.pushed(p, before, h.refs(p))
+			h.mu.Unlock()
+		}
 	}
 }
 
@@ -479,6 +560,8 @@ func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, r
 			p.onlyIfPipelinePass = *body.OnlyIfPipeline
 		}
 		reply(w, http.StatusOK, h.projectJSON(p))
+	case get && n == 2 && rest[0] == segRepositoryH && rest[1] == "archive.zip":
+		h.archive(w, r, p)
 	case n >= 2 && rest[0] == segRepositoryH || n == 2 && rest[0] == segStatuses:
 		h.repository(w, r, p, rest)
 	case n >= 1 && (rest[0] == segProtectedBranches || rest[0] == "protected_tags"):
@@ -492,7 +575,7 @@ func (h *Host) project(w http.ResponseWriter, r *http.Request, p *hostProject, r
 	case n >= 1 && rest[0] == "milestones":
 		h.milestonesAPI(w, r, p, rest[1:])
 	default:
-		h.notServed(w, r)
+		h.clusterAPI(w, r, p, rest)
 	}
 }
 
@@ -515,6 +598,8 @@ func (h *Host) repository(w http.ResponseWriter, r *http.Request, p *hostProject
 		h.setStatus(w, r, p, rest[1])
 	case n >= 2 && rest[0] == segRepositoryH && rest[1] == segTags:
 		h.tags(w, r, p, rest[2:])
+	case get && n == 4 && rest[0] == segRepositoryH && rest[1] == "files" && rest[3] == "raw":
+		h.rawFile(w, r, p, rest[2])
 	default:
 		h.notServed(w, r)
 	}
@@ -684,6 +769,16 @@ func (h *Host) setStatus(w http.ResponseWriter, r *http.Request, p *hostProject,
 	s := hostStatus{ID: h.nextID, Name: body.Name, Status: body.State, TargetURL: body.TargetURL,
 		Description: body.Description}
 	p.statuses[sha] = append(p.statuses[sha], s)
+	// An external status runs in a pipeline of its own, on the branch whose
+	// head the commit is, when one is.
+	ref := ""
+	for name, at := range h.refs(p) {
+		if branch, ok := strings.CutPrefix(name, "refs/heads/"); ok && at == sha {
+			ref = branch
+		}
+	}
+	h.emit(p, "Pipeline Hook", map[string]any{keyObjectKind: "pipeline",
+		keyObjectAttributes: map[string]any{keyRef: ref, keySHA: sha, "tag": false, keyStatus: body.State}})
 	reply(w, http.StatusCreated, s)
 }
 

@@ -743,14 +743,21 @@ func main() {
 	}
 }
 
-// gitClient is the controllers' GitClient: the Gitea adapter builds the Git
-// host's Providers, and plain Git fetches templates.
+// gitClient is the controllers' GitClient: the adapter of the GitProvider's
+// kind builds its Provider (Gitea's, or GitLab's for provider gitlab,
+// #299), and plain Git fetches templates.
 type gitClient struct {
 	hosts     gitea.Client
+	gitlab    gitlab.Client
 	templates git.Client
 }
 
-func (c gitClient) Provider(cfg ports.Config) (ports.Provider, error) { return c.hosts.Provider(cfg) }
+func (c gitClient) Provider(cfg ports.Config) (ports.Provider, error) {
+	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
+		return c.gitlab.Provider(cfg)
+	}
+	return c.hosts.Provider(cfg)
+}
 
 func (c gitClient) FetchTemplate(ctx context.Context, url, ref, dir string,
 	creds *ports.Credentials) (scaffold.Tree, error) {

@@ -22,13 +22,16 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
-// GitProviderKind is the kind of Git hosting. Gitea is the only one in v1.
-// +kubebuilder:validation:Enum=gitea
+// GitProviderKind is the kind of Git hosting, or gitlab: gitlab.com or a
+// self-managed GitLab (#299), whose jobs run on GitLab's runners, so a
+// gitlab provider registers none of spec.ci's and its Project says so.
+// +kubebuilder:validation:Enum=gitea;gitlab
 type GitProviderKind string
 
 // Git provider kinds.
 const (
-	GitProviderGitea GitProviderKind = "gitea"
+	GitProviderGitea  GitProviderKind = "gitea"
+	GitProviderGitLab GitProviderKind = "gitlab"
 )
 
 // GitProviderSpec defines where Container repositories are created.
@@ -38,18 +41,23 @@ type GitProviderSpec struct {
 	// +optional
 	Provider GitProviderKind `json:"provider,omitempty"`
 
-	// url is the base address of the Git host, such as http://gitea.gitea.svc.cluster.local:3000.
+	// url is the base address of the Git host, such as
+	// http://gitea.gitea.svc.cluster.local:3000, or https://gitlab.com or a
+	// self-managed GitLab's address, a path under it included, for gitlab.
 	// +kubebuilder:validation:Pattern=`^https?://`
 	// +required
 	URL string `json:"url"`
 
-	// owner is the organization that holds Container repositories.
+	// owner is the organization that holds Container repositories: on
+	// GitLab, a group (group/subgroup) or the token's user.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=100
 	// +required
 	Owner string `json:"owner"`
 
 	// credentialsSecretRef names a Secret with keys "username" and "token".
+	// On GitLab the token is of a maintainer of the owner's projects, with
+	// the api scope (and write_registry for images).
 	// +required
 	CredentialsSecretRef LocalRef `json:"credentialsSecretRef"`
 

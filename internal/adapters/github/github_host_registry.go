@@ -26,8 +26,8 @@ import (
 	"strings"
 
 	"golang.org/x/mod/modfile"
-	"golang.org/x/mod/module"
 
+	"github.com/JairJosafath/theos/internal/adapters/packages"
 	"github.com/JairJosafath/theos/internal/model"
 	"github.com/JairJosafath/theos/internal/oci"
 	"github.com/JairJosafath/theos/internal/ports"
@@ -242,21 +242,7 @@ func (h *host) modulePath(repo ports.Repository) string {
 // unfetchable says why go can't fetch the module that declares path from
 // repo at version, or "" when it can.
 func (h *host) unfetchable(repo ports.Repository, path, version string) string {
-	if path == "" {
-		return "go.mod declares no module path"
-	}
-	if canonical := module.CanonicalVersion(version); canonical != version {
-		return fmt.Sprintf("tag %s is not a canonical semantic version", version)
-	}
-	if err := module.Check(path, version); err != nil {
-		return err.Error()
-	}
-	want := h.modulePath(repo)
-	if prefix, _, ok := module.SplitPathVersion(path); !ok || prefix != want {
-		return fmt.Sprintf("go.mod declares %s, and go reads a module of this host from the repository its path "+
-			"names: the path must be %s", path, want)
-	}
-	return ""
+	return packages.UnfetchableModule(h.modulePath(repo), path, version)
 }
 
 // fileAt reads the file at path in repo as of ref; found is false when the

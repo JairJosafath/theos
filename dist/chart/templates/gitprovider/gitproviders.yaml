@@ -48,6 +48,9 @@ spec:
   packages:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- /* A pool of Gitea Actions runners is Gitea's: a GitLab provider's jobs run on GitLab's runners (#299). */}}
+  {{- if eq ($gp.provider | default "gitea") "gitea" }}
   {{- include "theos.gitProviderCI" $ | nindent 2 }}
+  {{- end }}
 {{- end }}
 {{- end }}

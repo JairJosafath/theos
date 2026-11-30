@@ -68,8 +68,9 @@ func (h *Host) follow(p *hostProject, m *hostMergeRequest) {
 	if m.state != hostOpened {
 		return
 	}
-	if sha, ok := h.branch(p, m.source); ok {
+	if sha, ok := h.branch(p, m.source); ok && sha != m.sha {
 		m.sha = sha
+		_ = h.updateRefs(p, "update refs/merge-requests/"+strconv.Itoa(m.iid)+"/head "+sha)
 	}
 }
 
@@ -114,8 +115,8 @@ func (h *Host) mergeRequestJSON(p *hostProject, m *hostMergeRequest) map[string]
 		changes = len(strings.Split(out, "\n"))
 	}
 	full := p.namespace + "/" + p.name
-	return map[string]any{"iid": m.iid, keyTitle: m.title, keyDescription: m.description, "state": m.state,
-		"source_branch": m.source, "target_branch": m.target, "sha": m.sha, "merge_status": status,
+	return map[string]any{keyIID: m.iid, keyTitle: m.title, keyDescription: m.description, "state": m.state,
+		"source_branch": m.source, "target_branch": m.target, keySHA: m.sha, "merge_status": status,
 		"has_conflicts": conflicts, "merge_commit_sha": mergeCommit, "squash_commit_sha": squash,
 		"changes_count": strconv.Itoa(changes), "diverged_commits_count": diverged,
 		"author":  map[string]string{keyUsername: m.author},
@@ -130,7 +131,7 @@ func (h *Host) mergeRequests(w http.ResponseWriter, r *http.Request, p *hostProj
 			var out []map[string]any
 			for _, m := range p.mergeRequests {
 				h.follow(p, m)
-				if s := q.Get("state"); s != "" && s != "all" && s != m.state ||
+				if s := q.Get("state"); s != "" && s != stateAll && s != m.state ||
 					q.Get("source_branch") != "" && q.Get("source_branch") != m.source ||
 					q.Get("target_branch") != "" && q.Get("target_branch") != m.target {
 					continue
@@ -230,6 +231,9 @@ func (h *Host) openMergeRequest(w http.ResponseWriter, r *http.Request, p *hostP
 	m := &hostMergeRequest{iid: p.nextMRID, title: body.Title, description: body.Description, source: body.Source,
 		target: body.Target, author: h.acting, sha: sha, state: hostOpened, removeSource: body.RemoveSource}
 	p.mergeRequests = append(p.mergeRequests, m)
+	_ = h.updateRefs(p, "update refs/merge-requests/"+strconv.Itoa(m.iid)+"/head "+sha)
+	h.emit(p, "Merge Request Hook", map[string]any{keyObjectKind: "merge_request",
+		keyObjectAttributes: map[string]any{keyIID: m.iid, "source_branch": m.source, "target_branch": m.target}})
 	reply(w, http.StatusCreated, h.mergeRequestJSON(p, m))
 }
 
@@ -247,6 +251,10 @@ func (h *Host) merge(w http.ResponseWriter, r *http.Request, p *hostProject, m *
 	}
 	if m.state != hostOpened {
 		reply(w, http.StatusMethodNotAllowed, msg("405 Method Not Allowed"))
+		return
+	}
+	if b, ok := p.protectedBranches[m.target]; ok && h.level(p, h.acting) < b.MergeAccess {
+		reply(w, http.StatusUnauthorized, msg("401 Unauthorized"))
 		return
 	}
 	if body.SHA != "" && body.SHA != m.sha {

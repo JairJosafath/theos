@@ -1770,11 +1770,11 @@ controllers call, not by one product's API;
 
 | Port | What the operator asks of it | Today |
 | --- | --- | --- |
-| GitHost | repositories, files, branches, tags, branch rules, pull requests, merges, commit statuses | Gitea |
-| Issues | issues, comments, labels, milestones, dependencies; request intake is a port of its own (`IssueTracker`: the open issues a Brief reads as requests, its answer on each, the close), with any tracker behind it | Gitea; GitHub, Linear and Jira Cloud for request intake |
-| CI | runs of a commit or tag, reruns, job logs, runners; the jobs that wait for a label's runner, and a runner registered for one job | Gitea Actions |
-| AgentAccess | a credential for one repository, and revoking it | Gitea bot users |
-| Registry | Go modules and the proxy; npm, PyPI and images to come | Gitea packages |
+| GitHost | repositories, files, branches, tags, branch rules, pull requests, merges, commit statuses | Gitea; GitLab (#299) |
+| Issues | issues, comments, labels, milestones, dependencies; request intake is a port of its own (`IssueTracker`: the open issues a Brief reads as requests, its answer on each, the close), with any tracker behind it | Gitea; GitLab; GitHub, Linear and Jira Cloud for request intake |
+| CI | runs of a commit or tag, reruns, job logs, runners; the jobs that wait for a label's runner, and a runner registered for one job | Gitea Actions; GitLab CI, on GitLab's runners |
+| AgentAccess | a credential for one repository, and revoking it | Gitea bot users; GitLab project access tokens |
+| Registry | Go modules and the proxy; npm, PyPI and images to come | Gitea packages; GitLab's container and npm registries, Go modules from the project |
 | AgentRuntime | start a run, read its state and result, stop it | Agent Sandbox |
 | Deployer | ship a release to a target, read its state back | the GitHub release copy |
 | ChatHost | a Space and its rooms (a host's rooms alone where it has no Spaces), invites, messages, thread replies, edits, reactions, sync, close | Matrix; Slack |
@@ -1784,7 +1784,9 @@ controllers call, not by one product's API;
   plain Go with no Kubernetes in `internal/ports`; each adapter is its own
   package under `internal/adapters`, and only `cmd/main.go` imports adapters
   (`make lint` enforces it). The Deployer and the Git host's five ports are
-  there today, with Gitea in `internal/adapters/gitea`; ChatHost, with
+  there today, with Gitea in `internal/adapters/gitea` and GitLab in
+  `internal/adapters/gitlab` (#299, which `GitProvider.spec.provider:
+  gitlab` picks); ChatHost, with
   Matrix in `internal/adapters/matrix` and Slack in
   `internal/adapters/slack`; and request intake (`IssueTracker`),
   with GitHub in `internal/adapters/github` and Linear in
@@ -1806,7 +1808,7 @@ controllers call, not by one product's API;
   retries and waits on the cluster keep their intervals. The chart's
   install is still to come ([plans/done/git-events.md](plans/done/git-events.md)).
 - **Helm decides what is installed, custom resources what is used:**
-  `GitProvider.spec.provider` names the host (`gitea`), CI and registry
+  `GitProvider.spec.provider` names the host (`gitea` or `gitlab`), CI and registry
   default to the host's own (`spec.packages` names another npm registry or
   PyPI index, and the npm scope), a DeployTarget names each deploy's tool.
 - **A user's credential never reaches code the agents wrote:** only the
@@ -1822,8 +1824,11 @@ controllers call, not by one product's API;
   (`internal/adapters/slack`, on its fake workspace `slacktest`, the Space
   and the rename skipped since a workspace has neither), which the operator
   and `theos-chat` run for a Chat with `host: slack`
-  ([plans/requests-and-chat.md](plans/requests-and-chat.md), step 8). No
-  other port is yet.
+  ([plans/requests-and-chat.md](plans/requests-and-chat.md), step 8). The
+  Git host's ports (GitHost, Issues, CI, AgentAccess, Registry, Events)
+  have their fake and two adapters, Gitea's and GitLab's (#299), passing
+  their contracts, GitLab's against a fake GitLab until a person runs them
+  on a real one (#369). No other port is yet.
 
 ## Deploys: each release to its targets
 
@@ -2368,8 +2373,9 @@ The Kind environment, the `config/samples/webshop/` story and the e2e fixture
   deploy target's tool reports and the alerts the tools that watch them
   deliver (**Alerts**, [alerts.md](alerts.md)): theos scrapes no app and
   holds no alert rules.
-- **One Git host.** Gitea is the only one built; another plugs into the
-  [ports](#factory-components-ports-and-adapters) (#1094).
+- **Two Git hosts.** Gitea and GitLab (#299) are built for a cluster;
+  GitHub's adapter is, short of `provider: github` (#81); another plugs
+  into the [ports](#factory-components-ports-and-adapters) (#1094).
 - **Shared files between layers.** A Connector often needs a line in a file
   the Framework owns, so the Framework gets the Connector list and wires the
   ones it knows. Revisit if that couples them too much.
