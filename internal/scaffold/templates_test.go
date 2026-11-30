@@ -1612,11 +1612,10 @@ func TestOperatorStandardDockerBuildxRemovesTheBuilder(t *testing.T) {
 	}
 }
 
-// TestFactorySelfWritesItsCheckAsIs checks that factory-self writes one file on
-// Gitea, its Gitea workflow, with the template's bytes (it is no .tmpl), and
-// that the workflow's one job is check and runs make check (#1890). Beside it
-// the layer keeps its GitHub Actions check (#300), which a Gitea repository
-// never gets.
+// TestFactorySelfWritesItsCheckAsIs checks that factory-self writes one file,
+// its Gitea workflow, with the template's bytes (it is no .tmpl), and that the
+// workflow's one job is check and runs make check (#1890). Beside it the layer
+// keeps its GitHub Actions check (#300), which this repository never gets.
 func TestFactorySelfWritesItsCheckAsIs(t *testing.T) {
 	const workflow = ".gitea/workflows/check.yaml"
 	layers, result := renderCombo(t, "operator", []side{
@@ -1631,7 +1630,7 @@ func TestFactorySelfWritesItsCheckAsIs(t *testing.T) {
 	if written := result.Files.Paths(); slices.ContainsFunc(written, func(p string) bool {
 		return strings.HasPrefix(p, ".github/")
 	}) {
-		t.Errorf("factory-self writes .github/ on Gitea: %v", written)
+		t.Errorf("factory-self writes .github/ beside its own workflow: %v", written)
 	}
 	got, ok := result.Files[workflow]
 	if !ok {
