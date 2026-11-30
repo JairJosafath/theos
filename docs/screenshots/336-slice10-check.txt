@@ -1,0 +1,35 @@
+# #336, slice 10: Facts and Ending recorded as the operator's, and #336 closed.
+# Run in the owner's session on the slice's working tree (base origin/main 5ddb6b8).
+
+$ go test ./internal/... ./cmd/theos -skip TestControllers
+(every package ok; no failure)
+
+$ go test ./internal/controller/ -run 'TestStatusStore|TestSandboxWorkers.*Contract336|TestCrewTaskStoreContract' -count=1
+ok  	github.com/JairJosafath/theos/internal/controller	0.143s
+
+$ .dev/make/bin/golangci-lint-v2.13.1-custom-3965669120 run ./...
+0 issues.
+
+$ KUBEBUILDER_ASSETS=.dev/make/bin/k8s/1.37.0-linux-amd64 go test ./internal/controller/ -count=1 -timeout 40m
+ok  	github.com/JairJosafath/theos/internal/controller	1461.288s
+
+$ CHECK_STEPS="generate fmt vet lint validate-yaml doc-links license-headers readers ui-test test" make check
+ok  	github.com/JairJosafath/theos/cmd	1.817s
+ok  	github.com/JairJosafath/theos/cmd/theos	1.455s
+ok  	github.com/JairJosafath/theos/internal/adapters/hostrun	1.130s
+ok  	github.com/JairJosafath/theos/internal/engine	0.083s
+ok  	github.com/JairJosafath/theos/internal/nocluster	30.643s
+ok  	github.com/JairJosafath/theos/internal/ports	0.114s
+ok  	github.com/JairJosafath/theos/internal/controller	691.810s
+ok  	github.com/JairJosafath/theos/internal/controller	799.864s
+make check: passed. 6 files changed since origin/main (5ddb6b823a1a); of the steps asked for (CHECK_STEPS), the steps that change selects:
+  manifests generate  ran      3s; internal/controller/task_controller.go changed
+  fmt                 ran      1s; the 6 packages gta selects; changed: internal/controller internal/engine
+  vet                 ran      1s; the 6 packages gta selects; changed: internal/controller internal/engine
+  lint                ran      1s; the 6 packages gta selects; changed: internal/controller internal/engine
+  validate-yaml       skipped  none of its inputs changed: the YAML, api/, templates/ and hack/render
+  doc-links           ran      1s; docs/architecture.md changed, and 1 more of its inputs
+  license-headers     ran      2s; internal/controller/task_controller.go changed, and 2 more of its inputs
+  readers             ran      1s; internal/controller/task_tick_unit_test.go changed
+  ui-test             skipped  none of its inputs changed: ui/ and the CRDs
+  test                ran      13m39s; 7 of 60 packages, those the change since origin/main (5ddb6b823a1a) affects; changed: internal/controller internal/engine; read by their tests: *.go

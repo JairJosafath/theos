@@ -3,6 +3,13 @@
 GitHub issue #331, written 2026-11-24 in the owner's session. The plan, not
 the build: each step below is an issue.
 
+**Status (2026-11-30): every step is built.** Steps 1 to 10 and 12 to 14
+are closed, step 12 (#336) with its tenth slice. What is left of #331 is
+step 11's walk (#297): a person walks one Task in Claude Code on a laptop
+and one in a cloud session, with the host's pages in `docs/screenshots/`,
+which settles [Not tested, and who can](#not-tested-and-who-can) and the
+third line of [Done when](#done-when).
+
 ## Goal
 
 A person opens Claude Code in a project repository, on a laptop or as a
@@ -246,6 +253,11 @@ Code is cited as it is on main at 633ffc0.
     Every envtest spec passes unchanged at each step. Releases, schedules,
     deploys and Briefs stay in the reconcilers until a second runtime needs
     them: abstract what two runtimes use, not everything.
+    - So the Task tick's `Facts` and `Ending` stay the operator's for good
+      (step 12, slice 10): `Facts` is how a runtime hands the engine what
+      only it can see, and `Ending` is the operator's voice on the host as
+      each Agent's account. The lead runtime passes neither, so a port for
+      either would have one implementor.
 12. **What can be configured is configured.**
     - The host, its owner and the registries are the GitProvider's fields.
     - The roles, models and parallelism are the Crew's and the Agents'.
@@ -283,7 +295,7 @@ what it needs. "Tier" is AGENTS.md's.
 | 9. A person merges, `theos merge` | #292 | 1 | 5 | tier 1: the merge table; refused away from a terminal |
 | 10. Release the `theos` binary | #318 | 1 | | the release itself; the owner's session (`.github/`) |
 | 11. The guide: Claude Code on a laptop and on the web | #297 | 1 | 6 to 10 | `make doc-links`; a person's walk of one Task in each |
-| 12. The operator's Task reconciler on the engine | #336 | 2 | 5 | tier 4 unchanged; `contract.Workers` on the Sandbox adapter |
+| 12. The operator's Task reconciler on the engine (done) | #336 | 2 | 5 | tier 4 unchanged; `contract.Workers` on the Sandbox adapter |
 | 13. Triager, spec writer and verifier in the lead runtime | #337 | 2 | 6 to 8 | tier 1 on the fake host; tier 4 triage unchanged |
 | — `theos plan` | #293 | 2 | 6 | its issue's |
 | — `theos update`, `export`, `import` | #295 | 2 | 4 | its issue's |
@@ -1460,6 +1472,82 @@ What remains of #336 after this slice:
   closes once `Facts` and `Ending` go or are recorded as the operator's for
   good.
 
+**Step 12 as built (slice 10: `Facts` and `Ending` the operator's, and #336 closed)** (`internal/engine/task.go`,
+`internal/controller/task_controller.go`). No code moves in this slice: it
+settles what slice 9 left open, checks #336's asks against the code, and
+closes it. Choices the plan left open:
+- **No ports for `Facts` and `Ending`.** Slices 2 to 9 said they would go
+  once ports carried what only the operator reads and says. They stay
+  instead, as decision 11 has it: abstract what two runtimes use. The lead
+  runtime passes neither (its facts are the engine's own reads through the
+  ports, its words the engine's), and no other runtime is planned that
+  would, so a port for either would have one implementor, and its shape
+  would be a guess.
+  - **`Facts`** is the port by which a runtime hands the engine what only
+    that runtime can see. The operator's (`TaskReconciler.facts`,
+    `planFacts`, `triageFacts`, `scoreFacts`) is its reading of its
+    cluster and the Crew: the Crew's pause, budget and approval rules, a
+    Brief's pause and verdict on a plan, the agent slots (`slotHolders`),
+    the runner pods' fate, the base's and the round's checks with the
+    host's deliveries, the pull request's mergeability, a spec's state, an
+    earlier try, the Standard change's outcome. It stays the operator's.
+  - **`Ending`** is the operator's voice on the host: a turn's end, a
+    failure, a branch's update, a Task's own end, a resume and a pull
+    request put up for a person, said as each Agent's own account (a
+    review as the reviewer's, the verifier's approval as the verifier's),
+    with the verdict kept in `status.review` and `status.verification`. It
+    stays the operator's until a second runtime needs to speak as a role;
+    that runtime's step brings the port and the record fields.
+  - `TaskInput.Facts` and `TaskInput.Ending` say so in their comments.
+- **#336's three asks, as built.**
+  - The operator's `Workers`: `sandboxWorkers` (`task_workers.go`, slice
+    1), with `ports.Preparer`, `Suspender`, `Resumer`, `Pauser` and
+    `Keeper` asked for by interface (slices 2, 4 and 6).
+  - `TaskReconciler.Reconcile` reads the Task, its Container and Agents,
+    calls `engine.TaskTick` and writes the status; a Plan, Triage or Score
+    Task's reconcile does the same through `tickKind`. Before the tick it
+    only adopts the Task and tends one that ended (its leases, an abandoned
+    pull request, a merge commit not yet read), which no step decides;
+    after it, it says in the status what the step did. Its doc comment now
+    says so.
+  - The progress half of the operator's `TaskStore`: `crewTaskStore`'s
+    `Progress` and `SaveProgress` (the Task's status, read live), under
+    `contract.TaskStore` (`TestCrewTaskStoreContract`, its progress
+    subtest), and `statusStore`, the reconcile's status in memory, which
+    the tick runs on (`TestStatusStoreKeepsTheReconcilesStatus336`,
+    `TestStatusStoreKeepsWhenTheAgentIsBack336`). Both
+    map the record with `recordOf` and `setRecord`. `statusStore` refuses
+    `Tasks` and `Start`, so the whole contract can't run on it.
+- **#336's done when, as met.** Tier 1: `contract.Workers` on the
+  operator's Sandboxes on controller-runtime's fake client
+  (`TestSandboxWorkersContract336`), with `contract.SuspendingWorkers`
+  (`TestSandboxWorkersSuspendingContract336`) and `contract.KeepingWorkers`
+  (`TestSandboxWorkersKeepingContract336`); tier 4, `contract.Workers` and
+  `contract.SuspendingWorkers` in envtest under the generated role. Every
+  Task envtest spec passes unchanged, the RBAC ones included, as on every
+  slice. `make check` passes but for the failures named below.
+- **`slotHolders` and `ended-run` go to #260's build**, its step 4
+  (#308, open; #260 is the plan, closed): there the operator first ends a
+  run for its claim (an outside agent gone silent). The operator's `Run`
+  never says an end is due, as a Sandbox has no claim, so today a Sandbox
+  marked `ended-run` lasts only until the same tick's restart ends the
+  turn, and holds a slot no longer than that. If #308's runs keep such a
+  Sandbox past its tick, `slotHolders` leaves it out there, with its test;
+  `slotHolders`' comment says so.
+- **Leftovers of the old path**: none in the code. `apply`, `Carry` and
+  `endsAsTheEngine` are named only in the past tense, in tests that say
+  what they replaced.
+- Tests: the slice changes no behaviour. One tier-1 test closes a gap in
+  the progress half's coverage: `TestStatusStoreKeepsWhenTheAgentIsBack336`,
+  `statusStore` keeping and forgetting `AgentBack` as `contract.TaskStore`
+  asks of `crewTaskStore`, which no test of `statusStore` read. It passes
+  as written: the two stores share `recordOf` and `setRecord`.
+- Verified on this slice ([evidence](../screenshots/336-slice10-check.txt)):
+  the unit tests, lint (0 issues), the full envtest suite and `make
+  check`, which ran every step this change selects and passed;
+  validate-yaml and ui-test were skipped, as none of their inputs changed.
+  No generated file changed.
+
 **Step 13 as built** (`internal/engine/triage.go`, `internal/engine/task_roles.go`,
 `internal/model/answers.go`, `internal/model/lead_roles.go`). All three
 roles are built; none is left `RoleNotBuilt`. Choices the plan left open:
@@ -1562,7 +1650,9 @@ says so and stops (AGENTS.md):
   side of more harnesses.
 - An outside agent filling a Crew spot on a cluster (#260). It uses the
   same markers and `theos` tools, and #310 becomes those tools with the
-  engine running in the operator.
+  engine running in the operator. Its step 4 (#308) is the first to end a
+  run for its claim; a Sandbox it keeps marked `ended-run` past its tick
+  is left out of `slotHolders` there.
 - `merge: rules` (no-cluster step 11, #298), GitLab (#296), Containers in
   one repository (#270).
 

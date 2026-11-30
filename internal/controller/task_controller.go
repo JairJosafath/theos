@@ -174,7 +174,11 @@ const eventCheckFailsOnBase = "CheckFailsOnBase"
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create;update;patch
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch
 
-// Reconcile takes the next step of a Task.
+// Reconcile takes the next step of a Task: it reads the Task (its Container
+// and Agents, or a Plan, Triage or Score Task's own, task_kinds.go), calls
+// engine.TaskTick, which decides and carries out the step, and writes the
+// status (#336). Before the tick it only adopts the Task and tends one that
+// ended; after it, it says in the status what the step did.
 func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	// A run a step ends keeps its sandbox until the status write records it.
 	ctx = withEndedRuns(ctx)
@@ -566,7 +570,11 @@ func (r *TaskReconciler) noFreeSlot(ctx context.Context, task *c4v1beta1.Task) (
 // every one whose run hasn't ended. A sandbox kept after its pod succeeded or
 // failed, a reviewer's while its Task waits for CI, holds none; nor does a
 // suspended one whose run paused or waits for its agent, once its pod is
-// gone (#1996): its resume waits for a free slot.
+// gone (#1996): its resume waits for a free slot. A Sandbox marked ended-run
+// (annotationEndedRun) still holds one while it lasts, which is only until
+// the same tick's restart ends its turn: nothing ends a Sandbox's run for
+// its claim yet. Leaving it out belongs with the first run that has a claim
+// on a cluster, an outside agent's (#308, step 4 of #260).
 func (r *TaskReconciler) slotHolders(ctx context.Context) ([]string, error) {
 	sandboxes := &unstructured.UnstructuredList{}
 	sandboxes.SetGroupVersionKind(SandboxGVK.GroupVersion().WithKind("SandboxList"))

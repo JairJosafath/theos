@@ -89,6 +89,44 @@ func TestStatusStoreKeepsTheReconcilesStatus336(t *testing.T) {
 	}
 }
 
+// #336: the progress half of the store the tick runs on keeps every field of
+// the record contract.TaskStore asks a store to keep, as the Crew's store
+// keeps it (TestCrewTaskStoreContract): when the agent whose outage ended the
+// turn is due back is kept in status.agentBackAt and read back, and forgotten
+// once the record has none.
+func TestStatusStoreKeepsWhenTheAgentIsBack336(t *testing.T) {
+	ctx := context.Background()
+	task := workersTask("apps")
+	status := &c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskImplementing, Round: 1}
+	s := &statusStore{r: &TaskReconciler{}, task: task, status: status}
+
+	rec, err := s.Progress(ctx, task.Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rec.AgentBack.IsZero() {
+		t.Fatalf("agent back = %v, want none from a status with none", rec.AgentBack)
+	}
+	back := time.Date(2026, 11, 30, 10, 30, 0, 0, time.UTC)
+	rec.AgentBack = back
+	if err := s.SaveProgress(ctx, task.Name, rec); err != nil {
+		t.Fatal(err)
+	}
+	if status.AgentBackAt == nil || !status.AgentBackAt.Time.Equal(back) {
+		t.Errorf("status.agentBackAt = %v, want %v", status.AgentBackAt, back)
+	}
+	if got, err := s.Progress(ctx, task.Name); err != nil || !got.AgentBack.Equal(back) {
+		t.Errorf("agent back read back = %v, %v; want %v", got.AgentBack, err, back)
+	}
+	rec.AgentBack = time.Time{}
+	if err := s.SaveProgress(ctx, task.Name, rec); err != nil {
+		t.Fatal(err)
+	}
+	if status.AgentBackAt != nil {
+		t.Errorf("status.agentBackAt = %v, want it forgotten", status.AgentBackAt)
+	}
+}
+
 // #336: the Task's Workers ready a turn before the engine offers it, and say
 // which Sandbox an offer made: the reconcile's first-run comments go with a
 // Sandbox an offer made, never with one an offer found made (#906).
