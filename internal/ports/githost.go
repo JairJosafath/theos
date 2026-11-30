@@ -149,6 +149,26 @@ type BranchRule struct {
 	// OperatorPushes lets the provider's own user push to the branch directly,
 	// and nobody else.
 	OperatorPushes bool
+	// RequiredApprovals is how many approving reviews of a pull request's
+	// head a merge needs, none for 0. A review by the pull request's author
+	// never counts, nor one of an older head (#298).
+	RequiredApprovals int
+	// Approvers are the accounts whose approval counts; any account that may
+	// write when empty.
+	Approvers []string
+	// Mergers are the accounts beside the provider's own user that may merge
+	// a pull request the rule passes; the rule binds them, so they can
+	// neither push to the branch nor merge past it. A host that cannot hold
+	// ProtectedPaths at such an account's merge refuses the rule,
+	// ErrRuleNotHeld.
+	Mergers []string
+}
+
+// MergesByRule reports whether the rule lets an account other than the
+// provider's own user merge, or asks for an approval: what only a host that
+// holds every part of the rule at the merge may be given (#298).
+func (r BranchRule) MergesByRule() bool {
+	return r.RequiredApprovals > 0 || len(r.Approvers) > 0 || len(r.Mergers) > 0
 }
 
 // Check states, as a host's combined commit status reports them. An empty
@@ -290,6 +310,11 @@ var ErrTooManyFiles = errors.New("too many changed files to list in full")
 // writes is already there as it is, and no file it removes is. Nothing is pushed.
 var ErrEmptyChange = errors.New("the change leaves its base as it is")
 
+// ErrRuleNotHeld is ProtectBranch's error for a rule the host cannot hold
+// at a merge: on GitHub, one with Mergers, for no branch ruleset there holds
+// protected paths (#298).
+var ErrRuleNotHeld = errors.New("the host cannot hold this branch rule at a merge")
+
 // ErrConflict is UpdatePullRequest's error for a branch that conflicts with its base.
 var ErrConflict = errors.New("the branch conflicts with its base")
 
@@ -349,8 +374,9 @@ type GitHost interface {
 	// calling the host.
 	Repository(name string) Repository
 	// ProtectBranch makes branch accept changes only through pull requests that
-	// pass rule, merged by the provider's own user, and, when rule.OperatorPushes,
-	// that user's own pushes. It is safe to repeat.
+	// pass rule, merged by the provider's own user or one of rule.Mergers,
+	// and, when rule.OperatorPushes, that user's own pushes. A rule the host
+	// cannot hold is ErrRuleNotHeld. It is safe to repeat.
 	ProtectBranch(ctx context.Context, repo Repository, branch string, rule BranchRule) error
 	// ProtectTags lets only the provider's own user push tags matching pattern.
 	// It is safe to repeat.

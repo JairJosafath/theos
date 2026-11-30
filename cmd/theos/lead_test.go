@@ -471,3 +471,129 @@ func TestLeadTriages337(t *testing.T) {
 		t.Errorf("theos next = %+v, want the triaged issue's build offered", next)
 	}
 }
+
+// as makes the account login's token the credential w's commands run with,
+// and returns the host as that account sees it.
+func (w *leadWorld) as(t *testing.T, login string) *fake.Git {
+	t.Helper()
+	token := w.token
+	if login != "shop-owner" {
+		token = "token-of-" + login
+		w.g.SetLogin(token, login)
+	}
+	hostVar := "http://" + providerHost(t, w.dir)
+	w.d.getenv = func(key string) string {
+		return map[string]string{nocluster.TokenVar: token, nocluster.HostVar: hostVar}[key]
+	}
+	return w.g.For(ports.Config{URL: w.repo.WebURL, Owner: w.owner, Credentials: ports.Credentials{Token: token}})
+}
+
+// #298: with merge: rules and three accounts, theos protect lets the
+// merging account merge once the reviewing one approved; the reviewer's
+// approving done approves on the host; and theos merge, run by the merging
+// account away from a terminal, merges what the host's rule passes. With
+// one account for all three, protect refuses, OneIdentity.
+func TestRulesMerge298(t *testing.T) {
+	w := newLeadWorld(t)
+	rule := w.protectByRules(t)
+
+	ctx := context.Background()
+	bot := w.as(t, "shop-bot")
+	var next nocluster.NextResult
+	w.json(t, &next, "next")
+	if len(next.Offers) != 1 {
+		t.Fatalf("theos next = %+v, want the implementer's offer", next)
+	}
+	task := next.Offers[0].Task
+	var c nocluster.ClaimResult
+	w.json(t, &c, "claim", "-task", task, "-session", "laptop-1")
+	base, err := bot.BranchCommit(ctx, w.repo, ports.DefaultBranch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, err := bot.PushBranch(ctx, w.repo, base, model.TaskBranch(task),
+		scaffold.Tree{"orders.go": scaffold.File{Data: []byte("package orders\n")}}, nil, "Add orders",
+		ports.Signature{Name: "agent", Email: "agent@example.com", When: time.Now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.json(t, &c, "done", "-task", task, "-session", "laptop-1", "-commit", head, "-summary", "Added the orders.")
+	for _, check := range append([]string{"check"}, rule.StatusContexts...) {
+		if err := bot.SetCommitStatus(ctx, w.repo, head, ports.CommitStatus{
+			Context: strings.ReplaceAll(check, "*", ""), State: ports.CheckSuccess}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.json(t, &next, "next") // the pull request opens, as shop-bot
+	w.json(t, &next, "next") // the review is offered
+	prs := w.g.PullRequests(w.owner, "orders-api")
+	if len(prs) != 1 {
+		t.Fatalf("pull requests %+v, want one", prs)
+	}
+	pull := prs[0].Number
+	if code, _, stderr := w.theos(t, "merge", "-task", task); code == 0 {
+		t.Fatalf("merge before any review exited 0: %s", stderr)
+	}
+
+	w.as(t, "shop-reviewer")
+	w.json(t, &c, "claim", "-task", task, "-session", "laptop-2")
+	w.json(t, &c, "done", "-task", task, "-session", "laptop-2", "-verdict", model.VerdictApprove, "-summary", "Right.")
+	reviews, err := bot.PullRequestReviews(ctx, w.repo, pull)
+	if err != nil || len(reviews) != 1 || reviews[0].User != "shop-reviewer" ||
+		reviews[0].State != ports.ReviewApprove || reviews[0].Commit != head {
+		t.Fatalf("reviews %+v, %v; want shop-reviewer's approval of %s", reviews, err, head)
+	}
+
+	w.as(t, "shop-bot")
+	w.d.terminal = func() bool { return false }
+	code, stdout, stderr := w.theos(t, "merge", "-task", task)
+	if code != 0 || !strings.Contains(stdout, "merged") {
+		t.Fatalf("merge by the merging account exited %d: %s %s", code, stdout, stderr)
+	}
+	if pr, _ := bot.GetPullRequest(ctx, w.repo, pull); !pr.Merged || len(w.g.ForcedMerges(w.owner, "orders-api")) > 0 {
+		t.Fatalf("pull request %+v, forced %v; want merged by the rule", pr, w.g.ForcedMerges(w.owner, "orders-api"))
+	}
+	w.json(t, &next, "next")
+	if len(next.Tasks) != 1 || next.Tasks[0].Phase != model.TaskMerged {
+		t.Errorf("theos next = %+v, want the Task Merged", next)
+	}
+}
+
+// protectByRules writes merge: rules into w's settings, with the person's
+// own account as the merging one first, which protect refuses,
+// OneIdentity, then with shop-bot and shop-reviewer, and returns
+// orders-api's rule; status then names no PersonMerges or
+// ReviewNotEnforced loss (#298).
+func (w *leadWorld) protectByRules(t *testing.T) ports.BranchRule {
+	t.Helper()
+	settings := filepath.Join(w.dir, nocluster.SettingsFile)
+	write := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(settings, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("merge: rules\nmergeAccount: shop-owner\nreviewAccount: shop-reviewer\n")
+	if code, _, stderr := w.theos(t, "protect"); code == 0 || !strings.Contains(stderr, model.ReasonOneIdentity) {
+		t.Fatalf("protect with the person's account as the merging one exited %d: %s; want OneIdentity", code, stderr)
+	}
+	write("merge: rules\nmergeAccount: shop-bot\nreviewAccount: shop-reviewer\n" +
+		"claimants: [shop-owner, shop-bot, shop-reviewer]\n")
+	if code, stdout, stderr := w.theos(t, "protect"); code != 0 || !strings.Contains(stdout, "shop-bot merges") {
+		t.Fatalf("protect exited %d: %s %s", code, stdout, stderr)
+	}
+	code, stdout, stderr := w.theos(t, "status")
+	if code != 0 || strings.Contains(stdout, "\n  "+model.LossPersonMerges+":") ||
+		strings.Contains(stdout, "\n  "+model.LossReviewNotEnforced+":") ||
+		!strings.Contains(stdout, "shop-bot merges once shop-reviewer approved") {
+		t.Errorf("status under merge: rules exited %d: %s %s; want no PersonMerges or ReviewNotEnforced loss",
+			code, stdout, stderr)
+	}
+	rule, _ := w.g.BranchRule(w.owner, "orders-api")
+	if rule.RequiredApprovals != 1 || !slices.Equal(rule.Mergers, []string{"shop-bot"}) ||
+		!slices.Equal(rule.Approvers, []string{"shop-reviewer"}) || len(rule.StatusContexts) == 0 {
+		t.Fatalf("orders-api's rule = %+v, want shop-bot merging once shop-reviewer approved, beside the checks", rule)
+	}
+
+	return rule
+}

@@ -277,7 +277,16 @@ func protect(ctx context.Context, env Env, m *Model, c container, repo ports.Rep
 		_, err := fmt.Fprintf(env.Out, "%s: no Standard, so no checks to require; main left unprotected\n", c.obj.Name)
 		return err
 	}
+	rules := m.Settings.Merge == model.MergeRules
+	if rules {
+		if rule, err = rulesMergeRule(ctx, m, c, rule); err != nil {
+			return err
+		}
+	}
 	if err := c.host.ProtectBranch(ctx, repo, ports.DefaultBranch, rule); err != nil {
+		if errors.Is(err, ports.ErrRuleNotHeld) {
+			return fmt.Errorf("protecting %s: %s: %w", ports.DefaultBranch, model.ReasonHostHoldsNoPaths, err)
+		}
 		return fmt.Errorf("protecting %s: %w", ports.DefaultBranch, err)
 	}
 	if err := c.host.ProtectTags(ctx, repo, model.ReleaseTags); err != nil {
@@ -286,7 +295,30 @@ func protect(ctx context.Context, env Env, m *Model, c container, repo ports.Rep
 	_, err = fmt.Fprintf(env.Out, "%s: %s takes changes through pull requests that pass %s and leave %d paths "+
 		"alone; tags %s are the protecting account's\n", c.obj.Name, ports.DefaultBranch,
 		strings.Join(rule.StatusContexts, ", "), len(rule.ProtectedPaths), model.ReleaseTags)
+	if err == nil && rules {
+		_, err = fmt.Fprintf(env.Out, "%s: %s merges once %s approved; each needs write access to %s, or the "+
+			"host leaves it out of the rule\n", c.obj.Name, m.Settings.MergeAccount, m.Settings.ReviewAccount,
+			repo.WebURL)
+	}
 	return err
+}
+
+// rulesMergeRule is rule with what merge: rules adds (#298): one approval,
+// by the reviewing account, and the merging account let merge. It refuses
+// what model.RulesMergeRefusal does, the protecting account known.
+func rulesMergeRule(ctx context.Context, m *Model, c container, rule ports.BranchRule) (ports.BranchRule, error) {
+	login, err := c.host.Login(ctx)
+	if err != nil {
+		return rule, err
+	}
+	if reason, says := model.RulesMergeRefusal(string(c.res.Provider.Spec.Provider),
+		m.Settings.MergeAccounts(login)); reason != "" {
+		return rule, fmt.Errorf("%s: %s", reason, says)
+	}
+	rule.RequiredApprovals = 1
+	rule.Approvers = []string{m.Settings.ReviewAccount}
+	rule.Mergers = []string{m.Settings.MergeAccount}
+	return rule, nil
 }
 
 // Status prints, for each Container, whether it is scaffolded and each of
@@ -316,7 +348,7 @@ func Status(ctx context.Context, env Env, m *Model) error {
 	if err := agentDrift(env.Out, m, env.Project); err != nil {
 		return err
 	}
-	return losses(ctx, env, cs)
+	return losses(ctx, env, m, cs)
 }
 
 // crewNotes prints, for each Crew, every field it or its Agents set that a
@@ -426,7 +458,7 @@ func status(ctx context.Context, env Env, m *Model, c container, connectorOf map
 // losses prints the losses that apply to each host the Containers are on.
 // The sessions hold the credential theos reads, the one that protects main:
 // no setting names another account's yet.
-func losses(ctx context.Context, env Env, cs []container) error {
+func losses(ctx context.Context, env Env, m *Model, cs []container) error {
 	var hosts []string
 	for _, c := range cs {
 		provider := string(c.res.Provider.Spec.Provider)
@@ -442,8 +474,29 @@ func losses(ctx context.Context, env Env, cs []container) error {
 			login); err != nil {
 			return err
 		}
+		// Under merge: rules on a host that holds it, the host merges and
+		// asks for the review: a person merges only a protected path
+		// (#298).
+		rules := m.Settings.Merge == model.MergeRules
+		if rules {
+			if reason, says := model.RulesMergeRefusal(provider, m.Settings.MergeAccounts("")); reason != "" {
+				rules = false
+				if _, err := fmt.Fprintf(env.Out, "  %s: %s\n", reason, says); err != nil {
+					return err
+				}
+			}
+		}
 		for _, l := range model.NoClusterLosses(provider, true) {
+			if rules && (l.Reason == model.LossPersonMerges || l.Reason == model.LossReviewNotEnforced) {
+				continue
+			}
 			if _, err := fmt.Fprintf(env.Out, "  %s: %s\n", l.Reason, l.Says); err != nil {
+				return err
+			}
+		}
+		if rules {
+			if _, err := fmt.Fprintf(env.Out, "  merge: rules: %s merges once %s approved on the host; a person "+
+				"merges what changes a protected path\n", m.Settings.MergeAccount, m.Settings.ReviewAccount); err != nil {
 				return err
 			}
 		}
