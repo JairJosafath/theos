@@ -22,6 +22,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
@@ -35,14 +36,15 @@ var _ = Describe("Session", func() {
 		mustCreate(newSystem(ns, "webshop-core"), container, session)
 
 		By("the client reporting in")
-		orig := session.DeepCopy()
-		session.Status = c4v1beta1.SessionStatus{
-			Phase:         c4v1beta1.SessionActive,
-			LastHeartbeat: &metav1.Time{Time: time.Now()},
-		}
-		Expect(k8sClient.Status().Patch(ctx, session, client.MergeFrom(orig))).To(Succeed())
-
+		// The client keeps reporting in until the Container counts it, as
+		// sessionclient does: one heartbeat ages past testStaleAfter if the
+		// reconcilers first look at it late, as when this spec runs first and
+		// the manager's workers start seconds after it (PR #358, shard 2/8).
 		Eventually(func(g Gomega) {
+			heartbeat := &c4v1beta1.Session{ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: session.Name}}
+			g.Expect(k8sClient.Status().Patch(ctx, heartbeat, client.RawPatch(types.MergePatchType,
+				[]byte(`{"status":{"phase":"`+string(c4v1beta1.SessionActive)+`","lastHeartbeat":"`+
+					time.Now().UTC().Format(time.RFC3339)+`"}}`)))).To(Succeed())
 			g.Expect(k8sClient.Get(ctx, key(ns, session.Name), session)).To(Succeed())
 			g.Expect(controlledBy(session, container)).To(BeTrue())
 			g.Expect(session.Labels).To(HaveKeyWithValue(c4v1beta1.LabelContainer, "orders-api"))
