@@ -18,7 +18,9 @@ limitations under the License.
 // gitlab deploy target makes (projects, the token's scopes, releases, tags,
 // the repository's branches, trees and commits, and the generic package
 // registry) for the projects added to it. The adapter's
-// tests and the controllers' envtest share it.
+// tests and the controllers' envtest share it. Host, in host.go, is another
+// fake: GitLab as a Git host, for the adapter's GitHost, Issues and
+// IssueComments (#296).
 package gitlabtest
 
 import (

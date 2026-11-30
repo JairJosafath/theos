@@ -1,0 +1,105 @@
+{{- /*
+  .Checks picks the workflow: EveryChange (or empty) runs make check on every
+  change; BeforeRelease runs make check-light on every change and make check,
+  in the job "check (full)", on a push to a release-check/** branch. GitLab
+  CI expands each $VARIABLE itself when the job runs.
+*/ -}}
+{{- $beforeRelease := eq .Checks "BeforeRelease" -}}
+{{- if $beforeRelease -}}
+# Runs the light check, make check-light, on every merge request and on main,
+# and the full check, make check, on a push to a release-check/** branch: the
+# commit a release will be tagged at. The rule of main requires a passing
+# check whose name starts with "check" before a merge.
+{{- else -}}
+# Runs the quality contract on every merge request and on main. The rule of
+# main requires a passing check whose name starts with "check" before a merge.
+{{- end }}
+# .gitlab-ci.yml, which theos writes, takes this file in.
+
+# The jobs run in the factory's Go toolchain image, the one the agents
+# work in, on the runners the project has. THEOS_CI_IMAGE_GO, a CI/CD
+# variable of the project or its group, names another image; without one,
+# the job runs in the toolchain image of the factory release this file was
+# rendered with, pinned to its tag (#263). A variable set in GitLab outranks
+# the one this file sets.
+.theos-check:
+  image: $THEOS_CI_IMAGE_GO
+  variables:
+    THEOS_CI_IMAGE_GO: {{ .CIImages.Go }}
+  timeout: 60 minutes
+  # A newer push to a merge request ends the run of the older one.
+  interruptible: true
+  before_script:
+    # make check installs what the repository depends on, and some of it is
+    # the owner's own. GitLab serves a Go module from its repository, so go
+    # fetches the owner's module paths directly (GOPRIVATE), with the job's
+    # token as Git's credential in ~/.netrc. npm sends the owner's scope to
+    # the instance's npm registry through ~/.npmrc, as the job's token. uv
+    # has an index only when THEOS_PYPI_INDEX names one, and logs in with
+    # THEOS_PYPI_TOKEN as the password of the user __token__. The scope, the
+    # registry, the index and their tokens are CI/CD variables of the project
+    # or its group, the GitProvider's spec.packages; empty ones mean
+    # GitLab's own. The job's token goes to GitLab alone, never to a
+    # registry that is not GitLab's.
+    - |
+      umask 077
+      scope=@$(printf '%s' "${CI_PROJECT_ROOT_NAMESPACE}" | tr '[:upper:]' '[:lower:]')
+      registry=${CI_API_V4_URL}/packages/npm/
+      token=${THEOS_NPM_TOKEN:-$CI_JOB_TOKEN}
+      if [ -n "${THEOS_NPM_REGISTRY:-}" ]; then
+        registry=${THEOS_NPM_REGISTRY%/}/
+        token=${THEOS_NPM_TOKEN:-}
+      fi
+      printf 'machine %s\nlogin gitlab-ci-token\npassword %s\n' "$CI_SERVER_HOST" "$CI_JOB_TOKEN" > "$HOME/.netrc"
+      if [ -n "${THEOS_PYPI_INDEX:-}" ] && [ -n "${THEOS_PYPI_TOKEN:-}" ]; then
+        index=${THEOS_PYPI_INDEX#*://}
+        index=${index%%/*}
+        printf 'machine %s\nlogin __token__\npassword %s\n' "${index%%:*}" "$THEOS_PYPI_TOKEN" >> "$HOME/.netrc"
+      fi
+      printf '%s:registry=%s\n' "${THEOS_NPM_SCOPE:-$scope}" "$registry" > "$HOME/.npmrc"
+      if [ -n "$token" ]; then
+        printf '//%s:_authToken=%s\n' "${registry#*://}" "$token" >> "$HOME/.npmrc"
+      fi
+      export GOPRIVATE="$CI_SERVER_HOST/$CI_PROJECT_NAMESPACE"
+
+check:
+  extends: .theos-check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    # A change to only the changelog, docs/ or images has nothing for the
+    # checks to verify: the job passes without them, so the required check
+    # still reports and the change merges. Any other file, a first push, or
+    # a base git can't fetch or compare runs them as always.
+    - |
+      code=true
+      base=${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}
+      case $base in
+      *[!0]*)
+        if git fetch -q --depth 1 origin "$base" &&
+          files=$(git diff --no-renames --name-only "$base" HEAD) && [ -n "$files" ] &&
+          ! printf '%s\n' "$files" | grep -qvE '^CHANGELOG\.md$|^docs/|\.(png|jpg|gif|svg)$'; then
+          code=false
+          echo "Only the changelog, docs/ or images changed; skipping the checks."
+        fi
+        ;;
+      esac
+      if [ "$code" = true ]; then
+{{- if $beforeRelease }}
+        make check-light
+{{- else }}
+        make check
+{{- end }}
+      fi
+{{- if $beforeRelease }}
+
+# The full check, on the commit a release will be tagged at: always, whatever
+# the commit changes since the branch's previous push.
+"check (full)":
+  extends: .theos-check
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^release-check\//
+  script:
+    - make check
+{{- end }}

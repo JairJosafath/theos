@@ -78,3 +78,15 @@ name the digest just built, since the registry answers alike for an image
 that is not there and one the token may not read (were the tag another
 image's, the operator's push reports `TagTaken`); anything else fails.
 `RELEASING.md` names the host's folder, release page and runners.
+
+**On GitLab CI** (since v1.11.0, #296) it writes
+`.gitlab/workflows/release.yaml`, which the `.gitlab-ci.yml` theos writes
+takes in: the `release` job runs `make dist` in the Go toolchain image
+(`THEOS_CI_IMAGE_GO`, else the factory release's pinned one) after the
+Standards' packages step, uploads each file of `dist/` to the project's
+generic package registry under `release/<tag>` and links it from the tag's
+GitLab release, created when missing, with the job's token. A Container that
+builds an image has a `build-image` job first, which pushes the image to the
+project's container registry itself, as no operator does without a cluster;
+an operator's release names it `$CI_REGISTRY_IMAGE@<digest>`, the digest it
+hands the release job.

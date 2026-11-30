@@ -37,6 +37,8 @@ func TestNoClusterLosses(t *testing.T) {
 			LossRulesNotValidated)},
 		{"#268 GitHub, a second account's", "github", false, append(slices.Clone(always), LossReviewNotEnforced,
 			LossChecksByMerge, LossProtectedPathsByMerge, LossRulesNotValidated)},
+		{"#296 GitLab holds the pipeline at the merge, not the paths", "gitlab", false, append(slices.Clone(always),
+			LossReviewNotEnforced, LossProtectedPathsByMerge, LossRulesNotValidated)},
 		{"#268 a host that holds checks and paths at the merge", Hosts()[0], true, append(slices.Clone(always),
 			LossAgentHoldsOwnerCredential, LossReviewNotEnforced, LossRulesNotValidated)},
 	}
@@ -67,7 +69,7 @@ func TestNoClusterLosses(t *testing.T) {
 			}
 		}
 	}
-	if hosts := Hosts(); len(hosts) != 2 || hosts[1] != "github" {
+	if hosts := Hosts(); len(hosts) != 3 || !slices.Equal(hosts[1:], []string{ProviderGitHub, ProviderGitLab}) {
 		t.Errorf("Hosts() = %v", hosts)
 	}
 }

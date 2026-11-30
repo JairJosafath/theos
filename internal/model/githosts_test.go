@@ -34,7 +34,7 @@ func TestCheckAddressProvider269(t *testing.T) {
 		{"#269 github.com under another provider", "github.com", "forgejo", `provider "forgejo" is another host's`},
 		{"#269 github.com with no provider", "github.com", "", "write provider: github"},
 		{"#269 gitlab.com under another provider", "gitlab.com", "github", "gitlab.com is gitlab's address"},
-		{"#269 gitlab.com as GitLab, not worked on yet", "gitlab.com", "gitlab", "does not work on gitlab yet"},
+		{"#296 gitlab.com as GitLab", "gitlab.com", "gitlab", ""},
 		{"#269 a self-run host under any provider", "git.example.com", "github", ""},
 		{"#269 a name that looks like GitHub's is not GitHub's", "github.example.com", "forgejo", ""},
 		{"#269 a subdomain of github.com is not github.com", "gist.github.com", "forgejo", ""},

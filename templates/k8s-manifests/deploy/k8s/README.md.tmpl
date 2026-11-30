@@ -29,8 +29,9 @@ docker build -t {{ .Container }}:1.0.0 .
 ```
 
 Each `v*` tag's release builds it too, for `linux/amd64` and `linux/arm64`
-(`{{ .CI.Dir }}workflows/image.yaml`), and the factory pushes it to the Git host's
-container registry. Nothing emulates the other platform, so the `Dockerfile`
+(`{{ .CI.Dir }}workflows/image.yaml`), and {{ if eq .CI.Name "gitlabCI" }}the workflow pushes it to the project's
+container registry{{ else }}the factory pushes it to the Git host's
+container registry{{ end }}. Nothing emulates the other platform, so the `Dockerfile`
 `RUN`s only in stages `FROM --platform=$BUILDPLATFORM` and its last stage only
 `COPY`s; keep it so, or the release fails.
 

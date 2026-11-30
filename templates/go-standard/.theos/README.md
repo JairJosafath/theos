@@ -94,6 +94,22 @@ and `~/.netrc` logs in to a Python index only when the GitProvider's
 repository and the packages this repository may read, and goes to GitHub
 alone.
 
+**On GitLab CI** (since v1.9.0, #296) `gitlabCI/` writes `.gitlab/`: the
+workflow `.gitlab/workflows/check.yaml`, which the `.gitlab-ci.yml` theos
+writes takes in, the merge request template
+`.gitlab/merge_request_templates/Default.md` and the issue template
+`.gitlab/issue_templates/task.md`. The job is named `check` (and
+`check (full)` with checks before a release), the status GitLab reports
+under; it runs on the project's runners in the toolchain image
+`THEOS_CI_IMAGE_GO` names, a CI/CD variable of the project or its group,
+else the factory release's own. Before `make check` it says where the
+owner's packages are, with the job's token: Go fetches the module paths
+below `<host>/<namespace>` from their repositories, `~/.npmrc` sends the
+owner's scope (`THEOS_NPM_SCOPE`, else the top-level group's) to the
+instance's npm registry (`THEOS_NPM_REGISTRY` names another), and
+`THEOS_PYPI_INDEX` names a Python index. `.gitlab/` and `.gitlab-ci.yml`
+are always protected there.
+
 ## How a template works
 
 Everything in this repository is copied into the new Container repository at the

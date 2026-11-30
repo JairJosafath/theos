@@ -45,7 +45,11 @@ func TestHostCI(t *testing.T) {
 		// #78: GitHub's own CI system is GitHub Actions.
 		{host: "github", wantName: CIGitHubActions, wantContexts: []string{"check*"},
 			paths: []string{".devcontainer/", ".github/", ".theos.yaml"}},
-		{host: "gitlab", wantErr: true},
+		// #296: GitLab's own CI system is GitLab CI, which reads
+		// .gitlab-ci.yml at the root beside .gitlab/.
+		{host: "gitlab", wantName: CIGitLabCI, wantContexts: []string{"check*"},
+			paths: []string{".devcontainer/", ".gitlab-ci.yml", ".gitlab/", ".theos.yaml"}},
+		{host: "bitbucket", wantErr: true},
 		{host: "", wantErr: true},
 	}
 	for _, tt := range tests {
@@ -204,7 +208,9 @@ func TestCIForAdopted(t *testing.T) {
 	// Every CI system that reads workflows from a second place says so: an
 	// adopted repository's may be there, in an agent's reach otherwise.
 	for name, system := range ciSystems {
-		if len(system.FallbackPaths) == 0 && !slices.Contains(system.ProtectedPaths, ".github/") {
+		// GitLab CI reads its one entry file, which it protects (#296).
+		if len(system.FallbackPaths) == 0 && !slices.Contains(system.ProtectedPaths, ".github/") &&
+			(system.Entry == "" || !slices.Contains(system.ProtectedPaths, system.Entry)) {
 			t.Errorf("CI system %s names no fallback paths: where else does its host read workflows from?", name)
 		}
 	}

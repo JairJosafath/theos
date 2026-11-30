@@ -4,7 +4,7 @@ The smallest possible quality contract, for the end-to-end tests: `make check`
 runs `hello.sh` and expects `hello, world`.
 
 - **Supports:** `cli`; Frameworks: `hello`
-- **Writes:** `Makefile`, and `.gitea/workflows/check.yaml` or `.github/workflows/check.yaml`, by the Container's CI system
+- **Writes:** `Makefile`, and `.gitea/workflows/check.yaml`, `.github/workflows/check.yaml` or (since v1.4.0, #296) `.gitlab/workflows/check.yaml`, by the Container's CI system
 - **Check contract:** `make check`, which the agents run after each round.
   `.gitea/workflows/check.yaml` runs `sh hello.sh` on a runner labelled `base`
   under the status context `check / check`, which the protected `main` requires

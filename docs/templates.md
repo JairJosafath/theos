@@ -177,7 +177,7 @@ A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 - Logging: results to stdout, errors to stderr (`src/cli.ts`), exit 2 on a bad
   command line.
 
-### python-standard (v1.11.0)
+### python-standard (v1.12.0)
 
 The Python rulebook and its `make check`. Since v1.5.0 the check workflow
 writes `~/.npmrc` and `~/.netrc` from the owner's Actions variables and
@@ -212,7 +212,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 - README, Deploy, Auth: n/a: a Standard writes rules, not the app; its
   `AGENTS.md` and `docs/` are what it adds.
 
-### ts-standard (v1.11.0)
+### ts-standard (v1.12.0)
 
 The TypeScript rulebook for react-vite, node-cli and vscode-extension. Since
 v1.6.0 the check workflow writes `~/.npmrc` and `~/.netrc` from the owner's
@@ -283,7 +283,7 @@ A Compute: requests and limits for the container `app` as a kustomize patch
   backup-operator renders with it and validates them with kubectl-validate.
 - README, Deploy, Logging, Auth: n/a: it sizes a container and ships nothing.
 
-### k8s-manifests (v1.10.0)
+### k8s-manifests (v1.11.0)
 
 A Deployment: a Dockerfile for python-fastapi, python-cli or react-vite, and
 `deploy/k8s/` (kustomization, Deployment, and a Service but for a worker; for
@@ -329,13 +329,18 @@ a job, a Job instead of the Deployment).
   repository (how GitHub links a package to it), and the archive attached to
   the tag's GitHub release through the API; the README names the host's
   folder (`TestCatalogEntriesShipGitHubActions300`). What it renders for
-  Gitea Actions is unchanged.
+  Gitea Actions is unchanged. Since v1.11.0 (#296) a Container on GitLab CI
+  gets `.gitlab/workflows/image.yaml`, which `.gitlab-ci.yml` takes in: the
+  job `build-image`, on a `v*` tag, builds the same way on a Docker-in-Docker
+  service and pushes the image to the project's own container registry as
+  `$CI_REGISTRY_IMAGE:<tag>`, as no operator does without a cluster
+  (`TestGitLabContainersTakeInEveryWorkflow296`).
 - Deploy: the manifests, with the image `<container>:dev`; the `argoCD`
   DeployTarget ships them at each release (#1072), and the README says how
   to ship them yourself.
 - Logging, Auth: n/a: it packages the app's.
 
-### gitea-release (v1.10.0)
+### gitea-release (v1.11.0)
 
 A Deployment for cli, extension and operator Containers, and for the AWS
 Frameworks' function, service, static-site, worker and job ones:
@@ -383,6 +388,14 @@ first: 401, 403 and 404 name the digest just built, since the registry
 answers alike for an image that is not there and one the job's token may
 not read. `RELEASING.md` names the host's folder, release page and runners.
 What it renders for Gitea Actions is unchanged.
+Since v1.11.0 (#296) a Container on GitLab CI gets
+`.gitlab/workflows/release.yaml`: the `release` job runs `make dist` in the
+Go toolchain image with the same packages step, uploads each file of `dist/`
+to the project's generic package registry under `release/<tag>` and links it
+from the tag's GitLab release, with the job's token. An operator's or an
+`aws-fargate-ts` service's `build-image` job pushes the image to the
+project's container registry first, and an operator's release names it
+`$CI_REGISTRY_IMAGE@<digest>` (`TestGitLabReleaseNamesTheImageItPushed296`).
 
 - CI: `make test-templates` runs `make dist` in the combos "python cli",
   "node cli", "go cli", "vscode extension" and the AWS combos and checks
@@ -497,7 +510,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.8.0) and go-operator-standard (v1.8.0)
+### go-standard (v1.9.0) and go-operator-standard (v1.9.0)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -525,7 +538,7 @@ agent changes them (#259).
   `AGENTS.md.tmpl` (`log.FromContext`, key-value pairs).
 - README, Deploy, Auth: n/a: Standards.
 
-### factory-self (v1.1.0)
+### factory-self (v1.2.0)
 
 The Standard of the factory's own repository, adopted by Container
 `theos` ([self-hosting.md](plans/self-hosting.md), decision 5). Its only
@@ -535,7 +548,8 @@ change. Since v1.1.0 (#300) it keeps `.github/workflows/check.yaml` for
 GitHub Actions too, the same `make check` in the Go toolchain image, so a
 Container that picks it on GitHub does not end in `UnsupportedCIError`; the
 factory's own home on GitHub still adopts its repository and names its own
-workflows' checks.
+workflows' checks. Since v1.2.0 (#296) it keeps `.gitlab/workflows/check.yaml`
+for GitLab CI as well.
 
 - CI: its job `check` runs `make check` on runner `go`;
   `TestFactorySelfWritesItsCheckAsIs` checks the file and its bytes, and
@@ -583,7 +597,7 @@ v1.1.1.
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.26.0)
+### aws-standard (v1.27.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -740,7 +754,31 @@ promise but a README is n/a for them; `hello-standard`'s `make check` runs
 `hello.sh` and expects `hello, world`. They ship nothing a user builds on.
 hello-standard v1.3.0's GitHub check runs in the release's pinned `base`
 toolchain image when `THEOS_CI_IMAGE_BASE` is empty (#263); hello-html
-v1.2.0 has the same GitHub check, running its `make check` (#300).
+v1.2.0 has the same GitHub check, running its `make check` (#300). hello-standard v1.4.0 and hello-html v1.3.0 have the
+same check for GitLab CI (#296).
+
+## GitLab CI (#296)
+
+Since #296 every template that keeps CI files keeps them for GitLab CI too,
+under `.theos/ci/gitlabCI/`: aws-standard v1.27.0, factory-self v1.2.0,
+gitea-release v1.11.0, go-standard and go-operator-standard v1.9.0,
+hello-html v1.3.0, hello-standard v1.4.0, k8s-manifests v1.11.0,
+python-standard v1.12.0 and ts-standard v1.12.0
+(`TestCatalogPinsCarryTheirGitLabCI296`). GitLab reads one file,
+`.gitlab-ci.yml`, which two templates of one Container can't both write, so
+each keeps its workflow under `.gitlab/workflows/` and the scaffold writes
+`.gitlab-ci.yml` itself (`model.CI.Entry`): a pipeline per merge request and
+per push to a branch with none open or of a tag, taking in
+`.gitlab/workflows/*.yaml`. A Standard's `check` job runs `make check` (or
+`make check-light`, and `check (full)` on a `release-check/**` branch) in the
+toolchain image `THEOS_CI_IMAGE_GO` or `THEOS_CI_IMAGE_BASE` names, else the
+pinned one, after the step that says where the owner's packages are: Go's
+module paths below `<host>/<namespace>`, npm's scope at the instance's
+registry, with the job's token (`TestStandardsRenderForEveryCISystem`). The
+Standards' merge request template is `.gitlab/merge_request_templates/Default.md`
+(their guides name `{{ .CI.PullRequestTemplate }}`) and their issue template
+`.gitlab/issue_templates/task.md`. Not run before release: a pipeline on a
+real GitLab, #369.
 
 ## Keeping it current
 

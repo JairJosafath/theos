@@ -467,6 +467,8 @@ func TestRedirectToAnotherHost268(t *testing.T) {
 				return err
 			},
 			"github": func(h ports.GitHost) error { _, err := h.Login(context.Background()); return err },
+			// #296: GitLab's GitHost too.
+			"gitlab": func(h ports.GitHost) error { _, err := h.Login(context.Background()); return err },
 		} {
 			reached.Store(0)
 			carried.Store(0)

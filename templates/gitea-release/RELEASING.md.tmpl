@@ -15,7 +15,10 @@
 {{- if or (eq .Framework "node-cli") (eq .Framework "vscode-extension") }}{{ $manifest = "package.json" }}{{ end -}}
 {{- if $manifest }}{{ $watch = 4 }}{{ end -}}
 {{- $github := eq .CI.Name "githubActions" -}}
-{{- $host := "Gitea" }}{{ if $github }}{{ $host = "GitHub" }}{{ end -}}
+{{- $gitlab := eq .CI.Name "gitlabCI" -}}
+{{- $host := "Gitea" }}{{ if $github }}{{ $host = "GitHub" }}{{ end }}{{ if $gitlab }}{{ $host = "GitLab" }}{{ end -}}
+{{- if and $gitlab (eq .Framework "go-kubebuilder") }}{{ $files = "the manager binaries, `install.yaml` naming the manager image by digest, and `SHA256SUMS`" }}{{ end -}}
+{{- if and $gitlab (eq .Framework "aws-fargate-ts") }}{{ $files = "both tiers' CloudFormation cloud assemblies, flat, beside the service's image, which the workflow pushes to the project's container registry (a deploy copies it, by digest, to the cloud)" }}{{ end -}}
 # Releasing {{ .Container }}
 
 A pushed version tag releases {{ .Container }}: the workflow
@@ -50,10 +53,18 @@ people download the files from the release page.
    tag starting with `v` starts the workflow. On a protected repository only
    the operator's Git user may push `v*` tags.
 
-{{ $watch }}. Watch the run under the repository's **Actions** tab; when it is green,
+{{ $watch }}. Watch the run under the repository's {{ if $gitlab }}**Build > Pipelines**{{ else }}**Actions** tab{{ end }}; when it is green,
    the release page lists the files.
 
-{{ if $github -}}
+{{ if $gitlab -}}
+On GitLab, `.gitlab-ci.yml` takes the workflow in. The `release` job runs in
+the checks' Go and Node toolchain image, on the runners the project has, with
+the job's own token: no secrets to set. It uploads each file to the project's
+generic package registry and links it from the release.{{ if $image }} The
+`build-image` job runs first, on a runner with Docker-in-Docker, and pushes the
+image to the project's container registry under the tag itself: no cluster
+pushes it.{{ end }}
+{{- else if $github -}}
 The `release` job runs in the checks' Go and Node toolchain image, on GitHub's
 own runners unless the organization names others, with the workflow's own
 token: no secrets to set.{{ if $image }} The `image` job runs on the runner
