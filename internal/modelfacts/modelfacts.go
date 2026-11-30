@@ -47,7 +47,8 @@ type TemplateFetcher interface {
 
 // Objects are one project's objects a Container's scaffold reads, as the
 // caller read them: each kind as a List gives it, or as the model files
-// hold it.
+// hold it. The operator's lists share the cache's objects (#314), so
+// nothing in this package writes to them, nor to what Resolved points at.
 type Objects struct {
 	// Project is the project's Project, nil when it has none.
 	Project       *c4v1beta1.Project
