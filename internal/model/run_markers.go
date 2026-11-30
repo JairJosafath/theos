@@ -271,10 +271,14 @@ func RunFromMarkers(f RunFacts) RunState {
 // doneCounts reports whether done names head, or names no commit at all.
 func doneCounts(done Marker, head string) bool {
 	commit := done.Attrs[markerKeyCommit]
-	if commit == "" {
-		return true
-	}
-	return head != "" && (commit == head || len(commit) >= minCommitPrefix && strings.HasPrefix(head, commit))
+	return commit == "" || NamesHead(commit, head)
+}
+
+// NamesHead reports whether commit names the branch's head: the head
+// itself, or a prefix of it at least minCommitPrefix long.
+func NamesHead(commit, head string) bool {
+	return head != "" && commit != "" &&
+		(commit == head || len(commit) >= minCommitPrefix && strings.HasPrefix(head, commit))
 }
 
 // markerText is a marker comment's text after its marker line.
