@@ -27,6 +27,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -317,7 +318,7 @@ func (h *Host) createProject(w http.ResponseWriter, r *http.Request) {
 		Description string `json:"description"`
 		InitReadme  bool   `json:"initialize_with_readme"`
 	}
-	if !decodeBody(r, &body) || body.Path == "" {
+	if !decodeBody(r, &body) || !projectName.MatchString(body.Path) {
 		reply(w, http.StatusBadRequest, msg("path is missing"))
 		return
 	}
@@ -388,8 +389,24 @@ func (h *Host) gitIn(p *hostProject, args ...string) (string, error) {
 	return strings.TrimSpace(out.String()), nil
 }
 
+// projectName is a project's path the fake takes: one segment, as GitLab's,
+// so no request names a directory outside the fake's own.
+var projectName = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
+
+// refName is a branch, a tag or a commit the fake takes from a request:
+// what git takes as a name, never an option or a path out of refs/.
+var refName = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_./-]*$`)
+
+// validRef says whether ref is a name the fake hands git.
+func validRef(ref string) bool {
+	return refName.MatchString(ref) && !strings.Contains(ref, "..")
+}
+
 // resolve is the commit ref names (a SHA, a branch or a tag), "" when none.
 func (h *Host) resolve(p *hostProject, ref string) string {
+	if !validRef(ref) {
+		return ""
+	}
 	for _, name := range []string{"refs/heads/" + ref, "refs/tags/" + ref, ref} {
 		if sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", name+"^{commit}"); err == nil && sha != "" {
 			return sha
@@ -400,6 +417,9 @@ func (h *Host) resolve(p *hostProject, ref string) string {
 
 // branch is the commit branch is at, and whether there is the branch.
 func (h *Host) branch(p *hostProject, name string) (string, bool) {
+	if !validRef(name) {
+		return "", false
+	}
 	sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", "refs/heads/"+name)
 	return sha, err == nil && sha != ""
 }
@@ -520,7 +540,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 			Branch string `json:"branch"`
 			Ref    string `json:"ref"`
 		}
-		if !decodeBody(r, &body) || body.Branch == "" || body.Ref == "" {
+		if !decodeBody(r, &body) || !validRef(body.Branch) || body.Ref == "" {
 			reply(w, http.StatusBadRequest, msg("branch is missing, ref is missing"))
 			return
 		}
@@ -557,7 +577,7 @@ func (h *Host) branches(w http.ResponseWriter, r *http.Request, p *hostProject, 
 
 func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest []string) {
 	switch {
-	case r.Method == http.MethodGet && len(rest) == 1:
+	case r.Method == http.MethodGet && len(rest) == 1 && validRef(rest[0]):
 		sha, err := h.gitIn(p, "rev-parse", "--verify", "--quiet", "refs/tags/"+rest[0]+"^{commit}")
 		if err != nil || sha == "" {
 			reply(w, http.StatusNotFound, msg("404 Tag Not Found"))
@@ -570,7 +590,7 @@ func (h *Host) tags(w http.ResponseWriter, r *http.Request, p *hostProject, rest
 			Ref     string `json:"ref"`
 			Message string `json:"message"`
 		}
-		if !decodeBody(r, &body) || body.Tag == "" {
+		if !decodeBody(r, &body) || !validRef(body.Tag) {
 			reply(w, http.StatusBadRequest, msg("tag_name is missing"))
 			return
 		}

@@ -183,3 +183,26 @@ func TestHostAddress296(t *testing.T) {
 		}
 	}
 }
+
+// #296: the fake hands git no name a request could turn into an option or a
+// path outside its own directories (CodeQL's command built from a request).
+func TestFakeRefusesNamesGitWouldMisread296(t *testing.T) {
+	ctx := context.Background()
+	gl := gitlabtest.NewHost(t, hostLogin, hostToken)
+	h := noClusterEnv(gl).New(t)
+	if _, err := h.EnsureRepository(ctx, "../escape", ""); err == nil {
+		t.Error("EnsureRepository(../escape) went through")
+	}
+	repo, err := h.EnsureRepository(ctx, "names", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"--upload-pack=x", "a/../b"} {
+		if err := h.CreateBranch(ctx, repo, name, "main"); err == nil {
+			t.Errorf("CreateBranch(%q) went through", name)
+		}
+		if has, err := h.HasBranch(ctx, repo, name); err != nil || has {
+			t.Errorf("HasBranch(%q) = %v, %v", name, has, err)
+		}
+	}
+}
