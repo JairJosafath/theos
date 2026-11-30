@@ -1,0 +1,14 @@
+[
+  { "reason": "NoFence", "says": "no NetworkPolicy, ServiceAccount or deadline holds the agent: only its own runtime" },
+  { "reason": "OwnModelCredential", "says": "the agent brings its own model credential" },
+  {
+    "reason": "NoCheckpoint",
+    "says": "a run that dies leaves its commits on the branch for the next claim; a pause offers nothing new and stops no run under way"
+  },
+  { "reason": "CostUnreported", "says": "each run counts in runsWithoutCost; the Crew's budget does not see it" },
+  {
+    "reason": "OwnCredential",
+    "says": "the account's own token, with the scopes and the life its holder gives it: the factory takes the access away, and cannot narrow or end the token"
+  },
+  { "reason": "OfferIsAComment", "says": "the work order is a comment on the issue, told from a look-alike only by its author" }
+]
