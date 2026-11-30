@@ -71,6 +71,12 @@ func (r *TaskReconciler) reconcilePlan(ctx context.Context, task *c4v1beta1.Task
 	if err != nil {
 		return ctrl.Result{}, err
 	}
+	if stop, err := r.stopsOutside(ctx, task, status); stop || err != nil {
+		if err != nil {
+			return ctrl.Result{}, err
+		}
+		return ctrl.Result{}, r.writeStatus(ctx, task, status)
+	}
 
 	// The engine's Task tick reads the facts, decides and carries out the
 	// step; what it says in the status is the reconciler's (task_kinds.go).
