@@ -35,6 +35,10 @@ const (
 	markerKeyAccount = "account"
 	markerKeyLease   = "lease"
 	markerKeyGrace   = "grace"
+	// markerKeyTurn names the turn an operator's offer is (#308): the
+	// round's restarts, review attempts and reruns, as a Sandbox's name has
+	// them, so a turn offered again after a run ended is a run of its own.
+	markerKeyTurn = "turn"
 )
 
 // The bounds of an external Agent's lease and grace, in minutes
@@ -53,6 +57,14 @@ const (
 // account, so the host tells its holder.
 func OutsideOfferMarker(task string, round int, role, agent, account string, lease, grace time.Duration) (string,
 	error) {
+	return OutsideTurnMarker(task, round, "", role, agent, account, lease, grace)
+}
+
+// OutsideTurnMarker is OutsideOfferMarker for one turn of the round, named
+// turn (empty names none): the operator's offer, which names each turn
+// apart (#308).
+func OutsideTurnMarker(task string, round int, turn, role, agent, account string, lease, grace time.Duration) (string,
+	error) {
 	if account == "" {
 		return "", fmt.Errorf("an outside offer names the account it is for")
 	}
@@ -63,9 +75,20 @@ func OutsideOfferMarker(task string, round int, role, agent, account string, lea
 	if g < OutsideGraceMin || g > OutsideGraceMax || grace%time.Minute != 0 {
 		return "", fmt.Errorf("grace %s: whole minutes from %d to %d", grace, OutsideGraceMin, OutsideGraceMax)
 	}
-	return MarkerLine(MarkerOffer, map[string]string{markerKeyTask: task, markerKeyRound: strconv.Itoa(round),
+	attrs := map[string]string{markerKeyTask: task, markerKeyRound: strconv.Itoa(round),
 		markerKeyRole: role, markerKeyAgent: agent, markerKeyAccount: account,
-		markerKeyLease: strconv.Itoa(l), markerKeyGrace: strconv.Itoa(g)})
+		markerKeyLease: strconv.Itoa(l), markerKeyGrace: strconv.Itoa(g)}
+	if turn != "" {
+		attrs[markerKeyTurn] = turn
+	}
+	return MarkerLine(MarkerOffer, attrs)
+}
+
+// OutsideRules are the rules an outside run's markers count by: the
+// operator's offers and endeds, the account's claims and answers, and the
+// Agent's lease and grace (decision 3).
+func OutsideRules(operator, account string, lease, grace time.Duration) ClaimRules {
+	return ClaimRules{Lease: lease, Grace: grace, Claimants: []string{account}, Engine: []string{operator}}
 }
 
 // OutsideOffer is the operator's offer an issue's comments hold for one

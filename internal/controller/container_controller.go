@@ -110,9 +110,15 @@ type ContainerReconciler struct {
 	// *imagePush by UID, and imagePushEnded wakes the Container when one ends.
 	imagePushing   sync.Map
 	imagePushEnded chan event.GenericEvent
+	// OutsideAccessTimeout is how long a deleted Container tries to take
+	// away the write access it gave an outside account on a Git host that
+	// fails it, before it leaves the access and goes; zero means ten
+	// minutes, as a Brief waits for its bot (#308).
+	OutsideAccessTimeout time.Duration
 	// uids remembers each Container's UID by NamespacedName, so a reconcile
-	// that finds the Container gone (it carries no finalizer, so the Get is
-	// NotFound with no object) still knows whose entries to forget (#1629).
+	// that finds the Container gone (it carries a finalizer only while an
+	// outside account is listed, so the Get is mostly NotFound with no
+	// object) still knows whose entries to forget (#1629).
 	uids sync.Map
 }
 
@@ -122,7 +128,7 @@ type ContainerReconciler struct {
 
 // +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders;frameworks;standards;computes;deployments;connectors;bundles;domains,verbs=get;list;watch
 // +kubebuilder:rbac:groups=theos.factory.io,resources=relationships;datastores;sessions,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=crews;deploytargets;projects,verbs=get;list;watch
+// +kubebuilder:rbac:groups=theos.factory.io,resources=crews;deploytargets;projects;agents,verbs=get;list;watch
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
@@ -173,8 +179,8 @@ func (r *ContainerReconciler) remember(name types.NamespacedName, uid types.UID)
 }
 
 // forgetName forgets the Container last seen under name, whose Get is
-// NotFound: it carries no finalizer, so no reconcile saw it being deleted
-// (#1629).
+// NotFound: it carries a finalizer only while an outside account is listed,
+// so no reconcile may have seen it being deleted (#1629).
 func (r *ContainerReconciler) forgetName(name types.NamespacedName) {
 	if uid, ok := r.uids.LoadAndDelete(name); ok {
 		r.forget(uid.(types.UID))
@@ -196,7 +202,9 @@ func (r *ContainerReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 	if !container.DeletionTimestamp.IsZero() {
 		r.uids.Delete(req.NamespacedName)
 		r.forget(container.UID)
-		return ctrl.Result{}, nil
+		// Its only finalizer holds it while an outside account it gave
+		// access is listed (#308).
+		return r.releaseOutsideAccess(ctx, &container)
 	}
 	r.remember(req.NamespacedName, container.UID)
 	// The waits for the host's checks stretch while its deliveries arrive (#1222).
@@ -275,6 +283,13 @@ func (r *ContainerReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 		}
 		// After the updates' steps, so it reads what the repository runs now.
 		r.reportChecksApplied(ctx, &container, status)
+		// The accounts of the external Agents its Crews name get write access
+		// to the repository, and lose it once none leads to them (#308).
+		outside, err := r.outsideAccess(ctx, &container, status)
+		if err != nil {
+			return result, err
+		}
+		result = sooner(result, outside)
 		if err := r.writeStatus(ctx, &container, status); err != nil || !answered {
 			return result, err
 		}
@@ -486,6 +501,10 @@ func (r *ContainerReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		WithOptions(controller.Options{MaxConcurrentReconciles: containerWorkers}).
 		WatchesRawSource(source.Channel(r.imagePushEnded, &handler.EnqueueRequestForObject{})).
 		Watches(&c4v1beta1.Crew{}, crewContainer, lastReleaseChanges()).
+		// An external Agent made, deleted or naming another account changes
+		// whose access the Containers of its namespace give (#308).
+		Watches(&c4v1beta1.Agent{}, handler.EnqueueRequestsFromMapFunc(namespaceContainers(mgr.GetClient())),
+			agentCreateDeleteOrExternal()).
 		Watches(&c4v1beta1.DeployTarget{}, targetContainers, deployTargetReadyChanges()).
 		Watches(&c4v1beta1.Session{}, toContainer, sessionPhaseChanges()).
 		Watches(&c4v1beta1.SoftwareSystem{}, systemContainers, specChanged()).

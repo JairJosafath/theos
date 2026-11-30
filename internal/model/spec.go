@@ -196,12 +196,15 @@ func PersonReviews(reviews []PullReview, factory func(user string) bool, commit 
 }
 
 // FactoryAccount reports whether user is one of the factory's own accounts on
-// a project's repository: the operator's user, or an agent bot of the project
-// (AgentUsername). Neither's review is a person's.
-func FactoryAccount(user, operator, project string) bool {
+// a project's repository: the operator's user, an agent bot of the project
+// (AgentUsername), or the account of an external Agent, outside
+// (docs/plans/external-agents.md, decision 8). None's review is a person's.
+// An empty operator names none.
+func FactoryAccount(user, operator, project string, outside ...string) bool {
 	u := strings.ToLower(user)
-	return u == strings.ToLower(operator) ||
-		strings.HasPrefix(u, strings.ToLower(project)+"-") && strings.HasSuffix(u, "-agent")
+	return operator != "" && u == strings.ToLower(operator) ||
+		strings.HasPrefix(u, strings.ToLower(project)+"-") && strings.HasSuffix(u, "-agent") ||
+		slices.ContainsFunc(outside, func(a string) bool { return strings.EqualFold(a, user) })
 }
 
 // SpecWaitMessage is the status of a spec waiting for a person to approve its

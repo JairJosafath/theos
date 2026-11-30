@@ -2150,9 +2150,10 @@ it: a Crew starts only `status/ready` issues, and a session never takes a
 
 ## Agents outside the cluster
 
-*Decided; only the API and where an external Agent may stand are built*
-(#260, #305, [plans/external-agents.md](plans/external-agents.md)): a
-Task an external Agent may run waits, `ExternalNotBuilt`.
+*Decided; the API, where an external Agent may stand and the operator's
+outside path for an implementer and a spec writer are built* (#260, #305,
+#308, [plans/external-agents.md](plans/external-agents.md)): a Triage Task
+an external Agent may run waits, `ExternalNotBuilt`.
 
 An Agent with `harness: external` is one the factory does not run: a
 teammate's local agent, a cloud session, a hosted agent or a person. For
@@ -2197,8 +2198,8 @@ the first offer, waits for the checks, runs the reviewer and merges.
   cannot be asked, or fails for ten minutes, the Container goes all the
   same and an Event names the account left there. Its token is its
   holder's and never enters the cluster. An account that is the
-  operator's, a bot's or another Agent's, that writes the repository some other way, or that
-  administers it, is refused, and an access level the operator does not
+  operator's, a bot's or another Agent's, that writes the repository some other way, that
+  administers it, or that the host does not have, is refused, and an access level the operator does not
   know reads as administration. The account is one of the factory's: its
   review of a pull request is no person's approval.
 - **A person registers it, as themselves.** The admission policy refuses a
