@@ -425,3 +425,37 @@ func sortedCopy(in []string) []string {
 	slices.Sort(out)
 	return out
 }
+
+// #269: the GitHub adapter holds a project without a cluster: it passes
+// contract.NoCluster against the fake GitHub, each subtest in an
+// organization of its own, a check reported as Actions reports a job.
+func TestNoClusterContract(t *testing.T) {
+	gh := githubtest.New(t, "ada", hostToken)
+	orgs := 0
+	contract.NoCluster(t, contract.NoClusterEnv{
+		New: func(t *testing.T) contract.NoClusterHost {
+			t.Helper()
+			orgs++
+			org := fmt.Sprintf("no-cluster-%d", orgs)
+			gh.AddOrg(org)
+			h, err := (Client{}).Host(ports.Config{URL: gh.URL(), Owner: org, Credentials: ports.Credentials{Token: hostToken}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return h
+		},
+		Login:    "ada",
+		Assignee: "ada",
+		SetStatus: func(t *testing.T, repo ports.Repository, commit, context, state string) {
+			t.Helper()
+			status, conclusion := "completed", state
+			if state == ports.CheckPending {
+				status, conclusion = "in_progress", ""
+			}
+			gh.AddCheckRun(repo.Owner, repo.Name, commit, context, status, conclusion)
+		},
+	})
+	if calls := gh.Unserved(); len(calls) > 0 {
+		t.Errorf("the adapter made calls the fake GitHub doesn't serve: %q", calls)
+	}
+}

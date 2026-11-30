@@ -364,27 +364,37 @@ func checkLayers(in Input, layers []Layer) error {
 // checkCI fails a layer that keeps files for CI systems but none for the
 // Container's. A layer without .theos/ci/ works with any CI system.
 func checkCI(in Input, layer Layer) error {
+	return CheckCI(layer.Name, layer.Files, in.CI.Name)
+}
+
+// CheckCI is the scaffold's rule on a template's CI files: files, a
+// template's own, keep files for CI systems under .theos/ci/ but none for
+// ci, the Container's CI system, is an UnsupportedCIError naming the layer
+// name. A template without .theos/ci/ works with any CI system. theos init
+// asks it of each catalog entry, so it writes none that would fail the
+// scaffold on its host (#269).
+func CheckCI(name string, files Tree, ci string) error {
 	var supported []string
-	for _, p := range layer.Files.Paths() {
+	for _, p := range files.Paths() {
 		rest, ok := strings.CutPrefix(p, ciDir)
 		if !ok {
 			continue
 		}
-		name, _, inFolder := strings.Cut(rest, "/")
+		system, _, inFolder := strings.Cut(rest, "/")
 		if !inFolder {
 			continue // a file beside the CI systems' folders, such as a README
 		}
-		if name == in.CI.Name && in.CI.Name != "" {
+		if system == ci && ci != "" {
 			return nil
 		}
-		if !slices.Contains(supported, name) {
-			supported = append(supported, name)
+		if !slices.Contains(supported, system) {
+			supported = append(supported, system)
 		}
 	}
 	if len(supported) == 0 {
 		return nil
 	}
-	return &UnsupportedCIError{Layer: layer.Name, CI: in.CI.Name, Supported: supported}
+	return &UnsupportedCIError{Layer: name, CI: ci, Supported: supported}
 }
 
 // isOperatorPath says the operator writes p, so no layer may: the identity

@@ -68,3 +68,29 @@ func combined(contexts map[string]string) string {
 	}
 	return ports.CheckSuccess
 }
+
+// #269: the ports' fake holds a project without a cluster: it passes
+// contract.NoCluster, a token alone whose account the host knows.
+func TestNoClusterContract(t *testing.T) {
+	g, owners := fake.New(), 0
+	statuses := map[string]map[string]string{}
+	token := rand.Text()
+	g.SetLogin(token, "contract-person")
+	contract.NoCluster(t, contract.NoClusterEnv{
+		New: func(*testing.T) contract.NoClusterHost {
+			owners++
+			return g.For(ports.Config{URL: "http://host.test", Owner: fmt.Sprintf("no-cluster-%d", owners),
+				Credentials: ports.Credentials{Token: token}})
+		},
+		Login:    "contract-person",
+		Assignee: "contract-person",
+		SetStatus: func(_ *testing.T, repo ports.Repository, commit, context, state string) {
+			key := repo.Owner + "/" + repo.Name + "@" + commit
+			if statuses[key] == nil {
+				statuses[key] = map[string]string{}
+			}
+			statuses[key][context] = state
+			g.SetCheckContexts(repo.Owner, repo.Name, commit, combined(statuses[key]), statuses[key])
+		},
+	})
+}

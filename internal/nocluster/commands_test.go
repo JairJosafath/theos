@@ -410,8 +410,10 @@ func TestInit268(t *testing.T) {
 	if !bytes.Contains(files[nocluster.SetupFile], []byte("\n  provider: github\n")) {
 		t.Error("the provider is not written out")
 	}
+	// #269: on github.com every Bundle names an entry with no GitHub Actions
+	// files yet, so none is written (TestInitWritesNoEntryWithoutTheHostsCI269).
 	if m.Settings.Repository != "theos-shop" || len(m.Objects.Frameworks) == 0 || len(m.Objects.Standards) == 0 ||
-		len(m.Objects.Domains) == 0 || len(m.Objects.Bundles) == 0 {
+		len(m.Objects.Domains) == 0 {
 		t.Errorf("model: settings %+v, %d Frameworks, %d Standards, %d Domains, %d Bundles", m.Settings,
 			len(m.Objects.Frameworks), len(m.Objects.Standards), len(m.Objects.Domains), len(m.Objects.Bundles))
 	}
@@ -477,7 +479,7 @@ func TestInitChecksTheProjectName268(t *testing.T) {
 	rec := &recordingTemplates{inner: chartFetcher{t: t, url: theosURL, ref: tag}}
 	if _, err := nocluster.Init(context.Background(), rec, nocluster.InitOptions{Project: strings.Repeat("a", 63),
 		Remote: "https://git.example.com/acme/theos-shop.git", Provider: model.Hosts()[0], TheosURL: theosURL,
-		Ref: tag}); err != nil || len(rec.fetches) != 1 {
+		Ref: tag}); err != nil || len(rec.fetches) != 2 {
 		t.Errorf("#268 a 63-character name: %v, %d fetches", err, len(rec.fetches))
 	}
 }
@@ -490,9 +492,173 @@ type chartFetcher struct {
 
 func (f chartFetcher) FetchTemplate(_ context.Context, url, ref, dir string, creds *ports.Credentials) (scaffold.Tree,
 	error) {
-	if url != f.url || ref != f.ref || dir != "dist/chart" || creds != nil {
+	if url != f.url || ref != f.ref || dir != "dist/chart" && dir != "templates" || creds != nil {
 		f.t.Fatalf("fetched %s at %s dir %s with a credential %v", url, ref, dir, creds != nil)
+	}
+	if dir == "templates" {
+		return scaffold.ReadTree(os.DirFS(filepath.Join("..", "..", "templates")))
 	}
 	data, err := os.ReadFile(filepath.Join("..", "..", "dist", "chart", "values.yaml"))
 	return scaffold.Tree{"values.yaml": scaffold.File{Data: data}}, err
+}
+
+// chartHost is the provider of the chart's own Git host, the first Hosts
+// names; chartHostRelease is its release Deployment, which ships that
+// host's CI files alone.
+var (
+	chartHost        = model.Hosts()[0]
+	chartHostRelease = chartHost + "-release"
+)
+
+// #269: on every host, no catalog entry init writes fails the scaffold's CI
+// rule (scaffold.CheckCI, which ends in UnsupportedCIError): an entry whose
+// template keeps CI files for other systems only is left out, with every
+// Bundle that names it, and the setup file says which. On the chart's own
+// host nothing is left out.
+func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
+	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
+	for _, provider := range model.Hosts() {
+		files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
+			Remote: "https://git.example.com/acme/theos-shop.git", Provider: provider, TheosURL: theosURL, Ref: tag})
+		if err != nil {
+			t.Fatalf("#269 %s: %v", provider, err)
+		}
+		m, err := nocluster.Decode(files[nocluster.ModelFile], files[nocluster.SetupFile], files[nocluster.SettingsFile])
+		if err != nil {
+			t.Fatalf("#269 %s: %v", provider, err)
+		}
+		ci, err := model.HostCI(provider)
+		if err != nil {
+			t.Fatal(err)
+		}
+		written := map[string]c4v1beta1.TemplateSource{}
+		for _, f := range m.Objects.Frameworks {
+			written["Framework/"+f.Name] = f.Spec.Template
+		}
+		for _, s := range m.Objects.Standards {
+			written["Standard/"+s.Name] = s.Spec.Template
+		}
+		for _, c := range m.Objects.Computes {
+			written["Compute/"+c.Name] = c.Spec.Template
+		}
+		for _, d := range m.Objects.Deployments {
+			written["Deployment/"+d.Name] = d.Spec.Template
+		}
+		for _, c := range m.Objects.Connectors {
+			written["Connector/"+c.Name] = c.Spec.Template
+		}
+		for _, d := range m.Objects.Domains {
+			written["Domain/"+d.Name] = d.Spec.Template
+		}
+		for entry, tmpl := range written {
+			tree, err := scaffold.ReadTree(os.DirFS(filepath.Join("..", "..", tmpl.Path)))
+			if err != nil {
+				t.Fatalf("#269 %s %s: %v", provider, entry, err)
+			}
+			if err := scaffold.CheckCI(entry, tree, ci.Name); err != nil {
+				t.Errorf("#269 %s: init wrote %s, which fails the scaffold: %v", provider, entry, err)
+			}
+		}
+		for _, b := range m.Objects.Bundles {
+			for _, ref := range []struct {
+				kind string
+				ref  *c4v1beta1.LocalRef
+			}{{"Framework", &b.Spec.FrameworkRef}, {"Standard", b.Spec.StandardRef},
+				{"Compute", b.Spec.ComputeRef}, {"Deployment", b.Spec.DeploymentRef}} {
+				if ref.ref != nil {
+					if _, ok := written[ref.kind+"/"+ref.ref.Name]; !ok {
+						t.Errorf("#269 %s: Bundle %s names %s %s, which init left out", provider, b.Name, ref.kind,
+							ref.ref.Name)
+					}
+				}
+			}
+		}
+		leftOut := bytes.Contains(files[nocluster.SetupFile], []byte("# Left out"))
+		switch provider {
+		case "github":
+			// The entries that ship one CI system's files alone wait for
+			// theirs (#300); until then GitHub goes without them.
+			for _, want := range []string{"Standard factory-self", "Deployment " + chartHostRelease,
+				"Deployment k8s-manifests", "the Bundles python-service, go-cli"} {
+				if !bytes.Contains(files[nocluster.SetupFile], []byte(want)) {
+					t.Errorf("#269 github: the setup file does not say %q is left out", want)
+				}
+			}
+		default:
+			if leftOut {
+				t.Errorf("#269 %s: init left an entry out on a host every entry has the CI files of", provider)
+			}
+		}
+	}
+}
+
+// #269: the remote's host is read or asked for, never guessed. github.com
+// and gitlab.com name their provider, however the address spells them, and
+// init asks for neither; another provider under either is refused, and so
+// is gitlab.com until theos works on GitLab. Any other host is asked for,
+// whatever its name looks like. A model file that puts github.com under
+// another provider is refused as it is decoded.
+func TestInitReadsTheHost269(t *testing.T) {
+	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
+	for _, tc := range []struct {
+		name, remote, provider string
+		// asked says whether init asks for the provider.
+		asked bool
+		// want is the provider written, or "" for a refusal saying refused.
+		want, refused string
+	}{
+		{name: "#269 github.com over SSH", remote: "git@github.com:acme/theos-shop.git", want: "github"},
+		{name: "#269 github.com spelt in capitals with https's port", remote: "https://GitHub.COM:443/acme/theos-shop",
+			want: "github"},
+		{name: "#269 github.com named as GitHub", remote: "https://github.com/acme/x", provider: "github",
+			want: "github"},
+		{name: "#269 github.com under another provider", remote: "https://github.com/acme/x", provider: "forgejo",
+			refused: "github.com is github's address"},
+		{name: "#269 gitlab.com, not worked on yet", remote: "git@gitlab.com:acme/theos-shop.git",
+			refused: "does not work on gitlab yet"},
+		{name: "#269 gitlab.com under another provider", remote: "https://gitlab.com/acme/x", provider: "github",
+			refused: "gitlab.com is gitlab's address"},
+		{name: "#269 a host whose name looks like GitHub's is asked for", remote: "https://github.example.com/acme/x",
+			asked: true, want: "github"},
+		{name: "#269 a self-run host is asked for", remote: "https://git.example.com/acme/x", asked: true,
+			want: "github"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			asked := false
+			files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
+				Remote: tc.remote, Provider: tc.provider, TheosURL: theosURL, Ref: tag,
+				Ask: func(string) (string, error) { asked = true; return "github", nil }})
+			if asked != tc.asked {
+				t.Errorf("asked for the provider: %v, want %v", asked, tc.asked)
+			}
+			if tc.refused != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.refused) {
+					t.Errorf("err = %v, want a refusal saying %q", err, tc.refused)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Contains(files[nocluster.SetupFile], []byte("\n  provider: "+tc.want+"\n")) {
+				t.Errorf("the setup file does not write provider %s", tc.want)
+			}
+		})
+	}
+
+	files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
+		Remote: "https://git.example.com/acme/theos-shop", Provider: chartHost, TheosURL: theosURL, Ref: tag})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, url := range []string{"https://github.com", "https://GITHUB.com:443", "https://gitlab.com"} {
+		setup := bytes.Replace(files[nocluster.SetupFile], []byte("url: https://git.example.com\n"),
+			[]byte("url: "+url+"\n"), 1)
+		if _, err := nocluster.Decode(files[nocluster.ModelFile], setup, files[nocluster.SettingsFile]); err == nil ||
+			!strings.Contains(err.Error(), "GitProvider") {
+			t.Errorf("#269 a GitProvider on %s under provider %s decoded: %v", url, chartHost, err)
+		}
+	}
 }
