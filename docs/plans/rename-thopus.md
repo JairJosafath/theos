@@ -1,6 +1,6 @@
 # Rename theos to thopus
 
-Parent issue: #PARENT. Step 2 of [open-and-hosted.md](open-and-hosted.md).
+Parent issue: #394. Step 2 of [open-and-hosted.md](open-and-hosted.md).
 Written 2026-12-01 in a session the owner ran, with their words for it:
 "thopus it is, add the rename to the plan", then "write the plan, in such a
 way I can start another session that picks up the work based on that plan".
@@ -121,19 +121,19 @@ Every step ends by removing its prefixes from the ratchet's allow-list.
 
 | Step | Issue | Done when |
 | --- | --- | --- |
-| 1. The ratchet | #S1 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
-| 2. The API group | #S2 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
-| 3. The module, the repository and the images | #S3 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
-| 4. Commands, namespace, environment, metrics | #S4 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
-| 5. The chart and the UI | #S5 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
-| 6. What the scaffold writes | #S6 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #S6; `make test-templates` passes |
-| 7. The docs and the agents' files | #S7 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
-| 8. The owner's install, by a person | #S8 | see below |
+| 1. The ratchet | #395 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
+| 2. The API group | #396 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
+| 3. The module, the repository and the images | #397 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
+| 4. Commands, namespace, environment, metrics | #398 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
+| 5. The chart and the UI | #399 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
+| 6. What the scaffold writes | #400 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #400; `make test-templates` passes |
+| 7. The docs and the agents' files | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
+| 8. The owner's install, by a person | #402 | see below |
 
 ### Step 8: what a person does
 
 No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session
-of step 7 writes it out as a checklist on #S8, with the exact commands for
+of step 7 writes it out as a checklist on #402, with the exact commands for
 the release that has the rename:
 
 1. Push the release tag, so the images and the chart exist at their new
@@ -153,7 +153,7 @@ The owner starts one session per step, in order, after the step before it
 is merged, with this prompt (fill in the values and the step):
 
 ```text
-Do step N of docs/plans/rename-thopus.md (issue #SN) on a branch from main.
+Do step N of docs/plans/rename-thopus.md (issue #<the step's issue>) on a branch from main.
 DOMAIN is <domain> and REPO is <owner/name>.
 By my word, for this rename only: you may change the files the fence and
 CODEOWNERS protect, PROJECT by hand as decision 6 says, the license headers
@@ -169,7 +169,7 @@ A session that does the step:
    catches `theos` in history paths and in third-party text.
 3. Removes the step's prefixes from `hack/names-allowlist.txt`.
 4. Runs what the step's row says, and `make check FORCE=1`.
-5. Opens the pull request, `Refs #SN` and `Refs #PARENT`, with the commands
+5. Opens the pull request, `Refs` the step's issue and #394, with the commands
    it ran and their output, and the counts of `git grep -i theos` before
    and after.
 
