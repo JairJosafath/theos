@@ -171,12 +171,12 @@ check "Lint without the shell tests' part of make check fails" "$?" 1
 check "Lint without the shell tests says so" "$(grep -c 'lint.yml: has no test-hack job' <<<"$out")" 1
 
 # #127: the shell tests' own inputs leave out the Go and docs trees, which
-# three of them scan; without the scans a Go file with no license header
+# four of them scan; without the scans a Go file with no license header
 # passed the Shell tests job.
-real lint 's/run: make check CHECK_STEPS="test-hack doc-links license-headers readers"/run: make check CHECK_STEPS=test-hack/'
+real lint 's/run: make check CHECK_STEPS="test-hack doc-links license-headers readers names"/run: make check CHECK_STEPS=test-hack/'
 out=$("$CHECK" "$T/r/wf" 2>&1)
 check "Lint's shell tests without the scans fail (#127)" "$?" 1
-check "Lint's shell tests without the scans say so" "$(grep -c 'lint.yml: has no test-hack job running make check CHECK_STEPS="test-hack doc-links license-headers readers"' <<<"$out")" 1
+check "Lint's shell tests without the scans say so" "$(grep -c 'lint.yml: has no test-hack job running make check CHECK_STEPS="test-hack doc-links license-headers readers names"' <<<"$out")" 1
 
 # #148: the link check runs in Lint's Shell tests job, so Lint's paths, for
 # pull requests and for pushes, take every Markdown file and docs/**.
@@ -422,5 +422,11 @@ check "it says it scans one commit (#52)" "$(grep -c 'secrets.yml: .*scans one c
 real secrets 's/run: make secrets-scan/run: make help/'
 "$CHECK" "$T/r/wf" 2>/dev/null
 check "Secrets without make secrets-scan fails (#52)" "$?" 1
+# #395: the rename's ratchet reads every file, so it runs in Secrets, the
+# one workflow every change starts.
+real secrets 's/run: make names/run: make help/'
+out=$("$CHECK" "$T/r/wf" 2>&1)
+check "Secrets without make names fails (#395)" "$?" 1
+check "it says why (#395)" "$(grep -c 'secrets.yml: doesn.t run make names, .*(#395)' <<<"$out")" 1
 
 exit $fail

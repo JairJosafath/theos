@@ -105,8 +105,8 @@ run() {
 # states: how each step went, in the order of the block: manifests generate,
 # fmt, vet, lint, validate-yaml, test-hack, ui-test, test. The three scans
 # are left out of it; scans says how they went: doc-links, license-headers,
-# readers.
-SCANS='doc-links\|license-headers\|readers'
+# readers, names.
+SCANS='doc-links\|license-headers\|readers\|names'
 states() {
   sed -n '/^make check: \(passed\|FAILED\)/,$p' "$T/out" | grep -v "^  \($SCANS\) " |
     sed -n 's/^  \(manifests generate\|[a-z-]*\)  *\(ran\|skipped\|cached\|FAILED\|not run\)  .*/\2/p' | paste -sd' '
@@ -124,8 +124,8 @@ all_pkgs="$m/hack/render $m/hack/runner-fence $m/internal/adapters/gitea $m/inte
 change docs/notes.md
 run; check "docs only: exit 0" $? 0
 check "docs only: no step runs, on a device that never ran make check" "$(states)" "$none"
-check "docs only: but the link check, the one scan that reads Markdown" "$(scans)" "ran skipped skipped"
-check "docs only: make runs the link check and no shell test" "$(calls)" "doc-links;"
+check "docs only: but the link check, the one scan that reads Markdown, and the names, which read every file" "$(scans)" "ran skipped skipped ran"
+check "docs only: make runs the link check, the names and no shell test" "$(calls)" "doc-links;names;"
 check "docs only: says which file" "$(grep -c '^  doc-links  *ran  *[0-9]*s; docs/notes.md changed$' "$T/out")" 1
 check "docs only: the block says what the change is" \
   "$(grep -c '^make check: passed. 1 file changed since origin/main ([0-9a-f]\{12\}); the steps that change selects:$' "$T/out")" 1
@@ -140,8 +140,8 @@ change internal/other/other.go
 run
 check "one Go package: generate, fmt, vet, lint and test" "$(states)" "ran ran ran ran skipped skipped skipped ran"
 check "one Go package: that package alone, and its license header" "$(calls)" \
-  "manifests generate;fmt GO_PACKAGES=$m/internal/other;vet GO_PACKAGES=$m/internal/other;lint LINT_PACKAGES=./internal/other;license-headers;test TEST_PACKAGES=$m/internal/other;"
-check "one Go package: the scan that reads Go files" "$(scans)" "skipped ran skipped"
+  "manifests generate;fmt GO_PACKAGES=$m/internal/other;vet GO_PACKAGES=$m/internal/other;lint LINT_PACKAGES=./internal/other;license-headers;names;test TEST_PACKAGES=$m/internal/other;"
+check "one Go package: the scan that reads Go files, and the names" "$(scans)" "skipped ran skipped ran"
 check "one Go package: the block says which gta selects" \
   "$(grep -c '^  vet  *ran  *[0-9]*s; the package gta selects: internal/other$' "$T/out")" 1
 check "one Go package: the block says which are tested" \
@@ -156,12 +156,12 @@ check "a package hack/render builds: its dependent, and validate-yaml" "$(states
 check "a package hack/render builds: the block counts them" \
   "$(grep -c '^  vet  *ran  *[0-9]*s; the 2 packages gta selects; changed: internal/scaffold$' "$T/out")" 1
 check "a package hack/render builds: both packages" "$(calls)" \
-  "manifests generate;fmt GO_PACKAGES=$m/hack/render $m/internal/scaffold;vet GO_PACKAGES=$m/hack/render $m/internal/scaffold;lint LINT_PACKAGES=./hack/render ./internal/scaffold;validate-yaml;license-headers;test TEST_PACKAGES=$m/hack/render $m/internal/scaffold;"
+  "manifests generate;fmt GO_PACKAGES=$m/hack/render $m/internal/scaffold;vet GO_PACKAGES=$m/hack/render $m/internal/scaffold;lint LINT_PACKAGES=./hack/render ./internal/scaffold;validate-yaml;license-headers;names;test TEST_PACKAGES=$m/hack/render $m/internal/scaffold;"
 
 change internal/other/other_test.go
 run
 check "a test file: its package alone" "$(grep -c "^test TEST_PACKAGES=$m/internal/other\$" "$T/calls")" 1
-check "a test file: its license header, and the readers table against it" "$(scans)" "skipped ran ran"
+check "a test file: its license header, the readers table against it, and the names" "$(scans)" "skipped ran ran ran"
 
 # The scans the shell tests make of the whole repository run by themselves
 # when a file they read changed (#127): the shell tests' own inputs leave out
@@ -173,21 +173,21 @@ check "a file that is gone: the link check, a link may name it" "$(grep -c '^  d
 change hack/x.sh docs/notes.md internal/other/other_test.go
 echo "# with the scans" >>hack/x.sh
 run
-check "the shell tests ran: they ran the scans, which don't run again" "$(scans)" "skipped skipped skipped"
+check "the shell tests ran: they ran the scans, which don't run again" "$(scans)" "skipped skipped skipped skipped"
 check "the shell tests ran: says so" "$(grep -c '^  doc-links  *skipped  the shell tests just ran it$' "$T/out")" 1
-check "the shell tests ran: make runs no scan" "$(grep -c '^\(doc-links\|license-headers\|readers\)$' "$T/calls")" 0
+check "the shell tests ran: make runs no scan" "$(grep -c '^\(doc-links\|license-headers\|readers\|names\)$' "$T/calls")" 0
 change internal/other/other.go
-CHECK_STEPS="test-hack doc-links license-headers readers" run
-check "the Shell tests job's part, a Go file: the license check alone" "$(calls)" "license-headers;"
+CHECK_STEPS="test-hack doc-links license-headers readers names" run
+check "the Shell tests job's part, a Go file: the license check and the names" "$(calls)" "license-headers;names;"
 
 change ui/app.ts
 run
 check "UI only: the UI's check and nothing of Go" "$(states)" "skipped skipped skipped skipped skipped skipped ran skipped"
-check "UI only: make ui-test" "$(calls)" "ui-test;"
+check "UI only: make ui-test, and the names" "$(calls)" "names;ui-test;"
 check "UI only: says which file" "$(grep -c '^  ui-test  *ran  *[0-9]*s; ui/app.ts changed$' "$T/out")" 1
 run
 check "UI again: answered from this device's cache" "$(states)" "skipped skipped skipped skipped skipped skipped cached skipped"
-check "UI again: make is not called" "$(calls)" ""
+check "UI again: make is asked for the names alone, a scan no cache answers" "$(calls)" "names;"
 check "UI again: --idle says idle" "$(hack/check.sh --idle 2>&1)" "idle"
 FORCE=1 run
 check "FORCE=1: every step runs, past the cache" "$(states)" "$every"
@@ -198,9 +198,16 @@ check "FORCE=1: every package" "$(calls)" \
 TEST_ALL=1 run
 check "TEST_ALL=1: every step is selected, and the tiers that passed are cached" "$(states)" "ran ran ran ran cached cached cached ran"
 
+# #395: the rename's ratchet reads every file: one that no other step reads
+# selects it alone.
+change test/fixture.txt
+run
+check "#395 a file no other step reads: the names alone" "$(calls)" "names;"
+check "#395 says which file" "$(grep -c '^  names  *ran  *[0-9]*s; test/fixture.txt changed$' "$T/out")" 1
+
 change ui/new.ts
 run
-check "an untracked file under ui/ counts" "$(calls)" "ui-test;"
+check "an untracked file under ui/ counts" "$(calls)" "names;ui-test;"
 
 change hack/x.sh
 run

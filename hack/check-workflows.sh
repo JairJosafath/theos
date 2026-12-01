@@ -19,13 +19,14 @@
 # ${{ github.event_name == 'pull_request' }}, so a new push to a pull request
 # replaces its run and main's runs still finish. Lint (lint.yml), UI (ui.yml)
 # and Tests (test.yml) run on pull requests to main, and Lint has a test-hack
-# job running the shell tests' part of make check, with the three scans of
+# job running the shell tests' part of make check, with the four scans of
 # the whole repository the shell tests make (the Markdown's links, the Go
-# files' license headers, the readers table), each of which runs by itself
-# when the shell tests don't. UI runs for a change to the CRDs too, which a
-# test of its reads. Secrets (secrets.yml) runs
+# files' license headers, the readers table, the rename's ratchet), each of
+# which runs by itself when the shell tests don't. UI runs for a change to
+# the CRDs too, which a test of its reads. Secrets (secrets.yml) runs
 # make secrets-scan from a full clone on every pull request and push to main,
-# without paths (#52). Tests must run on pushes to main, since yolo mode
+# without paths (#52), and make names, the rename's ratchet, which reads
+# every file and so must run whatever a change touches (#395). Tests must run on pushes to main, since yolo mode
 # merges a pull request unchecked and main's run is what shows a red main
 # (#1556). Tests leaves ui/ out of its paths and takes ui/src/model/testdata/
 # back in after it: the Go tests read the fixtures there, which the UI's
@@ -221,8 +222,8 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
       # inputs leave out: without them a pull request that changes only a Go
       # file runs no license check here (#127).
       if ! grep -q '^  test-hack:' "$f" ||
-        ! grep -q 'run: make check CHECK_STEPS="test-hack doc-links license-headers readers"$' "$f"; then
-        echo "$f: has no test-hack job running make check CHECK_STEPS=\"test-hack doc-links license-headers readers\"" >&2
+        ! grep -q 'run: make check CHECK_STEPS="test-hack doc-links license-headers readers names"$' "$f"; then
+        echo "$f: has no test-hack job running make check CHECK_STEPS=\"test-hack doc-links license-headers readers names\"" >&2
         fail=1
       fi
       # #148: the link check runs in the Shell tests job, so a pull request
@@ -279,6 +280,10 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
       fi
       if ! grep -q '^          fetch-depth: 0$' "$f" || ! grep -q 'run: make secrets-scan$' "$f"; then
         echo "$f: doesn't run make secrets-scan on a full clone (fetch-depth: 0), so it scans one commit, not the history (#52)" >&2
+        fail=1
+      fi
+      if ! grep -q 'run: make names$' "$f"; then
+        echo "$f: doesn't run make names, so a theos a change adds outside hack/names-allowlist.txt can reach main when no other workflow's paths take the change (#395)" >&2
         fail=1
       fi
       ;;
