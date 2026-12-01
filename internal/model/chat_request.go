@@ -51,7 +51,7 @@ const (
 type ChatRequest struct {
 	// Method is POST or PATCH.
 	Method string
-	// Resource is the theos.factory.io plural: briefs, containers or tasks.
+	// Resource is the factory.thopus.io plural: briefs, containers or tasks.
 	Resource string
 	// Name is the object's name; "" for a POST.
 	Name string
@@ -74,16 +74,16 @@ const (
 // from chat").
 const (
 	// ChatAnnotationRetry on a Container scaffolds it again.
-	ChatAnnotationRetry = "theos.factory.io/retry"
+	ChatAnnotationRetry = "factory.thopus.io/retry"
 	// ChatAnnotationApproveSpec on a Spec Task names the head commit a person
 	// approves.
-	ChatAnnotationApproveSpec = "theos.factory.io/approve-spec"
+	ChatAnnotationApproveSpec = "factory.thopus.io/approve-spec"
 	// ChatAnnotationSpecChanges on a Spec Task is the head commit, a space
 	// and the changes a person asks of it (ChatSpecChanges).
-	ChatAnnotationSpecChanges = "theos.factory.io/spec-changes"
+	ChatAnnotationSpecChanges = "factory.thopus.io/spec-changes"
 	// ChatAnnotationAnswer on a Triage Task is a person's answer to its
 	// parked issue's question, for the issue.
-	ChatAnnotationAnswer = "theos.factory.io/answer"
+	ChatAnnotationAnswer = "factory.thopus.io/answer"
 )
 
 // ChatAnnotationBySuffix makes each of the three chat annotations' companion,
@@ -110,7 +110,7 @@ const (
 )
 
 // ChatAPIVersion is the version every request's object is at.
-const ChatAPIVersion = "theos.factory.io/v1beta1"
+const ChatAPIVersion = "factory.thopus.io/v1beta1"
 
 // Path is the request's API path in namespace.
 func (r ChatRequest) Path(namespace string) string {
@@ -402,7 +402,7 @@ var chatAllowlist = []chatAllowed{
 	// The UI's "pause or resume a Brief".
 	{"pause or resume a Brief", methodPATCH, chatBriefs, ChatJSONPatch,
 		addsFields(map[string]string{"/spec/paused": jsonBoolean, "/spec/pauseRuns": jsonBoolean})},
-	// The UI's "set annotation theos.factory.io/retry on a Container".
+	// The UI's "set annotation factory.thopus.io/retry on a Container".
 	{"retry a Container", methodPATCH, chatContainers, ChatMergePatch, setsAnnotation(ChatAnnotationRetry)},
 	// The UI's "approve a version at one of a Container's spec.deploy entries".
 	{"approve a deploy", methodPATCH, chatContainers, ChatJSONPatch, approvesDeploy},

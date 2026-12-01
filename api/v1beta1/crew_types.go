@@ -383,7 +383,7 @@ type CrewFullCheck struct {
 	// +optional
 	Reruns int32 `json:"reruns,omitempty"`
 
-	// rerun says a person asked with theos.factory.io/rerun-release to run
+	// rerun says a person asked with factory.thopus.io/rerun-release to run
 	// the check's failed runs again: its issue holds the release no more, and
 	// is closed if the check passes; a failure holds it again.
 	// +optional
@@ -433,7 +433,7 @@ type CrewRelease struct {
 	RunURL string `json:"runURL,omitempty"`
 
 	// rerunTime is when the operator last re-ran the release's failed runs, on
-	// a theos.factory.io/rerun-release request; the hour the runs have to end
+	// a factory.thopus.io/rerun-release request; the hour the runs have to end
 	// counts from it instead of from time.
 	// +optional
 	RerunTime *metav1.Time `json:"rerunTime,omitempty"`
@@ -747,13 +747,13 @@ type CrewStatus struct {
 
 	// publishTarget is the GitHub repository the Crew published its releases
 	// to, by GitHub's id: set at the first publish that succeeds, or when
-	// theos.factory.io/accept-repository accepts another, and reset when
+	// factory.thopus.io/accept-repository accepts another, and reset when
 	// spec.publishReleases names another repository. A publish to a repository
 	// renamed or replaced since fails before anything is written to it.
 	// +optional
 	PublishTarget *CrewPublishTarget `json:"publishTarget,omitempty"`
 
-	// rerunRelease is theos.factory.io/rerun-release value the operator last
+	// rerunRelease is factory.thopus.io/rerun-release value the operator last
 	// answered, so each value re-runs the failed release runs once.
 	// +optional
 	RerunRelease string `json:"rerunRelease,omitempty"`

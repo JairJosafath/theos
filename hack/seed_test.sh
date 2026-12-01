@@ -141,14 +141,14 @@ grep -q "create secret generic gitea-runner" "$T/gitea/kubectl"; check "secret m
 # instance (#1140): its token, annotated with its owner.
 grep -q "orgs/templates/actions/runners/registration-token" "$T/gitea/calls"; check "secret mode: the templates organization's runner token" $? 0
 grep -q "admin/actions/runners" "$T/gitea/calls"; check "secret mode: no instance runner token" $? 1
-grep -q "theos.factory.io/token-owner=org/templates" "$T/gitea/kubectl"; check "secret mode: the runner token names its owner" $? 0
+grep -q "factory.thopus.io/token-owner=org/templates" "$T/gitea/kubectl"; check "secret mode: the runner token names its owner" $? 0
 grep -q "projects" "$T/gitea/kubectl"; check "secret mode: no Project without PROJECT_OBJECTS" $? 1
 
 # The chart's seed (PROJECT_OBJECTS=true) creates the project's Project when
 # the namespace has none; get finds none here.
 : >"$T/gitea/kubectl"
 PROJECT_OBJECTS=true "$SEED" >"$T/out" 2>&1; check "project objects: succeeds" $? 0
-grep -q "kubectl -n webshop get projects.theos.factory.io webshop" "$T/gitea/kubectl"; check "project objects: looks for the Project first" $? 0
+grep -q "kubectl -n webshop get projects.factory.thopus.io webshop" "$T/gitea/kubectl"; check "project objects: looks for the Project first" $? 0
 grep -q "Created Project webshop/webshop" "$T/out"; check "project objects: creates Project webshop" $? 0
 PROJECT_OBJECTS=true CREDENTIALS_DIR=$CREDS "$SEED" >"$T/out" 2>&1; check "project objects, file mode: succeeds" $? 0
 grep -q "Project" "$T/out"; check "project objects, file mode: no Project" $? 1
@@ -158,7 +158,7 @@ grep -q "Project" "$T/out"; check "project objects, file mode: no Project" $? 1
 grep -q "namespace" "$T/gitea/kubectl"; check "share secrets off: no namespace label" $? 1
 : >"$T/gitea/kubectl"
 SHARE_SECRETS=true "$SEED" >"$T/out" 2>&1; check "share secrets: succeeds" $? 0
-grep -q "kubectl label namespace webshop theos.factory.io/shared-secrets=true --overwrite" "$T/gitea/kubectl"
+grep -q "kubectl label namespace webshop factory.thopus.io/shared-secrets=true --overwrite" "$T/gitea/kubectl"
 check "share secrets: labels namespace webshop" $? 0
 : >"$T/gitea/kubectl"
 SHARE_SECRETS=true CREDENTIALS_DIR=$CREDS "$SEED" >"$T/out" 2>&1; check "share secrets, file mode: succeeds" $? 0

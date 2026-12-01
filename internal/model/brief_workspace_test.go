@@ -164,7 +164,7 @@ func TestBriefWorkspaceBriefNamesWhatNoIssueCanChange(t *testing.T) {
 
 func TestBriefWorkspaceModelRoundTrip(t *testing.T) {
 	objects, err := parsePlanModel(happyModel + `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: worker
@@ -180,7 +180,7 @@ spec:
   computeRef: {name: small}
   deploymentRef: {name: k8s}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: mailer
@@ -191,14 +191,14 @@ spec:
   gitProviderRef: {name: gitea}
   bundleRef: {name: go-worker}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Person
 metadata:
   name: ann
 spec:
   displayName: Ann
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: payments

@@ -17,7 +17,7 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "chat-viewer-role" "context" $) }}
 rules:
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - chats
   verbs:
@@ -25,7 +25,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - chats/status
   verbs:

@@ -19,7 +19,7 @@
 #
 # (and sessionToken for a temporary credential). CredentialsValid says whether
 # AWS takes the credential, in the account named.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: gpu

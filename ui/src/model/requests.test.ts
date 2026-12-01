@@ -30,7 +30,7 @@ const cli: BriefRelease = {
 
 function brief(status: Brief['status'], releases: BriefRelease[] = [lens]): Brief {
   return {
-    apiVersion: 'theos.factory.io/v1beta1',
+    apiVersion: 'factory.thopus.io/v1beta1',
     kind: 'Brief',
     metadata: { name: 'lens', namespace: 'p', resourceVersion: '7' },
     spec: { idea: 'A lens', releases },
@@ -244,7 +244,7 @@ const item = { source: 'product', key: 'ENG-412', number: 412, title: 'Dark mode
 
 function sourced(status: Brief['status'], requestSources = [product, support]): Brief {
   return {
-    apiVersion: 'theos.factory.io/v1beta1',
+    apiVersion: 'factory.thopus.io/v1beta1',
     kind: 'Brief',
     metadata: { name: 'lens', namespace: 'p', resourceVersion: '7' },
     spec: { idea: 'A lens', requestSources },

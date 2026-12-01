@@ -33,14 +33,14 @@ import (
 func paymentsPlan(ns, location, description string) scaffold.Tree {
 	return scaffold.Tree{
 		model.PlanModelFile: {Data: []byte(projectDoc(ns) + `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: cel-lens
 spec:
   displayName: CEL lens
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: payments
@@ -48,7 +48,7 @@ spec:
   description: ` + description + `
   location: ` + location + `
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: cel-lens-bills

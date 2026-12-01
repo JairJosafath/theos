@@ -113,7 +113,7 @@ kubectl -n webshop create secret generic alertmanager-webhook \
 ```
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: AlertSource
 metadata:
   name: alertmanager
@@ -260,7 +260,7 @@ Sentry delivers from its cloud, so it needs `alerts.ingress`. In Sentry:
    *Send a notification via an integration*, with this integration.
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: AlertSource
 metadata:
   name: sentry
@@ -299,7 +299,7 @@ Signed with an HMAC (the Secret's key `secret`):
 kubectl -n webshop create secret generic probe-webhook \
   --from-literal=secret="$(head -c 24 /dev/urandom | base64)"
 kubectl -n webshop apply -f - <<'EOF'
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: AlertSource
 metadata:
   name: probe

@@ -404,7 +404,7 @@ case "$*" in
   *'{.spec.tagReleases}'*) printf '%s' "$STUB_TAG_RELEASES" ;;
   *'{.spec}'*) printf '{"repository":"webshop/stand-in-demo","tagReleases":false}' ;;
   *'{.status.lastRelease.run}'*) printf Failed ;;
-  *'get tasks'*) echo task.theos.factory.io/stand-in-demo-7 ;;
+  *'get tasks'*) echo task.factory.thopus.io/stand-in-demo-7 ;;
 esac
 `), 0o700); err != nil {
 		t.Fatal(err)

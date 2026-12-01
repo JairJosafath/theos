@@ -132,8 +132,8 @@ describe('server.mjs', () => {
         moves += 1
         return json(200, { metadata: { name: 'moving', resourceVersion: String(moves) }, spec: {} })
       }
-      const briefs = '/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/'
-      if (url.pathname === '/apis/theos.factory.io/v1beta1/namespaces/webshop/projects') {
+      const briefs = '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/'
+      if (url.pathname === '/apis/factory.thopus.io/v1beta1/namespaces/webshop/projects') {
         return json(200, { kind: 'ProjectList', metadata: {}, items: [{ metadata: { name: 'webshop' } }] })
       }
       if (url.pathname === `${briefs}lens`) {
@@ -163,17 +163,17 @@ describe('server.mjs', () => {
       if (url.pathname === `${briefs}fresh`) {
         return json(200, { kind: 'Brief', metadata: { name: 'fresh', resourceVersion: '8' }, spec: { idea: 'x' } })
       }
-      if (url.pathname === '/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/orders-api') {
+      if (url.pathname === '/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/orders-api') {
         return json(200, { kind: 'Crew', metadata: { name: 'orders-api', resourceVersion: '7' }, spec: {} })
       }
-      if (url.pathname === '/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/timed') {
+      if (url.pathname === '/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/timed') {
         const schedules = [{ name: 'flakes', cron: '0 2 * * *', timeZone: 'UTC', goal: 'Find the flaky tests.' }]
         return json(200, { kind: 'Crew', metadata: { name: 'timed', resourceVersion: '4' }, spec: { schedules } })
       }
       if (url.pathname === `${briefs}gone`) {
         return json(404, { kind: 'Status', code: 404, reason: 'NotFound', message: 'briefs "gone" not found' })
       }
-      if (url.pathname === '/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/gone') {
+      if (url.pathname === '/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/gone') {
         return json(404, { kind: 'Status', code: 404, reason: 'NotFound', message: 'crews "gone" not found' })
       }
       if (url.searchParams.get('watch') === '1' && url.searchParams.get('resourceVersion') === 'old') {
@@ -191,7 +191,7 @@ describe('server.mjs', () => {
       const headers = { 'content-type': 'application/json', 'set-cookie': 'upstream=1', 'www-authenticate': 'x' }
       if (url.pathname.includes('/v1alpha1/')) {
         // What the API server adds to a response at a deprecated version.
-        headers.warning = '299 - "theos.factory.io/v1alpha1 is deprecated since v0.30.0; use theos.factory.io/v1beta1."'
+        headers.warning = '299 - "factory.thopus.io/v1alpha1 is deprecated since v0.30.0; use factory.thopus.io/v1beta1."'
       }
       res.writeHead(200, headers)
       res.end(JSON.stringify({ kind: 'ContainerList', metadata: { resourceVersion: '1' }, items: [] }))
@@ -245,7 +245,7 @@ describe('server.mjs', () => {
       seen.map((r) => r.url).sort(),
       [
         '/api/v1/nodes',
-        '/apis/theos.factory.io/v1beta1/projects',
+        '/apis/factory.thopus.io/v1beta1/projects',
         '/apis/metrics.k8s.io/v1beta1/nodes',
         ...namespaces.map((ns) => `/api/v1/namespaces/${ns}/pods`),
         ...namespaces.map((ns) => `/apis/metrics.k8s.io/v1beta1/namespaces/${ns}/pods`),
@@ -261,7 +261,7 @@ describe('server.mjs', () => {
 
   it('proxies GET to the API with path and query, and without client credentials', async () => {
     seen.length = 0
-    const res = await fetch(`${base}/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers?limit=5`, {
+    const res = await fetch(`${base}/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers?limit=5`, {
       headers: {
         authorization: `Bearer ${browserToken}`,
         cookie: `session=${browserToken}`,
@@ -275,7 +275,7 @@ describe('server.mjs', () => {
     assert.equal(seen.length, 1)
     const [req] = seen
     assert.equal(req.method, 'GET')
-    assert.equal(req.url, '/apis/theos.factory.io/v1beta1/namespaces/webshop/containers?limit=5')
+    assert.equal(req.url, '/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers?limit=5')
     assert.equal(req.headers.authorization, undefined)
     assert.equal(req.headers.cookie, undefined)
     assert.equal(req.headers['impersonate-user'], undefined)
@@ -287,25 +287,25 @@ describe('server.mjs', () => {
   })
 
   it('passes the deprecation Warning header of a response at a deprecated version to the browser (#1618)', async () => {
-    const res = await fetch(`${base}/k8s/apis/theos.factory.io/v1alpha1/namespaces/webshop/containers`)
+    const res = await fetch(`${base}/k8s/apis/factory.thopus.io/v1alpha1/namespaces/webshop/containers`)
     assert.equal(res.status, 200)
     assert.equal(
       res.headers.get('warning'),
-      '299 - "theos.factory.io/v1alpha1 is deprecated since v0.30.0; use theos.factory.io/v1beta1."',
+      '299 - "factory.thopus.io/v1alpha1 is deprecated since v0.30.0; use factory.thopus.io/v1beta1."',
     )
     // A response at the current version carries none.
-    const current = await fetch(`${base}/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers`)
+    const current = await fetch(`${base}/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers`)
     assert.equal(current.headers.get('warning'), null)
   })
 
   it('reads the factory kinds across namespaces: Tasks, Agents and Crews', async () => {
     for (const plural of ['tasks', 'agents', 'crews']) {
       seen.length = 0
-      const res = await fetch(`${base}/k8s/apis/theos.factory.io/v1beta1/${plural}`)
+      const res = await fetch(`${base}/k8s/apis/factory.thopus.io/v1beta1/${plural}`)
       assert.equal(res.status, 200)
       assert.deepEqual(
         seen.map((r) => [r.method, r.url]),
-        [['GET', `/apis/theos.factory.io/v1beta1/${plural}`]],
+        [['GET', `/apis/factory.thopus.io/v1beta1/${plural}`]],
       )
     }
   })
@@ -313,7 +313,7 @@ describe('server.mjs', () => {
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']) {
     it(`rejects ${method} under /k8s/ with 405 and never calls the API`, async () => {
       seen.length = 0
-      const res = await fetch(`${base}/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api`, {
+      const res = await fetch(`${base}/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api`, {
         method,
         body: method === 'POST' || method === 'PUT' || method === 'PATCH' ? '{}' : undefined,
       })
@@ -324,9 +324,9 @@ describe('server.mjs', () => {
   }
 
   describe('the three writes', () => {
-    const briefsPath = '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs'
+    const briefsPath = '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs'
     const brief = {
-      apiVersion: 'theos.factory.io/v1beta1',
+      apiVersion: 'factory.thopus.io/v1beta1',
       kind: 'Brief',
       metadata: { name: 'lens', namespace: 'webshop', labels: { x: 'y' }, finalizers: ['f'] },
       spec: { idea: 'A camera app that reads labels aloud' },
@@ -353,15 +353,15 @@ describe('server.mjs', () => {
       assert.deepEqual(
         seen.map((r) => [r.method, r.url]),
         [
-          ['GET', '/apis/theos.factory.io/v1beta1/namespaces/webshop/projects'],
-          ['POST', '/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs?fieldManager=theos-ui'],
+          ['GET', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/projects'],
+          ['POST', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs?fieldManager=theos-ui'],
         ],
       )
       const post = seen[1]
       assert.equal(post.headers['content-type'], 'application/json')
       assert.equal(post.headers.authorization, undefined)
       assert.deepEqual(post.body, {
-        apiVersion: 'theos.factory.io/v1beta1',
+        apiVersion: 'factory.thopus.io/v1beta1',
         kind: 'Brief',
         metadata: { name: 'lens', namespace: 'webshop' },
         spec: { idea: 'A camera app that reads labels aloud' },
@@ -375,8 +375,8 @@ describe('server.mjs', () => {
       assert.deepEqual(
         seen.map((r) => [r.method, r.url]),
         [
-          ['GET', '/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/lens'],
-          ['PATCH', '/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui'],
+          ['GET', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens'],
+          ['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui'],
         ],
       )
       assert.equal(seen[1].headers['content-type'], 'application/json-patch+json')
@@ -429,7 +429,7 @@ describe('server.mjs', () => {
         assert.equal(res.status, 200)
         assert.deepEqual(
           seen.map((r) => [r.method, r.url]),
-          [['PATCH', '/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui']],
+          [['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui']],
         )
         assert.deepEqual(seen[0].body, [{ op: 'add', path: '/spec/paused', value }])
       }
@@ -511,14 +511,14 @@ describe('server.mjs', () => {
       [
         'a patch of another kind',
         'PATCH',
-        '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+        '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
         prompt(),
         405,
       ],
       [
         'a schedule added to a Crew, which takes actions on (#72)',
         'PATCH',
-        '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/orders-api',
+        '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/orders-api',
         [
           {
             op: 'add',
@@ -539,11 +539,11 @@ describe('server.mjs', () => {
       ],
       ['a server-side apply', 'PATCH', `${briefsPath}/lens`, brief, 415, 'application/apply-patch+yaml'],
       ['a POST of another kind to the Brief path', 'POST', briefsPath, { ...brief, kind: 'Container' }, 403],
-      ['a POST of another API version', 'POST', briefsPath, { ...brief, apiVersion: 'theos.factory.io/v2' }, 403],
+      ['a POST of another API version', 'POST', briefsPath, { ...brief, apiVersion: 'factory.thopus.io/v2' }, 403],
       [
         'a POST of another kind',
         'POST',
-        '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers',
+        '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers',
         { ...brief, kind: 'Container' },
         405,
       ],
@@ -557,7 +557,7 @@ describe('server.mjs', () => {
       [
         'a POST to a namespace without a Project',
         'POST',
-        '/k8s/apis/theos.factory.io/v1beta1/namespaces/empty/briefs',
+        '/k8s/apis/factory.thopus.io/v1beta1/namespaces/empty/briefs',
         brief,
         403,
       ],
@@ -607,7 +607,7 @@ describe('server.mjs', () => {
   describe('the action table, over port-forward (UI_ACTIONS=service-account)', () => {
     let actionServer
     let actionBase
-    const api = '/apis/theos.factory.io/v1beta1/namespaces/webshop'
+    const api = '/apis/factory.thopus.io/v1beta1/namespaces/webshop'
     const write = (method, p, body, type, headers = {}) =>
       fetch(`${actionBase}/k8s${api}${p}`, {
         method,
@@ -618,7 +618,7 @@ describe('server.mjs', () => {
     const MP = 'application/merge-patch+json'
     const add = (p, value) => ({ op: 'add', path: p, value })
     const task = {
-      apiVersion: 'theos.factory.io/v1beta1',
+      apiVersion: 'factory.thopus.io/v1beta1',
       kind: 'Task',
       metadata: { generateName: 'orders-api-', labels: { x: 'y' } },
       spec: {
@@ -684,21 +684,21 @@ describe('server.mjs', () => {
         'PATCH',
         '/crews/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/rerun-release': '2026-10-09T01:00:00Z' } } },
+        { metadata: { annotations: { 'factory.thopus.io/rerun-release': '2026-10-09T01:00:00Z' } } },
       ],
       [
         "a Crew's schedule run now (#72)",
         'PATCH',
         '/crews/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/run-schedule': 'dependencies' } } },
+        { metadata: { annotations: { 'factory.thopus.io/run-schedule': 'dependencies' } } },
       ],
       [
         "a Container's scaffold retry",
         'PATCH',
         '/containers/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/retry': '1' } } },
+        { metadata: { annotations: { 'factory.thopus.io/retry': '1' } } },
       ],
       ["a Container's checks", 'PATCH', '/containers/orders-api', JP, [add('/spec/checks', 'BeforeRelease')]],
       [
@@ -728,14 +728,14 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/standard-take': 'v1.4.0' } } },
+        { metadata: { annotations: { 'factory.thopus.io/standard-take': 'v1.4.0' } } },
       ],
       [
         "a Container's keep of its Standard's files left out",
         'PATCH',
         '/containers/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/standard-keep': 'v1.4.0' } } },
+        { metadata: { annotations: { 'factory.thopus.io/standard-keep': 'v1.4.0' } } },
       ],
       [
         'a Task from a goal, with only its name and spec',
@@ -765,7 +765,7 @@ describe('server.mjs', () => {
     it('still creates a Brief and adds a prompt as with actions off', async () => {
       seen.length = 0
       const brief = {
-        apiVersion: 'theos.factory.io/v1beta1',
+        apiVersion: 'factory.thopus.io/v1beta1',
         kind: 'Brief',
         metadata: { name: 'b' },
         spec: { idea: 'x' },
@@ -1111,14 +1111,14 @@ describe('server.mjs', () => {
       // Other paths.
       ['a patch of a Brief status', 'PATCH', '/briefs/lens/status', JP, [add('/spec/paused', true)], 405],
       ['a patch of a Crew list', 'PATCH', '/crews', JP, [add('/spec/paused', true)], 405],
-      ['a patch of a Container list', 'PATCH', '/containers', MP, crewAnn('theos.factory.io/retry'), 405],
+      ['a patch of a Container list', 'PATCH', '/containers', MP, crewAnn('factory.thopus.io/retry'), 405],
       ['a patch of one Task', 'PATCH', '/tasks/t1', JP, [add('/spec/goal', 'x')], 405],
       ['a patch of a System', 'PATCH', '/softwaresystems/shop', JP, [add('/spec/x', 1)], 405],
       ['a patch of an Agent', 'PATCH', '/agents/claude', JP, [add('/spec/model', 'x')], 405],
       ['a POST of a Crew', 'POST', '/crews', 'application/json', { kind: 'Crew' }, 405],
       // Other methods on a path the table writes.
       ['a POST to one Crew', 'POST', '/crews/orders-api', 'application/json', {}, 403],
-      ['a POST to one Container', 'POST', '/containers/orders-api', MP, crewAnn('theos.factory.io/retry'), 403],
+      ['a POST to one Container', 'POST', '/containers/orders-api', MP, crewAnn('factory.thopus.io/retry'), 403],
       ['a PATCH of the Task list', 'PATCH', '/tasks', JP, [add('/spec/goal', 'x')], 403],
       ['a PUT of a Crew', 'PUT', '/crews/orders-api', 'application/json', {}, 405],
       ['a DELETE of a Container', 'DELETE', '/containers/orders-api', 'application/json', {}, 405],
@@ -1247,14 +1247,14 @@ describe('server.mjs', () => {
         [add('/spec/template', { ref: 'v2' })],
         403,
       ],
-      ['another Crew annotation', 'PATCH', '/crews/orders-api', MP, crewAnn('theos.factory.io/paused-by'), 403],
-      ['the retry annotation on a Crew', 'PATCH', '/crews/orders-api', MP, crewAnn('theos.factory.io/retry'), 403],
+      ['another Crew annotation', 'PATCH', '/crews/orders-api', MP, crewAnn('factory.thopus.io/paused-by'), 403],
+      ['the retry annotation on a Crew', 'PATCH', '/crews/orders-api', MP, crewAnn('factory.thopus.io/retry'), 403],
       [
         'the run-schedule annotation on a Container',
         'PATCH',
         '/containers/orders-api',
         MP,
-        crewAnn('theos.factory.io/run-schedule'),
+        crewAnn('factory.thopus.io/run-schedule'),
         403,
       ],
       [
@@ -1262,7 +1262,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/crews/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/run-schedule': 'x', 'theos.factory.io/paused-by': 'me' } } },
+        { metadata: { annotations: { 'factory.thopus.io/run-schedule': 'x', 'factory.thopus.io/paused-by': 'me' } } },
         403,
       ],
       [
@@ -1270,7 +1270,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        crewAnn('theos.factory.io/rerun-release'),
+        crewAnn('factory.thopus.io/rerun-release'),
         403,
       ],
       [
@@ -1278,7 +1278,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        crewAnn('theos.factory.io/retry', null),
+        crewAnn('factory.thopus.io/retry', null),
         403,
       ],
       [
@@ -1286,7 +1286,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/retry': '1' }, labels: { a: 'b' } } },
+        { metadata: { annotations: { 'factory.thopus.io/retry': '1' }, labels: { a: 'b' } } },
         403,
       ],
       [
@@ -1294,7 +1294,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        { ...crewAnn('theos.factory.io/retry'), spec: { x: 1 } },
+        { ...crewAnn('factory.thopus.io/retry'), spec: { x: 1 } },
         403,
       ],
       ['a retry as null', 'PATCH', '/containers/orders-api', MP, 'null', 403],
@@ -1466,7 +1466,7 @@ describe('server.mjs', () => {
         '/containers/orders-api',
         MP,
         {
-          metadata: { annotations: { 'theos.factory.io/standard-take': 'v1', 'theos.factory.io/standard-keep': 'v1' } },
+          metadata: { annotations: { 'factory.thopus.io/standard-take': 'v1', 'factory.thopus.io/standard-keep': 'v1' } },
         },
         403,
       ],
@@ -1475,7 +1475,7 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        { metadata: { annotations: { 'theos.factory.io/standard-take': 'v1', 'theos.factory.io/retry': '1' } } },
+        { metadata: { annotations: { 'factory.thopus.io/standard-take': 'v1', 'factory.thopus.io/retry': '1' } } },
         403,
       ],
       [
@@ -1483,17 +1483,17 @@ describe('server.mjs', () => {
         'PATCH',
         '/containers/orders-api',
         MP,
-        crewAnn('theos.factory.io/standard'),
+        crewAnn('factory.thopus.io/standard'),
         403,
       ],
-      ['a take as a number', 'PATCH', '/containers/orders-api', MP, crewAnn('theos.factory.io/standard-take', 1), 403],
-      ['a keep removed', 'PATCH', '/containers/orders-api', MP, crewAnn('theos.factory.io/standard-keep', null), 403],
+      ['a take as a number', 'PATCH', '/containers/orders-api', MP, crewAnn('factory.thopus.io/standard-take', 1), 403],
+      ['a keep removed', 'PATCH', '/containers/orders-api', MP, crewAnn('factory.thopus.io/standard-keep', null), 403],
       [
         'the take annotation on a Crew',
         'PATCH',
         '/crews/orders-api',
         MP,
-        crewAnn('theos.factory.io/standard-take'),
+        crewAnn('factory.thopus.io/standard-take'),
         403,
       ],
       [
@@ -1813,7 +1813,7 @@ describe('server.mjs', () => {
     let oidcBase
     let bare
     let bareBase
-    const api = '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop'
+    const api = '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop'
     const pause = [{ op: 'add', path: '/spec/paused', value: true }]
 
     before(async () => {
@@ -2009,7 +2009,7 @@ describe('server.mjs', () => {
       const res = await fetch(`${oidcBase}${api}/briefs`, {
         method: 'POST',
         headers: { cookie, 'content-type': 'application/json' },
-        body: JSON.stringify({ apiVersion: 'theos.factory.io/v1beta1', kind: 'Brief', spec: { idea: 'x' } }),
+        body: JSON.stringify({ apiVersion: 'factory.thopus.io/v1beta1', kind: 'Brief', spec: { idea: 'x' } }),
       })
       assert.equal(res.status, 201)
       assert.deepEqual(
@@ -2189,7 +2189,7 @@ describe('server.mjs', () => {
       const res = await fetch(`${bareBase}${api}/briefs`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ apiVersion: 'theos.factory.io/v1beta1', kind: 'Brief', spec: {} }),
+        body: JSON.stringify({ apiVersion: 'factory.thopus.io/v1beta1', kind: 'Brief', spec: {} }),
       })
       assert.equal(res.status, 401)
       assert.equal(seen.length, 0)
@@ -2211,13 +2211,13 @@ describe('server.mjs', () => {
     assert.equal(actionsFromEnv({ UI_ACTIONS: 'service-account' }), 'service-account')
   })
 
-  it('refuses API paths outside theos.factory.io, including through .. and escapes', async () => {
+  it('refuses API paths outside factory.thopus.io, including through .. and escapes', async () => {
     seen.length = 0
     for (const p of [
       '/k8s/api/v1/namespaces/webshop/secrets',
-      '/k8s/apis/theos.factory.io/../../api/v1/secrets',
-      '/k8s/apis/theos.factory.io/%2e%2e/%2e%2e/api/v1/secrets',
-      '/k8s/apis/theos.factory.io/v1beta1/..%2f..%2f..%2fapi%2fv1%2fsecrets',
+      '/k8s/apis/factory.thopus.io/../../api/v1/secrets',
+      '/k8s/apis/factory.thopus.io/%2e%2e/%2e%2e/api/v1/secrets',
+      '/k8s/apis/factory.thopus.io/v1beta1/..%2f..%2f..%2fapi%2fv1%2fsecrets',
       '/k8s/version',
     ]) {
       const res = await fetch(`${base}${p}`)
@@ -2228,7 +2228,7 @@ describe('server.mjs', () => {
 
   it('streams a watch without waiting for it to end', async () => {
     const res = await fetch(
-      `${base}/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers?watch=1&resourceVersion=1`,
+      `${base}/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers?watch=1&resourceVersion=1`,
     )
     assert.equal(res.status, 200)
     const reader = res.body.getReader()
@@ -2247,9 +2247,9 @@ describe('server.mjs', () => {
     seen.length = 0
     watches.length = 0
     const q = new URLSearchParams()
-    q.append('w', '/apis/theos.factory.io/v1beta1/namespaces/webshop/containers')
+    q.append('w', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers')
     q.append('rv', '7')
-    q.append('w', '/apis/theos.factory.io/v1beta1/namespaces/webshop/sessions')
+    q.append('w', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/sessions')
     q.append('rv', 'old')
     q.set('timeoutSeconds', '300')
     const res = await fetch(`${base}/k8s-watch?${q}`, {
@@ -2297,12 +2297,12 @@ describe('server.mjs', () => {
 
   it('refuses /k8s-watch for other methods, other API groups and malformed requests', async () => {
     seen.length = 0
-    const ok = '/apis/theos.factory.io/v1beta1/projects'
+    const ok = '/apis/factory.thopus.io/v1beta1/projects'
     const cases = [
       ['POST', `w=${ok}&rv=1`, 405],
       ['GET', `w=/api/v1/secrets&rv=1`, 403],
-      ['GET', `w=${encodeURIComponent('/apis/theos.factory.io/../../api/v1/secrets')}&rv=1`, 403],
-      ['GET', `w=${encodeURIComponent('/apis/theos.factory.io/v1beta1/x?watch=0')}&rv=1`, 403],
+      ['GET', `w=${encodeURIComponent('/apis/factory.thopus.io/../../api/v1/secrets')}&rv=1`, 403],
+      ['GET', `w=${encodeURIComponent('/apis/factory.thopus.io/v1beta1/x?watch=0')}&rv=1`, 403],
       ['GET', `w=${ok}&rv=1&timeoutSeconds=abc`, 403],
       ['GET', `w=${ok}`, 400],
       ['GET', '', 400],
@@ -2373,10 +2373,10 @@ describe('server.mjs', () => {
   })
 
   describe('the Host it answers (DNS rebinding)', () => {
-    const projects = '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/projects'
-    const briefs = '/k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs'
+    const projects = '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/projects'
+    const briefs = '/k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs'
     const brief = {
-      apiVersion: 'theos.factory.io/v1beta1',
+      apiVersion: 'factory.thopus.io/v1beta1',
       kind: 'Brief',
       metadata: { name: 'lens' },
       spec: { idea: 'A camera app that reads labels aloud' },
@@ -2448,7 +2448,7 @@ describe('server.mjs', () => {
     })
     const deadBase = await listen(dead)
     try {
-      const res = await fetch(`${deadBase}/k8s/apis/theos.factory.io/v1beta1/projects`)
+      const res = await fetch(`${deadBase}/k8s/apis/factory.thopus.io/v1beta1/projects`)
       assert.equal(res.status, 502)
       assert.equal((await res.json()).kind, 'Status')
     } finally {

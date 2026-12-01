@@ -17,13 +17,13 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "alertsource-admin-role" "context" $) }}
 rules:
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - alertsources
   verbs:
   - '*'
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - alertsources/status
   verbs:

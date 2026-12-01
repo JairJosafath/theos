@@ -329,7 +329,7 @@ var _ = Describe("Container Standard update", func() {
 		update := openedUpdate(ns, "v1.2.0")
 		Expect(update.Paths).To(Equal([]string{"AGENTS.md", implementer, reviewer}))
 		Expect(update.LeftOut).To(Equal([]string{makefile}))
-		annotate := "kubectl -n " + ns + " annotate container orders-api theos.factory.io/standard-"
+		annotate := "kubectl -n " + ns + " annotate container orders-api factory.thopus.io/standard-"
 		_, body := gitFake.PullText(ns, "orders-api", int(update.PullRequest))
 		Expect(body).To(ContainSubstring("- take the Standard's version: `" + annotate + "take=v1.2.0`\n" +
 			"- or keep the repository's: `" + annotate + "keep=v1.2.0`\n"))

@@ -379,8 +379,8 @@ func TestStandardUpdateBodyChangingChecks(t *testing.T) {
 }
 
 func TestStandardUpdateBodyLeftOut(t *testing.T) {
-	take := "kubectl -n shop annotate container orders-api theos.factory.io/standard-take=v1.2.1"
-	keep := "kubectl -n shop annotate container orders-api theos.factory.io/standard-keep=v1.2.1"
+	take := "kubectl -n shop annotate container orders-api factory.thopus.io/standard-take=v1.2.1"
+	keep := "kubectl -n shop annotate container orders-api factory.thopus.io/standard-keep=v1.2.1"
 	makefile := LeftOutFile{Path: "Makefile", Ref: "v1.1.6",
 		Diff: []string{"@@ -1,2 +1,2 @@", " check:", "-\ttrue", "+\tmake lint test"},
 		Take: TakenFile{Path: "Makefile", Dropped: [][]string{{"\tpytest\n"}}}}

@@ -24,14 +24,14 @@ import (
 
 // eventPlan is a planner's plan for an event consumer on AWS: a worker on
 // aws-event-ts with aws-standard, and no Compute or Deployment.
-const eventPlan = `apiVersion: theos.factory.io/v1beta1
+const eventPlan = `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: shop
 spec:
   description: Sells lamps
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: order-events

@@ -49,17 +49,17 @@ import (
 // Tags on a Mac machine and on its host.
 const (
 	// TagHost is the dedicated host a Mac machine is placed on.
-	TagHost = "theos.factory.io/host"
+	TagHost = "factory.thopus.io/host"
 	// TagHostKeptUntil is when the host's kept time ends, RFC 3339: on the
 	// host, and on each machine placed on it.
-	TagHostKeptUntil = "theos.factory.io/host-kept-until"
+	TagHostKeptUntil = "factory.thopus.io/host-kept-until"
 	// TagHostUpfront is the host's kept time a Mac machine's lease carries
 	// from its start, a Go duration: the host's kept hours for the first
 	// machine on it, 0s for the others.
-	TagHostUpfront = "theos.factory.io/host-upfront"
+	TagHostUpfront = "factory.thopus.io/host-upfront"
 	// TagHostClaimed is the lease whose machine carries the host's kept
 	// hours, set on the host once that machine started.
-	TagHostClaimed = "theos.factory.io/host-claimed-by"
+	TagHostClaimed = "factory.thopus.io/host-claimed-by"
 )
 
 // hostScrubMessage is a Mac lease's message while the host it waits for is

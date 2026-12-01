@@ -68,7 +68,7 @@ func renderChat(helm string, sets ...string) ([]byte, error) {
 }
 
 // objects decodes the built-in kinds in manifests by kind/namespace/name; it
-// skips the others (CRDs, theos.factory.io objects).
+// skips the others (CRDs, factory.thopus.io objects).
 func objects(t *testing.T, manifests []byte) map[string]runtime.Object {
 	t.Helper()
 	out := map[string]runtime.Object{}

@@ -210,7 +210,7 @@ describe('the Crew writer', () => {
     }) as unknown as typeof fetch
     return { sent, w: new LiveCrewWriter('k8s', fetchImpl) }
   }
-  const url = 'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/orders-api'
+  const url = 'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/orders-api'
 
   it('pauses, sets parallel and the release settings with JSON patches', async () => {
     const { sent, w } = writer()
@@ -275,7 +275,7 @@ describe('the Crew writer', () => {
     const { sent, w } = writer()
     const schedule = { name: 'dependencies', cron: '0 6 * * 1', timeZone: 'Mars/Olympus', goal: 'Update them.' }
     await w.addSchedule('webshop', 'orders-api', schedule)
-    expect(sent[0].url).toBe('k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/orders-api')
+    expect(sent[0].url).toBe('k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/orders-api')
     expect(sent[0].init.method).toBe('PATCH')
     expect((sent[0].init.headers as Record<string, string>)['Content-Type']).toBe('application/json-patch+json')
     expect(JSON.parse(sent[0].init.body as string)).toEqual([{ op: 'add', path: '/spec/schedules/-', value: schedule }])

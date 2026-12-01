@@ -99,13 +99,13 @@ describe('the Project page’s test environments (test-environments, step 6)', (
         {
           what: 'test environments',
           code: 403,
-          message: 'testenvironments.theos.factory.io is forbidden',
+          message: 'testenvironments.factory.thopus.io is forbidden',
           resource: 'testenvironments',
         },
       ],
     }
     const t = text(page('Project', 'webshop', data, refused))
-    expect(t).toContain('Could not read test environments (403): testenvironments.theos.factory.io is forbidden')
+    expect(t).toContain('Could not read test environments (403): testenvironments.factory.thopus.io is forbidden')
     expect(t).not.toContain('None: no TestEnvironment')
   })
 })
@@ -198,14 +198,14 @@ describe('a TestEnvironment’s page', () => {
     android.spec.local = {
       ...android.spec.local!,
       runtimeClassName: 'kvm',
-      nodeSelector: { 'theos.factory.io/kvm': 'true' },
+      nodeSelector: { 'factory.thopus.io/kvm': 'true' },
       tolerations: [{ key: 'kvm', operator: 'Exists', effect: 'NoSchedule' }],
     }
     android.status = { ...android.status, leases: [{ id: 'android-1', holder: 'orders-api-24', state: 'Ready' }] }
     const t = text(page('TestEnvironment', 'android', data))
     expect(t).toContain('Devices devices.kubevirt.io/kvm: 1')
     expect(t).toContain('Runtime class kvm')
-    expect(t).toContain('Placement node theos.factory.io/kvm=true; tolerates kvm:NoSchedule')
+    expect(t).toContain('Placement node factory.thopus.io/kvm=true; tolerates kvm:NoSchedule')
     expect(t).toMatch(/Live 1 of 1 leased ?: a run that wants one more waits, AllLeased/)
     expect(t).toContain('CI None: no runner takes runs-on: env-android until ci.size is set')
   })

@@ -178,7 +178,7 @@ func TestNextPublishStep(t *testing.T) {
 			message: "JairJosafath/cel-lens is not the repository this Crew published to before (GitHub id 7, now 8): " +
 				"it was deleted or renamed and a new one took its name. Nothing is published to it until you point " +
 				"the Crew's spec.publishReleases at the repository wanted, or accept this one with the annotation " +
-				`theos.factory.io/accept-repository: "8" on the Crew`},
+				`factory.thopus.io/accept-repository: "8" on the Crew`},
 		{name: "a replaced repository is refused before its releases are read",
 			facts: read(PublishFacts{Recorded: remote, Remote: &PublishTarget{Repository: "JairJosafath/cel-lens", ID: 8},
 				GitHub: onGitHub(draft(vsix, sums))}),

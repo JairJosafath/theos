@@ -96,7 +96,7 @@ func accountWithWrite(t *testing.T, base, admin string, repo ports.Repository, u
 	t.Helper()
 	password := rand.Text() + "-Aa1"
 	giteaJSON(t, base, admin, http.MethodPost, "/api/v1/admin/users", map[string]any{
-		"username": user, "email": user + "@theos.factory.io", "password": password, "must_change_password": false,
+		"username": user, "email": user + "@factory.thopus.io", "password": password, "must_change_password": false,
 	}, nil)
 	t.Cleanup(func() {
 		giteaJSON(t, base, admin, http.MethodDelete, "/api/v1/admin/users/"+user+"?purge=true", nil, nil)

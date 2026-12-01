@@ -117,7 +117,7 @@ Done when:
 - **No real CNI has enforced the fence yet.**
   - Sandbox egress denies the private ranges: `model.PrivateRanges`, and
     `fenceEgress` in `internal/controller/ci_runner_pod.go`. The policy
-    `c4-agent-sandbox` selects pods labelled `theos.factory.io/agent-sandbox=true`.
+    `c4-agent-sandbox` selects pods labelled `factory.thopus.io/agent-sandbox=true`.
   - But [testenv.md](../dev/testenv.md) lists "the fence enforced by a CNI"
     as untested, and Kind runs kindnet.
 - **Sizes:**
@@ -475,7 +475,7 @@ passes.
    `release.yml` does, and `kind load docker-image` them into
    `theos-self`.
 7. **Check the fence** with a pod in namespace `factory` labelled
-   `theos.factory.io/agent-sandbox=true`.
+   `factory.thopus.io/agent-sandbox=true`.
    - It must fail to reach the Kind node's address on port 6443, and the
      Docker network's gateway.
    - It must reach `https://proxy.golang.org`.

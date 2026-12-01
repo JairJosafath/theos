@@ -8,7 +8,7 @@ spec:
   matchConstraints:
     resourceRules:
     - apiGroups:
-      - theos.factory.io
+      - factory.thopus.io
       apiVersions:
       - '*'
       operations:

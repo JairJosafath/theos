@@ -18,7 +18,7 @@ metadata:
   labels:
     app.kubernetes.io/name: theos-ui
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources:
   - projects
   - people
@@ -199,7 +199,7 @@ metadata:
   labels:
     app.kubernetes.io/name: theos-ui
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources: [briefs]
   verbs: [create, patch]
 ---

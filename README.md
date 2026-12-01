@@ -169,7 +169,7 @@ idea or bug ─▶ triage ─▶ spec ─▶ [you review the spec] ─▶ implem
 Each stage is off until a Crew names its Agent:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli

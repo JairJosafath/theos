@@ -12,7 +12,7 @@
 # tokens, the agents' credentials, are on every tier of a self-managed
 # GitLab and on gitlab.com from Premium; the group's webhook is Premium's,
 # and on the free tier each project gets one of its own.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: GitProvider
 metadata:
   name: gitlab

@@ -1,4 +1,4 @@
-# The read-only UI (ui/), in its own namespace. It reads theos.factory.io
+# The read-only UI (ui/), in its own namespace. It reads factory.thopus.io
 # resources in every namespace and can change none of them: its ClusterRole has
 # only get, list and watch, and its server proxies only GET.
 #   make ui          build the image, load it into Kind and apply this

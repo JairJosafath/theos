@@ -39,7 +39,7 @@ const (
 
 // PlanAPIVersion is the apiVersion the planner writes on every object in a
 // plan: the storage version (docs/plans/done/api-versions.md, decision 5).
-const PlanAPIVersion = "theos.factory.io/v1beta1"
+const PlanAPIVersion = "factory.thopus.io/v1beta1"
 
 // planAPIVersions are the apiVersions a plan may carry: every served version,
 // since a plan a person wrote by hand, or one written before an upgrade, may

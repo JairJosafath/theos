@@ -17,7 +17,7 @@ provider() {
 	shift
 	{
 		echo "---"
-		echo "apiVersion: theos.factory.io/v1beta1"
+		echo "apiVersion: factory.thopus.io/v1beta1"
 		echo "kind: GitProvider"
 		echo "spec:"
 		echo "  ci:"

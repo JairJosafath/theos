@@ -443,7 +443,7 @@ func (r *CrewReconciler) event(crew *c4v1beta1.Crew, eventType, reason, action, 
 	}
 }
 
-// rerunRelease answers the Crew's theos.factory.io/rerun-release annotation, once
+// rerunRelease answers the Crew's factory.thopus.io/rerun-release annotation, once
 // per value: while a failed full check holds the next release, it re-runs
 // that (rerunHeldFullCheck); while its last release's run Failed, it re-runs the failed jobs of
 // that release's failed runs, and the watch follows their new attempts;

@@ -84,13 +84,13 @@ func TestMissingAgentSecretSaysWhereTheTokenGoes(t *testing.T) {
 		{
 			name: "no label: label the namespace or make the Secret", shared: true,
 			want: "Secret claude-credentials of Agent coder is missing: label namespace shop " +
-				"theos.factory.io/shared-secrets=true, so the factory shares it from namespace theos-system, " +
+				"factory.thopus.io/shared-secrets=true, so the factory shares it from namespace theos-system, " +
 				"or make it in shop for this project only",
 		},
 		{
 			name: "no label with the proxy: label the namespace", shared: true, proxied: true,
 			want: "Agent coder is on the factory's shared Secret claude-credentials: label namespace shop " +
-				"theos.factory.io/shared-secrets=true, so its agents reach the factory's model proxy",
+				"factory.thopus.io/shared-secrets=true, so its agents reach the factory's model proxy",
 		},
 		{
 			name: "label and no source: make the Secret in the operator's namespace", shared: true, labeled: true,

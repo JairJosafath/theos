@@ -39,8 +39,8 @@ func TestChatSpecVerdict(t *testing.T) {
 		{name: "an approval of an older commit", approve: ChatWord{Value: "abc1234ff", By: "ada"},
 			ignored: []string{"ada's approval from chat is of commit abc1234, not the head def5678, so it doesn't count"}},
 		{name: "an approval naming nobody", approve: ChatWord{Value: head},
-			ignored: []string{"the approval from chat (theos.factory.io/approve-spec) names nobody in " +
-				"theos.factory.io/approve-spec-by, so it doesn't count"}},
+			ignored: []string{"the approval from chat (factory.thopus.io/approve-spec) names nobody in " +
+				"factory.thopus.io/approve-spec-by, so it doesn't count"}},
 		{name: "changes asked of the head", changes: ChatWord{Value: head + " Name the tokens. ", By: "bob"},
 			want: PersonVerdict{ChangesBy: "bob", Changes: "Name the tokens.", ChangesInChat: true}},
 		{name: "changes asked of an older commit", changes: ChatWord{Value: "abc1234 Name them", By: "bob"},
@@ -49,8 +49,8 @@ func TestChatSpecVerdict(t *testing.T) {
 		{name: "changes without a text", changes: ChatWord{Value: head, By: "bob"},
 			ignored: []string{"bob's changes from chat aren't a commit and the changes, so they don't count"}},
 		{name: "changes naming nobody", changes: ChatWord{Value: head + " x"},
-			ignored: []string{"the changes asked from chat (theos.factory.io/spec-changes) name nobody in " +
-				"theos.factory.io/spec-changes-by, so they don't count"}},
+			ignored: []string{"the changes asked from chat (factory.thopus.io/spec-changes) name nobody in " +
+				"factory.thopus.io/spec-changes-by, so they don't count"}},
 		{name: "changes outweigh an approval", approve: ChatWord{Value: head, By: "ada"},
 			changes: ChatWord{Value: head + " Not yet.", By: "bob"},
 			want:    PersonVerdict{ChangesBy: "bob", Changes: "Not yet.", ChangesInChat: true}},
@@ -114,7 +114,7 @@ func TestPlanChatAnswer(t *testing.T) {
 		{name: "no question asked", decision: TriageReady, answer: answer, issue: parked,
 			want: ChatAnswerActions{Ignore: "the answer from chat is to no question: the triager decided ready, not park"}},
 		{name: "an answer naming nobody", decision: TriagePark, answer: ChatWord{Value: "x"}, issue: parked,
-			want: ChatAnswerActions{Ignore: "the answer from chat names nobody in theos.factory.io/answer-by, so it " +
+			want: ChatAnswerActions{Ignore: "the answer from chat names nobody in factory.thopus.io/answer-by, so it " +
 				"doesn't count"}},
 	}
 	for _, tt := range tests {

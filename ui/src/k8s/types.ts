@@ -1,8 +1,8 @@
-// TypeScript shapes of theos.factory.io/v1beta1 resources, as the Kubernetes API
+// TypeScript shapes of factory.thopus.io/v1beta1 resources, as the Kubernetes API
 // returns them. They mirror api/v1beta1/*_types.go; every status field is optional
 // because the operator may not have reported yet.
 
-export const GROUP = 'theos.factory.io'
+export const GROUP = 'factory.thopus.io'
 export const VERSION = 'v1beta1'
 
 export interface ObjectMeta {
@@ -354,7 +354,7 @@ export interface ContainerDeployIssue {
 /**
  * A place Containers are shipped to: exactly one member says which tool owns
  * it. Its Secret is named, never read: the UI's proxy serves only
- * theos.factory.io, so no Secret data reaches the browser.
+ * factory.thopus.io, so no Secret data reaches the browser.
  */
 export interface DeployTarget extends K8sObject {
   spec: {
@@ -649,7 +649,7 @@ export interface Domain extends K8sObject {
 
 /**
  * Where repositories are created. Its Secret is named, never read: the UI's
- * proxy serves only theos.factory.io, so no Secret data reaches the browser.
+ * proxy serves only factory.thopus.io, so no Secret data reaches the browser.
  */
 export interface GitProvider extends K8sObject {
   spec: {
@@ -726,7 +726,7 @@ export const RESOURCES = {
   testEnvironments: 'testenvironments',
 } as const
 
-/** API path of a theos.factory.io resource, in one namespace or across all of them. */
+/** API path of a factory.thopus.io resource, in one namespace or across all of them. */
 export function resourcePath(plural: string, namespace?: string): string {
   const ns = namespace ? `/namespaces/${encodeURIComponent(namespace)}` : ''
   return `/apis/${GROUP}/${VERSION}${ns}/${plural}`
@@ -787,8 +787,8 @@ export interface CheckStatus {
 }
 
 /** Labels on the Tasks a Crew starts: the Crew's name, and the issue number. */
-export const LABEL_CREW = 'theos.factory.io/crew'
-export const LABEL_ISSUE = 'theos.factory.io/issue'
+export const LABEL_CREW = 'factory.thopus.io/crew'
+export const LABEL_ISSUE = 'factory.thopus.io/issue'
 
 /** Who approves a spec's pull request: a person on the Git host, or the reviewer Agent alone. */
 export type SpecApproval = 'Person' | 'Reviewer'
@@ -1089,7 +1089,7 @@ export interface Crew extends K8sObject {
     lastRelease?: CrewRelease
     /** The GitHub repository the Crew published to, by GitHub's id: a renamed or replaced one isn't published to. */
     publishTarget?: { repository: string; id: number }
-    /** theos.factory.io/rerun-release value the Crew answered last. */
+    /** factory.thopus.io/rerun-release value the Crew answered last. */
     rerunRelease?: string
     lastPolled?: string
     observedGeneration?: number

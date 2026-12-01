@@ -1,5 +1,5 @@
 # expect: publishReleases needs tagReleases
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli

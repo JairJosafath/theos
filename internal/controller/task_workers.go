@@ -45,7 +45,7 @@ import (
 // so the run reads back interrupted until its turn is offered again, as the
 // Workers contract asks. A Sandbox has no claim of its own; an outside agent
 // on a cluster (#260) would have one.
-const annotationEndedRun = "theos.factory.io/ended-run"
+const annotationEndedRun = "factory.thopus.io/ended-run"
 
 // sandboxBuild is what an offered turn's Sandbox is made from: the run's
 // inputs as the reconciler reads them (sandboxRunOf's), for the turn order

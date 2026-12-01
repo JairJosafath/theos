@@ -42,7 +42,7 @@ const (
 	uiName      = release + "-ui"
 	uiRBAC      = "templates/ui/rbac.yaml"
 	uiDeploy    = "templates/ui/deployment.yaml"
-	c4Group     = "theos.factory.io"
+	c4Group     = "factory.thopus.io"
 	uiActionsOn = "ui.actions.enabled=true"
 	uiIngress   = "ui.allowedHosts={factory.example.com}"
 	oidcSecret  = "theos-ui-oidc"

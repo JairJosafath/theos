@@ -36,13 +36,13 @@ describe('factoryVersions', () => {
     const v = factoryVersions(
       [project('new'), project('webshop', { operatorVersion: '1.4.0', chartVersion: '1.4.1' })],
       '1.4.0',
-      'theos.factory.io/v1beta1',
+      'factory.thopus.io/v1beta1',
     )
-    expect(v).toEqual({ ui: '1.4.0', operator: '1.4.0', chart: '1.4.1', api: 'theos.factory.io/v1beta1' })
+    expect(v).toEqual({ ui: '1.4.0', operator: '1.4.0', chart: '1.4.1', api: 'factory.thopus.io/v1beta1' })
   })
 
   it('leaves them unknown when no Project reported one', () => {
-    const v = factoryVersions([project('new')], DEV_VERSION, 'theos.factory.io/v1beta1')
+    const v = factoryVersions([project('new')], DEV_VERSION, 'factory.thopus.io/v1beta1')
     expect(v.operator).toBeUndefined()
     expect(v.chart).toBeUndefined()
   })

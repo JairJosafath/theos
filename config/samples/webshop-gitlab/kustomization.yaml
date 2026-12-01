@@ -13,7 +13,7 @@ resources:
 - gitprovider.yaml
 patches:
 - target:
-    group: theos.factory.io
+    group: factory.thopus.io
     kind: Container
     name: orders-cli
   patch: |-

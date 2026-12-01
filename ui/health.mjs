@@ -76,8 +76,8 @@ export const DEFAULT_COMPONENTS = [
 ]
 
 /** The label on every agent sandbox pod, and the one naming its Task (internal/controller/task_sandbox.go). */
-export const SANDBOX_SELECTOR = 'theos.factory.io/agent-sandbox=true'
-const TASK_LABEL = 'theos.factory.io/task'
+export const SANDBOX_SELECTOR = 'factory.thopus.io/agent-sandbox=true'
+const TASK_LABEL = 'factory.thopus.io/task'
 
 /** The operator's --max-agent-sandboxes when its arguments don't say (cmd/main.go). */
 export const DEFAULT_MAX_SANDBOXES = 1
@@ -88,7 +88,7 @@ const RECENT_RESTART_MS = 15 * 60_000
 const CACHE_MS = 5_000
 
 /** Every Project, one per namespace: where the agent sandboxes run. */
-const PROJECTS_PATH = '/apis/theos.factory.io/v1beta1/projects'
+const PROJECTS_PATH = '/apis/factory.thopus.io/v1beta1/projects'
 
 const SUFFIXES = {
   n: 1e-9,

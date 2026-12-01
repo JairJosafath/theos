@@ -73,7 +73,7 @@ not accepted) or `Refused`, with the reason. Refused, and no work offered:
 The access goes once no Crew of the Container leads to the account any
 more: the spot names another Agent, the Agent is deleted or names another
 account, or the Crew is deleted. A Container being deleted waits for the
-removal (its finalizer is `theos.factory.io/outside-access`); with no host
+removal (its finalizer is `factory.thopus.io/outside-access`); with no host
 left to ask, or one that fails for ten minutes, it goes all the same, and
 an `OutsideAccessLeft` Event names the account that still writes the
 repository until a person removes it on the host. The token itself is its
@@ -155,7 +155,7 @@ kubectl auth whoami
 is the sample:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Agent
 metadata:
   name: jane-laptop
@@ -201,7 +201,7 @@ a folder. The person exports them from the cluster, as
 folder the agent works in:
 
 ```sh
-g=theos.factory.io
+g=factory.thopus.io
 kubectl -n webshop get projects.$g,people.$g,softwaresystems.$g,containers.$g,datastores.$g,\
 relationships.$g,gitproviders.$g,frameworks.$g,standards.$g,computes.$g,deployments.$g,\
 connectors.$g,domains.$g,bundles.$g,agents.$g,crews.$g -o yaml > cluster.yaml

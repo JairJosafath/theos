@@ -1,5 +1,5 @@
 # A person's word from chat reaches the operator as three Task annotations
-# (docs/plans/done/chat-matrix.md): theos.factory.io/approve-spec, spec-changes and
+# (docs/plans/done/chat-matrix.md): factory.thopus.io/approve-spec, spec-changes and
 # answer. Each comes with its companion, <annotation>-by, naming who wrote it,
 # and the operator counts the word as that person's. So that nobody can
 # write a word in someone else's name:
@@ -18,13 +18,13 @@ spec:
   failurePolicy: Fail
   matchConstraints:
     resourceRules:
-      - apiGroups: ["theos.factory.io"]
+      - apiGroups: ["factory.thopus.io"]
         apiVersions: ["*"]
         operations: ["CREATE", "UPDATE"]
         resources: ["tasks"]
   variables:
     - name: keys
-      expression: "['theos.factory.io/approve-spec', 'theos.factory.io/spec-changes', 'theos.factory.io/answer']"
+      expression: "['factory.thopus.io/approve-spec', 'factory.thopus.io/spec-changes', 'factory.thopus.io/answer']"
     - name: new
       expression: "has(object.metadata.annotations) ? object.metadata.annotations : {}"
     - name: old

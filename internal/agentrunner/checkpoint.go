@@ -58,7 +58,7 @@ const (
 
 // PodInfoDir is where the Sandbox pod mounts its own annotations through the
 // downward API (a file named annotations, one key="value" per line). The
-// pause-guard hook reads it to see theos.factory.io/pause annotation.
+// pause-guard hook reads it to see factory.thopus.io/pause annotation.
 const PodInfoDir = "/etc/theos-agent/podinfo"
 
 // PauseGrace is how long a tool may still run after the pause annotation

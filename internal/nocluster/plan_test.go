@@ -99,7 +99,7 @@ func (p *project) issue(n int, container, title string, after ...int) {
 
 // adminContainer is a new Container a plan makes, on the storefront's
 // choices; PROVIDER is the webshop's GitProvider (adminOn).
-const adminContainer = `apiVersion: theos.factory.io/v1beta1
+const adminContainer = `apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: admin
@@ -300,7 +300,7 @@ func TestAppliedPlanKeepsWhatAPlanCantWrite293(t *testing.T) {
 	}
 	// A created object is the fields it sets, in the API type's order.
 	if want := `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: admin
@@ -325,7 +325,7 @@ spec:
 		t.Errorf("the new Container's document is not\n%s\nmodel/model.yaml:\n%s", want, written)
 	}
 	// Every document the plan left alone is as it was written.
-	start := strings.Index(story, "---\napiVersion: theos.factory.io/v1beta1\nkind: Container\nmetadata:\n  name: catalog-api")
+	start := strings.Index(story, "---\napiVersion: factory.thopus.io/v1beta1\nkind: Container\nmetadata:\n  name: catalog-api")
 	if start < 0 || !strings.Contains(written, story[start:]) {
 		t.Error("the documents after the storefront's changed")
 	}
@@ -508,13 +508,13 @@ func TestPlanCreatesEveryKind293(t *testing.T) {
 	w := newWorld(t)
 	p := newProject(readWebshop(t).story, readWebshop(t).setup)
 	p.startRound(t, w)
-	p.addObjects(t, `apiVersion: theos.factory.io/v1beta1
+	p.addObjects(t, `apiVersion: factory.thopus.io/v1beta1
 kind: Person
 metadata:
   name: clerk
 spec:
   displayName: Clerk
-`, `apiVersion: theos.factory.io/v1beta1
+`, `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: back-office
@@ -522,14 +522,14 @@ spec:
   displayName: Back office
   description: What the shop's staff use.
   needs: [See the day's orders]
-`, `apiVersion: theos.factory.io/v1beta1
+`, `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: mail
 spec:
   description: Sends the shop's mail.
   location: External
-`, strings.Replace(adminOn(w), "webshop-core", "back-office", 1), `apiVersion: theos.factory.io/v1beta1
+`, strings.Replace(adminOn(w), "webshop-core", "back-office", 1), `apiVersion: factory.thopus.io/v1beta1
 kind: DataStore
 metadata:
   name: office-db
@@ -538,7 +538,7 @@ spec:
     name: back-office
   connectorRef:
     name: postgres
-`, `apiVersion: theos.factory.io/v1beta1
+`, `apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: clerk-uses-admin

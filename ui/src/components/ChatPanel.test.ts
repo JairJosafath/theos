@@ -32,9 +32,9 @@ describe('the Chat panel', () => {
   })
 
   it('says a refused read rather than hide it', () => {
-    const html = render(undefined, [{ what: 'chats', message: 'chats.theos.factory.io is forbidden', code: 403 }])
+    const html = render(undefined, [{ what: 'chats', message: 'chats.factory.thopus.io is forbidden', code: 403 }])
     expect(html).toContain('Chat')
-    expect(html).toContain('chats.theos.factory.io is forbidden')
+    expect(html).toContain('chats.factory.thopus.io is forbidden')
   })
 
   it('shows the homeserver, Ready with its message and each room with its matrix.to link', () => {

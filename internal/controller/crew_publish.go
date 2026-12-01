@@ -344,7 +344,7 @@ func publishFacts(crew *c4v1beta1.Crew, container *c4v1beta1.Container, release 
 
 // recordTarget records in status the repository the Crew published to, after a
 // pass that read facts and ended in last, with a Normal Event when a person's
-// theos.factory.io/accept-repository took another.
+// factory.thopus.io/accept-repository took another.
 func (r *CrewReconciler) recordTarget(ctx context.Context, crew *c4v1beta1.Crew, status *c4v1beta1.CrewStatus,
 	facts model.PublishFacts, last model.PublishStep) {
 	target, accepted := model.NextPublishTarget(facts, last)
@@ -362,7 +362,7 @@ func (r *CrewReconciler) recordTarget(ctx context.Context, crew *c4v1beta1.Crew,
 		c4v1beta1.AnnotationAcceptRepository))
 }
 
-// dropAccepted removes theos.factory.io/accept-repository once status records the
+// dropAccepted removes factory.thopus.io/accept-repository once status records the
 // id it accepts: recorded first, then removed, so a failed status write loses
 // nothing.
 func (r *CrewReconciler) dropAccepted(ctx context.Context, crew *c4v1beta1.Crew, status *c4v1beta1.CrewStatus) {

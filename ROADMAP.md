@@ -97,7 +97,7 @@ ports' contract suites are merged (#131).
 all of these:
 
 - a written [compatibility promise](docs/design.md#compatibility) for
-  `theos.factory.io`, and a served version past `v1alpha1`: every kind at
+  `factory.thopus.io`, and a served version past `v1alpha1`: every kind at
   `v1beta1`, `v1alpha1` dropped before the first release (#1963);
 - every release checks the upgrade from the previous one;
 - the agent fence closes its known gap: the Claude token never enters the

@@ -3,7 +3,7 @@
 # everything else itself, and holds what changes the dependencies, is
 # labelled risk/high or changes more than 400 lines until a person approves
 # the pull request. Apply it instead of crew.yaml.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli

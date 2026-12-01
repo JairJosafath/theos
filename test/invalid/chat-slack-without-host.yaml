@@ -1,5 +1,5 @@
 # expect: slack is only for a Chat with host: slack
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Chat
 metadata:
   name: webshop

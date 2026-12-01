@@ -20,16 +20,16 @@ import {
 import { errorFromResponse } from './watch'
 
 /** The annotation that asks the operator to re-run a failed release's runs, once per value. */
-export const RERUN_RELEASE = 'theos.factory.io/rerun-release'
+export const RERUN_RELEASE = 'factory.thopus.io/rerun-release'
 
 /** The annotation that asks the operator to run one of the Crew's schedules now; its value is the schedule's name. */
-export const RUN_SCHEDULE = 'theos.factory.io/run-schedule'
+export const RUN_SCHEDULE = 'factory.thopus.io/run-schedule'
 
 /** The label naming the Brief that made a Crew. */
-export const LABEL_BRIEF = 'theos.factory.io/brief'
+export const LABEL_BRIEF = 'factory.thopus.io/brief'
 
 /** The annotation holding the release target a Crew's Brief last set on it (docs/plans/done/brief-release-target.md). */
-export const BRIEF_PUBLISH_RELEASES = 'theos.factory.io/brief-publish-releases'
+export const BRIEF_PUBLISH_RELEASES = 'factory.thopus.io/brief-publish-releases'
 
 /** Where a Crew publishes its releases; undefined publishes nowhere. */
 export type PublishReleases = NonNullable<Crew['spec']['publishReleases']>

@@ -14,9 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package v1beta1 contains API Schema definitions for the c4 v1beta1 API group.
+// Package v1beta1 contains API Schema definitions for the factory v1beta1 API group.
 // +kubebuilder:object:generate=true
-// +groupName=theos.factory.io
+// +groupName=factory.thopus.io
 package v1beta1
 
 import (
@@ -28,7 +28,7 @@ import (
 var (
 	// SchemeGroupVersion is group version used to register these objects.
 	// This name is used by applyconfiguration generators (e.g. controller-gen).
-	SchemeGroupVersion = schema.GroupVersion{Group: "theos.factory.io", Version: "v1beta1"}
+	SchemeGroupVersion = schema.GroupVersion{Group: "factory.thopus.io", Version: "v1beta1"}
 
 	// GroupVersion is an alias for SchemeGroupVersion, for backward compatibility.
 	GroupVersion = SchemeGroupVersion

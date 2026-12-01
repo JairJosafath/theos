@@ -33,7 +33,7 @@ import (
 
 // Running Tasks pause at a tool boundary (step 12 of
 // docs/plans/self-hosting.md). A Crew's or Brief's spec.pauseRuns makes the
-// operator set theos.factory.io/pause on the pod template of each working run's
+// operator set factory.thopus.io/pause on the pod template of each working run's
 // Sandbox; Agent Sandbox copies a template's annotations onto the running
 // pod, and the pod sees its own through the downward API. theos-agent's pause
 // guard then stops the agent, saves a clean checkpoint and reports Paused;

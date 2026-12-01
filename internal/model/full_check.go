@@ -163,7 +163,7 @@ func FullCheckIssue(tag, commit string, run ReleaseRun, cutOff bool, reruns int)
 			fmt.Fprintf(&b, "It ran again %s and was cut off again. ", plural(reruns, "once", fmt.Sprintf("%d times", reruns)))
 		}
 		b.WriteString("Make `make check` end well within the time limit, or a person re-runs it with the " +
-			"Crew's `theos.factory.io/rerun-release` annotation.\n\n")
+			"Crew's `factory.thopus.io/rerun-release` annotation.\n\n")
 	} else {
 		fmt.Fprintf(&b, "The full check of release %s failed at %s, so %s is not tagged: %s ended %s, %s\n\n",
 			tag, commit, tag, run.Workflow, run.Conclusion, run.URL)
@@ -187,7 +187,7 @@ func FullCheckIssue(tag, commit string, run ReleaseRun, cutOff bool, reruns int)
 // commit, so the tag goes there without a fix.
 func FullCheckRerunPassed(tag, commit string) string {
 	return fmt.Sprintf("The full check of %s ran again at %s, as a person asked with the Crew's "+
-		"`theos.factory.io/rerun-release` annotation, and passed, so %s is tagged there without a fix.",
+		"`factory.thopus.io/rerun-release` annotation, and passed, so %s is tagged there without a fix.",
 		tag, commit, tag)
 }
 

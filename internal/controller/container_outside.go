@@ -52,7 +52,7 @@ import (
 
 // outsideAccessFinalizer holds a Container while an outside account it gave
 // write access is listed.
-const outsideAccessFinalizer = "theos.factory.io/outside-access"
+const outsideAccessFinalizer = "factory.thopus.io/outside-access"
 
 // defaultOutsideAccessTimeout is how long a deleted Container tries to take
 // an outside account's access away, as a Brief tries to delete its bot.

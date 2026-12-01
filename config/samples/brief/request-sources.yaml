@@ -10,7 +10,7 @@
 # read:jira-work, write:jira-work and read:jira-user. You create them
 # yourself. cloudID is the Jira site's ID at Atlassian.
 # Apply with: kubectl apply -f config/samples/brief/request-sources.yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Brief
 metadata:
   name: cel-lens

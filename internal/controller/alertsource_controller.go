@@ -73,10 +73,10 @@ type AlertSourceReconciler struct {
 	Now func() time.Time
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=alertsources,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=alertsources/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=deploytargets,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=alertsources,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=alertsources/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=deploytargets,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
 // errAlertSourceStale is a status write refused because the source changed

@@ -80,7 +80,7 @@ const (
 // Author of the initial commit.
 const (
 	AuthorName  = "theos"
-	AuthorEmail = "factory@theos.factory.io"
+	AuthorEmail = "factory@factory.thopus.io"
 )
 
 // CommitMessage is the message of the single initial commit. Its trailers let the

@@ -21,7 +21,7 @@
 #
 #   kubectl -n webshop create secret generic ios-aws \
 #     --from-literal=accessKeyId=... --from-literal=secretAccessKey=...
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: ios

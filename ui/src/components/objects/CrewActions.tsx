@@ -470,7 +470,7 @@ function SourceFields({
 }
 
 /**
- * Re-runs the last release's failed runs: sets theos.factory.io/rerun-release to
+ * Re-runs the last release's failed runs: sets factory.thopus.io/rerun-release to
  * a new value, which the operator answers once (design.md, UI actions).
  */
 export function RerunButton({ crew, writer }: { crew: Crew; writer: CrewWriter }) {
@@ -501,7 +501,7 @@ export function RerunButton({ crew, writer }: { crew: Crew; writer: CrewWriter }
 }
 
 /**
- * Runs one of the Crew's schedules now: sets theos.factory.io/run-schedule to
+ * Runs one of the Crew's schedules now: sets factory.thopus.io/run-schedule to
  * its name, which the operator takes off once the schedule's issue is filed.
  * `asked` is true while the Crew carries the request for this schedule: an
  * open issue of the schedule, or a paused Crew, holds it, and the Scheduled

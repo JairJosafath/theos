@@ -7,7 +7,7 @@
 # runs `theos-env run browser -- <command>` there. A local lease costs
 # nothing; limits cap how many run at once and for how long. In the Kind
 # test environment, make env-image-browser loads theos/env-browser:dev.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: browser

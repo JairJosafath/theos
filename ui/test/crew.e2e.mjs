@@ -132,10 +132,10 @@ describe('a Crew page’s actions', () => {
   // onto the Crew with its mark, and with no entry the Crew's target is its own
   // (internal/controller/brief_release.go, crew_publish.go). The fake API runs no
   // operator: these do its part.
-  const MARK = 'theos.factory.io/brief-publish-releases'
+  const MARK = 'factory.thopus.io/brief-publish-releases'
   const brief = () => api.get('briefs', 'webshop')
-  const crewPath = () => `/apis/theos.factory.io/v1beta1/namespaces/${namespace}/crews/${CREW}`
-  const briefPath = () => `/apis/theos.factory.io/v1beta1/namespaces/${namespace}/briefs/webshop`
+  const crewPath = () => `/apis/factory.thopus.io/v1beta1/namespaces/${namespace}/crews/${CREW}`
+  const briefPath = () => `/apis/factory.thopus.io/v1beta1/namespaces/${namespace}/briefs/webshop`
   /** The operator writes the Brief's entry onto the Crew, and marks it. */
   function briefSets(publish) {
     const c = structuredClone(crew())
@@ -255,7 +255,7 @@ describe('a Crew page’s actions', () => {
     await rerun.click()
     await page.getByText('Asked the operator to re-run them').waitFor()
     assert.equal(await rerun.isDisabled(), true, 'asked once, until the release’s re-run time changes')
-    const asked = crew().metadata.annotations?.['theos.factory.io/rerun-release']
+    const asked = crew().metadata.annotations?.['factory.thopus.io/rerun-release']
     assert.ok(asked && !Number.isNaN(Date.parse(asked)), `the annotation is a time: ${asked}`)
     assert.equal(api.writes.at(-1).contentType, 'application/merge-patch+json')
   })
@@ -278,7 +278,7 @@ describe('a Crew page’s actions', () => {
   // #144: the two writes of #72, from the button through server.mjs to an API
   // server. The demo's orders-api Crew has two schedules, one of them the
   // dependencies its Standard proposes; the Standard's flaky-tests is offered.
-  const RUN_SCHEDULE = 'theos.factory.io/run-schedule'
+  const RUN_SCHEDULE = 'factory.thopus.io/run-schedule'
   const JSON_PATCH = 'application/json-patch+json'
   const proposalsPanel = () => page.getByRole('region', { name: 'Schedules its Standard proposes' })
   const schedulesPanel = () => page.getByRole('region', { name: 'Work on a timer' })

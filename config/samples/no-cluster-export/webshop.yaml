@@ -7,7 +7,7 @@
 # Apply it into the namespace webshop once its GitProvider's Secret exists.
 ---
 # One Project per namespace, named after it.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Project
 metadata:
   name: webshop
@@ -25,7 +25,7 @@ spec:
 # their data in the shop-db DataStore, a schema each. orders-api starts each
 # payment at the payment provider, an External system the story only names,
 # and payments-worker confirms them there and marks the orders paid.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Person
 metadata:
   name: customer
@@ -34,7 +34,7 @@ spec:
   displayName: Customer
   description: Someone who buys from the shop.
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: webshop-core
@@ -52,7 +52,7 @@ spec:
     - Checkout conversion
     - Orders paid within a minute of checkout
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: payment-provider
@@ -62,7 +62,7 @@ spec:
   description: Takes card payments on its own page and says whether each one went through.
   location: External
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: storefront
@@ -89,7 +89,7 @@ spec:
     - target: kind-cluster
   adopt: true
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: catalog-api
@@ -116,7 +116,7 @@ spec:
     - target: kind-cluster
   adopt: true
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: orders-api
@@ -145,7 +145,7 @@ spec:
 ---
 # A worker on Kubernetes: python-cli's worker, a loop that stops cleanly on
 # SIGTERM, in the image k8s-manifests builds, with no Service.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: payments-worker
@@ -171,7 +171,7 @@ spec:
   deploy:
     - target: kind-cluster
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: DataStore
 metadata:
   name: shop-db
@@ -184,7 +184,7 @@ spec:
   connectorRef:
     name: postgres
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: customer-uses-webshop-core
@@ -198,7 +198,7 @@ spec:
     name: webshop-core
   description: Browses, orders, pays and reorders
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: customer-uses-storefront
@@ -212,7 +212,7 @@ spec:
     name: storefront
   description: Browses, orders and reorders, in the browser
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: storefront-to-catalog-api
@@ -226,7 +226,7 @@ spec:
     name: catalog-api
   description: Reads products, prices and stock (JSON over HTTP)
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: storefront-to-orders-api
@@ -240,7 +240,7 @@ spec:
     name: orders-api
   description: Fills the cart, checks out, lists and repeats orders (JSON over HTTP)
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: orders-api-to-catalog-api
@@ -254,7 +254,7 @@ spec:
     name: catalog-api
   description: Prices each line at checkout and on reorder
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: catalog-api-to-shop-db
@@ -268,7 +268,7 @@ spec:
     name: shop-db
   description: Reads and writes the catalog
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: orders-api-to-shop-db
@@ -282,7 +282,7 @@ spec:
     name: shop-db
   description: Reads and writes accounts, carts and orders
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: orders-api-to-payment-provider
@@ -296,7 +296,7 @@ spec:
     name: payment-provider
   description: Starts a payment for each order and sends the customer to pay
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: payments-worker-to-payment-provider
@@ -310,7 +310,7 @@ spec:
     name: payment-provider
   description: Asks whether each pending payment went through
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: payments-worker-to-orders-api
@@ -326,7 +326,7 @@ spec:
 ---
 # Where repositories go, and the catalog Containers pick from. Templates are
 # pinned to tags pushed by the seed job (templates/versions.txt).
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: GitProvider
 metadata:
   name: gitea
@@ -363,7 +363,7 @@ spec:
           size: 1
           freshGoCache: true
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Framework
 metadata:
   name: python-fastapi
@@ -376,7 +376,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-fastapi
     ref: v1.6.0
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Framework
 metadata:
   name: react-vite
@@ -389,7 +389,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/react-vite
     ref: v1.0.0
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Framework
 metadata:
   name: python-cli
@@ -402,7 +402,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-cli
     ref: v1.2.0
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Standard
 metadata:
   name: ts-standard
@@ -419,7 +419,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/ts-standard
     ref: v1.7.0
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Standard
 metadata:
   name: python-standard
@@ -443,7 +443,7 @@ spec:
       goal: >-
         Update the dependencies in pyproject.toml that have a new minor or patch version, and uv.lock with them. One pull request. Say what you updated, and what you left and why.
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Compute
 metadata:
   name: small
@@ -456,7 +456,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/small
     ref: v1.1.0
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Deployment
 metadata:
   name: k8s-manifests
@@ -469,7 +469,7 @@ spec:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/k8s-manifests
     ref: v1.9.1
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Connector
 metadata:
   name: postgres
@@ -484,7 +484,7 @@ spec:
 ---
 # What the webshop is about: carts, stock and payments, their common mistakes
 # and the choices to make. A SoftwareSystem names it in spec.domainRefs.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Domain
 metadata:
   name: webshop
@@ -499,7 +499,7 @@ spec:
 # A Bundle names the catalog entries a team picked together, from factory.yaml:
 # a Container may name it instead of the four (docs/plans/done/catalog-bundles.md).
 # The webshop's own Containers keep naming their sides.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Bundle
 metadata:
   name: python-service
@@ -522,7 +522,7 @@ spec:
 # kustomization: on a cluster the chart makes each project's Agents. The
 # same objects move to a cluster unchanged; there the operator honours every
 # field, and in a session theos status names each one it does not.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Agent
 metadata:
   name: implementer
@@ -535,7 +535,7 @@ spec:
   maxRounds: 3
   timeoutMinutes: 90
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Agent
 metadata:
   name: reviewer
@@ -549,7 +549,7 @@ spec:
 ---
 # Picks up orders-api's issues labelled status/ready that have an
 # "Acceptance criteria" checklist, two at a time.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-api
@@ -567,7 +567,7 @@ spec:
     - require: Person
 ---
 # Start small: the Crew holds every change for a person (docs/adopt.md).
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: catalog-api
@@ -583,7 +583,7 @@ spec:
   - require: Person
 ---
 # Start small: the Crew holds every change for a person (docs/adopt.md).
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: storefront

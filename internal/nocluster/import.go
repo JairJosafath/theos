@@ -47,7 +47,7 @@ type Imported struct {
 // #295): the kinds model/model.yaml holds in it, the kinds model/setup.yaml
 // holds, Crews and Agents included, in setup, each sorted by name. What a
 // cluster adds is left out: status, and metadata but the name, the labels
-// and the annotations no tool wrote (kubectl's and theos.factory.io's are
+// and the annotations no tool wrote (kubectl's and factory.thopus.io's are
 // dropped). A Crew's paused and pauseRuns are dropped: the pause stopped
 // the cluster's Crew for the move, and the lead runtime honours it. Every
 // other kind is left out and named in the notes. All objects are one

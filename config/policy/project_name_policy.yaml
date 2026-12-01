@@ -8,7 +8,7 @@ spec:
   failurePolicy: Fail
   matchConstraints:
     resourceRules:
-      - apiGroups: ["theos.factory.io"]
+      - apiGroups: ["factory.thopus.io"]
         apiVersions: ["*"]
         operations: ["CREATE"]
         resources: ["projects"]

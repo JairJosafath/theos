@@ -310,7 +310,7 @@ describe('the Crew page’s schedules', () => {
 
   it('shows a request the operator has not answered yet, and why it waits', () => {
     const c = scheduled()
-    c.metadata.annotations = { 'theos.factory.io/run-schedule': 'dependencies' }
+    c.metadata.annotations = { 'factory.thopus.io/run-schedule': 'dependencies' }
     c.status!.conditions = [
       {
         type: 'Scheduled',

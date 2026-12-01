@@ -45,14 +45,14 @@ var (
 func usesPlan(ns string) scaffold.Tree {
 	return scaffold.Tree{
 		model.PlanModelFile: {Data: []byte(projectDoc(ns) + `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: cel-lens
 spec:
   displayName: CEL lens
 ` + engineContainer("core", "Core") + engineContainer("cli", "CLI") + `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: cli-to-core

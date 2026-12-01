@@ -1,7 +1,7 @@
 {{- if .Values.agents.enabled }}
 # The proxy takes traffic only from agent sandboxes (docs/plans/done/model-proxy.md,
-# decision 7): pods the operator labels theos.factory.io/agent-sandbox=true, in
-# the namespaces labelled theos.factory.io/shared-secrets=true, the label that
+# decision 7): pods the operator labels factory.thopus.io/agent-sandbox=true, in
+# the namespaces labelled factory.thopus.io/shared-secrets=true, the label that
 # decides who may use the shared token and that a namespace's own users can't
 # set. Not behind networkPolicy.enabled: it is the fence, not an option.
 apiVersion: networking.k8s.io/v1
@@ -21,10 +21,10 @@ spec:
   - from:
     - namespaceSelector:
         matchLabels:
-          theos.factory.io/shared-secrets: "true"
+          factory.thopus.io/shared-secrets: "true"
       podSelector:
         matchLabels:
-          theos.factory.io/agent-sandbox: "true"
+          factory.thopus.io/agent-sandbox: "true"
     ports:
     - port: http
       protocol: TCP

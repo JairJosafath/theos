@@ -151,7 +151,7 @@ func (r *TaskReconciler) failedTriages(ctx context.Context, task *c4v1beta1.Task
 }
 
 // answerTriage takes a person's answer from chat to the question of the
-// Task's parked issue, its theos.factory.io/answer annotation, to the issue
+// Task's parked issue, its factory.thopus.io/answer annotation, to the issue
 // (model.PlanChatAnswer): a comment naming who answered, the person the
 // annotation's -by companion names, which the admission policy holds to
 // whoever wrote it, and the issue back to status/proposed, which the Crew

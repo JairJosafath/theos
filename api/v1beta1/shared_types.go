@@ -333,16 +333,16 @@ const (
 
 // Labels the operator sets so a resource can be found by its ancestors.
 const (
-	LabelProject        = "theos.factory.io/project"
-	LabelSoftwareSystem = "theos.factory.io/software-system"
-	LabelContainer      = "theos.factory.io/container"
+	LabelProject        = "factory.thopus.io/project"
+	LabelSoftwareSystem = "factory.thopus.io/software-system"
+	LabelContainer      = "factory.thopus.io/container"
 	// LabelBrief names the Brief an object came from.
-	LabelBrief = "theos.factory.io/brief"
+	LabelBrief = "factory.thopus.io/brief"
 	// LabelBriefRound is the Brief round an object came from, or a Plan Task plans.
-	LabelBriefRound = "theos.factory.io/brief-round"
+	LabelBriefRound = "factory.thopus.io/brief-round"
 	// LabelBriefRoundKind on a Plan Task is "tend" when its round is a tending
 	// round: no new prompt, it decides the Brief's failed issues.
-	LabelBriefRoundKind = "theos.factory.io/brief-round-kind"
+	LabelBriefRoundKind = "factory.thopus.io/brief-round-kind"
 )
 
 // BriefRoundKindTend is LabelBriefRoundKind's value on a tending round's Plan Task.
@@ -353,25 +353,25 @@ const BriefRoundKindTend = "tend"
 const (
 	// LabelSharedSecrets on a Namespace, "true", opts it in. Only an admin or
 	// the chart can label a Namespace, so a Project alone receives nothing.
-	LabelSharedSecrets = "theos.factory.io/shared-secrets" //nolint:gosec // a label's name, not a credential
+	LabelSharedSecrets = "factory.thopus.io/shared-secrets" //nolint:gosec // a label's name, not a credential
 	// LabelSharedFrom marks a Secret the operator copied, naming its source.
 	// A Secret without it is the project's own, which the operator never touches.
-	LabelSharedFrom = "theos.factory.io/shared-from"
+	LabelSharedFrom = "factory.thopus.io/shared-from"
 )
 
 // The Brief's verdict on a Plan Task's plan, written by the Brief on the Task.
 const (
 	// AnnotationPlanChecked is the commit of the plan the Brief checked.
-	AnnotationPlanChecked = "theos.factory.io/plan-checked"
+	AnnotationPlanChecked = "factory.thopus.io/plan-checked"
 	// AnnotationPlanRefusals are the Brief's reasons for refusing the checked
 	// plan; absent when it accepted it.
-	AnnotationPlanRefusals = "theos.factory.io/plan-refusals"
+	AnnotationPlanRefusals = "factory.thopus.io/plan-refusals"
 )
 
 // AnnotationPausedBy on a Crew says who paused it: PausedByBrief when its
 // Brief did, which then unpauses it on resume. A Crew without it was paused
 // by hand and stays paused.
-const AnnotationPausedBy = "theos.factory.io/paused-by"
+const AnnotationPausedBy = "factory.thopus.io/paused-by"
 
 // PausedByBrief is AnnotationPausedBy's value on a Crew its Brief paused.
 const PausedByBrief = "brief"
@@ -381,14 +381,14 @@ const PausedByBrief = "brief"
 // one thing the operator changes under a running agent: theos-agent reads it
 // through the downward API (agentrunner.PodInfoDir) and saves a clean
 // checkpoint (docs/plans/self-hosting.md, step 12).
-const AnnotationPause = "theos.factory.io/pause"
+const AnnotationPause = "factory.thopus.io/pause"
 
 // AnnotationBriefPublishReleases on a Crew a Brief made holds the JSON of the
 // spec.publishReleases its Brief last wrote from a spec.releases entry
 // (docs/plans/done/brief-release-target.md). A Crew whose spec.publishReleases
 // differs from it was changed under the Brief and publishes nothing until the
 // two agree. A Crew without it publishes where its own spec says.
-const AnnotationBriefPublishReleases = "theos.factory.io/brief-publish-releases"
+const AnnotationBriefPublishReleases = "factory.thopus.io/brief-publish-releases"
 
 // ConditionReleaseTarget on a Crew with AnnotationBriefPublishReleases says
 // that its Brief sets where it publishes: True, reason
@@ -406,35 +406,35 @@ const (
 
 // AnnotationRetry, set or changed on a Failed Container, makes the operator try
 // to scaffold it again: after emptying its repository, for example.
-const AnnotationRetry = "theos.factory.io/retry"
+const AnnotationRetry = "factory.thopus.io/retry"
 
 // AnnotationStandardTake and AnnotationStandardKeep, set on a Container to the
 // Standard ref its files are at, settle the files its Standard updates left
 // out (status.standard.behind): take the Standard's version, or keep the
 // repository's. An answer for another ref is ignored.
 const (
-	AnnotationStandardTake = "theos.factory.io/standard-take"
-	AnnotationStandardKeep = "theos.factory.io/standard-keep"
+	AnnotationStandardTake = "factory.thopus.io/standard-take"
+	AnnotationStandardKeep = "factory.thopus.io/standard-keep"
 )
 
 // AnnotationRerunRelease, set or changed on a Crew whose last release's run
 // Failed, makes the operator re-run that release's failed workflow runs, once
 // per value; on a Crew whose next release its failed full check holds, it
 // re-runs that check's failed runs first (#2028).
-const AnnotationRerunRelease = "theos.factory.io/rerun-release"
+const AnnotationRerunRelease = "factory.thopus.io/rerun-release"
 
 // AnnotationRunSchedule, set on a Crew to the name of one of its schedules,
 // has that schedule file its issue now instead of at its next time (#72).
 // The operator removes it once the issue is filed. While an issue of the
 // schedule is still open, or the Crew is paused, the run waits and the
 // annotation stays: the Crew's Scheduled condition says why.
-const AnnotationRunSchedule = "theos.factory.io/run-schedule"
+const AnnotationRunSchedule = "factory.thopus.io/run-schedule"
 
 // AnnotationAcceptRepository, set on a Crew to the GitHub id of its publish
 // target, accepts that repository in place of the one the Crew published to
 // before (status.publishTarget), which was deleted or renamed and a new one
 // took its name. The operator records the id and removes the annotation.
-const AnnotationAcceptRepository = "theos.factory.io/accept-repository"
+const AnnotationAcceptRepository = "factory.thopus.io/accept-repository"
 
 // CheckStatus is the combined state of the CI checks on one commit.
 type CheckStatus struct {

@@ -77,11 +77,11 @@ type TestEnvironmentReconciler struct {
 	Now func() time.Time
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=testenvironments,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=testenvironments/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=testenvironments/finalizers,verbs=update
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=testenvironments,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=testenvironments/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=testenvironments/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch;create;delete
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create;patch;delete
 // +kubebuilder:rbac:groups=networking.k8s.io,resources=networkpolicies,verbs=get;list;watch
@@ -89,7 +89,7 @@ type TestEnvironmentReconciler struct {
 // testEnvLeasesFinalizer keeps a remote TestEnvironment until its leases are
 // returned and its provider released what it keeps for it: its machines
 // would outlive it, costing money, until their deadline.
-const testEnvLeasesFinalizer = "theos.factory.io/test-environment-leases"
+const testEnvLeasesFinalizer = "factory.thopus.io/test-environment-leases"
 
 // testEnvReleaseTimeout is how long a deleted remote environment waits for
 // its provider to return its leases and release it; after it, what is left

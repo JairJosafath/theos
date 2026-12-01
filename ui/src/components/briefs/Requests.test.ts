@@ -32,7 +32,7 @@ const lens: BriefRelease = {
 }
 const repo = 'ada/cel-lens'
 const brief: Brief = {
-  apiVersion: 'theos.factory.io/v1beta1',
+  apiVersion: 'factory.thopus.io/v1beta1',
   kind: 'Brief',
   metadata: { name: 'lens', namespace: 'p', resourceVersion: '7' },
   spec: { idea: 'A lens on CEL', releases: [lens] },
@@ -192,7 +192,7 @@ describe("a Brief's requests", () => {
   })
 
   it('show the API server’s message when it refuses an answer', async () => {
-    const message = 'Brief.theos.factory.io "lens" is invalid: spec.releases[0].requests.accepted: Too many: 201'
+    const message = 'Brief.factory.thopus.io "lens" is invalid: spec.releases[0].requests.accepted: Too many: 201'
     const refuse = vi.fn(
       async () =>
         new Response(JSON.stringify({ kind: 'Status', status: 'Failure', code: 422, reason: 'Invalid', message }), {
@@ -278,7 +278,7 @@ describe("a Brief's requests from a request source (#163)", () => {
     await act(async () => button(page, 'Accept product:ENG-412')!.click())
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/product-feedback')
+    expect(url).toBe('k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/product-feedback')
     expect(init.method).toBe('PATCH')
     expect(sent(fetchImpl)).toEqual([
       { op: 'test', path: '/spec/requestSources/0', value: source },
@@ -337,7 +337,7 @@ describe("a Brief's requests from a request source (#163)", () => {
 
   it('show the API server’s message when it refuses an answer', async () => {
     const message =
-      'Brief.theos.factory.io "product-feedback" is invalid: spec.requestSources[0].accepted: Too many: 201'
+      'Brief.factory.thopus.io "product-feedback" is invalid: spec.requestSources[0].accepted: Too many: 201'
     const refuse = vi.fn(
       async () =>
         new Response(JSON.stringify({ kind: 'Status', status: 'Failure', code: 422, reason: 'Invalid', message }), {

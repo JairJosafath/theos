@@ -45,7 +45,7 @@ cluster: ## Create the Kind cluster (hack/kind.yaml) if it does not exist.
 	@hack/kind.sh registry-hosts '$(KIND_CLUSTER)'
 
 GITEA_ADMIN ?= c4admin
-GITEA_ADMIN_EMAIL ?= c4admin@theos.factory.io
+GITEA_ADMIN_EMAIL ?= c4admin@factory.thopus.io
 
 .PHONY: gitea
 gitea: ## Install Gitea (config/gitea) with a generated admin password, and wait until it is ready.
@@ -78,7 +78,7 @@ seed: ## Seed Gitea: orgs, tagged template repos, Secret gitea-credentials.
 	$(call build-load,$(SEED_IMG),-f hack/seed/Dockerfile .)
 	@# Labeled, so the operator copies its shared Secrets (claude-credentials) into them.
 	for ns in webshop apps; do $(TESTENV_KUBECTL) create namespace $$ns --dry-run=client -o yaml | \
-		$(TESTENV_KUBECTL) label --local -f - theos.factory.io/shared-secrets=true -o yaml | $(TESTENV_KUBECTL) apply -f -; done
+		$(TESTENV_KUBECTL) label --local -f - factory.thopus.io/shared-secrets=true -o yaml | $(TESTENV_KUBECTL) apply -f -; done
 	$(TESTENV_KUBECTL) apply -f hack/seed/rbac.yaml
 	@# Foreground: the old pods are gone before the new Job starts.
 	$(TESTENV_KUBECTL) -n gitea delete job seed --ignore-not-found --cascade=foreground --wait=true
@@ -262,7 +262,7 @@ argocd: ## Install Argo CD core (config/argocd, v3.5.6), which deploys the websh
 
 # Where make claude-secret stores the token: the operator's namespace, from
 # which it copies Secret claude-credentials into every project namespace labeled
-# theos.factory.io/shared-secrets=true (config/manager, make seed). A project of its
+# factory.thopus.io/shared-secrets=true (config/manager, make seed). A project of its
 # own token: CLAUDE_NAMESPACE=<project>, where a Secret the operator didn't make
 # is left alone.
 CLAUDE_NAMESPACE ?= theos-system
@@ -292,7 +292,7 @@ up: ## Bring a stopped factory back: Docker, the Kind node, pods left in back-of
 
 .PHONY: down
 down: ## Stop the factory to free the machine (the Kind node keeps its state; make up resumes).
-	@active=$$($(TESTENV_KUBECTL) get tasks.theos.factory.io -A -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' 2>/dev/null | grep -cvE '^(Merged|Failed|)$$' || true); \
+	@active=$$($(TESTENV_KUBECTL) get tasks.factory.thopus.io -A -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' 2>/dev/null | grep -cvE '^(Merged|Failed|)$$' || true); \
 	if [ "$${active:-0}" -gt 0 ]; then echo "Note: $$active Task(s) still active; they pick up where they were after make up"; fi
 	$(CONTAINER_TOOL) stop $(KIND_CLUSTER)-control-plane
 

@@ -43,7 +43,7 @@ const ConditionScheduled = "Scheduled"
 // when the Crew has none. The Crew then picks the issue up as any ready one.
 // A schedule whose last issue is still open passes its due time over, and a
 // paused Crew files nothing and passes nothing over. A schedule the Crew's
-// theos.factory.io/run-schedule annotation names is due now (#72): filed
+// factory.thopus.io/run-schedule annotation names is due now (#72): filed
 // under the same two rules, with the annotation taken off once it is.
 func (r *CrewReconciler) schedule(ctx context.Context, crew *c4v1beta1.Crew, status *c4v1beta1.CrewStatus,
 	provider ports.Issues, repo ports.Repository) time.Duration {
@@ -162,7 +162,7 @@ func (r *CrewReconciler) schedule(ctx context.Context, crew *c4v1beta1.Crew, sta
 }
 
 // runNow is a person's request to run one of the Crew's schedules now (the
-// theos.factory.io/run-schedule annotation, #72), and what became of it.
+// factory.thopus.io/run-schedule annotation, #72), and what became of it.
 type runNow struct {
 	// asked is the schedule the annotation names; "" when nothing is asked.
 	asked string
@@ -188,7 +188,7 @@ func (n *runNow) unknown() bool { return n.asked != "" && !n.found }
 // is paused, or the schedule's last issue is still open.
 func (n *runNow) waits() bool { return n.found && !n.filed }
 
-// dropRunSchedule removes theos.factory.io/run-schedule once the schedule it
+// dropRunSchedule removes factory.thopus.io/run-schedule once the schedule it
 // names filed its issue: the request is answered. A removal that fails is
 // tried again while the issue is open, when the request files nothing.
 func (r *CrewReconciler) dropRunSchedule(ctx context.Context, crew *c4v1beta1.Crew) {

@@ -40,7 +40,7 @@ import type {
 
 export const DEMO_NAMESPACE = 'webshop'
 
-const API_VERSION = 'theos.factory.io/v1beta1'
+const API_VERSION = 'factory.thopus.io/v1beta1'
 const GITEA = 'http://gitea.gitea.svc.cluster.local:3000'
 /** Where the operator's issue and pull request links point: Gitea's own address, port-forwarded. */
 const GITEA_WEB = 'http://localhost:3000'
@@ -605,7 +605,7 @@ export function demoStory(now: number): StoryData {
       kind: 'Task',
       metadata: {
         ...meta(name, at(createdMinutesAgo)),
-        labels: { 'theos.factory.io/crew': repo, 'theos.factory.io/issue': `${issue}` },
+        labels: { 'factory.thopus.io/crew': repo, 'factory.thopus.io/issue': `${issue}` },
       },
       spec: {
         containerRef: { name: repo },
@@ -967,7 +967,7 @@ export function demoStory(now: number): StoryData {
     kind: 'Task',
     metadata: {
       ...meta(`tests-and-why-${judged}`, at(endedMinutesAgo + 4)),
-      labels: { 'theos.factory.io/scorer': 'tests-and-why', 'theos.factory.io/container': 'orders-api' },
+      labels: { 'factory.thopus.io/scorer': 'tests-and-why', 'factory.thopus.io/container': 'orders-api' },
     },
     spec: {
       kind: 'Score',
@@ -1065,8 +1065,8 @@ export function demoStory(now: number): StoryData {
     ...c,
     metadata: {
       ...c.metadata,
-      labels: { 'theos.factory.io/brief': 'webshop' },
-      annotations: { 'theos.factory.io/brief-publish-releases': JSON.stringify(ordersPublish) },
+      labels: { 'factory.thopus.io/brief': 'webshop' },
+      annotations: { 'factory.thopus.io/brief-publish-releases': JSON.stringify(ordersPublish) },
     },
   })
   const crews: Crew[] = [

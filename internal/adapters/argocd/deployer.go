@@ -57,8 +57,8 @@ const Finalizer = "resources-finalizer.argocd.argoproj.io"
 // Labels on the Application that find it from the Container, which the
 // Application can't own: it lives in another namespace.
 const (
-	LabelNamespace = "theos.factory.io/namespace"
-	LabelContainer = "theos.factory.io/container"
+	LabelNamespace = "factory.thopus.io/namespace"
+	LabelContainer = "factory.thopus.io/container"
 )
 
 // Argo CD's kinds, read and written as unstructured objects: the adapter

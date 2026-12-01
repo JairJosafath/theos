@@ -37,9 +37,9 @@ type SoftwareSystemReconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=softwaresystems,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=softwaresystems/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=softwaresystems/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=softwaresystems,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=softwaresystems/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=softwaresystems/finalizers,verbs=update
 
 // Reconcile counts the system's Containers, DataStores and active Sessions.
 func (r *SoftwareSystemReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

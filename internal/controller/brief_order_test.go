@@ -33,7 +33,7 @@ import (
 // engineContainer is a Container of the cel-lens system, as a plan holds it.
 func engineContainer(name, displayName string) string {
 	return fmt.Sprintf(`---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: %s
@@ -53,7 +53,7 @@ spec:
 func orderedPlan(ns string) scaffold.Tree {
 	return scaffold.Tree{
 		model.PlanModelFile: {Data: []byte(projectDoc(ns) + `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: cel-lens

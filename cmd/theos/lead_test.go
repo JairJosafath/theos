@@ -432,7 +432,7 @@ func TestLeadTriages337(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := strings.Replace(string(data), "  parallel: 2\n", "  parallel: 2\n  triager:\n    name: triager\n", 1)
-	text += "\n---\napiVersion: theos.factory.io/v1beta1\nkind: Agent\nmetadata:\n  name: triager\nspec:\n" +
+	text += "\n---\napiVersion: factory.thopus.io/v1beta1\nkind: Agent\nmetadata:\n  name: triager\nspec:\n" +
 		"  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0\n  harness: claude-code\n  model: claude-haiku-5-5\n"
 	if err := os.WriteFile(setup, []byte(text), 0o600); err != nil {
 		t.Fatal(err)

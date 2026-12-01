@@ -53,7 +53,7 @@ func TestPullRequestSizeAndCommits(t *testing.T) {
 			commits := make([]map[string]any, 0, n)
 			for i := range n {
 				parents := []map[string]string{{"sha": "p1"}}
-				email := "apps-photo-editor-agent@agents.theos.factory.io"
+				email := "apps-photo-editor-agent@agents.factory.thopus.io"
 				if page == 2 && i == 0 {
 					parents = append(parents, map[string]string{"sha": "p2"})
 					email = "c4admin@example.com"
@@ -89,7 +89,7 @@ func TestPullRequestSizeAndCommits(t *testing.T) {
 	}
 	merge := commits[issuePageSize]
 	if merge != (ports.PullCommit{SHA: "c2-0", AuthorEmail: "c4admin@example.com", Parents: 2}) ||
-		commits[0] != (ports.PullCommit{SHA: "c1-0", AuthorEmail: "apps-photo-editor-agent@agents.theos.factory.io",
+		commits[0] != (ports.PullCommit{SHA: "c1-0", AuthorEmail: "apps-photo-editor-agent@agents.factory.thopus.io",
 			Parents: 1}) {
 		t.Errorf("commits read as %+v and %+v", commits[0], merge)
 	}

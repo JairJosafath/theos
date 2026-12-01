@@ -118,7 +118,7 @@ done
 ```
 
 **The release.** `gitea.projects` lists the projects: for each one the chart
-makes its namespace, labeled `theos.factory.io/shared-secrets=true` so the
+makes its namespace, labeled `factory.thopus.io/shared-secrets=true` so the
 operator shares the pull secret into it and its agents reach the model proxy,
 and the seed
 makes a Gitea organization, Secret `gitea-credentials` with its token
@@ -451,7 +451,7 @@ issue `status/needs-human` with the reason in a comment; label it
 | What you see | Why, and what to do |
 | --- | --- |
 | A pod in `ImagePullBackOff` in `theos-system` or `gitea` | The images are private and that namespace has no `ghcr` Secret, or the install lacks the `imagePullSecrets` settings. |
-| A sandbox pod in `ImagePullBackOff` in `webshop` | Secret `theos-system/ghcr` is missing, the install lacks `global.imagePullSecrets`, or namespace `webshop` lacks the label `theos.factory.io/shared-secrets=true`; `kubectl -n webshop get project webshop -o jsonpath='{.status.conditions[?(@.type=="SecretsShared")].message}'` says which. Fix it, then delete the pod. |
+| A sandbox pod in `ImagePullBackOff` in `webshop` | Secret `theos-system/ghcr` is missing, the install lacks `global.imagePullSecrets`, or namespace `webshop` lacks the label `factory.thopus.io/shared-secrets=true`; `kubectl -n webshop get project webshop -o jsonpath='{.status.conditions[?(@.type=="SecretsShared")].message}'` says which. Fix it, then delete the pod. |
 | `helm install` times out | Gitea's image is still pulling, or the seed failed and the runners wait for its Secret `gitea-runner`; `kubectl -n gitea get pods` and `kubectl -n gitea logs -l app.kubernetes.io/name=seed` say which. Then `helm upgrade` with the same settings. |
 | GitProvider `gitea`'s `Events` condition stays `Registered`, not `Receiving`, after a Task's first push | Gitea's deliveries don't reach the operator, which keeps polling, so the factory works, only slower to react. With the release's Gitea, `kubectl -n gitea get configmap gitea-env -o jsonpath='{.data.GITEA__webhook__ALLOWED_HOST_LIST}'` must print the host of the manager's `--git-events-url`. A Gitea of your own needs `gitEvents.url`, its own allowed host list and `gitEvents.from` ([the chart's README](../dist/chart/README.md#git-events)). |
 | Container `orders-cli` not `Ready` | `kubectl -n webshop describe container orders-cli`: the condition's message says which template or GitProvider is missing. |
@@ -957,7 +957,7 @@ the Crew `approval` rules, and it merges what you are sure of and holds the
 rest for you:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli
@@ -1041,7 +1041,7 @@ matches the code. Give it `schedules`, each a name, a five-field cron
 expression, a time zone and the goal in plain words:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli
@@ -1073,7 +1073,7 @@ with no pull request and nothing for you to look at.
 - **Paused means paused.** A paused Crew files nothing.
 - **Run one now.** *Run now* beside a schedule on the Crew's page files its
   issue at once; so does
-  `kubectl annotate crew orders-cli theos.factory.io/run-schedule=dependencies`.
+  `kubectl annotate crew orders-cli factory.thopus.io/run-schedule=dependencies`.
   The same two rules hold: while the schedule's last issue is open, or the
   Crew is paused, the run waits and the page says which.
 - **Take one your Standard proposes.** A Standard can propose schedules
@@ -1475,7 +1475,7 @@ README](../dist/chart/README.md#values)), or turn `agents.enabled` or
 `catalog.enabled` off and keep your own. An object the chart stops rendering
 stays until you delete it.
 
-**Your objects keep working.** Write them at `theos.factory.io/v1beta1`, the
+**Your objects keep working.** Write them at `factory.thopus.io/v1beta1`, the
 one version served. Within a served version a release never removes, renames
 or retypes a field, never adds a required one and never tightens a rule so
 that an object you applied before is refused after; a change that must break
@@ -1500,7 +1500,7 @@ kubectl -n webshop get tasks
 
 Resume with `false`, or a Brief with its card's Resume button. Resuming a
 Brief unpauses only the Crews it paused (the annotation
-`theos.factory.io/paused-by: brief` marks them), so a Crew you paused by hand
+`factory.thopus.io/paused-by: brief` marks them), so a Crew you paused by hand
 stays paused.
 
 ## UI actions behind an Ingress

@@ -1,5 +1,5 @@
 # expect: image must be pinned: a tag other than latest, or a digest
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: browser

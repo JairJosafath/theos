@@ -187,10 +187,10 @@ func TestDecodeRefuses268(t *testing.T) {
 	}{
 		{"#268 an unknown field", webshop{story: strings.Replace(w.story, "\n  displayName: Webshop\n",
 			"\n  displayName: Webshop\n  colour: blue\n", 1), setup: w.setup}, `unknown field "colour"`},
-		{"#268 a GitProvider in the story", webshop{story: w.story + "\n---\napiVersion: theos.factory.io/v1beta1\n" +
+		{"#268 a GitProvider in the story", webshop{story: w.story + "\n---\napiVersion: factory.thopus.io/v1beta1\n" +
 			"kind: GitProvider\nmetadata: {name: other}\n", setup: w.setup}, "kind is a kind this file does not hold"},
 		{"#268 another API", webshop{story: w.story + "\n---\napiVersion: v1\nkind: Secret\nmetadata: {name: s}\n",
-			setup: w.setup}, "apiVersion is not theos.factory.io/v1beta1"},
+			setup: w.setup}, "apiVersion is not factory.thopus.io/v1beta1"},
 		{"#268 another namespace", webshop{story: strings.Replace(w.story, "name: orders-api\n",
 			"name: orders-api\n  namespace: shop\n", 1), setup: w.setup}, "metadata.namespace is not the Project's name"},
 		{"#268 no Project", webshop{story: "", setup: w.setup}, "no Project"},
@@ -414,12 +414,12 @@ func TestDecodeReadsACreateAsTheAPIServer268(t *testing.T) {
 		{"#268 a kind with no status subresource has no status", inStory("  description: Someone who buys from the "+
 			"shop.\n", "  description: Someone who buys from the shop.\nstatus:\n  seen: true\n"),
 			func(t *testing.T, m *nocluster.Model, err error) { refused(t, m, err, `"status"`) }},
-		{"#268 a name is used once per kind", webshop{story: w.story + "\n---\napiVersion: theos.factory.io/v1beta1\n" +
+		{"#268 a name is used once per kind", webshop{story: w.story + "\n---\napiVersion: factory.thopus.io/v1beta1\n" +
 			"kind: Person\nmetadata:\n  name: customer\nspec:\n  displayName: Another\n", setup: w.setup},
 			func(t *testing.T, m *nocluster.Model, err error) {
 				refused(t, m, err, "Person customer", "a name is used once per kind")
 			}},
-		{"#268 a name may be used by two kinds", webshop{story: w.story + "\n---\napiVersion: theos.factory.io/v1beta1\n" +
+		{"#268 a name may be used by two kinds", webshop{story: w.story + "\n---\napiVersion: factory.thopus.io/v1beta1\n" +
 			"kind: Person\nmetadata:\n  name: orders-api\nspec:\n  displayName: Orders\n", setup: w.setup},
 			func(t *testing.T, m *nocluster.Model, err error) {
 				if err != nil {
@@ -436,10 +436,10 @@ func TestDecodeReadsACreateAsTheAPIServer268(t *testing.T) {
 		// The decoder's own refusals name the field and the rule.
 		{"#268 an apiVersion is named, not quoted", webshop{story: w.story + "\n---\napiVersion: " + value +
 			"/v1\nkind: Person\nmetadata: {name: p}\n", setup: w.setup}, func(t *testing.T, m *nocluster.Model, err error) {
-			refused(t, m, err, "apiVersion is not theos.factory.io/v1beta1")
+			refused(t, m, err, "apiVersion is not factory.thopus.io/v1beta1")
 			quotes(t, err)
 		}},
-		{"#268 a kind is named, not quoted", webshop{story: w.story + "\n---\napiVersion: theos.factory.io/v1beta1\n" +
+		{"#268 a kind is named, not quoted", webshop{story: w.story + "\n---\napiVersion: factory.thopus.io/v1beta1\n" +
 			"kind: " + value + "\nmetadata: {name: p}\n", setup: w.setup}, func(t *testing.T, m *nocluster.Model, err error) {
 			refused(t, m, err, "kind is a kind this file does not hold")
 			quotes(t, err)
@@ -558,7 +558,7 @@ func sampleModels(t *testing.T) []sampleModel {
 	if err != nil || len(proposed) == 0 {
 		t.Fatalf("adopt's proposals: %v", err)
 	}
-	billing := []map[string]any{{"apiVersion": "theos.factory.io/v1beta1", "kind": "Project",
+	billing := []map[string]any{{"apiVersion": "factory.thopus.io/v1beta1", "kind": "Project",
 		"metadata": map[string]any{"name": "billing"}, "spec": map[string]any{"displayName": "Billing"}}}
 	for _, file := range proposed {
 		models = append(models, sampleModel{name: "adopt/proposed/" + filepath.Base(file),

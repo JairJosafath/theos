@@ -86,7 +86,7 @@ go run ./hack/render -out "$OUT/backup-operator" -type operator -container backu
 # The chart's GitProviders, catalog and Agents are the objects in ConfigMap
 # theos-catalog, which the seed applies (hack/seed/catalog.sh): validated
 # below as chart-*-catalog.yaml. With Gitea, the chart renders no
-# theos.factory.io object of its own and none of them is a Helm hook, so an
+# factory.thopus.io object of its own and none of them is a Helm hook, so an
 # upgrade changes them in place (docs/plans/done/upgrade-in-place.md).
 # catalog_objects FILE [CONFIGMAP] prints the objects in ConfigMap CONFIGMAP
 # (default theos-catalog) of the render FILE.
@@ -100,9 +100,9 @@ for f in chart-gitea chart-gitea-bare; do
 		echo "The chart ($f.yaml) renders no GitProvider into ConfigMap theos-catalog" >&2
 		exit 1
 	fi
-	outside=$(grep -A1 '^apiVersion: theos.factory.io/' "$OUT/$f.yaml" | grep '^kind:' || true)
+	outside=$(grep -A1 '^apiVersion: factory.thopus.io/' "$OUT/$f.yaml" | grep '^kind:' || true)
 	if [ -n "$outside" ]; then
-		echo "The chart ($f.yaml) renders theos.factory.io objects outside ConfigMap theos-catalog; the seed applies them:" >&2
+		echo "The chart ($f.yaml) renders factory.thopus.io objects outside ConfigMap theos-catalog; the seed applies them:" >&2
 		sort <<<"$outside" | uniq -c >&2
 		exit 1
 	fi
@@ -120,9 +120,9 @@ if ! grep -q '^kind: GitProvider$' "$OUT/chart-gitproviders.yaml"; then
 	echo "The chart (chart.yaml) renders no GitProvider into ConfigMap theos-gitproviders" >&2
 	exit 1
 fi
-outside=$(grep -A1 '^apiVersion: theos.factory.io/' "$OUT/chart.yaml" | grep '^kind:' || true)
+outside=$(grep -A1 '^apiVersion: factory.thopus.io/' "$OUT/chart.yaml" | grep '^kind:' || true)
 if [ -n "$outside" ]; then
-	echo "The chart (chart.yaml) renders theos.factory.io objects outside ConfigMap theos-gitproviders:" >&2
+	echo "The chart (chart.yaml) renders factory.thopus.io objects outside ConfigMap theos-gitproviders:" >&2
 	sort <<<"$outside" | uniq -c >&2
 	exit 1
 fi
@@ -173,7 +173,7 @@ if [ "$pinned" != "$want" ]; then
 	diff <(echo "$pinned") <(echo "$want") >&2 || true
 	exit 1
 fi
-if grep -A1 '^apiVersion: theos.factory.io/' "$OUT/chart-gitea-bare-catalog.yaml" |
+if grep -A1 '^apiVersion: factory.thopus.io/' "$OUT/chart-gitea-bare-catalog.yaml" |
 	grep -qE '^kind: (Agent|Framework|Standard|Compute|Deployment|Connector|Domain|Bundle)$'; then
 	echo "The chart renders catalog entries, bundles or Agents with catalog.enabled=false and agents.enabled=false" >&2
 	exit 1
@@ -239,7 +239,7 @@ want() {
 }
 ns=$(doc "$OUT/chart-gitea.yaml" Namespace apps)
 want "no Namespace apps for gitea.projects={apps}" "$ns" '^kind: Namespace$'
-want "Namespace apps lacks the shared-secrets label" "$ns" '^    theos\.factory\.io/shared-secrets: "true"$'
+want "Namespace apps lacks the shared-secrets label" "$ns" '^    factory\.thopus\.io/shared-secrets: "true"$'
 want "Namespace apps is not kept on uninstall" "$ns" '^    helm\.sh/resource-policy: keep$'
 if [ -n "$(doc "$OUT/chart-gitea-bare.yaml" Namespace apps)" ]; then
 	echo "The chart renders Namespace apps with projectNamespaces.create=false" >&2
@@ -358,8 +358,8 @@ for want in '--shared-secret=claude-credentials' 'name: POD_NAMESPACE' 'fieldPat
 	fi
 done
 for f in config/samples/webshop/namespace.yaml test/e2e/testdata/apps/namespace.yaml; do
-	if ! grep -qF 'theos.factory.io/shared-secrets: "true"' "$f"; then
-		echo "$f lacks label theos.factory.io/shared-secrets: \"true\": the operator wouldn't share the pull secret into it, and its agents wouldn't reach the model proxy" >&2
+	if ! grep -qF 'factory.thopus.io/shared-secrets: "true"' "$f"; then
+		echo "$f lacks label factory.thopus.io/shared-secrets: \"true\": the operator wouldn't share the pull secret into it, and its agents wouldn't reach the model proxy" >&2
 		exit 1
 	fi
 done

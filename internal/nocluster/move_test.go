@@ -171,7 +171,7 @@ func asCluster(t *testing.T, objs map[string]map[string]any) []byte {
 		meta["creationTimestamp"] = "2026-11-20T10:00:00Z"
 		meta["managedFields"] = []any{map[string]any{"manager": "kubectl", "operation": "Apply"}}
 		meta["annotations"] = map[string]any{"kubectl.kubernetes.io/last-applied-configuration": "{}",
-			"theos.factory.io/retry": "1", "team": "shop"}
+			"factory.thopus.io/retry": "1", "team": "shop"}
 		meta["ownerReferences"] = []any{map[string]any{"kind": "Project", "name": "webshop"}}
 		obj["status"] = map[string]any{"phase": "Ready"}
 		if strings.HasPrefix(key, "Crew/") {
@@ -180,7 +180,7 @@ func asCluster(t *testing.T, objs map[string]map[string]any) []byte {
 		items = append(items, obj)
 	}
 	items = append(items,
-		map[string]any{"apiVersion": "theos.factory.io/v1beta1", "kind": "Task",
+		map[string]any{"apiVersion": "factory.thopus.io/v1beta1", "kind": "Task",
 			"metadata": map[string]any{"name": "orders-api-7", "namespace": "webshop"}},
 		map[string]any{"apiVersion": "v1", "kind": "Secret",
 			"metadata": map[string]any{"name": "host-credentials", "namespace": "webshop"}})
@@ -257,7 +257,7 @@ func TestImportReadsAClustersExport295(t *testing.T) {
 // Project, and one whose model does not decode.
 func TestImportRefuses295(t *testing.T) {
 	project := func(ns string) map[string]any {
-		return map[string]any{"apiVersion": "theos.factory.io/v1beta1", "kind": "Project",
+		return map[string]any{"apiVersion": "factory.thopus.io/v1beta1", "kind": "Project",
 			"metadata": map[string]any{"name": ns, "namespace": ns}}
 	}
 	list := func(items ...any) []byte {
@@ -267,12 +267,12 @@ func TestImportRefuses295(t *testing.T) {
 		}
 		return data
 	}
-	system := map[string]any{"apiVersion": "theos.factory.io/v1beta1", "kind": "SoftwareSystem",
+	system := map[string]any{"apiVersion": "factory.thopus.io/v1beta1", "kind": "SoftwareSystem",
 		"metadata": map[string]any{"name": "core", "namespace": "shop"}, "spec": map[string]any{"displayName": "Core"}}
 	for name, data := range map[string][]byte{
 		"two namespaces": list(project("shop"), project("other")),
 		"no Project":     list(system),
-		"an unknown field": list(project("shop"), map[string]any{"apiVersion": "theos.factory.io/v1beta1",
+		"an unknown field": list(project("shop"), map[string]any{"apiVersion": "factory.thopus.io/v1beta1",
 			"kind": "SoftwareSystem", "metadata": map[string]any{"name": "core", "namespace": "shop"},
 			"spec": map[string]any{"displayName": "Core", "colour": "red"}}),
 	} {

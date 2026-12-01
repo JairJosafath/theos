@@ -75,9 +75,9 @@ const defaultEventsEnsure = 10 * time.Minute
 // them still lands.
 const eventsHostTimeout = time.Minute
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create
 
 // Reconcile records the operator's login on the host in

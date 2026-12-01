@@ -455,7 +455,7 @@ var _ = Describe("Crew releases", func() {
 		setRerunRelease(ns, "1")
 		warned := And(HaveField("Type", "Warning"), HaveField("Reason", "ReleaseRunRerunFailed"),
 			HaveField("Note", "Could not re-run the failed runs of v0.1.0: re-run of run 5 refused; "+
-				"set a new theos.factory.io/rerun-release value to try again"))
+				"set a new factory.thopus.io/rerun-release value to try again"))
 		Eventually(func(g Gomega) {
 			status := getCrew(g, ns).Status
 			g.Expect(status.RerunRelease).To(Equal("1"))
@@ -503,7 +503,7 @@ var _ = Describe("Crew releases", func() {
 		setRerunRelease(ns, "1")
 		warned := And(HaveField("Type", "Warning"), HaveField("Reason", "ReleaseRunRerunFailed"),
 			HaveField("Note", "Re-ran release.yaml of v0.1.0, but could not re-run lint.yaml: re-run of run 6 refused; "+
-				"set a new theos.factory.io/rerun-release value to try those again"))
+				"set a new factory.thopus.io/rerun-release value to try those again"))
 		Eventually(func(g Gomega) {
 			status := getCrew(g, ns).Status
 			g.Expect(status.RerunRelease).To(Equal("1"))

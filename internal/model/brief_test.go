@@ -27,14 +27,14 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-const happyModel = `apiVersion: theos.factory.io/v1beta1
+const happyModel = `apiVersion: factory.thopus.io/v1beta1
 kind: Project
 metadata:
   name: shop
 spec:
   displayName: Shop
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: shop
@@ -43,7 +43,7 @@ spec:
   needs: [orders]
   kpis: [orders per day]
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: api
@@ -53,7 +53,7 @@ spec:
   gitProviderRef: {name: gitea}
   frameworkRef: {name: go-service}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: web
@@ -65,7 +65,7 @@ spec:
   frameworkRef: {name: react-site}
   standardRef: {name: web-standard}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: DataStore
 metadata:
   name: db
@@ -73,7 +73,7 @@ spec:
   softwareSystemRef: {name: shop}
   connectorRef: {name: postgres}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Relationship
 metadata:
   name: api-to-db
@@ -185,7 +185,7 @@ func TestParsePlan(t *testing.T) {
 // one the planner leaves out is Internal (#1150).
 func TestParsePlanLocation(t *testing.T) {
 	system := func(location string) string {
-		return "apiVersion: theos.factory.io/v1beta1\nkind: SoftwareSystem\nmetadata:\n  name: payments\nspec:\n" +
+		return "apiVersion: factory.thopus.io/v1beta1\nkind: SoftwareSystem\nmetadata:\n  name: payments\nspec:\n" +
 			"  description: Takes the money\n" + location
 	}
 	tests := []struct {
@@ -259,7 +259,7 @@ func TestParsePlanErrors(t *testing.T) {
 		{"model isn't YAML", map[string]string{PlanModelFile: "kind: [Container"}, PlanModelFile},
 		{"a document without a name", map[string]string{PlanModelFile: "kind: Person\n"}, PlanModelFile},
 		{"a field the kind doesn't have", map[string]string{
-			PlanModelFile: "apiVersion: theos.factory.io/v1beta1\nkind: Person\nmetadata: {name: ann}\nspec: {type: service}\n"},
+			PlanModelFile: "apiVersion: factory.thopus.io/v1beta1\nkind: Person\nmetadata: {name: ann}\nspec: {type: service}\n"},
 			PlanModelFile},
 		{"an empty needs-input", map[string]string{PlanNeedsInputFile: " \n", PlanModelFile: ""}, PlanNeedsInputFile},
 		{"an issue file badly named", map[string]string{PlanModelFile: "", "plan/issues/web.md": readyIssue},
@@ -387,7 +387,7 @@ func TestCheckPlan(t *testing.T) {
 		// #1617 let a plan at a served older version apply; #1963 dropped
 		// v1alpha1, so a plan at it is refused like any version not served.
 		{"a story kind at the dropped v1alpha1", func(p *Plan, _ *CurrentModel) {
-			object(p, "Container/web").APIVersion = "theos.factory.io/v1alpha1"
+			object(p, "Container/web").APIVersion = "factory.thopus.io/v1alpha1"
 		}, "Container/web", PlanAPIVersion},
 		{"a name that isn't a DNS label", func(p *Plan, _ *CurrentModel) {
 			p.Objects = append(p.Objects, PlanObject{APIVersion: PlanAPIVersion, Kind: KindPerson, Name: "Ann_B"})
@@ -1039,7 +1039,7 @@ func TestSpecLimitsMatchTheCRDs(t *testing.T) {
 		KindContainer: "containers", KindDataStore: "datastores", KindRelationship: "relationships"}
 	for _, kind := range planKinds {
 		t.Run(kind, func(t *testing.T) {
-			data, err := os.ReadFile(filepath.Join("..", "..", "config", "crd", "bases", "theos.factory.io_"+plural[kind]+".yaml"))
+			data, err := os.ReadFile(filepath.Join("..", "..", "config", "crd", "bases", "factory.thopus.io_"+plural[kind]+".yaml"))
 			if err != nil {
 				t.Fatal(err)
 			}

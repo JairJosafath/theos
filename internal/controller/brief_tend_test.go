@@ -255,7 +255,7 @@ var _ = Describe("Brief autopilot", func() {
 					"Question": Equal("Container `orders-api` is at python-strict v1.2.0, but its updates left out " +
 						"Makefile (at v1.0.0): the repository changed them in lines the Standard changed too."),
 					"Recommend": Equal("Take the Standard's version: annotate the Container " +
-						"`theos.factory.io/standard-take=v1.2.0`."),
+						"`factory.thopus.io/standard-take=v1.2.0`."),
 					"Why":   HavePrefix("The Standard's fix (python-strict v1.2.0) reaches the app"),
 					"Since": Not(BeNil()),
 				})))

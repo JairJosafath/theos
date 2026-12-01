@@ -152,7 +152,7 @@ tool() {
 # the project's namespace. hack/quickstart_test.sh keeps the two in step.
 brief() {
   cat <<EOF
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Brief
 metadata:
   name: stand-in-demo

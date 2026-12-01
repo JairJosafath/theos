@@ -10,7 +10,7 @@
 # Ready is Receiving once the Secret has a token, SecretMissing until then,
 # and ReceiverOff with the chart's gitEvents.enabled off. docs/alerts.md has
 # the Alertmanager receiver and the chart's alerts.from it needs.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: AlertSource
 metadata:
   name: alertmanager

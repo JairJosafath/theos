@@ -42,8 +42,8 @@ import (
 const (
 	modelProxyName        = "c4-model-proxy"
 	modelProxyCredentials = "claude-credentials"
-	sandboxPodLabel       = "theos.factory.io/agent-sandbox"
-	sharedSecretsNSLabel  = "theos.factory.io/shared-secrets"
+	sandboxPodLabel       = "factory.thopus.io/agent-sandbox"
+	sharedSecretsNSLabel  = "factory.thopus.io/shared-secrets"
 )
 
 // modelProxyObjects is what a render holds of the model proxy.

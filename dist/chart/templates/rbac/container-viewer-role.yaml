@@ -17,7 +17,7 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "container-viewer-role" "context" $) }}
 rules:
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - containers
   verbs:
@@ -25,7 +25,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - containers/status
   verbs:

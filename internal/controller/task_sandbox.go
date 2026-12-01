@@ -47,9 +47,9 @@ var SandboxGVK = schema.GroupVersionKind{Group: "agents.x-k8s.io", Version: "v1b
 // Labels on agent sandboxes and their pods.
 const (
 	// LabelTask names the Task a sandbox works for.
-	LabelTask = "theos.factory.io/task"
+	LabelTask = "factory.thopus.io/task"
 	// LabelAgentSandbox marks agent pods; the project's NetworkPolicy selects it.
-	LabelAgentSandbox = "theos.factory.io/agent-sandbox"
+	LabelAgentSandbox = "factory.thopus.io/agent-sandbox"
 	// agentSandboxValue is the value of LabelAgentSandbox.
 	agentSandboxValue = "true"
 )

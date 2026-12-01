@@ -22,7 +22,7 @@ package bases
 
 import "embed"
 
-// FS holds every CRD of this directory, one theos.factory.io_<plural>.yaml a kind.
+// FS holds every CRD of this directory, one factory.thopus.io_<plural>.yaml a kind.
 //
 //go:embed *.yaml
 var FS embed.FS

@@ -37,7 +37,7 @@ import (
 
 const updateBranch = "standard-update/go-standard-v1.1.1"
 
-var updateAuthor = ports.Signature{Name: "theos", Email: "factory@theos.factory.io", When: testAuthor.When.Add(24 * time.Hour)}
+var updateAuthor = ports.Signature{Name: "theos", Email: "factory@factory.thopus.io", When: testAuthor.When.Add(24 * time.Hour)}
 
 // localGit stands in for a Git host's provider, for calls that go over Git
 // alone, so they can reach a local repository: it calls this package's

@@ -7,7 +7,7 @@
 # its branch. Set base to a commit of orders-api's main. Not in
 # kustomization.yaml: apply it on its own with
 #   kubectl apply -n webshop -f config/samples/webshop/benchmark.yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Benchmark
 metadata:
   name: implementer-models

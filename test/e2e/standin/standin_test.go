@@ -85,12 +85,12 @@ func TestFixture(t *testing.T) {
 
 func TestAgentsReadsOnlyAgents(t *testing.T) {
 	dir := t.TempDir()
-	yaml := `apiVersion: theos.factory.io/v1beta1
+	yaml := `apiVersion: factory.thopus.io/v1beta1
 kind: Framework
 metadata: {name: hello-html}
 spec: {supportedTypes: [static-site], template: {url: http://gitea/templates/hello-html, ref: v1.0.0}}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Agent
 metadata: {name: claude}
 spec: {image: agent:dev, harness: claude-code, credentialsSecretRef: {name: claude-credentials}}

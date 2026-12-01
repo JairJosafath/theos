@@ -63,7 +63,7 @@ else
 fi
 pressure=$("${KUBECTL[@]}" get node "$NODE" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type}{" "}{end}' 2>/dev/null | sed 's/Ready//')
 [[ -n "${pressure// /}" ]] && bad "Node reports:${pressure}"
-if "${KUBECTL[@]}" get crd tasks.theos.factory.io >/dev/null 2>&1; then
+if "${KUBECTL[@]}" get crd tasks.factory.thopus.io >/dev/null 2>&1; then
   ok "theos CRDs are installed"
 else
   bad "theos CRDs are missing"
@@ -119,7 +119,7 @@ else
 fi
 
 section "Projects"
-projects=$("${KUBECTL[@]}" get projects.theos.factory.io -A -o jsonpath='{range .items[*]}{.metadata.namespace}{"\n"}{end}' 2>/dev/null)
+projects=$("${KUBECTL[@]}" get projects.factory.thopus.io -A -o jsonpath='{range .items[*]}{.metadata.namespace}{"\n"}{end}' 2>/dev/null)
 if [[ -z "$projects" ]]; then
   warn "No Projects yet (make sample, make e2e-apps)"
 fi
@@ -133,7 +133,7 @@ for ns in $projects; do
       bad "$ns: GitProvider $provider is missing Secret $secret"
       hint "make seed"
     fi
-  done < <("${KUBECTL[@]}" -n "$ns" get gitproviders.theos.factory.io \
+  done < <("${KUBECTL[@]}" -n "$ns" get gitproviders.factory.thopus.io \
     -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.credentialsSecretRef.name}{"\n"}{end}' 2>/dev/null)
   # Each Agent's credentials, if it needs any.
   while read -r agent secret; do
@@ -142,14 +142,14 @@ for ns in $projects; do
       ok "$ns: Agent $agent has its Secret $secret"
     else
       warn "$ns: Agent $agent is missing Secret $secret; its Tasks wait"
-      hint "make claude-secret, shared with namespaces labeled theos.factory.io/shared-secrets=true (docs/dev/devices.md)"
+      hint "make claude-secret, shared with namespaces labeled factory.thopus.io/shared-secrets=true (docs/dev/devices.md)"
     fi
-  done < <("${KUBECTL[@]}" -n "$ns" get agents.theos.factory.io \
+  done < <("${KUBECTL[@]}" -n "$ns" get agents.factory.thopus.io \
     -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.credentialsSecretRef.name}{"\n"}{end}' 2>/dev/null)
-  failed_containers=$("${KUBECTL[@]}" -n "$ns" get containers.theos.factory.io \
+  failed_containers=$("${KUBECTL[@]}" -n "$ns" get containers.factory.thopus.io \
     -o jsonpath='{range .items[?(@.status.phase=="Failed")]}{.metadata.name}{" "}{end}' 2>/dev/null | xargs)
   [[ -n "$failed_containers" ]] && warn "$ns: Failed Containers: $failed_containers"
-  active=$("${KUBECTL[@]}" -n "$ns" get tasks.theos.factory.io \
+  active=$("${KUBECTL[@]}" -n "$ns" get tasks.factory.thopus.io \
     -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' 2>/dev/null | grep -cvE '^(Merged|Failed)$')
   [[ "$active" -gt 0 ]] && ok "$ns: $active active Task(s)"
 done

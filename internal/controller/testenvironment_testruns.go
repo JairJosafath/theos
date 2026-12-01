@@ -46,7 +46,7 @@ import (
 // theos-env reads them back, and comments the outcome on the holder Task's
 // pull request, once it has one, where the reviewer and people see it.
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers;gitproviders,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers;gitproviders,verbs=get;list;watch
 
 // testRunRecheck is how often a test-run environment with live leases, or
 // with runs going, looks again.

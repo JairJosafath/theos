@@ -11,7 +11,7 @@ import { PanelState, type PanelStateProps } from './PanelState'
 const forbidden: Problem = {
   what: 'crews',
   code: 403,
-  message: 'crews.theos.factory.io is forbidden',
+  message: 'crews.factory.thopus.io is forbidden',
   resource: 'crews',
 }
 
@@ -46,7 +46,7 @@ describe('PanelState', () => {
       const html = state({ ...props, problems: [forbidden] })
       expect(html).toContain('role="alert"')
       expect(text(html)).toContain('Could not read crews. The UI is not allowed to read these.')
-      expect(text(html)).toContain('(403: crews.theos.factory.io is forbidden)')
+      expect(text(html)).toContain('(403: crews.factory.thopus.io is forbidden)')
       expect(text(html)).not.toMatch(/Loading|No Crews yet/)
     }
   })

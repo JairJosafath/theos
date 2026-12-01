@@ -11,7 +11,7 @@
 #   printf '%s' "$TOKEN" | kubectl -n webshop create secret generic matrix-bot --from-file=accessToken=/dev/stdin
 # Not in kustomization.yaml: apply it on its own with
 # kubectl apply -n webshop -f config/samples/webshop/chat.yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Chat
 metadata:
   name: webshop

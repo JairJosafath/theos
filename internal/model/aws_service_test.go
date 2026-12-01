@@ -24,14 +24,14 @@ import (
 
 // fargatePlan is a planner's plan for a container service on AWS: a service
 // on aws-fargate-ts with aws-standard, and no Compute or Deployment.
-const fargatePlan = `apiVersion: theos.factory.io/v1beta1
+const fargatePlan = `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: shop
 spec:
   description: Sells lamps
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: orders-api

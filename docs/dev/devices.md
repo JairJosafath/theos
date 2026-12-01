@@ -72,11 +72,11 @@ the shared token gets `ANTHROPIC_BASE_URL` pointing at the proxy instead of the
 token (the chart passes both when `agents.enabled`). The operator copies no
 token: the proxy reads it in the operator's namespace, and a rotated token
 reaches it within the kubelet's sync period, about a minute. The label
-`theos.factory.io/shared-secrets: "true"` still gates the proxy's NetworkPolicy
+`factory.thopus.io/shared-secrets: "true"` still gates the proxy's NetworkPolicy
 and the pull secrets the operator copies (`--shared-pull-secret`): `make seed`
 labels `webshop` and `apps`, and the webshop sample and the e2e fixture label
 theirs, so one Secret serves every project. Another namespace opts in with
-`kubectl label namespace NAME theos.factory.io/shared-secrets=true`. A project
+`kubectl label namespace NAME factory.thopus.io/shared-secrets=true`. A project
 with a token of its own needs a Secret of another name in its namespace and
 Agents naming it (its keys become the sandbox's environment); a
 `claude-credentials` that `make claude-secret CLAUDE_NAMESPACE=NAME` writes

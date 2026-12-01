@@ -17,7 +17,7 @@ metadata:
   name: {{ . }}
   labels:
     {{- include "theos.giteaLabels" (dict "name" "project" "context" $) | nindent 4 }}
-    theos.factory.io/shared-secrets: "true"
+    factory.thopus.io/shared-secrets: "true"
   annotations:
     helm.sh/resource-policy: keep
 {{- end }}

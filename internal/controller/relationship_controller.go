@@ -44,9 +44,9 @@ type RelationshipReconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=relationships,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=relationships/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=relationships/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=relationships,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=relationships/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=relationships/finalizers,verbs=update
 
 // Reconcile adopts the Relationship and updates its conditions.
 func (r *RelationshipReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

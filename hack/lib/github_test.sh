@@ -1999,7 +1999,7 @@ status/ready kind/docs source/dev"
   check "review-check: 401 lines need one" "$? $(grep -c '#50 changes 401 lines in hand-written files (over 400) and has no review pass: run /code-review in a subagent' <<<"$out")" "1 1"
   files '[{filename: "a.go", additions: 10, deletions: 0},
     {filename: "api/v1alpha1/zz_generated.deepcopy.go", additions: 900, deletions: 0},
-    {filename: "config/crd/bases/theos.factory.io_containers.yaml", additions: 900, deletions: 0},
+    {filename: "config/crd/bases/factory.thopus.io_containers.yaml", additions: 900, deletions: 0},
     {filename: "config/rbac/role.yaml", additions: 900, deletions: 0},
     {filename: "go.sum", additions: 900, deletions: 0},
     {filename: "ui/package-lock.json", additions: 900, deletions: 0},

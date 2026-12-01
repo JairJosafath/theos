@@ -10,7 +10,7 @@
 # theos-chat does nothing for it.
 # A namespace has one Chat: apply this one instead of chat.yaml, on its own,
 # with kubectl apply -n webshop -f config/samples/webshop/chat-slack.yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Chat
 metadata:
   name: webshop

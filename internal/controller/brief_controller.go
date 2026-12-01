@@ -156,13 +156,13 @@ func (r *BriefReconciler) needsInputRecheck() time.Duration {
 	return defaultBriefNeedsInputRecheck
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=briefs,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=briefs/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=briefs/finalizers,verbs=update
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders;agents,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=projects;people;softwaresystems;containers;datastores;relationships,verbs=get;list;watch;create;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=crews;tasks,verbs=get;list;watch;create;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=frameworks;standards;computes;deployments;connectors;bundles,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=briefs,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=briefs/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=briefs/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders;agents,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=projects;people;softwaresystems;containers;datastores;relationships,verbs=get;list;watch;create;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=crews;tasks,verbs=get;list;watch;create;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=frameworks;standards;computes;deployments;connectors;bundles,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create;patch
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch

@@ -1,5 +1,5 @@
 # expect: spec.schedules[0].timeZone in body should be at least 1 chars long
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Standard
 metadata:
   name: go-standard
