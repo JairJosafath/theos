@@ -73,10 +73,10 @@ tier_paths() {
       printf '%s\n' docs/getting-started.md docs/dev/testenv.md docs/monitoring.md \
         internal/model/factory_metrics.go ui/Dockerfile ui/package.json ui/package-lock.json
       ;;
-    # The scans (#127): what hack/check-doc-links.sh, hack/check-license-headers.sh
-    # and hack/check-readers.sh read. make check runs one by itself, in
+    # The scans (#127): what hack/check-doc-links.sh, hack/check-license-headers.sh,
+    # hack/check-readers.sh and hack/check-names.sh read. make check runs one by itself, in
     # seconds, when a file it reads changed and the shell tests don't run; the
-    # shell tests run all three. No pass of them is cached.
+    # shell tests run all four. No pass of them is cached.
     doc-links)
       printf '%s\n' '*.md' ':!docs/plans/done' ':!docs/design-history.md' ':!docs/screenshots' ':!templates' --
       printf '%s\n' hack/check-doc-links.sh
@@ -86,6 +86,8 @@ tier_paths() {
       printf '%s\n' hack/check-license-headers.sh
       ;;
     readers) printf '%s\n' '*_test.go' hack/test-packages.sh hack/check-readers.sh ;;
+    # The rename's ratchet reads every file, its list and itself among them.
+    names) printf '%s\n' . ;;
     # validate-yaml renders repositories with go run ./hack/render and fences
     # the runner with ./hack/runner-fence: the module's packages they build
     # count too, go.sum the rest.
@@ -130,6 +132,7 @@ tier_desc() {
     doc-links) echo "the Markdown" ;;
     license-headers) echo "the Go files" ;;
     readers) echo "the Go tests and the readers table" ;;
+    names) echo "every file" ;;
     validate-yaml) echo "the YAML, api/, templates/ and hack/render" ;;
   esac
 }

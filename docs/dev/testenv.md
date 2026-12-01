@@ -94,9 +94,10 @@ template needs a row there. In tests, write with merge patches
 | `fmt`, `vet`, `lint` | on the packages [gta](https://github.com/digitalocean/gta) says the change affects: those a changed file lies in and those that depend on them. On none after a change to `go.mod` or `go.sum` alone, which lie in no package. `lint` on every package after a change to `.golangci.yml` or `.custom-gcl.yml` |
 | `validate-yaml`, `test-hack`, `ui-test` | a file among the tier's inputs changed ([devices.md](devices.md#memory-on-the-cluster-device) lists them), unless those inputs already passed on this device |
 | `doc-links`, `license-headers`, `readers` | three scans of the whole repository that the shell tests make, each by itself when a file it reads changed and the shell tests don't run: a Markdown file, or a file that is gone, which a link may name (`hack/check-doc-links.sh`); a Go file (`hack/check-license-headers.sh`); a Go test or the readers table (`hack/check-readers.sh`). They take seconds |
+| `names` | the rename's ratchet (`hack/check-names.sh`, #395, [the plan](../plans/rename-thopus.md)): any file changed. The old name, in any case and as a whole word, in a file's text or path outside the prefixes of `hack/names-allowlist.txt` fails, and so does a line of the list that no longer names a file with it: each step of the rename removes the lines of the files it cleared. It takes a second; the shell tests run it too, and *Secrets*, the one workflow every change starts, runs `make names` |
 | `test` | on the packages `make test` selects, below |
 
-So a docs-only change runs the link check and nothing else, in two seconds,
+So a docs-only change runs the link check, the names and nothing else, in two seconds,
 on a device that never ran `make
 check` too, and takes no heavy-job slot; a UI-only change runs the UI's check
 and nothing of Go; a change to one Go package runs `vet`, `lint` and the tests
@@ -129,8 +130,8 @@ whose inputs list them, and no Go package.
 
 `CHECK_STEPS` takes a part of the check, by the steps' names: `generate`
 (`manifests` and `generate`), `fmt`, `vet`, `lint`, `validate-yaml`,
-`test-hack`, `doc-links`, `license-headers`, `readers`, `ui-test`, `test`,
-and `test-gitea`, which runs only when named:
+`test-hack`, `doc-links`, `license-headers`, `readers`, `names`, `ui-test`,
+`test`, and `test-gitea`, which runs only when named:
 the Gitea adapter against a local Gitea, when `make test` tests
 `internal/adapters/gitea` or `hack/seed/` or `hack/gitea-local.sh` changed.
 A workflow's job runs its part that way; such a run records no pass of the
@@ -147,6 +148,7 @@ make check: passed. 1 file changed since origin/main (fc9adcb1d2e3); the steps t
   doc-links           skipped  none of its inputs changed: the Markdown
   license-headers     skipped  none of its inputs changed: the Go files
   readers             skipped  none of its inputs changed: the Go tests and the readers table
+  names               ran      1s; ui/src/model/loop.ts changed
   ui-test             ran      42s; ui/src/model/loop.ts changed
   test                skipped  no Go package changed since origin/main (fc9adcb1d2e3)
 ```
@@ -220,7 +222,7 @@ the same way, and so do the workflows on GitHub, each job with its part of
 `make check`: *Tests* runs `CHECK_STEPS="generate fmt vet test"` and then
 `CHECK_STEPS=test-gitea`, *Lint* `CHECK_STEPS="generate lint validate-yaml"`
 and, in its *Shell tests* job, `CHECK_STEPS="test-hack doc-links
-license-headers readers"`. *Lint* starts for a push to main or a pull request
+license-headers readers names"`. *Lint* starts for a push to main or a pull request
 that changes one of its `paths`: Go, the linter's configuration, the YAML,
 the chart, templates, `hack/`, and every Markdown file and `docs/**`, so a
 change to documents alone starts it too: its *Lint* job's `make check` steps

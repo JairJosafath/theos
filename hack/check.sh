@@ -29,13 +29,14 @@
 #   test-hack, ui-test   (hack/check-cache.sh changed). A tier the change selects
 #                        is still answered from the device's cache when those
 #                        inputs passed here before
-#   doc-links,           three scans of the whole repository that the shell
+#   doc-links,           four scans of the whole repository that the shell
 #   license-headers,     tests make: a changed Markdown file, or a file that
-#   readers              is gone, which a link may name; a changed Go file; a
-#                        changed Go test or readers table. Each runs by
-#                        itself, in seconds, unless the shell tests just ran
-#                        them all. A docs-only change runs the link check and
-#                        no shell test
+#   readers, names       is gone, which a link may name; a changed Go file; a
+#                        changed Go test or readers table; any changed file,
+#                        for the rename's ratchet (hack/check-names.sh, #395).
+#                        Each runs by itself, in seconds, unless the shell
+#                        tests just ran them all. A docs-only change runs the
+#                        link check, the names and no shell test
 #   test                 the packages hack/test-packages.sh prints: gta's, and
 #                        the readers of the files Go tests read without
 #                        importing them
@@ -59,7 +60,7 @@
 #   TEST_BASE, TEST_ALL, FORCE   as in hack/lib/change.sh
 #   CHECK_STEPS       the steps to take, by name: generate fmt vet lint
 #                     validate-yaml test-hack doc-links license-headers
-#                     readers ui-test test test-gitea. Empty: all but
+#                     readers names ui-test test test-gitea. Empty: all but
 #                     test-gitea. A workflow's job takes its part of
 #                     the check with it; such a run records no pass of the
 #                     tree
@@ -82,13 +83,13 @@ idle=
 [ "${1:-}" != --idle ] || idle=1
 
 # The steps asked for. manifests names the step generate too, as its goals do.
-DEFAULT_STEPS="generate fmt vet lint validate-yaml test-hack doc-links license-headers readers ui-test test"
+DEFAULT_STEPS="generate fmt vet lint validate-yaml test-hack doc-links license-headers readers names ui-test test"
 steps=${CHECK_STEPS:-}
 steps=" ${steps//manifests/generate} "
 [ -n "${steps// /}" ] || steps=" $DEFAULT_STEPS "
 for s in $steps; do
   case $s in
-    generate | fmt | vet | lint | validate-yaml | test-hack | doc-links | license-headers | readers | \
+    generate | fmt | vet | lint | validate-yaml | test-hack | doc-links | license-headers | readers | names | \
       ui-test | test | test-gitea) ;;
     *)
       echo "make check: CHECK_STEPS names $s, which is no step of: $DEFAULT_STEPS test-gitea" >&2
@@ -373,11 +374,12 @@ fi
 
 ! asked validate-yaml || tier validate-yaml
 ! asked test-hack || tier test-hack
-# The shell tests run the three scans below with the rest.
+# The shell tests run the four scans below with the rest.
 [ "${ran[*]:+${ran[-1]}}" != test-hack ] || shell_tests_ran=1
 ! asked doc-links || scan doc-links
 ! asked license-headers || scan license-headers
 ! asked readers || scan readers
+! asked names || scan names
 ! asked ui-test || [ ! -f ui/package.json ] || tier ui-test
 
 if asked test || asked test-gitea; then

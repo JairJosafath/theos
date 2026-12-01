@@ -195,6 +195,13 @@ doc-links: ## Check that every relative link in the Markdown names a file that e
 license-headers: ## Check that every Go file starts with the license header.
 	@hack/check-license-headers.sh
 
+# The rename's ratchet (#395, docs/plans/rename-thopus.md): the old name
+# theos anywhere outside hack/names-allowlist.txt fails. It reads every file,
+# so make check runs it whenever any file changed.
+.PHONY: names
+names: ## Check that no file says theos outside hack/names-allowlist.txt (the rename to thopus).
+	@hack/check-names.sh
+
 .PHONY: readers
 readers: ## Check the table of the files Go tests read (hack/test-packages.sh) against the tests.
 	@hack/check-readers.sh
@@ -262,7 +269,7 @@ test-e2e: e2e ## Same as e2e.
 # FORCE=1, and nothing is published unless it passes. By hand, TEST_ALL=1
 # selects every step and FORCE=1 runs every step, past every cache.
 # CHECK_STEPS takes a part of the check, by the steps' names (generate fmt vet
-# lint validate-yaml test-hack doc-links license-headers readers ui-test test,
+# lint validate-yaml test-hack doc-links license-headers readers names ui-test test,
 # and test-gitea, which only runs when named): a workflow's job runs its part,
 # selected the same way.
 # The UI's own check (make ui-test: typecheck, eslint, prettier, its tests) is

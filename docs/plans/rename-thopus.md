@@ -121,7 +121,7 @@ Every step ends by removing its prefixes from the ratchet's allow-list.
 
 | Step | Issue | Done when |
 | --- | --- | --- |
-| 1. The ratchet | #395 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
+| 1. The ratchet (built) | #395 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
 | 2. The API group | #396 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
 | 3. The module, the repository and the images | #397 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
 | 4. Commands, namespace, environment, metrics | #398 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
@@ -129,6 +129,38 @@ Every step ends by removing its prefixes from the ratchet's allow-list.
 | 6. What the scaffold writes | #400 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #400; `make test-templates` passes |
 | 7. The docs and the agents' files | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
 | 8. The owner's install, by a person | #402 | see below |
+
+### Step 1, as built (#395)
+
+`hack/check-names.sh` fails on a `theos` in a file's text or its path
+outside `hack/names-allowlist.txt`; `make names` runs it, `make check` runs
+it as the step `names` whenever any file changed, the shell tests run it
+(`hack/check-names_test.sh`), and so does *Secrets* (`make names`), the one
+workflow every pull request and push to main starts, whatever its paths.
+Choices the plan left open, and why:
+
+- **The list names files, not directories.** Every kind of name above lives
+  in the same files, so no step clears a whole directory before step 7; a
+  directory on the list would let a new `theos` in it pass until then. One
+  line per file that says `theos` on main at the start (1,913 lines with the
+  comments), and decision 3's history as prefixes (`docs/plans/done/`,
+  `docs/screenshots/`, `docs/results`, ...), keeps every new file honest
+  from now on.
+- **A stale line fails.** A line that no longer names a file that says
+  `theos` fails the check, so a step must remove the lines of the files it
+  cleared and its pull request shows them; the list only shrinks.
+  `hack/check-names.sh --paths` prints what still says the name, the list
+  aside: a step compares it with the list.
+- **What a match is.** The five letters in any case, not followed by a
+  lower-case letter (nor `THEOS` by a capital) and not preceded by a letter,
+  except a capital `T` after a lower-case letter or digit (`newTheosChat`),
+  a backslash escape (`\ntheos-Source:`) or URL encoding (`%23theos`): so
+  `theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`,
+  `theos_tasks`, `TheosTasksFailing` match, and `theosophy` does not.
+  Binary files are left out; the ratchet's own three files are too, since
+  they must say the name.
+- **Untracked files count**, as in the rest of `make check`, so a new file
+  fails before it is committed.
 
 ### Step 8: what a person does
 
