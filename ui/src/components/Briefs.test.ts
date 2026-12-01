@@ -303,7 +303,7 @@ describe('the Briefs area', () => {
 
   it('makes each card a link to the Brief’s page, with its name and phase', () => {
     const c = card('webshop')
-    expect(c).toContain(`href="${pageHref('webshop').replace('&', '&amp;')}"`)
+    expect(c).toContain(`href="${pageHref('webshop').replaceAll('&', '&amp;')}"`)
     // #109: the card's own text names the link, with "Brief" said before it for a screen reader.
     expect(c).not.toContain('aria-label="Brief')
     expect(c).toContain('<span class="visually-hidden">Brief </span><span class="brief-card-name mono">webshop</span>')

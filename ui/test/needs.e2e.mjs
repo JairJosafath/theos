@@ -221,7 +221,10 @@ describe('Needs you', () => {
     for (const [kind, name, reason, message] of want) {
       const li = item(kind, name)
       assert.equal(await li.locator('.need-reason').textContent(), reason, `${kind} ${name}'s reason`)
-      assert.match(await li.locator('.need-why').textContent(), new RegExp(message.replace(/[?.#]/g, '\\$&')))
+      assert.match(
+        await li.locator('.need-why').textContent(),
+        new RegExp(message.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&')),
+      )
       assert.ok((await li.getByRole('link').count()) > 0, `${kind} ${name} links somewhere`)
     }
     for (const name of ['healthy', 'tickets', 'orders-13']) {
