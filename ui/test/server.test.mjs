@@ -191,7 +191,8 @@ describe('server.mjs', () => {
       const headers = { 'content-type': 'application/json', 'set-cookie': 'upstream=1', 'www-authenticate': 'x' }
       if (url.pathname.includes('/v1alpha1/')) {
         // What the API server adds to a response at a deprecated version.
-        headers.warning = '299 - "factory.thopus.io/v1alpha1 is deprecated since v0.30.0; use factory.thopus.io/v1beta1."'
+        headers.warning =
+          '299 - "factory.thopus.io/v1alpha1 is deprecated since v0.30.0; use factory.thopus.io/v1beta1."'
       }
       res.writeHead(200, headers)
       res.end(JSON.stringify({ kind: 'ContainerList', metadata: { resourceVersion: '1' }, items: [] }))
@@ -1466,7 +1467,9 @@ describe('server.mjs', () => {
         '/containers/orders-api',
         MP,
         {
-          metadata: { annotations: { 'factory.thopus.io/standard-take': 'v1', 'factory.thopus.io/standard-keep': 'v1' } },
+          metadata: {
+            annotations: { 'factory.thopus.io/standard-take': 'v1', 'factory.thopus.io/standard-keep': 'v1' },
+          },
         },
         403,
       ],

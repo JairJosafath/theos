@@ -191,7 +191,9 @@ export function fakeApi(namespace) {
   }
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x')
-    const one = url.pathname.match(/^\/apis\/factory\.thopus\.io\/v1beta1\/namespaces\/([^/]+)\/([a-z]+)(?:\/([^/]+))?$/)
+    const one = url.pathname.match(
+      /^\/apis\/factory\.thopus\.io\/v1beta1\/namespaces\/([^/]+)\/([a-z]+)(?:\/([^/]+))?$/,
+    )
     if (one && store.has(one[2]) && ((req.method === 'POST' && !one[3]) || (req.method === 'PATCH' && one[3]))) {
       void write(req, res, one[2], one[1], one[3] && decodeURIComponent(one[3]))
       return
