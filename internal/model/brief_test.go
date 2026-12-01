@@ -274,6 +274,8 @@ func TestParsePlanErrors(t *testing.T) {
 			"plan/issues/01-web.md"},
 		{"an unknown front matter field", map[string]string{PlanModelFile: "",
 			"plan/issues/01-web.md": "---\ntitle: x\nmilestone: v1\n---\nbody"}, "plan/issues/01-web.md"},
+		{"an issue number past int32, which wrapped to 1 (#396)", map[string]string{PlanModelFile: "",
+			"plan/issues/4294967297-web.md": readyIssue}, "plan/issues/4294967297-web.md"},
 		{"two issues with one number", map[string]string{PlanModelFile: "",
 			"plan/issues/01-web.md": readyIssue, "plan/issues/1-api.md": readyIssue}, "plan/issues/1-api.md"},
 	}

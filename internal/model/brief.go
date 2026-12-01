@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -574,11 +575,12 @@ func parsePlanIssue(path, s string) (PlanIssue, error) {
 	if m == nil {
 		return PlanIssue{}, errors.New("an issue file is named plan/issues/<nn>-<container>.md, such as 01-web.md")
 	}
-	n, err := strconv.Atoi(m[1])
+	// The number lands in a Brief's status as an int32: a larger one would wrap.
+	n, err := strconv.ParseInt(m[1], 10, 32)
 	if err != nil {
-		return PlanIssue{}, err
+		return PlanIssue{}, fmt.Errorf("the issue number %s is past %d", m[1], math.MaxInt32)
 	}
-	issue := PlanIssue{File: path, N: n, Container: m[2]}
+	issue := PlanIssue{File: path, N: int(n), Container: m[2]}
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	rest, ok := strings.CutPrefix(s, "---\n")
 	if !ok {
