@@ -1,9 +1,10 @@
-# theos stays open, a hosted theos is paid for, and the ontology comes first
+# theos becomes thopus, stays open, is paid for hosted, and the ontology comes first
 
 Written 2026-12-01 in a session the owner ran, with their words for it: "I
 want to keep theos open and offer paid saas solutions", "I want to make a
 fundamental change to a part of theos and then offer that version as a
-saas", and, asked for the order, "ontology first, write the plan". The model
+saas", asked for the order, "ontology first, write the plan", and, for the
+name, "thopus it is, add the rename to the plan". The model
 the owner named is Elie Steinbock's two projects, Rakazo and Inbox Zero. No
 issue is filed yet; each step gets its issue when it is taken up.
 
@@ -13,14 +14,14 @@ billing: each has its own plan, named in the steps.
 
 ## Goal
 
-Three outcomes, in this order:
+Three outcomes, in this order, after theos is renamed thopus:
 
 1. **The ontology engine replaces the C4 layer on main.** It is the change
    the owner means by "a fundamental change", and it lands in the open.
 2. **A stranger gets from the README to a running theos in five minutes,**
    on that engine. Without it nobody tries theos, and nobody who hasn't
    tried it pays to have it run for them.
-3. **The owner sells a hosted theos:** first a cluster run for one customer,
+3. **The owner sells a hosted thopus:** first a cluster run for one customer,
    later a shared service a person signs up for. It runs what main is, with
    nothing held back from the open project.
 
@@ -94,14 +95,25 @@ they stand when the owner merges this plan.
    Hosting the C4 version would build onboarding, docs and a first run for
    a model that is about to be deleted. There is no fork and no version
    that only the service has.
-4. **The hosted service's code lives in this repository, off by default.**
+4. **theos is renamed thopus, first and on its own.** The owner chose
+   the name on 2026-12-01: "theos" is already used for software by others,
+   and a name the owner can register is the protection decision 2 leans on.
+   The rename comes before the ontology engine, not with it. It is
+   mechanical, and `make check` alone shows it is whole; inside the
+   engine's change it would hide the design in two thousand files of noise.
+   With no users, a second break of the API costs nothing, and the engine's
+   plan and code are then written once, with the new names. History is not
+   renamed: `docs/plans/done/`, `docs/design-history.md` and
+   `docs/screenshots/` say what was true when they were written, and the
+   commits keep the old name.
+5. **The hosted service's code lives in this repository, off by default.**
    Sign-up, metering and billing are a component a self-hosted install
    never turns on, and an install without it behaves as today. Only what is
    the owner's alone stays outside, in a private repository: the AWS
    accounts' configuration, the customers and the secrets. Where the
    component sits in the tree is its plan's to decide, within
    [docs/architecture.md](../architecture.md).
-5. **The first paid offer is a cluster for one customer alone, run by the
+6. **The first paid offer is a cluster for one customer alone, run by the
    owner.** One cluster for one customer, in an AWS account of the owner's
    organization that holds nothing else, at a flat price a month. It is
    what theos already is, one owner on one install, so it needs no tenant
@@ -115,17 +127,17 @@ they stand when the owner merges this plan.
    ([github-host.md](github-host.md)). A cluster in the customer's own AWS
    account is not this offer; it is asked for by a customer before it is
    planned.
-6. **A shared service a person signs up for comes after, on its own plan.**
+7. **A shared service a person signs up for comes after, on its own plan.**
    It needs what theos lacks: tenants kept apart on shared nodes, sign-up,
    metering and billing. The unit that is metered is sandbox time, as
    Rakazo meters a bot's computer; model use is on the customer's key, or
    on credits at the provider's price. It is not designed here.
-7. **Agents build the hosted service and never run it.** "Agents never
+8. **Agents build the hosted service and never run it.** "Agents never
    touch a cluster" holds for a customer's cluster as for any other: the
    chart, the infrastructure code and the service's code are built and
    tested as everything else is, and applying them to an AWS account is a
    person's act.
-8. **theos is "the open source alternative to Warp's factory".**
+9. **thopus is "the open source alternative to Warp's factory".**
    [docs/comparison.md](../comparison.md) already holds the comparison with
    its sources; it is rechecked against the ontology engine before the
    launch, and the README's first screen says the line.
@@ -138,35 +150,75 @@ this table holds what this plan needs from it.
 | Step | Needs | Done when |
 | --- | --- | --- |
 | 1. This plan, and the note on the launch plan's decision 8 | | merged |
-| 2. The ontology engine | its own plan, after the discussion the owner asked for | the C4 kinds are gone from main, and the webshop, the reference app, is built through the engine |
-| 3. A first run in five minutes | step 2; the launch plan's steps for the owner that a stranger's install waits on (the release tag, the public packages) | one command on a machine with Docker that never ran theos ends, within five minutes, in a running theos that has taken an idea to a merged change on the stand-in agent, with no key; the same command with a model key does it with a real agent. It takes over what is open of #53, whose ten minutes it replaces |
-| 4. What is open and what is paid, written down | | README and GOVERNANCE.md say decisions 1 and 2 in a few lines, and `TRADEMARK.md` says who may use the name for what; an owner's session writes them (licensing, trade marks and governance are reserved) |
-| 5. A cluster for one customer, plan `hosted-dedicated.md` | steps 2 and 3; the owner's steps 1 to 3 | one command and a values file make a customer's install; an upgrade, a backup and a restore are written procedures; single sign-on works with the customer's provider; what one customer costs a month is measured |
-| 6. The launch | steps 3 and 4 | the comparison rechecked, a recorded run of an idea becoming an application, a public page that names the hosted offer and takes a request for it (the price joins it when step 5 has measured the cost), the posts out |
-| 7. The shared service, its own plan | step 5 has a paying customer | that plan's |
+| 2. The rename to thopus, plan `rename-thopus.md` | the owner's steps 1 and 2: the domain the API group goes under, and where the repository lives | see *The rename* below |
+| 3. The ontology engine | step 2; its own plan, after the discussion the owner asked for | the C4 kinds are gone from main, and the webshop, the reference app, is built through the engine |
+| 4. A first run in five minutes | step 3; the launch plan's steps for the owner that a stranger's install waits on (the release tag, the public packages) | one command on a machine with Docker that never ran thopus ends, within five minutes, in a running thopus that has taken an idea to a merged change on the stand-in agent, with no key; the same command with a model key does it with a real agent. It takes over what is open of #53, whose ten minutes it replaces |
+| 5. What is open and what is paid, written down | step 2 | README and GOVERNANCE.md say decisions 1 and 2 in a few lines, and `TRADEMARK.md` says who may use the name thopus for what; an owner's session writes them (licensing, trade marks and governance are reserved) |
+| 6. A cluster for one customer, plan `hosted-dedicated.md` | steps 3 and 4; the owner's steps 1 to 3 | one command and a values file make a customer's install; an upgrade, a backup and a restore are written procedures; single sign-on works with the customer's provider; what one customer costs a month is measured |
+| 7. The launch | steps 4 and 5 | the comparison rechecked, a recorded run of an idea becoming an application, a public page that names the hosted offer and takes a request for it (the price joins it when step 6 has measured the cost), the posts out |
+| 8. The shared service, its own plan | step 6 has a paying customer | that plan's |
+
+### The rename
+
+Its own plan, `rename-thopus.md`, lists the pieces and the order; this is
+what it must cover and when it is done. An owner's session does it, since
+it changes the fence and the governance files, which are the owner's
+([AGENTS.md](../../AGENTS.md), "You Are an Agent in a Crew").
+
+What changes, counted on main at 6a393f6:
+
+- **The API group,** `theos.factory.io` (about 930 places, the annotation
+  and label keys among them, such as `theos.factory.io/retry`). The project
+  does not hold `factory.io`; the new group is under the domain the owner
+  registers, so this step waits for it. The kinds and `v1beta1` stay.
+  `PROJECT` and the generated files change through `kubebuilder` and `make
+  manifests generate`, never by hand.
+- **The Go module path,** `github.com/JairJosafath/theos`, which follows
+  the repository to its new home; GitHub's redirect keeps the old URL
+  working for clones.
+- **The commands,** `cmd/theos`, `theos-agent`, `theos-chat`, `theos-env`
+  and `theos-session`, and the `theos-system` namespace.
+- **The chart** (`dist/chart`, name `theos`, its helpers such as
+  `theos.name`), **the images** (`ghcr.io/JairJosafath/theos/...`), and the
+  UI.
+- **What the scaffold writes into an application's repository:**
+  `.theos.yaml`, and the names in the templates under `templates/`,
+  `factory-self` included.
+- **The docs, README first,** but for the history above.
+
+Done when: no `theos` is left outside the history and a list of
+exceptions the plan keeps (a test greps for it in `make check`), `make
+check` passes with `FORCE=1`, `make test-gitea` and `make seed-local`
+pass, and the plan says what a person does to move the running factory on
+the owner's cluster to the new group: the CRDs of a new group are new
+kinds, so its objects are made again, not upgraded. No agent does that
+part.
 
 ## For the owner
 
 Only the owner can do these
 ([GOVERNANCE.md](../../GOVERNANCE.md), "Reserved to the owner"). In order:
 
-1. **A company.** It holds the copyright in what the owner writes, the
-   trade mark, the AWS accounts and the contracts with customers.
-2. **The name's registrations:** the domain, the GitHub organization, the
-   package scopes and registries, and a trade mark application where the
-   service is sold. If the name is to change, it changes with step 2: the
-   engine breaks the API once, and a rename done with it is the same break.
+1. **The name's registrations,** before step 2 starts: the domain the
+   API group goes under, the GitHub organization (or the repository's new
+   name, if it stays in the owner's account), the package scopes and
+   registries, and a trade mark application for thopus in classes 9 and 42
+   where the service is sold. Rename the repository on GitHub when step 2
+   is ready to land; that is a repository setting, the owner's.
+2. **A company.** It holds the copyright in what the owner writes, the
+   trade mark, the AWS accounts and the contracts with customers. The trade
+   mark can be filed in the owner's name and moved to the company later.
 3. **The accounts the service runs on:** an AWS organization apart from any
    personal account, and a payment provider.
 4. **The prices.** A cluster has a cost before any work is done, its
-   control plane and its nodes, so the flat price starts above that; step 5
+   control plane and its nodes, so the flat price starts above that; step 6
    measures the number.
 5. **The terms a customer signs:** terms of service, a privacy policy and a
    data processing agreement, since a customer's code runs on the owner's
    accounts. A lawyer writes them.
-6. **Being heard of.** The model's founder has an audience and theos has
+6. **Being heard of.** The model's founder has an audience and thopus has
    none: a recorded run, a post where developers read, and a page that
-   takes an email address can all start before step 2 is done.
+   takes an email address can all start before step 3 is done.
 
 ## Not in this plan
 
@@ -177,6 +229,6 @@ Only the owner can do these
 ## Done when
 
 The steps above are merged or decided, a stranger gets from the README to a
-running theos on the ontology engine in five minutes, and one customer pays
+running thopus on the ontology engine in five minutes, and one customer pays
 for a cluster the owner runs. The evidence is each step's own: test output
 and the timed first run, saved in `docs/screenshots/` when its plan is done.
