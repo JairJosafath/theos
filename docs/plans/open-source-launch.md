@@ -74,6 +74,11 @@ on #46 and in [docs/comparison.md](../comparison.md). In short:
    time.** It closes that gap with a one-command local run on the stand-in
    harness (#53) and with GitHub in place (#57), and keeps "everything runs
    on your cluster" as the difference.
+   Reversed by the owner on 2026-12-01
+   ([open-and-hosted.md](open-and-hosted.md)): the owner sells a hosted
+   theos. theos stays open, and running everything on a cluster of your own
+   stays free and whole. The one-command local run stays the way the
+   first-run gap closes.
 
 ## Steps
 
