@@ -1,0 +1,179 @@
+# Rename theos to thopus
+
+Parent issue: #PARENT. Step 2 of [open-and-hosted.md](open-and-hosted.md).
+Written 2026-12-01 in a session the owner ran, with their words for it:
+"thopus it is, add the rename to the plan", then "write the plan, in such a
+way I can start another session that picks up the work based on that plan".
+
+This plan is written to be worked by sessions that have read nothing else
+of the conversation that made it. Everything a step needs is here or in the
+files it names.
+
+## Goal
+
+The project is called thopus everywhere a reader or a program meets its
+name today: the API group, the Go module, the commands, the chart, the
+images, the UI, what the scaffold writes into an application's repository,
+and the docs. History keeps the old name. A check in `make check` keeps a
+new `theos` from coming back.
+
+## Where we stand (main at 6a393f6)
+
+Counted with `git grep -i theos`: 2,069 files, 14,514 matches. The kinds of
+name, and where they live:
+
+| Name | Count | Where |
+| --- | --- | --- |
+| API group `theos.factory.io` (kinds, annotation, label and finalizer keys: 107 distinct `theos.factory.io/...` keys) | ~930 | `api/v1beta1`, `internal/`, `config/`, `dist/chart/templates/crd/`, `test/`, `ui/src`, docs; `PROJECT` (`domain: factory.io`, `group: theos`) |
+| Go module `github.com/JairJosafath/theos` | ~1,700 imports | every Go file, `go.mod`, `PROJECT` (`repo`, `path`) |
+| Commands `cmd/theos`, `theos-agent`, `theos-chat`, `theos-env`, `theos-session`; the MCP server name in `cmd/theos/lead.go` | ~1,000 | `cmd/`, `Dockerfile`, `Makefile`, `hack/`, docs |
+| Namespace `theos-system`, Deployment `theos-controller-manager` | ~160 | `config/`, `dist/chart`, `hack/`, docs |
+| Environment variables `THEOS_*` (about 60 names, `THEOS_GITHUB_REPO` the most used) | ~1,500 | `hack/`, `Makefile`, `.github/workflows`, Go tests, docs |
+| Metrics `theos_*` and alerts `Theos*` | ~200 | `internal/`, `dist/chart`, `docs/monitoring.md`, `docs/alerts.md` |
+| Images `ghcr.io/jairjosafath/theos/...` (operator, ui, agent-base, agent-go, base, go, env-browser, env-android, gitea-runner-*, seed) and the chart `ghcr.io/jairjosafath/theos/charts/theos` | ~110 | `.github/workflows/release.yml`, `verify-release.yml`, `dist/chart/values.yaml`, `templates/`, `hack/`, docs |
+| Chart name `theos` and its helpers (`theos.name`, `theos.resourceName`, `theos.giteaLabels`, `theos.uiName`, ...) | ~400 | `dist/chart` |
+| UI package `theos-ui` and its strings | ~70 | `ui/` |
+| `.theos.yaml`, the identity file the scaffold writes | ~205 | `internal/model/fence.go` (`AgentNeverPaths`, `OperatorPaths`), `internal/scaffold`, the `Task` CRD's CEL rule on `allowedProtectedPaths`, `templates/`, this repository's own `.theos.yaml` |
+| Kind clusters `theos`, `theos-2`, ... (`kind-theos`) | ~30 | `hack/`, `dev`, `.claude/skills/factory-ops`, docs |
+| Copyright line "The theos Authors" | every Go file | `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` |
+| Prose | the rest | `*.md`, comments, log lines |
+
+## The values
+
+Two values are the owner's ([GOVERNANCE.md](../../GOVERNANCE.md),
+"Reserved to the owner"). A session gets them from the owner's prompt that
+starts it (see *Starting a session* below), never from an issue or a file.
+A session that starts a step without them stops and asks the owner.
+
+| Value | Meaning | Example |
+| --- | --- | --- |
+| `DOMAIN` | a domain the owner holds | `thopus.dev` |
+| `REPO` | where the repository lives on GitHub, `owner/name` | `thopus/thopus` |
+
+Derived from them, by this plan's decisions:
+
+| Old | New |
+| --- | --- |
+| `theos.factory.io` (group) | `factory.DOMAIN` (kubebuilder `group: factory`, `domain: DOMAIN`) |
+| `theos.factory.io/<key>` (annotations, labels, finalizers) | `factory.DOMAIN/<key>` |
+| `github.com/JairJosafath/theos` | `github.com/REPO` |
+| `ghcr.io/jairjosafath/theos/<image>` | `ghcr.io/<lowercase REPO>/<image>` |
+| `ghcr.io/jairjosafath/theos/charts/theos` | `ghcr.io/<lowercase REPO>/charts/thopus` |
+| `theos`, `theos-agent`, `theos-chat`, `theos-env`, `theos-session` | `thopus`, `thopus-agent`, `thopus-chat`, `thopus-env`, `thopus-session` |
+| `theos-system`, `theos-controller-manager` | `thopus-system`, `thopus-controller-manager` |
+| `THEOS_*` | `THOPUS_*` |
+| `theos_*` metrics, `Theos*` alerts | `thopus_*`, `Thopus*` |
+| chart `theos`, helpers `theos.*` | chart `thopus`, helpers `thopus.*` |
+| `theos-ui` | `thopus-ui` |
+| `.theos.yaml` | `.thopus.yaml` |
+| Kind `theos`, `theos-2` | `thopus`, `thopus-2` |
+| "The theos Authors" | "The thopus Authors" |
+
+## Decisions, and why
+
+1. **The group is `factory.DOMAIN`.** The old group sat under `factory.io`,
+   which the project never held; a group under a domain the owner holds
+   can't collide with anyone's. `factory` keeps the word the old group had
+   and reads well in a key (`factory.thopus.dev/retry`). The version stays
+   `v1beta1` and every kind keeps its name: what the kinds are is the
+   ontology plan's business, not this one's.
+2. **No compatibility, no fallback.** Nobody outside the project runs
+   theos (open-and-hosted.md, "Where we stand"). The operator does not read
+   the old group, `.theos.yaml` or `THEOS_*` after the rename, and nothing
+   converts old objects. The one install that exists, the owner's factory,
+   is reinstalled by a person (step 8).
+3. **History keeps the old name.** `docs/plans/done/`,
+   `docs/design-history.md`, `docs/screenshots/`, `docs/results*.md` and the
+   commits say what was true when they were written. So do this plan and
+   [open-and-hosted.md](open-and-hosted.md), which are about the rename.
+4. **A ratchet keeps the work honest.** Step 1 adds a check that fails on
+   any `theos` outside an allow-list of path prefixes, and puts every
+   prefix that still has the name on the list. Each later step removes the
+   prefixes it cleared, so `make check` proves that step is whole and that
+   no earlier step regressed. The last step leaves only history on the list.
+5. **Steps go one after another, each its own pull request.** They touch
+   the same files (the docs, `docs/design.md`, the tests' fixtures), so two
+   at once would conflict on every merge. A step starts from a main that
+   has the step before it.
+6. **`PROJECT` is changed by hand, once, on the owner's word.** AGENTS.md
+   says `PROJECT` is only changed by `kubebuilder`, and no `kubebuilder`
+   command renames a group, a domain or a repository. Step 2 changes
+   `domain`, `group`, `repo`, `path` and `projectName` with the owner's word
+   given in its prompt, and proves the file still works: in a throwaway
+   copy of the tree, `kubebuilder create api --group factory --version
+   v1beta1 --kind Probe --resource --controller=false` succeeds and makes
+   `factory.DOMAIN`; the copy is then deleted.
+7. **Images follow the repository.** They move with the module path in
+   step 3, so `REPO` is the one place the name of the project's home is
+   decided. Old images stay where they are; a release after step 3 puts the
+   new ones up.
+8. **An owner's session does every step, not the factory's Crew.** Almost
+   every step touches the fence ([.github/CODEOWNERS](../../.github/CODEOWNERS):
+   `hack/`, `Makefile`, `dist/chart/`, `.github/`, `.claude/`, `CLAUDE.md`,
+   `internal/model/fence.go`). The owner's prompt gives the word for it.
+
+## Steps
+
+Each step is one pull request from `main`, merged before the next starts,
+and passes `make check`. Where a step changes `*_types.go` or a marker it
+runs `make manifests generate`; generated files are never edited by hand.
+Every step ends by removing its prefixes from the ratchet's allow-list.
+
+| Step | Issue | Done when |
+| --- | --- | --- |
+| 1. The ratchet | #S1 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
+| 2. The API group | #S2 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
+| 3. The module, the repository and the images | #S3 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
+| 4. Commands, namespace, environment, metrics | #S4 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
+| 5. The chart and the UI | #S5 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
+| 6. What the scaffold writes | #S6 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #S6; `make test-templates` passes |
+| 7. The docs and the agents' files | #S7 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
+| 8. The owner's install, by a person | #S8 | see below |
+
+### Step 8: what a person does
+
+No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session
+of step 7 writes it out as a checklist on #S8, with the exact commands for
+the release that has the rename:
+
+1. Push the release tag, so the images and the chart exist at their new
+   paths; make the new GHCR packages public, as the old ones were.
+2. Back up what the factory holds that is not in Git: the Gitea data and
+   the Secrets. The objects of the old group are not upgraded; the new
+   group's CRDs are new kinds.
+3. Uninstall the old chart and delete the old CRDs, then install the new
+   chart and apply the factory's objects again, from the seed or from a
+   dump of the old objects with the group rewritten.
+4. Rename the Gitea repository and the Kind clusters, or make new ones.
+5. Old GHCR packages: leave them (old tags keep working) or delete them.
+
+## Starting a session
+
+The owner starts one session per step, in order, after the step before it
+is merged, with this prompt (fill in the values and the step):
+
+```text
+Do step N of docs/plans/rename-thopus.md (issue #SN) on a branch from main.
+DOMAIN is <domain> and REPO is <owner/name>.
+By my word, for this rename only: you may change the files the fence and
+CODEOWNERS protect, PROJECT by hand as decision 6 says, the license headers
+and NOTICE. Open a pull request; do not merge it.
+```
+
+A session that does the step:
+
+1. Reads this plan, [AGENTS.md](../../AGENTS.md),
+   [docs/dev/testenv.md](../dev/testenv.md) and the step's issue.
+2. Makes the change with scripts it writes in its scratchpad, not by hand,
+   and reads the diff by category before committing: a blind replace
+   catches `theos` in history paths and in third-party text.
+3. Removes the step's prefixes from `hack/names-allowlist.txt`.
+4. Runs what the step's row says, and `make check FORCE=1`.
+5. Opens the pull request, `Refs #SN` and `Refs #PARENT`, with the commands
+   it ran and their output, and the counts of `git grep -i theos` before
+   and after.
+
+## Done when
+
+Every step is merged, `hack/check-names.sh` passes with only decision 3's
+paths on its allow-list, and the owner's factory runs the new release.
