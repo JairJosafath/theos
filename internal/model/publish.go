@@ -42,7 +42,7 @@ type PublishFacts struct {
 	Repository, Brief string
 	// Recorded is the repository the Crew published to before
 	// (status.publishTarget), nil when none. Accept is the GitHub id a person
-	// accepts in its place (theos.factory.io/accept-repository), or "".
+	// accepts in its place (factory.thopus.io/accept-repository), or "".
 	Recorded *PublishTarget
 	Accept   string
 	// Remote is the repository GitHub answers for Repository, nil until read.
@@ -464,7 +464,7 @@ func repositoryStep(f PublishFacts) (PublishStep, bool) {
 		return fail(PublishRepositoryReplaced, "%s is not the repository this Crew published to before "+
 			"(GitHub id %d, now %d): it was deleted or renamed and a new one took its name. Nothing is published "+
 			"to it until you point %s at the repository wanted, or accept this one with the annotation "+
-			"theos.factory.io/accept-repository: \"%d\" on the Crew",
+			"factory.thopus.io/accept-repository: \"%d\" on the Crew",
 			f.Repository, f.Recorded.ID, f.Remote.ID, setBy(f), f.Remote.ID), false
 	}
 	return PublishStep{}, true

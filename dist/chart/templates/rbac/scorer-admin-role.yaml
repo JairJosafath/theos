@@ -17,13 +17,13 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "scorer-admin-role" "context" $) }}
 rules:
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - scorers
   verbs:
   - '*'
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - scorers/status
   verbs:

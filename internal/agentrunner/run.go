@@ -101,7 +101,7 @@ type Result struct {
 	// this pod's: the operator counted the earlier pods' when they ended.
 	ResumedFrom string `json:"resumedFrom,omitempty"`
 	// Paused means the run stopped because the factory asked it to (the pod's
-	// theos.factory.io/pause annotation) and saved a clean checkpoint: the
+	// factory.thopus.io/pause annotation) and saved a clean checkpoint: the
 	// operator suspends the Sandbox with no round or rerun spent. PauseReason
 	// is the annotation's value.
 	Paused      bool   `json:"paused,omitempty"`

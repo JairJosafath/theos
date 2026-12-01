@@ -66,7 +66,7 @@ catalog at the release, and two Agents, `implementer` and `reviewer`, on
 a Container, uncomment it and name the Container.
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-api
@@ -412,7 +412,7 @@ github` until then.
    repository:
 
    ```sh
-   g=theos.factory.io   # each kind by its group: deployments alone are another group's
+   g=factory.thopus.io   # each kind by its group: deployments alone are another group's
    kubectl -n shop get projects.$g,people.$g,softwaresystems.$g,containers.$g,datastores.$g,\
    relationships.$g,gitproviders.$g,frameworks.$g,standards.$g,computes.$g,deployments.$g,\
    connectors.$g,domains.$g,bundles.$g,agents.$g,crews.$g -o yaml > cluster.yaml

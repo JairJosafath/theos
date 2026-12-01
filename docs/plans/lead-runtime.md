@@ -599,7 +599,7 @@ Task envtest spec is untouched. Choices the plan left open:
   claim, and the operator's Run never says an end is due. But the contract
   asks that such a run read interrupted until its turn is offered again,
   and an outside agent on a cluster (#260) would have a claim. So End
-  marks the Sandbox `theos.factory.io/ended-run=<why>` and suspends it at
+  marks the Sandbox `factory.thopus.io/ended-run=<why>` and suspends it at
   once, and a current run is counted and recorded first. Agent Sandbox
   deletes its pod and starts no other. Run then reads it done and
   interrupted. The turn's next End deletes it. An Offer of the turn deletes

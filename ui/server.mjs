@@ -17,7 +17,7 @@
 //                         sign-in with OIDC, with UI_ACTIONS=oidc (oidc.mjs)
 //
 // Read-only but for the action table's writes: GET reaches the API only under
-// /apis/theos.factory.io/. With actions off (UI_ACTIONS unset) the only writes
+// /apis/factory.thopus.io/. With actions off (UI_ACTIONS unset) the only writes
 // are creating a Brief in a namespace that holds a Project, and a JSON patch
 // on a Brief that appends a prompt at /spec/prompts/- (to a full list, the
 // server retires the planned prompts past the newest ten in the same patch)
@@ -50,8 +50,8 @@ import { createOIDC, oidcFromEnv } from './oidc.mjs'
 
 const SERVICE_ACCOUNT_DIR = '/var/run/secrets/kubernetes.io/serviceaccount'
 
-/** Only theos.factory.io API group is reachable: the UI needs nothing else. */
-const ALLOWED_PREFIX = '/apis/theos.factory.io/'
+/** Only factory.thopus.io API group is reachable: the UI needs nothing else. */
+const ALLOWED_PREFIX = '/apis/factory.thopus.io/'
 
 /** The JSON patch paths the UI may write: append a prompt, and pause or resume a Brief or its running Tasks. */
 const PROMPT_PATH = '/spec/prompts/-'
@@ -148,7 +148,7 @@ function sendStatus(res, code, reason, message, headers = {}) {
 }
 
 /**
- * True for an API path the UI may read: inside theos.factory.io, plain characters
+ * True for an API path the UI may read: inside factory.thopus.io, plain characters
  * only (resource paths never need escapes, so no encoded slashes or dots), and
  * no "." or ".." segments.
  */
@@ -185,7 +185,7 @@ const MAX_JSON_BYTES = 32 * 1024 * 1024
 
 /**
  * Reads one API path for the server itself (not for the browser, so not limited
- * to theos.factory.io). Resolves to { status, body }.
+ * to factory.thopus.io). Resolves to { status, body }.
  */
 function getJson(upstream, apiPath) {
   return requestJson(upstream, apiPath)
@@ -288,10 +288,10 @@ function isCrossSite(req) {
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** A namespaced theos.factory.io resource path: the collection, or one object with `one`. */
+/** A namespaced factory.thopus.io resource path: the collection, or one object with `one`. */
 const resourcePath = (plural, one = false) =>
   new RegExp(
-    `^/apis/theos\\.factory\\.io/v1beta1/namespaces/([a-z0-9-]{1,63})/${plural}${one ? '/([a-z0-9.-]{1,253})' : ''}$`,
+    `^/apis/factory\\.thopus\\.io/v1beta1/namespaces/([a-z0-9-]{1,63})/${plural}${one ? '/([a-z0-9.-]{1,253})' : ''}$`,
   )
 
 const JSON_MEDIA = 'application/json'
@@ -348,7 +348,7 @@ function setsAnnotation(key) {
  */
 function createsObject(kind, specFields, fixed = {}) {
   return (body, namespace) => {
-    if (!isObject(body) || body.apiVersion !== 'theos.factory.io/v1beta1' || body.kind !== kind) return undefined
+    if (!isObject(body) || body.apiVersion !== 'factory.thopus.io/v1beta1' || body.kind !== kind) return undefined
     const meta = isObject(body.metadata) ? body.metadata : {}
     if (meta.namespace !== undefined && meta.namespace !== namespace) return undefined
     if (specFields && !(isObject(body.spec) && Object.keys(body.spec).every((f) => specFields.includes(f)))) {
@@ -655,18 +655,18 @@ const ACTIONS = [
     write: writeTested('Crew'),
   },
   {
-    what: 'set annotation theos.factory.io/rerun-release on a Crew',
+    what: 'set annotation factory.thopus.io/rerun-release on a Crew',
     method: 'PATCH',
     path: resourcePath('crews', true),
     type: MERGE_PATCH,
-    check: setsAnnotation('theos.factory.io/rerun-release'),
+    check: setsAnnotation('factory.thopus.io/rerun-release'),
   },
   {
-    what: 'set annotation theos.factory.io/run-schedule on a Crew',
+    what: 'set annotation factory.thopus.io/run-schedule on a Crew',
     method: 'PATCH',
     path: resourcePath('crews', true),
     type: MERGE_PATCH,
-    check: setsAnnotation('theos.factory.io/run-schedule'),
+    check: setsAnnotation('factory.thopus.io/run-schedule'),
   },
   {
     what: `add a schedule (an object of ${SCHEDULE_FIELDS.join(', ')}, each a string) to a Crew at ${SCHEDULE_PATH}`,
@@ -677,25 +677,25 @@ const ACTIONS = [
     write: addSchedule,
   },
   {
-    what: 'set annotation theos.factory.io/retry on a Container',
+    what: 'set annotation factory.thopus.io/retry on a Container',
     method: 'PATCH',
     path: resourcePath('containers', true),
     type: MERGE_PATCH,
-    check: setsAnnotation('theos.factory.io/retry'),
+    check: setsAnnotation('factory.thopus.io/retry'),
   },
   {
-    what: 'set annotation theos.factory.io/standard-take on a Container',
+    what: 'set annotation factory.thopus.io/standard-take on a Container',
     method: 'PATCH',
     path: resourcePath('containers', true),
     type: MERGE_PATCH,
-    check: setsAnnotation('theos.factory.io/standard-take'),
+    check: setsAnnotation('factory.thopus.io/standard-take'),
   },
   {
-    what: 'set annotation theos.factory.io/standard-keep on a Container',
+    what: 'set annotation factory.thopus.io/standard-keep on a Container',
     method: 'PATCH',
     path: resourcePath('containers', true),
     type: MERGE_PATCH,
-    check: setsAnnotation('theos.factory.io/standard-keep'),
+    check: setsAnnotation('factory.thopus.io/standard-keep'),
   },
   {
     what: "set a Container's /spec/checks",
@@ -785,7 +785,7 @@ async function actionWrite(req, res, apiPath, upstream, log, table, mode, oidc) 
 
 /** Creates a Brief, once the namespace is known to hold a Project. */
 async function createBrief({ res, upstream, log, apiPath, namespace, body, as }) {
-  const projects = await requestJson(upstream, `/apis/theos.factory.io/v1beta1/namespaces/${namespace}/projects`)
+  const projects = await requestJson(upstream, `/apis/factory.thopus.io/v1beta1/namespaces/${namespace}/projects`)
   if (projects.status !== 200) return send(res, projects.status, `${JSON.stringify(projects.body)}\n`, JSON_TYPE)
   if (!projects.body?.items?.length) {
     return sendStatus(res, 403, 'Forbidden', `Namespace ${namespace} holds no Project, so the UI makes no Brief there`)

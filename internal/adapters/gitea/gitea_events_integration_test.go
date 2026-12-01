@@ -102,7 +102,7 @@ func TestGiteaEventsIntegration(t *testing.T) {
 	api := "/api/v1/repos/" + org + "/" + name
 	reviewer := fmt.Sprintf("it-reviewer-%d", stamp)
 	giteaJSON(t, base, creds.Token, http.MethodPost, "/api/v1/admin/users", map[string]any{
-		"username": reviewer, "email": reviewer + "@theos.factory.io", "password": rand.Text(), "must_change_password": false,
+		"username": reviewer, "email": reviewer + "@factory.thopus.io", "password": rand.Text(), "must_change_password": false,
 	}, nil)
 	t.Cleanup(func() {
 		giteaJSON(t, base, creds.Token, http.MethodDelete, "/api/v1/admin/users/"+reviewer+"?purge=true", nil, nil)

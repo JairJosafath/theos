@@ -2,31 +2,31 @@
 # since it depends on service name and namespace that are out of this kustomize package.
 # It should be run by config/default
 resources:
-- bases/theos.factory.io_projects.yaml
-- bases/theos.factory.io_softwaresystems.yaml
-- bases/theos.factory.io_containers.yaml
-- bases/theos.factory.io_datastores.yaml
-- bases/theos.factory.io_relationships.yaml
-- bases/theos.factory.io_sessions.yaml
-- bases/theos.factory.io_people.yaml
-- bases/theos.factory.io_gitproviders.yaml
-- bases/theos.factory.io_frameworks.yaml
-- bases/theos.factory.io_computes.yaml
-- bases/theos.factory.io_deployments.yaml
-- bases/theos.factory.io_connectors.yaml
-- bases/theos.factory.io_standards.yaml
-- bases/theos.factory.io_agents.yaml
-- bases/theos.factory.io_tasks.yaml
-- bases/theos.factory.io_crews.yaml
-- bases/theos.factory.io_briefs.yaml
-- bases/theos.factory.io_deploytargets.yaml
-- bases/theos.factory.io_bundles.yaml
-- bases/theos.factory.io_domains.yaml
-- bases/theos.factory.io_chats.yaml
-- bases/theos.factory.io_scorers.yaml
-- bases/theos.factory.io_benchmarks.yaml
-- bases/theos.factory.io_testenvironments.yaml
-- bases/theos.factory.io_alertsources.yaml
+- bases/factory.thopus.io_projects.yaml
+- bases/factory.thopus.io_softwaresystems.yaml
+- bases/factory.thopus.io_containers.yaml
+- bases/factory.thopus.io_datastores.yaml
+- bases/factory.thopus.io_relationships.yaml
+- bases/factory.thopus.io_sessions.yaml
+- bases/factory.thopus.io_people.yaml
+- bases/factory.thopus.io_gitproviders.yaml
+- bases/factory.thopus.io_frameworks.yaml
+- bases/factory.thopus.io_computes.yaml
+- bases/factory.thopus.io_deployments.yaml
+- bases/factory.thopus.io_connectors.yaml
+- bases/factory.thopus.io_standards.yaml
+- bases/factory.thopus.io_agents.yaml
+- bases/factory.thopus.io_tasks.yaml
+- bases/factory.thopus.io_crews.yaml
+- bases/factory.thopus.io_briefs.yaml
+- bases/factory.thopus.io_deploytargets.yaml
+- bases/factory.thopus.io_bundles.yaml
+- bases/factory.thopus.io_domains.yaml
+- bases/factory.thopus.io_chats.yaml
+- bases/factory.thopus.io_scorers.yaml
+- bases/factory.thopus.io_benchmarks.yaml
+- bases/factory.thopus.io_testenvironments.yaml
+- bases/factory.thopus.io_alertsources.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 
 patches:
@@ -35,11 +35,11 @@ patches:
 - path: patches/webhook_conversion.yaml
   target:
     kind: CustomResourceDefinition
-    annotationSelector: theos.factory.io/conversion=webhook
+    annotationSelector: factory.thopus.io/conversion=webhook
 - path: patches/none_conversion.yaml
   target:
     kind: CustomResourceDefinition
-    annotationSelector: theos.factory.io/conversion!=webhook
+    annotationSelector: factory.thopus.io/conversion!=webhook
 # +kubebuilder:scaffold:crdkustomizewebhookpatch
 
 # Teaches kustomize to name config/default's webhook Service in the CRDs.

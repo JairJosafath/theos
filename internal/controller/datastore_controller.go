@@ -41,10 +41,10 @@ type DataStoreReconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=datastores,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=datastores/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=datastores/finalizers,verbs=update
-// +kubebuilder:rbac:groups=theos.factory.io,resources=connectors,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=datastores,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=datastores/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=datastores/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=connectors,verbs=get;list;watch
 
 // Reconcile adopts the DataStore and reports whether its references resolve.
 func (r *DataStoreReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

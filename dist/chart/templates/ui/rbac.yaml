@@ -18,7 +18,7 @@ metadata:
   labels:
     {{- include "theos.uiLabels" . | nindent 4 }}
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources:
   - projects
   - people
@@ -140,7 +140,7 @@ metadata:
   labels:
     {{- include "theos.uiLabels" . | nindent 4 }}
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources: [briefs]
   verbs: [create, patch]
 ---
@@ -171,10 +171,10 @@ metadata:
   labels:
     {{- include "theos.uiLabels" . | nindent 4 }}
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources: [briefs, tasks]
   verbs: [create]
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources: [briefs, crews, containers, standards]
   verbs: [patch]
 {{- if eq $actions "service-account" }}

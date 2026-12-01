@@ -69,33 +69,33 @@ const fieldSpec = "spec"
 // annotationRanSeconds on a Sandbox is how long its run ran, in seconds, on
 // the pods before the current one: a resumed run gets what is left of its
 // timeout.
-const annotationRanSeconds = "theos.factory.io/ran-seconds"
+const annotationRanSeconds = "factory.thopus.io/ran-seconds"
 
 // annotationSuspendedAt on a suspended Sandbox is when the operator suspended
 // it, in RFC 3339: its run waits model.MaxSuspendWait at most for the old pod
 // to go.
-const annotationSuspendedAt = "theos.factory.io/suspended-at"
+const annotationSuspendedAt = "factory.thopus.io/suspended-at"
 
 // annotationPausedRun on a suspended Sandbox says its run paused at the
 // factory's ask, rather than being interrupted; its value is the pause's
 // reason. Such a run resumes once the pause ends, counting no resume, and
 // waits however long that takes (step 12 of docs/plans/self-hosting.md).
-const annotationPausedRun = "theos.factory.io/paused-run"
+const annotationPausedRun = "factory.thopus.io/paused-run"
 
 // annotationAgentBack on a suspended Sandbox says its run waits for its
 // agent's service, which was unavailable; its value is when the agent is
 // due back, in RFC 3339 (the Task's status.agentBackAt). Such a run resumes
 // then, counting no resume (step 13 of docs/plans/self-hosting.md).
-const annotationAgentBack = "theos.factory.io/agent-back-at"
+const annotationAgentBack = "factory.thopus.io/agent-back-at"
 
 // annotationRunAgent, annotationRunHarness and annotationRunModel on a
 // Sandbox are the Agent configuration its run runs on: set when it is made
 // and again when it resumes on the current Agent, and copied into the run's
 // record when it ends (docs/plans/done/measure-and-improve.md, decision 2).
 const (
-	annotationRunAgent   = "theos.factory.io/run-agent"
-	annotationRunHarness = "theos.factory.io/run-harness"
-	annotationRunModel   = "theos.factory.io/run-model"
+	annotationRunAgent   = "factory.thopus.io/run-agent"
+	annotationRunHarness = "factory.thopus.io/run-harness"
+	annotationRunModel   = "factory.thopus.io/run-model"
 )
 
 // runConfigAnnotations are the annotations that record agent's configuration

@@ -17,13 +17,13 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "compute-admin-role" "context" $) }}
 rules:
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - computes
   verbs:
   - '*'
 - apiGroups:
-  - theos.factory.io
+  - factory.thopus.io
   resources:
   - computes/status
   verbs:

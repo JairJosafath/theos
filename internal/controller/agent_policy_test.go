@@ -96,7 +96,7 @@ var _ = Describe("Who registers an external Agent", func() {
 			if agent.Labels == nil {
 				agent.Labels = map[string]string{}
 			}
-			agent.Labels["theos.factory.io/test"] = "kept"
+			agent.Labels["factory.thopus.io/test"] = "kept"
 		})).To(Succeed())
 	})
 

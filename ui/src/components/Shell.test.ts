@@ -54,7 +54,7 @@ function props(url: Partial<UrlState>, more: Partial<ShellProps> = {}): ShellPro
     setUrl: vi.fn(),
     connection: live,
     namespace: 'webshop',
-    versions: { ui: '1.4.0', operator: '1.4.0', chart: '1.4.0', api: 'theos.factory.io/v1beta1' },
+    versions: { ui: '1.4.0', operator: '1.4.0', chart: '1.4.0', api: 'factory.thopus.io/v1beta1' },
     onSignOut: async () => undefined,
     projects: [{ namespace: 'webshop', title: 'Webshop' }],
     needsCount: 3,

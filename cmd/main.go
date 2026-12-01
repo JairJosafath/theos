@@ -137,7 +137,7 @@ func main() {
 	flag.StringVar(&webhookService, "webhook-service", "",
 		"The manager's webhook Service in the operator's namespace (POD_NAMESPACE): the operator issues the webhook "+
 			"certificate for <service>.<namespace>.svc into --webhook-cert-secret and patches its CA into the "+
-			"theos.factory.io CRDs that convert by webhook. None: no webhook server, unless --webhook-cert-path names "+
+			"factory.thopus.io CRDs that convert by webhook. None: no webhook server, unless --webhook-cert-path names "+
 			"certificates.")
 	flag.StringVar(&webhookCertSecret, "webhook-cert-secret", "",
 		"The Secret in the operator's namespace the webhook certificate is kept in; needs --webhook-service.")
@@ -197,11 +197,11 @@ func main() {
 	flag.Var(&sharedSecrets, "shared-secret",
 		"The Agents' token Secret in the operator's namespace (POD_NAMESPACE), such as claude-credentials, read "+
 			"by the model proxy and never copied: an Agent in a project namespace labeled "+
-			"theos.factory.io/shared-secrets=true whose credentialsSecretRef names it is on the factory's shared "+
+			"factory.thopus.io/shared-secrets=true whose credentialsSecretRef names it is on the factory's shared "+
 			"token; repeatable, needs --model-proxy-url. None: every Agent's Secret is its project's own.")
 	flag.Var(&sharedPullSecrets, "shared-pull-secret",
 		"An image pull Secret in the operator's namespace to copy into every project namespace labeled "+
-			"theos.factory.io/shared-secrets=true; repeatable. None: no pull Secret is shared.")
+			"factory.thopus.io/shared-secrets=true; repeatable. None: no pull Secret is shared.")
 	flag.StringVar(&modelProxyURL, "model-proxy-url", "",
 		"The model proxy's URL, such as http://c4-model-proxy.<namespace>.svc:8080: an agent sandbox whose Agent "+
 			"names a --shared-secret Secret holds no token and reaches Claude through it. None: no shared token.")
@@ -410,7 +410,7 @@ func main() {
 		WebhookServer:          webhookServer,
 		HealthProbeBindAddress: probeAddr,
 		LeaderElection:         enableLeaderElection,
-		LeaderElectionID:       "81ad068e.factory.io",
+		LeaderElectionID:       "81ad068e.thopus.io",
 		LeaseDuration:          &leaseDuration,
 		RenewDeadline:          &renewDeadline,
 		RetryPeriod:            &retryPeriod,
@@ -682,7 +682,7 @@ func main() {
 
 	webhookOn := webhookCert != nil || webhookCertPath != ""
 	if webhookOn {
-		// A theos.factory.io kind served at more than one version converts
+		// A factory.thopus.io kind served at more than one version converts
 		// here: each older version's type is Convertible to the storage
 		// version's, its hub (docs/plans/done/api-versions.md, decision 3).
 		// Every kind serves v1beta1 alone (#1963), so no CRD points here yet;

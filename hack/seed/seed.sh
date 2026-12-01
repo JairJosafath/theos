@@ -12,7 +12,7 @@
 #      each project's namespace when it has none, so the UI can take a Brief
 #      there; it never changes or deletes one;
 #   7. with SHARE_SECRETS=true (the Helm chart), labels each project's namespace
-#      theos.factory.io/shared-secrets=true, which opts it in to the Secrets the
+#      factory.thopus.io/shared-secrets=true, which opts it in to the Secrets the
 #      operator shares (claude-credentials, the pull Secrets).
 #   8. with CATALOG set (the Helm chart), applies that file's GitProviders,
 #      catalog and Agents in place (catalog.sh), last, once the templates are
@@ -55,12 +55,12 @@ PROJECT_OBJECTS=${PROJECT_OBJECTS:-false}
 if [[ -n $CREDENTIALS_DIR ]]; then PROJECT_OBJECTS=false; fi
 SHARE_SECRETS=${SHARE_SECRETS:-false}
 if [[ -n $CREDENTIALS_DIR ]]; then SHARE_SECRETS=false; fi
-SHARED_LABEL=theos.factory.io/shared-secrets
+SHARED_LABEL=factory.thopus.io/shared-secrets
 # The chart's ConfigMap theos-catalog, mounted; empty: none.
 CATALOG=${CATALOG:-}
 if [[ -n $CREDENTIALS_DIR ]]; then CATALOG=""; fi
 
-export GIT_AUTHOR_NAME="theos seed" GIT_AUTHOR_EMAIL="seed@theos.factory.io"
+export GIT_AUTHOR_NAME="theos seed" GIT_AUTHOR_EMAIL="seed@factory.thopus.io"
 export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 export GIT_TERMINAL_PROMPT=0
 
@@ -260,7 +260,7 @@ ensure_credentials() {
   local ns=$1 secret=$CREDENTIALS_SECRET token="" scopes=""
   if token=$(kubectl -n "$ns" get secret "$secret" -o jsonpath='{.data.token}' 2>/dev/null | base64 -d) &&
     [[ -n $token ]]; then
-    scopes=$(kubectl -n "$ns" get secret "$secret" -o jsonpath='{.metadata.annotations.theos\.factory\.io/token-scopes}')
+    scopes=$(kubectl -n "$ns" get secret "$secret" -o jsonpath='{.metadata.annotations.factory\.thopus\.io/token-scopes}')
     if [[ $scopes != "$TOKEN_SCOPES" ]]; then
       log "Secret $ns/$secret holds a token with scopes '${scopes:-unknown}'; replacing it"
     elif token_works "$token"; then
@@ -278,7 +278,7 @@ ensure_credentials() {
   # Server-side apply: no last-applied annotation carrying the token around.
   kubectl -n "$ns" create secret generic "$secret" --from-file="$creds" \
     --dry-run=client -o yaml |
-    kubectl annotate --local -f - "theos.factory.io/token-scopes=$TOKEN_SCOPES" -o yaml |
+    kubectl annotate --local -f - "factory.thopus.io/token-scopes=$TOKEN_SCOPES" -o yaml |
     kubectl apply --server-side --field-manager=theos-seed --force-conflicts -f - >/dev/null
   log "Stored the token as Secret $ns/$secret (keys username, token)"
 }
@@ -290,7 +290,7 @@ ensure_credentials() {
 # project's checks run on the operator's per-project pool of single-job
 # runners (docs/plans/done/ci-runner-isolation.md). Gitea hands out the token it
 # has until it is reset, so a Secret holding it is kept (the upgrade check
-# sees it unchanged); the annotation theos.factory.io/token-owner says whose
+# sees it unchanged); the annotation factory.thopus.io/token-owner says whose
 # token it is, and a Secret without it, an instance token an older seed or
 # chart stored, is replaced.
 ensure_runner_token() {
@@ -301,7 +301,7 @@ ensure_runner_token() {
   (umask 077 && jq -j .token <<<"$BODY" > "$file")
   local held_owner held
   held_owner=$(kubectl -n "$ns" get secret "$secret" \
-    -o jsonpath='{.metadata.annotations.theos\.factory\.io/token-owner}' 2>/dev/null || true)
+    -o jsonpath='{.metadata.annotations.factory\.thopus\.io/token-owner}' 2>/dev/null || true)
   held=$(kubectl -n "$ns" get secret "$secret" -o jsonpath='{.data.token}' 2>/dev/null | base64 -d || true)
   if [[ $held_owner == "$owner" && -n $held && $held == "$(cat "$file")" ]]; then
     log "Secret $ns/$secret holds organization $TEMPLATE_ORG's runner registration token; keeping it"
@@ -309,7 +309,7 @@ ensure_runner_token() {
   fi
   kubectl -n "$ns" create secret generic "$secret" --from-file=token="$file" \
     --dry-run=client -o yaml |
-    kubectl annotate --local -f - "theos.factory.io/token-owner=$owner" -o yaml |
+    kubectl annotate --local -f - "factory.thopus.io/token-owner=$owner" -o yaml |
     kubectl apply --server-side --field-manager=theos-seed --force-conflicts -f - >/dev/null
   log "Stored organization $TEMPLATE_ORG's runner registration token as Secret $ns/$secret"
 }
@@ -319,12 +319,12 @@ ensure_runner_token() {
 # applied: a Project someone wrote, or a Brief's planner described, stays as is.
 ensure_project() {
   local ns=$1
-  if kubectl -n "$ns" get projects.theos.factory.io "$ns" >/dev/null 2>&1; then
+  if kubectl -n "$ns" get projects.factory.thopus.io "$ns" >/dev/null 2>&1; then
     log "Project $ns/$ns exists; keeping it"
     return
   fi
   kubectl create -f - >/dev/null <<EOF
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Project
 metadata:
   name: $ns
@@ -339,7 +339,7 @@ EOF
 # Secrets. The chart's Namespaces have the label; one made by hand gets it here.
 ensure_shared_label() {
   local ns=$1
-  if [[ $(kubectl get namespace "$ns" -o jsonpath='{.metadata.labels.theos\.factory\.io/shared-secrets}') == true ]]; then
+  if [[ $(kubectl get namespace "$ns" -o jsonpath='{.metadata.labels.factory\.thopus\.io/shared-secrets}') == true ]]; then
     log "Namespace $ns has $SHARED_LABEL=true"
     return
   fi

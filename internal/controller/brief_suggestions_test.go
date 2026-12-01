@@ -40,7 +40,7 @@ func suggestionsPlan(ns, answers string) scaffold.Tree {
 // extensionDoc is a second Container of cel-lens, the editor extension, which
 // sorts after the linter (the engine), as cel-lens-vscode does after cel-lens.
 const extensionDoc = `---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: linter-vscode

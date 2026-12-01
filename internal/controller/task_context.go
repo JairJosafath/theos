@@ -27,7 +27,7 @@ import (
 	"github.com/JairJosafath/theos/internal/model"
 )
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=people;relationships;datastores,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=people;relationships;datastores,verbs=get;list;watch
 
 // c4Context gathers a Container's place in the story for its agents: its system,
 // the system's users, and the Container's Relationships with their other ends.

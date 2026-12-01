@@ -98,7 +98,7 @@ turn a runner off (`runners.go.enabled=false`; with `runners.image.enabled=false
 no release builds an image, its run waiting for a runner).
 
 That is the whole factory. The chart made namespace `webshop`, labeled
-`theos.factory.io/shared-secrets=true` and kept on uninstall like Gitea's; a
+`factory.thopus.io/shared-secrets=true` and kept on uninstall like Gitea's; a
 project namespace that already exists and the release didn't make (by hand, as
 on v0.5.0) is left as it is, and the seed only adds the label
 (`projectNamespaces.create=false`: you make every one). Upgrading from v0.5.0,
@@ -170,7 +170,7 @@ same values. `helm uninstall` keeps namespace `gitea` and Gitea's volume, so
 the repositories survive a reinstall, and the project namespaces with their
 models; delete a namespace to drop it.
 
-An upgrade keeps your `theos.factory.io` objects valid: write them at `v1beta1`,
+An upgrade keeps your `factory.thopus.io` objects valid: write them at `v1beta1`,
 the one version served. Within a served version a release never removes, renames or retypes
 a field, never adds a required one and never tightens a rule so that an
 object applied before is refused after; a change that must break waits for a
@@ -224,7 +224,7 @@ and each person adds themselves to its `people`, with their Matrix ID and
 their own Kubernetes user and groups:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Chat
 metadata:
   name: webshop
@@ -333,7 +333,7 @@ as the run's artifact); a failing release gets an issue titled
 | `gitea.namespace`, `gitea.createNamespace` | Gitea's namespace (default `gitea`) and whether the chart makes it |
 | `gitea.image`, `gitea.resources`, `gitea.persistence`, `gitea.config` | Gitea's image, its share of a node, its volume and extra `GITEA__section__KEY` settings |
 | `gitea.admin` | the admin's name and email; `existingSecret` for one of your own, else the password is generated |
-| `gitea.projects` | project names, or objects `{name, packages}` (`packages` as `gitProviders[].packages`): a namespace each (see `projectNamespaces.create`), labeled `theos.factory.io/shared-secrets=true` by the chart or the seed, with an organization, Secret `gitea-credentials`, GitProvider `gitea` and, when there is none, Project `<name>` |
+| `gitea.projects` | project names, or objects `{name, packages}` (`packages` as `gitProviders[].packages`): a namespace each (see `projectNamespaces.create`), labeled `factory.thopus.io/shared-secrets=true` by the chart or the seed, with an organization, Secret `gitea-credentials`, GitProvider `gitea` and, when there is none, Project `<name>` |
 | `projectNamespaces.create` | make each of `gitea.projects`' namespaces, kept on uninstall, unless it exists and isn't the release's (default on); off, you make them and the seed labels them |
 | `gitea.seed.image`, `gitea.seed.waitSeconds` | the seed Job's image (default tag `Chart.appVersion`) and how long it waits for Gitea |
 | `catalog.enabled`, `catalog.entries` | for each of `gitea.projects`, the catalog entries of the templates the seed pushes (Frameworks, Standards, Compute, Deployments, Connectors, Domains), each pinned to its tag in `templates/versions.txt`; an entry whose folder under `templates/` differs from its name says so with `template` (the Domain `webshop` is `webshop-domain`) (default on) |

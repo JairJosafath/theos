@@ -170,7 +170,7 @@ spec:
         command:
         - /manager
         # The namespace the shared Secrets are read from, into every project
-        # namespace labeled theos.factory.io/shared-secrets=true.
+        # namespace labeled factory.thopus.io/shared-secrets=true.
         env:
         - name: POD_NAMESPACE
           valueFrom:

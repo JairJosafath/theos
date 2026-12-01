@@ -126,7 +126,7 @@ describe('the Crew page’s published release', () => {
   it('says publishReleases is deprecated and links the migration (#1603)', () => {
     const html = render(undefined, published('Published'))
     expect(html).toContain('href="https://github.com/JairJosafath/theos/blob/main/docs/design.md#publishing-a-release"')
-    expect(html.replace(/<[^>]+>/g, '')).toContain('publishReleases is deprecated: a github DeployTarget')
+    expect(html.split(/<[^>]+>/).join('')).toContain('publishReleases is deprecated: a github DeployTarget')
     expect(render(undefined, crew('Succeeded'))).not.toContain('is deprecated')
   })
 
@@ -310,7 +310,7 @@ describe('the Crew page’s schedules', () => {
 
   it('shows a request the operator has not answered yet, and why it waits', () => {
     const c = scheduled()
-    c.metadata.annotations = { 'theos.factory.io/run-schedule': 'dependencies' }
+    c.metadata.annotations = { 'factory.thopus.io/run-schedule': 'dependencies' }
     c.status!.conditions = [
       {
         type: 'Scheduled',

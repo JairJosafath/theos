@@ -47,10 +47,10 @@ holds it to the last release's schema.
 becomes the hub and the storage version; each `v1beta1` type becomes
 `Convertible` to it through one generic converter (an unstructured round
 trip, a per-kind hook for what differs, and the
-`theos.factory.io/<version>-fields` annotation for a field with no home: the
+`factory.thopus.io/<version>-fields` annotation for a field with no home: the
 `api/v1alpha1/conversion.go` that #1963 removed, in the history); a kind whose
 shape differs marks its hub type
-`+kubebuilder:metadata:annotations="theos.factory.io/conversion=webhook"`, so
+`+kubebuilder:metadata:annotations="factory.thopus.io/conversion=webhook"`, so
 its CRD converts by the operator's webhook (`TestConversionMarkFollowsTheShapes`);
 and `v1beta1` is deprecated in that release. The webhook server, its
 certificate (`WebhookCert`), the `/convert` handler, the chart's
@@ -117,9 +117,9 @@ which fails when a generated file differs from what is committed.
 **RBAC markers in** `internal/controller/*_controller.go`:
 
 ```go
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers/finalizers,verbs=update
 // +kubebuilder:rbac:groups=core,resources=secrets,verbs=get;list;watch
 ```
 

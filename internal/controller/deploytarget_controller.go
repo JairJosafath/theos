@@ -65,9 +65,9 @@ type DeployTargetReconciler struct {
 	checked sync.Map
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=deploytargets,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=deploytargets/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=deploytargets/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=deploytargets,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=deploytargets/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=deploytargets/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 // +kubebuilder:rbac:groups=argoproj.io,resources=applications,verbs=get;list;watch;create;patch
 // +kubebuilder:rbac:groups=argoproj.io,resources=appprojects,verbs=get;list;watch

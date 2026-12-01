@@ -54,7 +54,7 @@ func leasePod(t *testing.T) (ports.LeaseRequest, *corev1.Pod) {
 	env := browser("apps")
 	env.Local.Devices = map[string]string{"devices.kubevirt.io/kvm": "1"}
 	env.Local.RuntimeClassName = "kvm"
-	env.Local.NodeSelector = map[string]string{"theos.factory.io/kvm": "true"}
+	env.Local.NodeSelector = map[string]string{"factory.thopus.io/kvm": "true"}
 	seconds := int64(60)
 	env.Local.Tolerations = []ports.Toleration{{Key: "kvm", Operator: "Exists", Effect: "NoExecute", Seconds: &seconds}}
 	req := ports.LeaseRequest{ID: model.LeaseID("browser", "add-crop-r1-implement"), Env: env, Holder: "add-crop",

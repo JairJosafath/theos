@@ -169,10 +169,10 @@ const eventSessionHandedOff = "SessionHandedOff"
 // main in the agent's workspace too: CI decides it.
 const eventCheckFailsOnBase = "CheckFailsOnBase"
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks/finalizers,verbs=update
-// +kubebuilder:rbac:groups=theos.factory.io,resources=agents;softwaresystems;briefs,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=agents;softwaresystems;briefs,verbs=get;list;watch
 // +kubebuilder:rbac:groups=agents.x-k8s.io,resources=sandboxes,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create;update;patch

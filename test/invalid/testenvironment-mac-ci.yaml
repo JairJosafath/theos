@@ -1,5 +1,5 @@
 # expect: an EC2 Mac runs no CI jobs
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: ios

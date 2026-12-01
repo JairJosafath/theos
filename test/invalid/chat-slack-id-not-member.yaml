@@ -1,5 +1,5 @@
 # expect: slackID must be a Slack member ID
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Chat
 metadata:
   name: webshop

@@ -33,7 +33,7 @@ GITEA=${GITEA:-gitea}
 TOP=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 DIR=$TOP/.gitea-local
 GITEA_ADMIN=${GITEA_ADMIN:-c4admin}
-GITEA_ADMIN_EMAIL=${GITEA_ADMIN_EMAIL:-c4admin@theos.factory.io}
+GITEA_ADMIN_EMAIL=${GITEA_ADMIN_EMAIL:-c4admin@factory.thopus.io}
 # The scopes the seed gives the operator's token (hack/seed/seed.sh).
 TOKEN_SCOPES=${TOKEN_SCOPES:-write:admin,write:issue,write:organization,write:package,write:repository,read:user}
 # Seconds to wait for Gitea to answer after starting it.

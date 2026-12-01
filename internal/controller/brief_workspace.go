@@ -155,7 +155,7 @@ func (r *BriefReconciler) prepareWorkspace(ctx context.Context, brief *c4v1beta1
 
 // briefBotFinalizer keeps a Brief until the operator deleted its bot on the
 // Git host.
-const briefBotFinalizer = "theos.factory.io/brief-bot"
+const briefBotFinalizer = "factory.thopus.io/brief-bot"
 
 // holdForBot puts briefBotFinalizer on the Brief before it has a bot, so its
 // deletion waits for deleteBot.

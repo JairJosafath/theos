@@ -25,7 +25,7 @@ import "strings"
 // AgentEmailDomain is the domain of every agent's commit email,
 // <AgentUsername>@AgentEmailDomain, as theos-agent configures git and the Git
 // host's bot account is made.
-const AgentEmailDomain = "agents.theos.factory.io"
+const AgentEmailDomain = "agents.factory.thopus.io"
 
 // AgentEmail is the commit email of the agent bot user.
 func AgentEmail(user string) string {

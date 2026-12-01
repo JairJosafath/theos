@@ -338,7 +338,7 @@ jobs:
 
       # docs/getting-started.md, "Registry login and the pull secret": a
       # project needs no pull secret of its own. The operator copies `ghcr`
-      # into webshop, labeled theos.factory.io/shared-secrets=true by the chart,
+      # into webshop, labeled factory.thopus.io/shared-secrets=true by the chart,
       # and names it in the agents' pods (#1271). A pod naming it with
       # imagePullPolicy Always proves it pulls agent-go from GHCR, though Kind
       # has the image loaded.
@@ -474,7 +474,7 @@ jobs:
             fi
             task=
             for i in $(seq 1 60); do
-              task=$($KUBECTL -n webshop get tasks -l "theos.factory.io/crew=$crew,theos.factory.io/issue=$issue" -o name)
+              task=$($KUBECTL -n webshop get tasks -l "factory.thopus.io/crew=$crew,factory.thopus.io/issue=$issue" -o name)
               [ -n "$task" ] && break
               sleep 10
             done
@@ -532,7 +532,7 @@ jobs:
           # for an instance token an earlier chart made).
           for s in gitea-admin gitea-runner; do
             hash=$($KUBECTL -n gitea get secret "$s" -o json | jq -cS .data | sha256sum | cut -c1-16)
-            owner=$($KUBECTL -n gitea get secret "$s" -o jsonpath='{.metadata.annotations.theos\.factory\.io/token-owner}')
+            owner=$($KUBECTL -n gitea get secret "$s" -o jsonpath='{.metadata.annotations.factory\.thopus\.io/token-owner}')
             echo "$s $hash $owner"
           done >"$out/secrets.txt"
           user=$($KUBECTL -n gitea get secret gitea-admin -o jsonpath='{.data.username}' | base64 -d)

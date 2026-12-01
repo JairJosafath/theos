@@ -68,7 +68,7 @@ func setRunJobs(owner, name string, id int64, online []int64, jobs ...ports.Work
 // testRunnerRecordKept).
 func heldPoolPod(ns string) *corev1.Pod {
 	GinkgoHelper()
-	const held = "theos.factory.io/test-held"
+	const held = "factory.thopus.io/test-held"
 	var provider c4v1beta1.GitProvider
 	Expect(k8sClient.Get(ctx, key(ns, "gitea"), &provider)).To(Succeed())
 	provider.Spec.CI = &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{

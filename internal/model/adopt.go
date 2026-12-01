@@ -353,7 +353,7 @@ func AdoptionProposal(in AdoptionInput, f RepoFinding) (manifests, identity stri
 	for _, note := range f.Notes {
 		fmt.Fprintf(&b, "# Look at this: %s\n", note)
 	}
-	fmt.Fprintf(&b, `apiVersion: theos.factory.io/v1beta1
+	fmt.Fprintf(&b, `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: %[1]s
@@ -361,7 +361,7 @@ metadata:
 spec:
   displayName: %[1]s
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: %[3]s
@@ -387,7 +387,7 @@ spec:
 	fmt.Fprintf(&b, `---
 # Start small: the Crew holds every change for a person. Loosen it rule by
 # rule (docs/getting-started.md, "Start small").
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: %[1]s

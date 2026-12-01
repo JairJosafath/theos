@@ -84,7 +84,7 @@ metadata:
   labels:
     {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
 rules:
-  - apiGroups: [theos.factory.io]
+  - apiGroups: [factory.thopus.io]
     resources: [gitproviders]
     verbs: [get, list, create, patch]
 ---

@@ -260,7 +260,7 @@ func askToRun(ns, name string) {
 }
 
 // A schedule runs now when a person asks (#72): the Crew's
-// theos.factory.io/run-schedule annotation names it. The operator files its
+// factory.thopus.io/run-schedule annotation names it. The operator files its
 // issue and takes the annotation off; an open issue of the schedule, or a
 // paused Crew, holds the run as it holds a due one, and the Scheduled
 // condition says why.

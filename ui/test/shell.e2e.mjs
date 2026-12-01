@@ -147,7 +147,7 @@ describe('the shell', () => {
   it('shows the versions and where to read about them in About', async () => {
     await page.goto(`${base}/?area=about`)
     const about = page.locator('.about')
-    await about.getByText('theos.factory.io/v1beta1').waitFor({ timeout: 5000 })
+    await about.getByText('factory.thopus.io/v1beta1').waitFor({ timeout: 5000 })
     const href = (name) => about.getByRole('link', { name }).getAttribute('href')
     // The test build is unreleased, so main's docs and every release.
     assert.equal(await href('Release notes'), 'https://github.com/JairJosafath/theos/releases')
@@ -217,7 +217,7 @@ describe('the shell', () => {
     await container.getByText('Choices valid: no · UnsupportedType').waitFor({ timeout: 5000 })
     assert.equal(
       await container.locator('.command-line code').textContent(),
-      `kubectl -n ${namespace} annotate containers.theos.factory.io storefront theos.factory.io/retry=$(date +%s) --overwrite`,
+      `kubectl -n ${namespace} annotate containers.factory.thopus.io storefront factory.thopus.io/retry=$(date +%s) --overwrite`,
     )
     await container.getByRole('link', { name: 'Made by Brief webshop' }).waitFor({ timeout: 5000 })
     if (process.env.THEOS_UI_SHOTS) {
@@ -374,7 +374,7 @@ describe('the shell', () => {
     assert.equal(await crew.locator('[aria-current="step"]').textContent(), 'Paused')
     assert.equal(
       await crew.locator('.command-line code').textContent(),
-      `kubectl -n ${namespace} patch crews.theos.factory.io storefront --type merge -p '{"spec":{"paused":false}}'`,
+      `kubectl -n ${namespace} patch crews.factory.thopus.io storefront --type merge -p '{"spec":{"paused":false}}'`,
     )
   })
 

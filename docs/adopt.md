@@ -40,7 +40,7 @@ repository's root and its CI workflows, and prints two things.
 the repository, and a Crew.
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: invoices
@@ -118,7 +118,7 @@ git push "http://$ADMIN:$PASS@localhost:3000/webshop/invoices.git" HEAD:main
 Then have the Container look again:
 
 ```bash
-kubectl -n webshop annotate container invoices theos.factory.io/retry=$(date +%s) --overwrite
+kubectl -n webshop annotate container invoices factory.thopus.io/retry=$(date +%s) --overwrite
 ```
 
 It goes `Ready`, "Adopted repository". If it says `IdentityMismatch`,

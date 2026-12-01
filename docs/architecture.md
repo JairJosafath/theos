@@ -55,7 +55,7 @@ every scaffolded repository.
 | Entry points | `cmd/*` | everything | nothing imports them |
 
 The UI in `ui/` is a separate program. Its server proxies GET requests to the
-Kubernetes API, under `/apis/theos.factory.io/` only. With its actions off (the
+Kubernetes API, under `/apis/factory.thopus.io/` only. With its actions off (the
 default), it is read-only by construction but for three writes: creating a Brief (`POST` of kind `Brief` into a namespace that
 holds a Project; only its name and spec go upstream), appending a follow-up
 prompt to one (a JSON patch whose only operation is `add` at `/spec/prompts/-`),
@@ -404,7 +404,7 @@ else, with the bot's credentials over https (`ports.AgentTokenScopes`
 lets it read the owner's packages; the token's name carries its scopes, so an
 operator upgrade that changes them makes a new token beside the old one
 instead of revoking what a running sandbox of the Container holds. The agent
-Git Secret's `theos.factory.io/old-tokens-before` annotation records when; at
+Git Secret's `factory.thopus.io/old-tokens-before` annotation records when; at
 the start and end of each run, once every sandbox of the Container started
 after it (`model.OldTokensUnused`), the operator revokes the old tokens
 (`ports.RevokeOldAgentTokens`) and drops the annotation), and every

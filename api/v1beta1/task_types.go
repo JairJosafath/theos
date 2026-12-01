@@ -539,7 +539,7 @@ type TriageDecision struct {
 	Applied string `json:"applied,omitempty"`
 
 	// answeredBy is the Kubernetes user whose answer to a park decision's
-	// question, from chat (the theos.factory.io/answer annotation), the
+	// question, from chat (the factory.thopus.io/answer annotation), the
 	// operator took to the issue; the issue then goes back to
 	// status/proposed and is triaged again.
 	// +kubebuilder:validation:MaxLength=256
@@ -580,7 +580,7 @@ type TaskSpecResult struct {
 
 	// approvedBy is who approved the spec, once a person did: the Git host
 	// user who approved the pull request, or the Kubernetes user who approved
-	// it from chat (the theos.factory.io/approve-spec annotation; then
+	// it from chat (the factory.thopus.io/approve-spec annotation; then
 	// approvedInChat); empty when the reviewer's approval was enough.
 	// +kubebuilder:validation:MaxLength=256
 	// +optional
@@ -639,7 +639,7 @@ type TaskApproval struct {
 
 	// approvedBy is who approved the change, once a person did: the Git host
 	// user who approved the pull request, or the Kubernetes user who approved
-	// it from chat (the theos.factory.io/approve-spec annotation; then
+	// it from chat (the factory.thopus.io/approve-spec annotation; then
 	// approvedInChat).
 	// +kubebuilder:validation:MaxLength=256
 	// +optional

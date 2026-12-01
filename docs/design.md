@@ -81,7 +81,7 @@ are open points, each with its issue
 
 ## The model
 
-Every kind is namespaced and served at `theos.factory.io/v1beta1` alone, the
+Every kind is namespaced and served at `factory.thopus.io/v1beta1` alone, the
 version users write (Compatibility). Every child names its parent in
 `spec`; the operator turns that into the ownerReference, so deletion
 follows the tree. `metadata.name` is the stable id; `displayName` and
@@ -253,7 +253,7 @@ Every file belongs to exactly one layer: two layers writing a path fail the
 Container, naming it. An empty existing repository gets the commit again; one
 with commits the operator didn't make stops it `Failed`. A `Failed` Container
 tries again when something it depends on changes, or when its
-`theos.factory.io/retry` annotation is set or changed. While it tries it
+`factory.thopus.io/retry` annotation is set or changed. While it tries it
 stays `Failed`, and its condition changes only for another outcome (a
 different failure, or a Git error it retries); it shows `Scaffolding` only
 once the attempt is about to push, so one that fails the same way again
@@ -561,7 +561,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   on the service's error, its transcript whole, `hard` when theos-agent had to
   stop it. Its result says it saved one (`checkpoint`). The operator counts
   what the run cost so far, suspends the Sandbox as for an interruption,
-  marked with when the agent is back (`theos.factory.io/agent-back-at`: the
+  marked with when the agent is back (`factory.thopus.io/agent-back-at`: the
   service's `RetryAt`, or 15 minutes on) and without its shutdown time, and
   resumes it then with the current Agent. The resumed session is told the
   service was unavailable. The wait costs no round, rerun or resume. Once
@@ -883,7 +883,7 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
 
 - **Pausing runs.** `spec.pauseRuns`, which CEL allows only with `paused`,
   pauses the Crew's running Tasks at their next tool boundary. The operator
-  sets the annotation `theos.factory.io/pause: <reason>` on the pod template of
+  sets the annotation `factory.thopus.io/pause: <reason>` on the pod template of
   each running Task's Sandbox, the one thing it changes under a running
   agent; Agent Sandbox copies it onto the pod, and the pod sees its own
   annotations through a downward API volume at `/etc/theos-agent/podinfo`.
@@ -932,7 +932,7 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
   An issue a person closed or relabelled meanwhile keeps that. The Task ends
   `Merged`, as a Plan Task does, with the decision, its reason and what was
   done in `status.triage`. A person can answer a parked issue's question
-  from chat (*Chat*), as the Task's `theos.factory.io/answer` annotation:
+  from chat (*Chat*), as the Task's `factory.thopus.io/answer` annotation:
   the operator comments it on the issue ("<person> answered in chat: …"),
   labels the issue `status/proposed` again unless a person moved it
   meanwhile, and records who in `status.triage.answeredBy`; a parked Task so
@@ -961,9 +961,9 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
   takes no place from `parallel` meanwhile. `spec.specApproval: Person` (the
   default) merges it once a person, not the operator's user or an agent bot,
   approves the reviewed commit on the Git host, or from chat (*Chat*): the
-  Task's `theos.factory.io/approve-spec` annotation naming that commit; a
+  Task's `factory.thopus.io/approve-spec` annotation naming that commit; a
   person's request for changes, a review on the Git host or the
-  `theos.factory.io/spec-changes` annotation (`<commit> <text>`), starts the
+  `factory.thopus.io/spec-changes` annotation (`<commit> <text>`), starts the
   next round with their words, and outweighs any approval. A word from chat
   counts as the person its `-by` annotation names, which the admission policy
   holds to whoever wrote it; one about another commit, or naming nobody,
@@ -1029,7 +1029,7 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
   `parallel`, as a spec does at its review point and by the same rules: a
   person, not the operator's user or an agent bot, approves the reviewed
   commit on the Git host or from chat, in the change's thread in `reviews`
-  (the Task's `theos.factory.io/approve-spec` annotation); a request for
+  (the Task's `factory.thopus.io/approve-spec` annotation); a request for
   changes, there or from chat, starts the next round with their words;
   a push is checked and reviewed again; closing the pull request ends the
   Task. A main that moved while it waited is merged in and the change merges
@@ -1102,7 +1102,7 @@ A milestone titled `vMAJOR.MINOR.PATCH` with a due date is a release.
 - **The release run.** `status.lastRelease.run` sums the runs the tag started
   (`Waiting`, `Running`, `Failed`, `Succeeded`), with Events
   `ReleaseRunFailed` and, past an hour, `ReleaseRunOverdue`. Setting or
-  changing `theos.factory.io/rerun-release` on a `Failed` run re-runs its failed
+  changing `factory.thopus.io/rerun-release` on a `Failed` run re-runs its failed
   jobs, once per value. While a failed full check holds the next release, the
   value re-runs that check first: its issue holds the release no more, is
   closed if the check passes, and holds it again if it fails (#2028).
@@ -1131,7 +1131,7 @@ A milestone titled `vMAJOR.MINOR.PATCH` with a due date is a release.
   whatever the host's events stretch its poll to. A run that finds nothing
   to do closes its issue as done (*Agents and Tasks*, "Nothing to do" is a
   result), so a quiet week asks nobody anything. A person runs a schedule
-  now with the Crew's `theos.factory.io/run-schedule` annotation, set to the
+  now with the Crew's `factory.thopus.io/run-schedule` annotation, set to the
   schedule's name: its issue is filed at once, dated today, its next time
   stays, and the operator takes the annotation off. The two rules hold for
   a run asked for as for a due one: while an issue of the schedule is open,
@@ -1205,7 +1205,7 @@ The operator moves bytes with credentials it holds; it builds nothing.
   (a repository and a token Secret for it alone) copies the tag, notes and
   files once the runs succeed; the operator does it, not CI, so the token
   never meets the agents' code. It refuses a renamed or replaced target
-  (`Published=False`) until `theos.factory.io/accept-repository: <id>` accepts
+  (`Published=False`) until `factory.thopus.io/accept-repository: <id>` accepts
   it. The same copy is a `github` DeployTarget's (the Deploys section), and
   the Crew's field ships through the same code path, its `Published`
   condition and reasons kept. The field stays valid and working in
@@ -1235,10 +1235,10 @@ be judged by numbers the factory keeps itself.
 
 - **The record is on the Task.** Each run records the Agent, harness and
   model that ran it (`status.runs[].agent`, `harness`, `model`, copied onto
-  its Sandbox as `theos.factory.io/run-*` annotations when it is made or
+  its Sandbox as `factory.thopus.io/run-*` annotations when it is made or
   resumes); a merged Task records how many of its pull request's commits a
   person wrote (`status.personCommits`: any not by an agent's
-  `@agents.theos.factory.io` email and not a merge) and its size
+  `@agents.factory.thopus.io` email and not a merge) and its size
   (`status.pullRequestSize`), read from the Git host when it merges, and
   later for a Task merged before. The UI computes the
   metrics from Tasks: merged, autonomy (merged with no person's commit;
@@ -1348,8 +1348,8 @@ new ref and opens a pull request with the difference, which it merges as
 admin once CI passes. A file the repository changed since is merged three-way
 when the changes don't overlap; one that overlaps is left out, listed in
 `status.standard.behind` with its diff (`StandardUpdated=False`,
-`FilesBehind`), until a person sets `theos.factory.io/standard-take` (the
-operator merges the Standard's version) or `theos.factory.io/standard-keep`
+`FilesBehind`), until a person sets `factory.thopus.io/standard-take` (the
+operator merges the Standard's version) or `factory.thopus.io/standard-keep`
 naming the ref. No agent takes part. `scaffoldedFrom` keeps the scaffold's
 refs, `status.standard` the current. A Container that got its Standard from a
 Bundle keeps following the Standard itself; a changed Bundle is only reported
@@ -1452,7 +1452,7 @@ issues, and says what it chose ([plans/done/brief.md](plans/done/brief.md)).
   Container would show, and the Container is created on the Bundle. The operator makes a Crew per new Container
   and files the issues once it is Ready, ordered by their `after:` front
   matter as Git host dependencies. What it made carries the label
-  `theos.factory.io/brief`. A failed step says where and why
+  `factory.thopus.io/brief`. A failed step says where and why
   (`Planned=False`, `ApplyFailed`). A round that waits for a Container that
   stopped (phase `Failed`) keeps waiting and says why: its `Planned` message
   carries the Container's failing condition's reason and message after the
@@ -1604,10 +1604,10 @@ field, and by RBAC for anything else:
 | Brief | `PATCH`, JSON patch | append to `spec.prompts`; `spec.paused`, `spec.pauseRuns`, `spec.autopilot`, `spec.parallel`, `spec.releases` (after a `test` of the `resourceVersion`) |
 | Brief | `PATCH`, JSON patch | one `spec.requestSources` entry's `accepted` and `declined` (Accept and Decline on a tracker's request), after a `test` of the whole entry at `N` as the page read it; the server also compares that test with the stored Brief and refuses a stale page, or another entry at `N`, as a `409`, and sends the API server a `test` of the entry's `name` and of each list it has instead, never a free-text field. No other field of an entry, no entry added, removed or moved |
 | Crew | `PATCH`, JSON patch | `spec.paused`, `spec.pauseRuns`, `spec.parallel`, `spec.tagReleases`, `spec.prepareReleases`, `spec.publishReleases` (after a `test` of the `resourceVersion`) |
-| Crew | `PATCH`, merge patch | annotation `theos.factory.io/rerun-release` |
-| Crew | `PATCH`, merge patch | annotation `theos.factory.io/run-schedule` |
+| Crew | `PATCH`, merge patch | annotation `factory.thopus.io/rerun-release` |
+| Crew | `PATCH`, merge patch | annotation `factory.thopus.io/run-schedule` |
 | Crew | `PATCH`, JSON patch | one schedule appended to `spec.schedules`, a Standard's proposal taken; none set, changed or removed |
-| Container | `PATCH`, merge patch | annotations `theos.factory.io/retry`, `theos.factory.io/standard-take`, `theos.factory.io/standard-keep` |
+| Container | `PATCH`, merge patch | annotations `factory.thopus.io/retry`, `factory.thopus.io/standard-take`, `factory.thopus.io/standard-keep` |
 | Container | `PATCH`, JSON patch | `spec.checks`; or one `spec.deploy` entry's `approved`, after a `test` of its `target` and a `test` of the approval the page showed: its old `approved`, or, when it had none, the whole entry as read (JSON Patch can't test a missing member), so a stale page fails, and says it is out of date, rather than overwrite a newer approval, a first one too |
 | Task | `POST` | `kind: Implement`, `containerRef`, `agentRef`, `reviewerRef`, `goal` |
 | Standard | `PATCH`, JSON patch | `spec.template.ref` |
@@ -1696,8 +1696,8 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   allowlist in `internal/model` (`CheckChatRequest`), the UI's own entries
   for what the UI can do (a Brief, its prompts, pause and resume, a
   Container's retry and a deploy's approval) and three annotations a person
-  writes only from chat: `theos.factory.io/approve-spec` (the head commit),
-  `theos.factory.io/spec-changes` and `theos.factory.io/answer` on a Task,
+  writes only from chat: `factory.thopus.io/approve-spec` (the head commit),
+  `factory.thopus.io/spec-changes` and `factory.thopus.io/answer` on a Task,
   each with its companion `<annotation>-by` naming the writer's Kubernetes
   user. `theos-chat` sends it as the person, by impersonation, and posts the
   API server's refusal, or what was done, back in the thread. The operator
@@ -2056,7 +2056,7 @@ sessions do the work.
   (`theos-<project>` unless set), `model/model.yaml` is the story and
   `model/setup.yaml` the GitProvider, the catalog entries, the Bundles,
   and the Crews and their Agents:
-  all whole `theos.factory.io/v1beta1` manifests, given the CRDs' defaults
+  all whole `factory.thopus.io/v1beta1` manifests, given the CRDs' defaults
   and decoded strictly. A plan round is rendered from the story in the
   plan's format and merged back object by object, so what a plan can't
   write (`adopt`, a license, a deploy) stays. The host, its owner, the
@@ -2264,7 +2264,7 @@ its images on GHCR. The release installs:
 | UI | release namespace | `ui.enabled`, on by default; actions off |
 | Gitea and its CI runners `base` and `go` | `gitea.namespace` | `gitea.enabled`, on by default; secrets generated in the cluster, never rendered by Helm |
 | Seed job | Gitea's namespace | after every install and upgrade: templates, a GitProvider and Project per `gitea.projects` entry, the catalog and Agents applied in place |
-| Project namespaces | each of `gitea.projects` | made when missing, labeled `theos.factory.io/shared-secrets: "true"`, kept on uninstall |
+| Project namespaces | each of `gitea.projects` | made when missing, labeled `factory.thopus.io/shared-secrets: "true"`, kept on uninstall |
 | theos-chat | release namespace | `chat.enabled`, off by default; the operator image, its own ServiceAccount, and the operator's `--chat-homeserver` |
 | Matrix homeserver | release namespace | `chat.homeserver.enabled`, off by default: Tuwunel pinned by digest, federation and registration off, its volume kept on uninstall; a Job makes its accounts and the bot's token Secrets |
 | Shared Secrets | copied from the release namespace | the pull Secrets; a project's own Secret of that name wins. The Agents' token is read by the model proxy there and never copied |
@@ -2278,7 +2278,7 @@ of its own.
 
 ## Compatibility
 
-**An object a client stored keeps validating across upgrades.** `theos.factory.io`
+**An object a client stored keeps validating across upgrades.** `factory.thopus.io`
 serves every kind at `v1beta1` alone, the version users write and every kind
 stores. A release keeps every object of the one before valid and meaning what it
 meant. Within a served version a release never:
@@ -2300,18 +2300,21 @@ so the title of such a pull request names the old and the new reason.
 **Across versions** ([plans/done/api-versions.md](plans/done/api-versions.md), #1082).
 `v1alpha1` was dropped before theos's first release without the 90 days
 below ([plans/done/drop-v1alpha1.md](plans/done/drop-v1alpha1.md), #1963):
-`theos.factory.io` is a new group, installed fresh with no upgrade path from
+`theos.factory.io` was a new group, installed fresh with no upgrade path from
 c4factory ([plans/done/theos-rename.md](plans/done/theos-rename.md)), and no
 release ever served `theos.factory.io/v1alpha1` (c4factory's v0.30.0
 deprecated `c4.factory.io/v1alpha1`, another group), so no install stores an
-object at it and the promise covered no theos user. The next version comes
+object at it and the promise covered no theos user. The group became
+`factory.thopus.io` the same way, a new group with no upgrade path from
+`theos.factory.io` ([plans/rename-thopus.md](plans/rename-thopus.md),
+decision 2), and the compatibility baseline moved with it. The next version comes
 beside `v1beta1` under these rules:
 
 - **A served version keeps these rules** from the first release that serves
   it, as `v1beta1` does.
 - **Every served version converts to and from the storage version** without
   failing and without loss. A field with no home in the target version rides
-  in the annotation `theos.factory.io/<version>-fields` as JSON, so a round trip
+  in the annotation `factory.thopus.io/<version>-fields` as JSON, so a round trip
   gives the object back exactly.
 - **A release deprecates a version** by saying so under *Deprecated* in its
   notes and marking the CRD version `deprecated: true`, with a

@@ -68,9 +68,9 @@ type ChatReconciler struct {
 	CheckInterval time.Duration
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=chats,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=chats/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=projects,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=chats,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=chats/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=projects,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
 // Reconcile reads the Chat's Secret, makes or finds its Space and rooms,

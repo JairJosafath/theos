@@ -322,7 +322,7 @@ func withAllRoles(t *testing.T) webshop {
 	w.setup = strings.Replace(w.setup, from, from+"\n  triager:\n    name: triager\n  specWriter:\n    name: implementer\n"+
 		"  specApproval: Person\n  verifier:\n    name: verifier", 1)
 	for _, name := range []string{"triager", "verifier"} {
-		w.setup += "\n---\napiVersion: theos.factory.io/v1beta1\nkind: Agent\nmetadata:\n  name: " + name +
+		w.setup += "\n---\napiVersion: factory.thopus.io/v1beta1\nkind: Agent\nmetadata:\n  name: " + name +
 			"\nspec:\n  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0\n  harness: claude-code\n" +
 			"  model: claude-haiku-5-5\n"
 	}

@@ -51,7 +51,7 @@ import (
 // PauseAnnotation is v1beta1.AnnotationPause: the runner has no cluster
 // access and doesn't import the API, so cmd/theos-agent's tests pin that the two
 // match.
-const PauseAnnotation = "theos.factory.io/pause"
+const PauseAnnotation = "factory.thopus.io/pause"
 
 // PauseGuardCommand is the theos-agent subcommand every session's PostToolUse
 // hook runs.

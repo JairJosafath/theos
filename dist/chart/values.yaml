@@ -366,7 +366,7 @@ networkPolicy:
   enabled: false
 
 
-## The read-only UI (ui/): it reads theos.factory.io resources in every
+## The read-only UI (ui/): it reads factory.thopus.io resources in every
 ## namespace and changes none of them. Open it with
 ##   kubectl -n <namespace> port-forward svc/<release>-ui 8080
 ##
@@ -605,7 +605,7 @@ gitea:
   ##
   admin:
     username: c4admin
-    email: c4admin@theos.factory.io
+    email: c4admin@factory.thopus.io
     # existingSecret: ""
   persistence:
     ## Empty: the cluster's default StorageClass.

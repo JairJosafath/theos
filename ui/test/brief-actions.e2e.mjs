@@ -94,7 +94,7 @@ describe('the Brief page’s actions', () => {
     await click()
     const write = await nextWrite(count)
     assert.equal(write.method, 'PATCH')
-    assert.equal(write.path, `/apis/theos.factory.io/v1beta1/namespaces/${namespace}/briefs/webshop`)
+    assert.equal(write.path, `/apis/factory.thopus.io/v1beta1/namespaces/${namespace}/briefs/webshop`)
     assert.equal(write.contentType, 'application/json-patch+json')
     return write.body
   }
@@ -159,7 +159,7 @@ describe('the Brief page’s actions', () => {
 
   it('shows the API server’s message when it refuses a setting', async () => {
     const message =
-      'Brief.theos.factory.io "webshop" is invalid: spec.parallel: Invalid value: 9: spec.parallel in body should be less than or equal to 5'
+      'Brief.factory.thopus.io "webshop" is invalid: spec.parallel: Invalid value: 9: spec.parallel in body should be less than or equal to 5'
     api.refuseNextWrite(message)
     await settings()
       .getByLabel(/^Parallel/)
@@ -190,7 +190,7 @@ describe('the Brief page’s actions', () => {
   it('offers the answers again once a round took the prompt, and waits', async () => {
     await page.getByText('Answered: Retry, for the next round').waitFor({ timeout: 5000 })
     // The storefront #3 answer recommended by the tending round is Wait.
-    const at = `${apiUrl}/apis/theos.factory.io/v1beta1/namespaces/${namespace}/briefs/webshop`
+    const at = `${apiUrl}/apis/factory.thopus.io/v1beta1/namespaces/${namespace}/briefs/webshop`
     const webshop = await (await fetch(at)).json()
     api.modify('briefs', { ...webshop, status: { ...webshop.status, promptsPlanned: webshop.spec.prompts.length } })
     const wait = button('Wait storefront #3, as it would')
@@ -208,7 +208,7 @@ describe('the Brief page’s actions', () => {
 
   it('shows the API server’s message when it refuses an answer', async () => {
     const message =
-      'Brief.theos.factory.io "webshop" is invalid: spec.prompts: Too many: 51: must have at most 50 items'
+      'Brief.factory.thopus.io "webshop" is invalid: spec.prompts: Too many: 51: must have at most 50 items'
     api.refuseNextWrite(message)
     await patchOf(() => button('Retry orders-api #15').click())
     // orders-api #15 was closed above and that prompt was taken; Retry is offered again.

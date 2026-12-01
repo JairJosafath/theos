@@ -111,7 +111,7 @@ var _ = Describe("Briefs", Ordered, func() {
 		Eventually(func(g Gomega) {
 			var tasks c4v1beta1.TaskList
 			g.Expect(k8s.List(ctx, &tasks, client.InNamespace(ns), client.MatchingLabels{
-				"theos.factory.io/crew": name, "theos.factory.io/issue": fmt.Sprint(issue),
+				"factory.thopus.io/crew": name, "factory.thopus.io/issue": fmt.Sprint(issue),
 			})).To(Succeed())
 			g.Expect(tasks.Items).To(HaveLen(1))
 		}).WithTimeout(15 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())

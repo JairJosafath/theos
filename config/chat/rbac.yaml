@@ -32,7 +32,7 @@ metadata:
   labels:
     app.kubernetes.io/name: theos-chat
 rules:
-- apiGroups: [theos.factory.io]
+- apiGroups: [factory.thopus.io]
   resources: [chats, tasks, containers, briefs]
   verbs: [get, list, watch]
 - apiGroups: [""]

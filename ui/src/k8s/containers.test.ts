@@ -22,22 +22,22 @@ const at = new Date('2026-10-09T03:00:00Z')
 describe('retryPatch and taskManifest', () => {
   it('sets only the retry annotation, to the time', () => {
     expect(retryPatch(at)).toEqual({
-      metadata: { annotations: { 'theos.factory.io/retry': '2026-10-09T03:00:00.000Z' } },
+      metadata: { annotations: { 'factory.thopus.io/retry': '2026-10-09T03:00:00.000Z' } },
     })
   })
 
   it('sets only the take or the keep annotation, to the Standard’s ref', () => {
     expect(standardAnswerPatch('take', 'v1.4.0')).toEqual({
-      metadata: { annotations: { 'theos.factory.io/standard-take': 'v1.4.0' } },
+      metadata: { annotations: { 'factory.thopus.io/standard-take': 'v1.4.0' } },
     })
     expect(standardAnswerPatch('keep', 'v1.4.0')).toEqual({
-      metadata: { annotations: { 'theos.factory.io/standard-keep': 'v1.4.0' } },
+      metadata: { annotations: { 'factory.thopus.io/standard-keep': 'v1.4.0' } },
     })
   })
 
   it('makes an Implement Task for the Container with its Crew’s Agents, named by the API server', () => {
     expect(taskManifest('webshop', 'orders-api', crew, 'Add pagination')).toEqual({
-      apiVersion: 'theos.factory.io/v1beta1',
+      apiVersion: 'factory.thopus.io/v1beta1',
       kind: 'Task',
       metadata: { generateName: 'orders-api-', namespace: 'webshop' },
       spec: {
@@ -60,7 +60,7 @@ describe('LiveContainerWriter', () => {
     const fetchImpl = vi.fn(async () => respond(200, {}))
     await new LiveContainerWriter('k8s', fetchImpl, () => at).retry('webshop', 'orders-api')
     expect(fetchImpl).toHaveBeenCalledWith(
-      'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+      'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/merge-patch+json', Accept: 'application/json' },
@@ -73,7 +73,7 @@ describe('LiveContainerWriter', () => {
     const fetchImpl = vi.fn(async () => respond(200, {}))
     await new LiveContainerWriter('k8s', fetchImpl).answerStandard('webshop', 'orders-api', 'keep', 'v1.4.0')
     expect(fetchImpl).toHaveBeenCalledWith(
-      'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+      'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/merge-patch+json', Accept: 'application/json' },
@@ -86,7 +86,7 @@ describe('LiveContainerWriter', () => {
     const fetchImpl = vi.fn(async () => respond(200, {}))
     await new LiveContainerWriter('k8s', fetchImpl).setChecks('webshop', 'orders-api', 'BeforeRelease')
     expect(fetchImpl).toHaveBeenCalledWith(
-      'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+      'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json-patch+json', Accept: 'application/json' },
@@ -106,7 +106,7 @@ describe('LiveContainerWriter', () => {
       'v1.3.0',
     )
     expect(fetchImpl).toHaveBeenCalledWith(
-      'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+      'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json-patch+json', Accept: 'application/json' },
@@ -133,7 +133,7 @@ describe('LiveContainerWriter', () => {
       STALE_APPROVAL,
     )
     expect(fetchImpl).toHaveBeenCalledWith(
-      'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api',
+      'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api',
       expect.objectContaining({
         body: JSON.stringify([
           { op: 'test', path: '/spec/deploy/1/target', value: 'prod' },
@@ -149,7 +149,7 @@ describe('LiveContainerWriter', () => {
   })
 
   it('passes on the API server’s refusal of the approval itself', async () => {
-    const message = 'Container.theos.factory.io "orders-api" is invalid: spec.deploy[1].approved: Invalid value'
+    const message = 'Container.factory.thopus.io "orders-api" is invalid: spec.deploy[1].approved: Invalid value'
     const fetchImpl = vi.fn(async () => respond(422, { kind: 'Status', code: 422, message }))
     await expect(
       new LiveContainerWriter('k8s', fetchImpl).approveDeploy('webshop', 'orders-api', 1, { target: 'prod' }, '!'),
@@ -160,7 +160,7 @@ describe('LiveContainerWriter', () => {
     const fetchImpl = vi.fn(async () => respond(201, { metadata: { name: 'orders-api-x7k2p' } }))
     const name = await new LiveContainerWriter('k8s', fetchImpl).startTask('webshop', 'orders-api', crew, 'Add paging')
     expect(name).toBe('orders-api-x7k2p')
-    expect(fetchImpl).toHaveBeenCalledWith('k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/tasks', {
+    expect(fetchImpl).toHaveBeenCalledWith('k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(taskManifest('webshop', 'orders-api', crew, 'Add paging')),
@@ -169,7 +169,7 @@ describe('LiveContainerWriter', () => {
 
   it('rejects with the API server’s message when it refuses', async () => {
     const message =
-      'Task.theos.factory.io "" is invalid: spec.goal: Invalid value: "": spec.goal in body should be at least 1 chars long'
+      'Task.factory.thopus.io "" is invalid: spec.goal: Invalid value: "": spec.goal in body should be at least 1 chars long'
     const fetchImpl = vi.fn(async () => respond(422, { kind: 'Status', code: 422, message }))
     await expect(
       new LiveContainerWriter('k8s', fetchImpl).startTask('webshop', 'orders-api', crew, ''),

@@ -590,7 +590,7 @@ there with its phase and its `Ready` condition, that the new manager logs no
 `Reconciler error` in its first two minutes (optimistic-lock conflicts
 aside), that Secrets `gitea-admin` and `gitea-runner` are unchanged (one
 exception: a `gitea-runner` that held an instance token before, with no
-`theos.factory.io/token-owner` annotation, is replaced once by the templates
+`factory.thopus.io/token-owner` annotation, is replaced once by the templates
 organization's token the seed stores, and the check wants that one to be
 there after), and that
 every Gitea repository is still there with its earlier head commit (the seed

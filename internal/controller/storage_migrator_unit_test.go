@@ -44,9 +44,9 @@ func TestStorageMigratorWaitsForTheWebhookOnlyWhereItConverts(t *testing.T) {
 		t.Run(string(strategy), func(t *testing.T) {
 			ctx := context.Background()
 			crd := &apiextensionsv1.CustomResourceDefinition{
-				ObjectMeta: metav1.ObjectMeta{Name: "people.theos.factory.io"},
+				ObjectMeta: metav1.ObjectMeta{Name: "people.factory.thopus.io"},
 				Spec: apiextensionsv1.CustomResourceDefinitionSpec{
-					Group: "theos.factory.io",
+					Group: "factory.thopus.io",
 					Names: apiextensionsv1.CustomResourceDefinitionNames{Kind: "Person", ListKind: "PersonList",
 						Plural: "people"},
 					Scope: apiextensionsv1.NamespaceScoped,
@@ -57,7 +57,7 @@ func TestStorageMigratorWaitsForTheWebhookOnlyWhereItConverts(t *testing.T) {
 				Status: apiextensionsv1.CustomResourceDefinitionStatus{StoredVersions: []string{"v1beta1", "v1"}},
 			}
 			person := &unstructured.Unstructured{}
-			person.SetAPIVersion("theos.factory.io/v1")
+			person.SetAPIVersion("factory.thopus.io/v1")
 			person.SetKind("Person")
 			person.SetNamespace("shop")
 			person.SetName("ada")

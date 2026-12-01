@@ -40,7 +40,7 @@ function issueTask(status: Task['status'] = {}): Task {
       name: 'cel-language-server-3',
       namespace: 'tools',
       creationTimestamp: at(0),
-      labels: { 'theos.factory.io/crew': 'cel-language-server', 'theos.factory.io/issue': '3' },
+      labels: { 'factory.thopus.io/crew': 'cel-language-server', 'factory.thopus.io/issue': '3' },
     },
     spec: {
       containerRef: { name: 'cel-language-server' },

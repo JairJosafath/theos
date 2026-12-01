@@ -1,7 +1,7 @@
 # theos - AI Agent Guide
 
 theos is a kubebuilder operator. Users describe software as a C4-style model in
-custom resources (group `theos.factory.io`, version `v1beta1`); the operator scaffolds
+custom resources (group `factory.thopus.io`, version `v1beta1`); the operator scaffolds
 one Git repository per Container from pinned templates, then only reports. Read
 [docs/design.md](docs/design.md) for the what and why, and
 [docs/architecture.md](docs/architecture.md) for where code goes.

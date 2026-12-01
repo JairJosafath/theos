@@ -24,14 +24,14 @@ import (
 
 // functionPlan is a planner's plan for a serverless API on AWS: a function on
 // aws-lambda-ts with aws-standard, and no Compute or Deployment.
-const functionPlan = `apiVersion: theos.factory.io/v1beta1
+const functionPlan = `apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: notes
 spec:
   description: Keeps notes
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: notes-api

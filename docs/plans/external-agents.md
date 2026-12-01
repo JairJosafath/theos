@@ -455,7 +455,7 @@ plan left open, and why:
   an invitation on GitHub, and the record written just before the give)
   or `Refused` (a reason of decision 7, or `AccountNotFound` for an
   account the host does not have). A refused account was given nothing and
-  is never removed on the host. The finalizer `theos.factory.io/outside-access`
+  is never removed on the host. The finalizer `factory.thopus.io/outside-access`
   is on while a `Given` or `NotInvited` entry is listed. Two external
   Agents naming one account are both refused, unless one was given first.
   Access is given only to a Ready Container's repository, and a Crew that

@@ -161,8 +161,8 @@ describe('summarizeHealth', () => {
   )
   const gitea = pod('gitea', 'gitea-1', { 'app.kubernetes.io/name': 'gitea' })
   const sandbox = pod('apps', 'image-shrink-v1-r1-implement', {
-    'theos.factory.io/agent-sandbox': 'true',
-    'theos.factory.io/task': 'image-shrink-v1',
+    'factory.thopus.io/agent-sandbox': 'true',
+    'factory.thopus.io/task': 'image-shrink-v1',
   })
   const finishedSeed = pod(
     'gitea',
@@ -268,7 +268,7 @@ describe('componentsFromEnv', () => {
 })
 
 describe('createHealthHandler', () => {
-  const projects = '/apis/theos.factory.io/v1beta1/projects'
+  const projects = '/apis/factory.thopus.io/v1beta1/projects'
   const namespaces = [...new Set(DEFAULT_COMPONENTS.map((c) => c.namespace))]
   const answers = {
     '/api/v1/nodes': { status: 200, body: { items: [node] } },
@@ -312,7 +312,7 @@ describe('createHealthHandler', () => {
           return { status: 200, body: { items: [{ metadata: { namespace: 'apps', name: 'apps' } }] } }
         }
         if (path === '/api/v1/namespaces/apps/pods') {
-          return { status: 200, body: { items: [pod('apps', 'sb', { 'theos.factory.io/agent-sandbox': 'true' })] } }
+          return { status: 200, body: { items: [pod('apps', 'sb', { 'factory.thopus.io/agent-sandbox': 'true' })] } }
         }
         return answer(path)
       },
@@ -385,7 +385,7 @@ describe('history', () => {
       components: DEFAULT_COMPONENTS.filter((c) => c.key === 'runner'),
       pods: [
         pod('gitea', 'runner-1', { 'app.kubernetes.io/name': 'gitea-runner' }),
-        pod('apps', 'sb', { 'theos.factory.io/agent-sandbox': 'true', 'theos.factory.io/task': 't' }),
+        pod('apps', 'sb', { 'factory.thopus.io/agent-sandbox': 'true', 'factory.thopus.io/task': 't' }),
       ],
       podMetrics: [
         { metadata: { namespace: 'gitea', name: 'runner-1' }, containers: [{ usage: { cpu: '4', memory: '1Gi' } }] },

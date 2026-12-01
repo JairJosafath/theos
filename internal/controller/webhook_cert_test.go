@@ -27,14 +27,14 @@ import (
 
 // #1614: the operator, under the generated role, issues its webhook
 // certificate into a Secret in its namespace and patches the CA into every
-// theos.factory.io CRD that converts by webhook, and leaves the rest alone.
+// factory.thopus.io CRD that converts by webhook, and leaves the rest alone.
 var _ = Describe("Webhook certificate", func() {
 	It("issues the Secret and patches the CA into the webhook CRDs under the generated role", func() {
 		// Every kind serves v1beta1 alone (#1963), so envtest installs every
 		// CRD at strategy None. One is set to convert by the operator's
 		// webhook, as the chart renders a CRD whose kind's versions differ,
 		// and comes back after.
-		const webhookCRD, noneCRD = "people.theos.factory.io", "projects.theos.factory.io"
+		const webhookCRD, noneCRD = "people.factory.thopus.io", "projects.factory.thopus.io"
 		Expect(WebhookCRDs).To(ContainElements(webhookCRD, noneCRD))
 		var crd apiextensionsv1.CustomResourceDefinition
 		Expect(k8sClient.Get(ctx, client.ObjectKey{Name: webhookCRD}, &crd)).To(Succeed())

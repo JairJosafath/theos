@@ -16,7 +16,7 @@
 # plugin. Whether the emulator boots there is a person's run on such a node.
 # In the Kind test environment, make env-image-android loads
 # theos/env-android:dev.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:
   name: android

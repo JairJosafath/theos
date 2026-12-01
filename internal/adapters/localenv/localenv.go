@@ -52,12 +52,12 @@ const (
 	LabelComponent = "app.kubernetes.io/component"
 	// LabelEnvironment names the TestEnvironment a lease is of; Leases lists
 	// by it.
-	LabelEnvironment = "theos.factory.io/test-environment"
+	LabelEnvironment = "factory.thopus.io/test-environment"
 	// LabelProject is the project's label, as on every object the factory
 	// makes in a project's namespace.
-	LabelProject = "theos.factory.io/project"
+	LabelProject = "factory.thopus.io/project"
 	// AnnotationHolder names the Task whose run holds the lease.
-	AnnotationHolder = "theos.factory.io/lease-holder"
+	AnnotationHolder = "factory.thopus.io/lease-holder"
 )
 
 // The pod's parts.
@@ -84,7 +84,7 @@ const (
 // ownerAPIVersion and ownerKind are the TestEnvironment's, the owner of
 // every lease pod and Secret, so deleting the environment deletes its leases.
 const (
-	ownerAPIVersion = "theos.factory.io/v1beta1"
+	ownerAPIVersion = "factory.thopus.io/v1beta1"
 	ownerKind       = "TestEnvironment"
 )
 

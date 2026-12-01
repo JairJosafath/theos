@@ -3,7 +3,7 @@
 # below, labelled kind/schedule and status/ready, and works it as any other.
 # Apply it instead of crew.yaml; while the issue is open, the next Monday is
 # passed over.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: orders-cli

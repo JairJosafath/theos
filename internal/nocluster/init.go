@@ -243,7 +243,7 @@ var crewTemplate = []byte(`---
 # Once model/model.yaml has a Container, a Crew works its issues: uncomment
 # this and name the Container. theos status says what of it this runtime
 # does not honour.
-# apiVersion: theos.factory.io/v1beta1
+# apiVersion: factory.thopus.io/v1beta1
 # kind: Crew
 # metadata:
 #   name: <container>

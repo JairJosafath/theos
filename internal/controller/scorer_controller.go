@@ -40,7 +40,7 @@ import (
 )
 
 // LabelScorer names the Scorer a Score Task judges for.
-const LabelScorer = "theos.factory.io/scorer"
+const LabelScorer = "factory.thopus.io/scorer"
 
 // ScorerReconciler makes a Score Task for each finished Task a Scorer selects
 // and samples, within its daily cap and budget, and counts the verdicts of
@@ -57,13 +57,13 @@ type ScorerReconciler struct {
 	Now func() time.Time
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=scorers,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=scorers/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks,verbs=get;list;watch;create
-// +kubebuilder:rbac:groups=theos.factory.io,resources=agents,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=benchmarks,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=scorers,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=scorers/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks,verbs=get;list;watch;create
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=agents,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=benchmarks,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
 // Reconcile makes the Scorer's due Score Tasks and writes what it judged.

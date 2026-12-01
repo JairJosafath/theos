@@ -3,7 +3,7 @@
 # and allow the plugins properly work.
 # More info: https://book.kubebuilder.io/reference/project-config.html
 cliVersion: 4.16.0
-domain: factory.io
+domain: thopus.io
 layout:
 - go.kubebuilder.io/v4
 plugins:
@@ -17,16 +17,16 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Project
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Agent
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -34,32 +34,32 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Brief
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Bundle
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Compute
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Connector
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -67,8 +67,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Container
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -76,8 +76,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Crew
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -85,8 +85,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: DataStore
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -94,24 +94,24 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: DeployTarget
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Deployment
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Framework
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -119,16 +119,16 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: GitProvider
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Person
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -136,8 +136,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Relationship
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -145,8 +145,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Session
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -154,16 +154,16 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: SoftwareSystem
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Standard
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -171,16 +171,16 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Task
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
 - api:
     crdVersion: v1
     namespaced: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Domain
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -188,8 +188,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Chat
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -197,8 +197,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Scorer
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -206,8 +206,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: Benchmark
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -215,8 +215,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: TestEnvironment
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1
@@ -224,8 +224,8 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: factory.io
-  group: theos
+  domain: thopus.io
+  group: factory
   kind: AlertSource
   path: github.com/JairJosafath/theos/api/v1beta1
   version: v1beta1

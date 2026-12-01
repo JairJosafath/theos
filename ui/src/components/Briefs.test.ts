@@ -230,7 +230,7 @@ describe('the Brief card with a Container whose Standard files are behind', () =
           kind: 'Container',
           name: 'cel-lens-core',
           question,
-          recommend: "Take the Standard's version: annotate the Container `theos.factory.io/standard-take=v1.2.0`.",
+          recommend: "Take the Standard's version: annotate the Container `factory.thopus.io/standard-take=v1.2.0`.",
           why: "The Standard's fix (go-standard v1.2.0) reaches the app.",
           since: '2026-10-12T16:00:00Z',
         },
@@ -303,7 +303,7 @@ describe('the Briefs area', () => {
 
   it('makes each card a link to the Brief’s page, with its name and phase', () => {
     const c = card('webshop')
-    expect(c).toContain(`href="${pageHref('webshop').replace('&', '&amp;')}"`)
+    expect(c).toContain(`href="${pageHref('webshop').replaceAll('&', '&amp;')}"`)
     // #109: the card's own text names the link, with "Brief" said before it for a screen reader.
     expect(c).not.toContain('aria-label="Brief')
     expect(c).toContain('<span class="visually-hidden">Brief </span><span class="brief-card-name mono">webshop</span>')

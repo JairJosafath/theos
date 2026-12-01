@@ -1,5 +1,5 @@
 # expect: tagPrefix must make a git tag name
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: engine

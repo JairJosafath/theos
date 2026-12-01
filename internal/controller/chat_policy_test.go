@@ -255,14 +255,14 @@ var _ = Describe("Chat admission policies", func() {
 		operator := asUser(managerUser)
 		Eventually(func() error {
 			return wordAs(operator, task, approve, "abc", managerUser)
-		}).Should(MatchError(ContainSubstring(managerUser + " may not write theos.factory.io/approve-spec")))
+		}).Should(MatchError(ContainSubstring(managerUser + " may not write factory.thopus.io/approve-spec")))
 
 		By("refusing theos-chat's ServiceAccount acting as itself, even were it let write Tasks")
 		grant(chatUser, roleTaskWord)
 		DeferCleanup(revoke, chatUser, roleTaskWord)
 		Eventually(func() error {
 			return wordAs(asUser(chatUser), task, approve, "abc", chatUser)
-		}).Should(MatchError(ContainSubstring(chatUser + " may not write theos.factory.io/approve-spec")))
+		}).Should(MatchError(ContainSubstring(chatUser + " may not write factory.thopus.io/approve-spec")))
 
 		By("refusing a person who names nobody, or someone else")
 		person := asUser(ada)
@@ -283,11 +283,11 @@ var _ = Describe("Chat admission policies", func() {
 			To(MatchError(ContainSubstring("needs its -by annotation")))
 		Expect(patchAs(operator, task.DeepCopy(), func() {})).To(Succeed(), "an empty patch changes nothing")
 		Expect(patchAs(operator, task, func() { delete(task.Annotations, approve) })).
-			To(MatchError(ContainSubstring("may not write theos.factory.io/approve-spec")))
+			To(MatchError(ContainSubstring("may not write factory.thopus.io/approve-spec")))
 
 		By("taking the operator's writes that leave them as they are")
 		Expect(k8sClient.Get(ctx, key(ns, task.Name), task)).To(Succeed())
-		Expect(patchAs(operator, task, func() { task.Labels = map[string]string{"theos.factory.io/x": "y"} })).
+		Expect(patchAs(operator, task, func() { task.Labels = map[string]string{"factory.thopus.io/x": "y"} })).
 			To(Succeed())
 
 		By("refusing a Task made with one")
@@ -295,6 +295,6 @@ var _ = Describe("Chat admission policies", func() {
 		made.Annotations = map[string]string{model.ChatAnnotationAnswer: "x", model.ChatAnnotationBy(model.ChatAnnotationAnswer): "x"}
 		err := operator.Create(ctx, made)
 		Expect(apierrors.IsForbidden(err) || apierrors.IsInvalid(err)).To(BeTrue(), "%v", err)
-		Expect(err).To(MatchError(ContainSubstring("may not write theos.factory.io/answer")))
+		Expect(err).To(MatchError(ContainSubstring("may not write factory.thopus.io/answer")))
 	})
 })

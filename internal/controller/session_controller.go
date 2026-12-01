@@ -44,9 +44,9 @@ type SessionReconciler struct {
 	Now func() time.Time
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=sessions,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=sessions/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=sessions/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=sessions,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=sessions/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=sessions/finalizers,verbs=update
 
 // Reconcile adopts the Session and marks it Stale once its heartbeat is too old.
 func (r *SessionReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

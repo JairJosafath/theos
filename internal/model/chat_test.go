@@ -220,9 +220,9 @@ func TestChatPostHTML(t *testing.T) {
 				{"relative", "/k8s"}, {"spaced", "https://a.example/x y"}, {"userinfo", "https://u:p@a.example/"}}},
 			""},
 		{"a code block, escaped",
-			ChatPost{Code: []string{"kubectl -n shop annotate container api theos.factory.io/retry=$(date +%s) --overwrite",
+			ChatPost{Code: []string{"kubectl -n shop annotate container api factory.thopus.io/retry=$(date +%s) --overwrite",
 				"echo '<b>' && true"}},
-			"<pre><code>kubectl -n shop annotate container api theos.factory.io/retry=$(date +%s) --overwrite\n" +
+			"<pre><code>kubectl -n shop annotate container api factory.thopus.io/retry=$(date +%s) --overwrite\n" +
 				"echo &#39;&lt;b&gt;&#39; &amp;&amp; true</code></pre>"},
 		{"blank fields leave nothing", ChatPost{Body: []string{" ", ""}, Code: []string{""}}, ""},
 	}
@@ -430,7 +430,7 @@ func TestChatCommandRequest(t *testing.T) {
 	}{
 		{name: "brief", cmd: ChatCommand{Kind: ChatCommandBrief, Text: "a shop <for> \"plants\""},
 			method: "POST", res: "briefs", ctype: ChatJSON, what: "create a Brief",
-			body: `{"apiVersion":"theos.factory.io/v1beta1","kind":"Brief","metadata":{"generateName":"brief-"},` +
+			body: `{"apiVersion":"factory.thopus.io/v1beta1","kind":"Brief","metadata":{"generateName":"brief-"},` +
 				`"spec":{"idea":"a shop <for> \"plants\""}}`},
 		{name: "prompt to a Brief with prompts", cmd: ChatCommand{Kind: ChatCommandPrompt, Brief: "shop", Text: "dark"},
 			c:      ChatContext{Brief: ChatBriefView{ResourceVersion: "7", Prompts: []string{"one"}}},
@@ -461,33 +461,33 @@ func TestChatCommandRequest(t *testing.T) {
 			c: ChatContext{Item: ChatItem{Event: ChatEventTriageQuestion, Name: "shop-12-triage"},
 				By: "ada@example.com"},
 			method: "PATCH", res: "tasks", obj: "shop-12-triage", ctype: ChatMergePatch, what: "answer a parked issue",
-			body: `{"metadata":{"annotations":{"theos.factory.io/answer":"Only logged-in users.",` +
-				`"theos.factory.io/answer-by":"ada@example.com"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/answer":"Only logged-in users.",` +
+				`"factory.thopus.io/answer-by":"ada@example.com"}}}`},
 		{name: "approve a spec", cmd: ChatCommand{Kind: ChatCommandApproveSpec},
 			c: ChatContext{Item: ChatItem{Event: ChatEventSpecWaiting, Name: "api-12-spec", Commit: "abc123"},
 				By: "ada@example.com"},
 			method: "PATCH", res: "tasks", obj: "api-12-spec", ctype: ChatMergePatch, what: "approve a spec",
-			body: `{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc123",` +
-				`"theos.factory.io/approve-spec-by":"ada@example.com"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc123",` +
+				`"factory.thopus.io/approve-spec-by":"ada@example.com"}}}`},
 		{name: "changes", cmd: ChatCommand{Kind: ChatCommandChanges, Text: "name the tokens"},
 			c: ChatContext{Item: ChatItem{Event: ChatEventSpecWaiting, Name: "api-12-spec", Commit: "abc123"},
 				By: "ada@example.com"},
 			method: "PATCH", res: "tasks", obj: "api-12-spec", ctype: ChatMergePatch, what: "ask for changes to a spec",
-			body: `{"metadata":{"annotations":{"theos.factory.io/spec-changes":"abc123 name the tokens",` +
-				`"theos.factory.io/spec-changes-by":"ada@example.com"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/spec-changes":"abc123 name the tokens",` +
+				`"factory.thopus.io/spec-changes-by":"ada@example.com"}}}`},
 		// #92: a change its Crew's approval rules hold takes the same words as a spec.
 		{name: "approve a waiting change", cmd: ChatCommand{Kind: ChatCommandApproveSpec},
 			c: ChatContext{Item: ChatItem{Event: ChatEventChangeWaiting, Name: "api-12", Commit: "abc123"},
 				By: "ada@example.com"},
 			method: "PATCH", res: "tasks", obj: "api-12", ctype: ChatMergePatch, what: "approve a spec",
-			body: `{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc123",` +
-				`"theos.factory.io/approve-spec-by":"ada@example.com"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc123",` +
+				`"factory.thopus.io/approve-spec-by":"ada@example.com"}}}`},
 		{name: "changes to a waiting change", cmd: ChatCommand{Kind: ChatCommandChanges, Text: "keep the old column"},
 			c: ChatContext{Item: ChatItem{Event: ChatEventChangeWaiting, Name: "api-12", Commit: "abc123"},
 				By: "ada@example.com"},
 			method: "PATCH", res: "tasks", obj: "api-12", ctype: ChatMergePatch, what: "ask for changes to a spec",
-			body: `{"metadata":{"annotations":{"theos.factory.io/spec-changes":"abc123 keep the old column",` +
-				`"theos.factory.io/spec-changes-by":"ada@example.com"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/spec-changes":"abc123 keep the old column",` +
+				`"factory.thopus.io/spec-changes-by":"ada@example.com"}}}`},
 		{name: "approve a deploy with no approval yet", cmd: ChatCommand{Kind: ChatCommandApproveDeploy, Version: "v1.2.0"},
 			c: ChatContext{Item: ChatItem{Event: ChatEventDeployWaiting, Name: "api", Target: "prod"},
 				Deploy: []ChatDeployView{{Target: "staging"}, {Target: "prod", After: "staging"}}},
@@ -505,7 +505,7 @@ func TestChatCommandRequest(t *testing.T) {
 		{name: "retry", cmd: ChatCommand{Kind: ChatCommandRetry},
 			c:      ChatContext{Item: ChatItem{Event: ChatEventContainerFailed, Name: "api"}, Now: now},
 			method: "PATCH", res: "containers", obj: "api", ctype: ChatMergePatch, what: "retry a Container",
-			body: `{"metadata":{"annotations":{"theos.factory.io/retry":"1762300000"}}}`},
+			body: `{"metadata":{"annotations":{"factory.thopus.io/retry":"1762300000"}}}`},
 	}
 	reached := map[string]bool{}
 	for _, tt := range tests {
@@ -544,7 +544,7 @@ func TestChatCommandRequest(t *testing.T) {
 		}
 	}
 	if req := (ChatRequest{Resource: "briefs", Name: "shop"}); req.Path("webshop") !=
-		"/apis/theos.factory.io/v1beta1/namespaces/webshop/briefs/shop" {
+		"/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/shop" {
 		t.Errorf("Path = %s", req.Path("webshop"))
 	}
 }
@@ -607,8 +607,8 @@ func TestCheckChatRequestRefuses(t *testing.T) {
 	post := func(res, body string) ChatRequest {
 		return ChatRequest{Method: "POST", Resource: res, ContentType: ChatJSON, Body: []byte(body)}
 	}
-	retry := `{"metadata":{"annotations":{"theos.factory.io/retry":"1"}}}`
-	brief := `{"apiVersion":"theos.factory.io/v1beta1","kind":"Brief","metadata":{"generateName":"brief-"},` +
+	retry := `{"metadata":{"annotations":{"factory.thopus.io/retry":"1"}}}`
+	brief := `{"apiVersion":"factory.thopus.io/v1beta1","kind":"Brief","metadata":{"generateName":"brief-"},` +
 		`"spec":{"idea":"x"}}`
 	tests := []struct {
 		name string
@@ -618,26 +618,26 @@ func TestCheckChatRequestRefuses(t *testing.T) {
 		{"a put", ChatRequest{Method: "PUT", Resource: "containers", Name: "api", ContentType: ChatMergePatch, Body: []byte(retry)}},
 		{"a Secret", merge("secrets", "api", retry)},
 		{"a Crew's annotation", merge("crews", "api", retry)},
-		{"another annotation", merge("containers", "api", `{"metadata":{"annotations":{"theos.factory.io/standard-take":"1"}}}`)},
+		{"another annotation", merge("containers", "api", `{"metadata":{"annotations":{"factory.thopus.io/standard-take":"1"}}}`)},
 		{"two annotations", merge("containers", "api",
-			`{"metadata":{"annotations":{"theos.factory.io/retry":"1","theos.factory.io/pause":"1"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/retry":"1","factory.thopus.io/pause":"1"}}}`)},
 		{"an annotation and a label", merge("containers", "api",
-			`{"metadata":{"annotations":{"theos.factory.io/retry":"1"},"labels":{"a":"b"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/retry":"1"},"labels":{"a":"b"}}}`)},
 		{"an annotation and the spec", merge("containers", "api",
-			`{"metadata":{"annotations":{"theos.factory.io/retry":"1"}},"spec":{"image":"evil"}}`)},
-		{"an annotation that isn't a string", merge("containers", "api", `{"metadata":{"annotations":{"theos.factory.io/retry":1}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/retry":"1"}},"spec":{"image":"evil"}}`)},
+		{"an annotation that isn't a string", merge("containers", "api", `{"metadata":{"annotations":{"factory.thopus.io/retry":1}}}`)},
 		{"a merge patch as JSON", ChatRequest{Method: "PATCH", Resource: "containers", Name: "api", ContentType: ChatJSON, Body: []byte(retry)}},
 		{"a name that isn't one", merge("containers", "../secrets/x", retry)},
 		{"no name", merge("containers", "", retry)},
 		{"a duplicate key", merge("containers", "api",
-			`{"metadata":{"annotations":{"theos.factory.io/retry":"1"}},"metadata":{"labels":{"a":"b"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/retry":"1"}},"metadata":{"labels":{"a":"b"}}}`)},
 		{"data after the body", merge("containers", "api", retry+`{}`)},
 		{"no JSON", merge("containers", "api", `retry`)},
-		{"a Brief with a name too", post("briefs", `{"apiVersion":"theos.factory.io/v1beta1","kind":"Brief",`+
+		{"a Brief with a name too", post("briefs", `{"apiVersion":"factory.thopus.io/v1beta1","kind":"Brief",`+
 			`"metadata":{"name":"a","generateName":"b"},"spec":{"idea":"x"}}`)},
-		{"a Brief with labels", post("briefs", `{"apiVersion":"theos.factory.io/v1beta1","kind":"Brief",`+
+		{"a Brief with labels", post("briefs", `{"apiVersion":"factory.thopus.io/v1beta1","kind":"Brief",`+
 			`"metadata":{"generateName":"brief-","labels":{"a":"b"}},"spec":{"idea":"x"}}`)},
-		{"a Brief with more than an idea", post("briefs", `{"apiVersion":"theos.factory.io/v1beta1","kind":"Brief",`+
+		{"a Brief with more than an idea", post("briefs", `{"apiVersion":"factory.thopus.io/v1beta1","kind":"Brief",`+
 			`"metadata":{"generateName":"brief-"},"spec":{"idea":"x","autopilot":"Full"}}`)},
 		{"a Brief at v1alpha1", post("briefs", strings.Replace(brief, "v1beta1", "v1alpha1", 1))},
 		{"a Task", post("tasks", strings.Replace(brief, `"Brief"`, `"Task"`, 1))},
@@ -669,15 +669,15 @@ func TestCheckChatRequestRefuses(t *testing.T) {
 				`{"op":"test","path":"/spec/deploy/0","value":{"target":"prod","approved":"v0"}},`+
 				`{"op":"add","path":"/spec/deploy/0/approved","value":"v1"}]`)},
 		{"a spec approval on a Container", merge("containers", "api",
-			`{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc","theos.factory.io/approve-spec-by":"ada"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc","factory.thopus.io/approve-spec-by":"ada"}}}`)},
 		{"a spec approval naming nobody", merge("tasks", "api-1-spec",
-			`{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc"}}}`)},
 		{"a spec approval naming an empty user", merge("tasks", "api-1-spec",
-			`{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc","theos.factory.io/approve-spec-by":""}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc","factory.thopus.io/approve-spec-by":""}}}`)},
 		{"an answer's -by alone", merge("tasks", "api-1-triage",
-			`{"metadata":{"annotations":{"theos.factory.io/answer-by":"ada"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/answer-by":"ada"}}}`)},
 		{"an approval with another's -by", merge("tasks", "api-1-spec",
-			`{"metadata":{"annotations":{"theos.factory.io/approve-spec":"abc","theos.factory.io/answer-by":"ada"}}}`)},
+			`{"metadata":{"annotations":{"factory.thopus.io/approve-spec":"abc","factory.thopus.io/answer-by":"ada"}}}`)},
 		{"a retry on a Task", merge("tasks", "api-1", retry)},
 	}
 	for _, tt := range tests {

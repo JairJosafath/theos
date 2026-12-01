@@ -186,7 +186,7 @@ describe('live updates in the browser', () => {
     const skew = page.locator('.versions-skew')
     // The test build stamps no release, and no Project has reported the operator yet.
     await line
-      .getByText('UI dev · operator unknown · chart unknown · API theos.factory.io/v1beta1')
+      .getByText('UI dev · operator unknown · chart unknown · API factory.thopus.io/v1beta1')
       .waitFor({ timeout: 5000 })
     assert.equal(await skew.count(), 0)
 
@@ -208,7 +208,7 @@ describe('live updates in the browser', () => {
     const res = await page.evaluate(
       async () =>
         (
-          await fetch('k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/containers/orders-api', {
+          await fetch('k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/containers/orders-api', {
             method: 'DELETE',
           })
         ).status,

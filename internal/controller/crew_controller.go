@@ -48,9 +48,9 @@ import (
 // Labels on Tasks a Crew starts.
 const (
 	// LabelCrew names the Crew that started a Task.
-	LabelCrew = "theos.factory.io/crew"
+	LabelCrew = "factory.thopus.io/crew"
 	// LabelIssue is the number of the issue a Task works on.
-	LabelIssue = "theos.factory.io/issue"
+	LabelIssue = "factory.thopus.io/issue"
 )
 
 // ConditionReady says whether a Crew can pick up issues, and why not.
@@ -139,11 +139,11 @@ type CrewReconciler struct {
 	tagged sync.Map
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=crews,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=theos.factory.io,resources=crews/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=crews/finalizers,verbs=update
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks,verbs=get;list;watch;create
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers;agents;gitproviders;relationships,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=crews,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=crews/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=crews/finalizers,verbs=update
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks,verbs=get;list;watch;create
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers;agents;gitproviders;relationships,verbs=get;list;watch
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 

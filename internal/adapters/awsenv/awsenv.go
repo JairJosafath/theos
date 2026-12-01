@@ -53,23 +53,23 @@ import (
 // environment's security group.
 const (
 	// TagLease is the lease's ID.
-	TagLease = "theos.factory.io/lease"
+	TagLease = "factory.thopus.io/lease"
 	// TagHolder names the Task whose run holds the lease.
-	TagHolder = "theos.factory.io/lease-holder"
+	TagHolder = "factory.thopus.io/lease-holder"
 	// TagEnvironment is the TestEnvironment's namespace/name, for people.
-	TagEnvironment = "theos.factory.io/test-environment"
+	TagEnvironment = "factory.thopus.io/test-environment"
 	// TagEnvironmentUID is the TestEnvironment's UID, which Leases lists
 	// by, so two factories that share an account and an environment's name
 	// never return each other's machines.
-	TagEnvironmentUID = "theos.factory.io/test-environment-uid"
+	TagEnvironmentUID = "factory.thopus.io/test-environment-uid"
 	// TagDeadline is when the lease ends at the latest, RFC 3339.
-	TagDeadline = "theos.factory.io/lease-deadline"
+	TagDeadline = "factory.thopus.io/lease-deadline"
 	// TagPrice is the on-demand price the lease was taken at, in millionths
 	// of a US dollar an hour.
-	TagPrice = "theos.factory.io/price-micro-usd-per-hour"
+	TagPrice = "factory.thopus.io/price-micro-usd-per-hour"
 	// TagKey is the public key theos-env serves with (model.TestEnvKeyPin),
 	// which the operator checks before it turns the metadata service off.
-	TagKey = "theos.factory.io/theos-env-key"
+	TagKey = "factory.thopus.io/theos-env-key"
 )
 
 // minimumBilled is the least EC2 bills a Linux machine for.

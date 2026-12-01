@@ -188,7 +188,7 @@ func TestFullCheckIssueCutOff(t *testing.T) {
 	_, body := FullCheckIssue("v0.2.0", "694db57", run, true, 1)
 	for _, want := range []string{"was cut off at 694db57", "check.yaml ended cancelled, http://gitea/runs/9",
 		"stopped at the runner's time limit, or its runner was lost", "It ran again once and was cut off again",
-		"`theos.factory.io/rerun-release`", "- [ ] `make check` passes and ends within the runner's time limit"} {
+		"`factory.thopus.io/rerun-release`", "- [ ] `make check` passes and ends within the runner's time limit"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("#2028: the cut-off issue's body misses %q:\n%s", want, body)
 		}

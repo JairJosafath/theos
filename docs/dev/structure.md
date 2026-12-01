@@ -80,5 +80,5 @@ dev                                The development environment in .dev/ (DEVELOP
 PROJECT                            Kubebuilder metadata, auto-generated (DO NOT EDIT)
 ```
 
-The project uses the **single-group layout**: one group, `c4`, with domain
-`factory.io`. Do not convert it to multi-group.
+The project uses the **single-group layout**: one group, `factory`, with domain
+`thopus.io`. Do not convert it to multi-group.

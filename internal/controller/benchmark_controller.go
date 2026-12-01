@@ -39,7 +39,7 @@ import (
 )
 
 // LabelBenchmark names the Benchmark a Task is a run of.
-const LabelBenchmark = "theos.factory.io/benchmark"
+const LabelBenchmark = "factory.thopus.io/benchmark"
 
 // BenchmarkReconciler runs a Benchmark (docs/plans/done/measure-and-improve.md,
 // step 6): it reads its goals once, makes its Tasks in turn, up to parallel
@@ -59,12 +59,12 @@ type BenchmarkReconciler struct {
 	PollInterval time.Duration
 }
 
-// +kubebuilder:rbac:groups=theos.factory.io,resources=benchmarks,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=benchmarks/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=tasks,verbs=get;list;watch;create
-// +kubebuilder:rbac:groups=theos.factory.io,resources=scorers,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=containers,verbs=get;list;watch
-// +kubebuilder:rbac:groups=theos.factory.io,resources=gitproviders,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=benchmarks,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=benchmarks/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=tasks,verbs=get;list;watch;create
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=scorers,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers,verbs=get;list;watch
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
 // Reconcile takes the Benchmark's next steps and writes how it goes.

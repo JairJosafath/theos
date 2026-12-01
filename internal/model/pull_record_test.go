@@ -29,11 +29,11 @@ func TestPersonCommits(t *testing.T) {
 	}{
 		{"none", nil, 0},
 		{"the agent's alone", []PullCommit{{AuthorEmail: agent, Parents: 1}, {AuthorEmail: agent, Parents: 1}}, 0},
-		{"another agent's, in any case", []PullCommit{{AuthorEmail: "Other-Agent@AGENTS.theos.factory.io", Parents: 1}}, 0},
+		{"another agent's, in any case", []PullCommit{{AuthorEmail: "Other-Agent@AGENTS.factory.thopus.io", Parents: 1}}, 0},
 		{"main merged in by the operator", []PullCommit{{AuthorEmail: "theos@example.com", Parents: 2}}, 0},
 		{"a person's", []PullCommit{{AuthorEmail: agent, Parents: 1}, {AuthorEmail: "ada@example.com", Parents: 1},
 			{AuthorEmail: "ada@example.com", Parents: 1}}, 2},
-		{"a look-alike domain is a person's", []PullCommit{{AuthorEmail: "x@agents.theos.factory.io.example.com",
+		{"a look-alike domain is a person's", []PullCommit{{AuthorEmail: "x@agents.factory.thopus.io.example.com",
 			Parents: 1}}, 1},
 		{"no email is a person's", []PullCommit{{Parents: 1}}, 1},
 	}

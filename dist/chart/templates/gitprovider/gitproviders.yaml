@@ -30,7 +30,7 @@ data:
 {{- fail (printf "gitProviders[%d].token and username are gone: create a Secret with keys username and token, and name it in gitProviders[%d].existingSecret" $i $i) }}
 {{- end }}
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: GitProvider
 metadata:
   name: {{ $name }}

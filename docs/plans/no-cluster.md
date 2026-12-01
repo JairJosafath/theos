@@ -59,7 +59,7 @@ Code is cited as it is on main at fa3c409.
    the two.
 2. **The model is the CRDs' manifests in two files, plus one file of
    settings,** in the project repository. `model/model.yaml` is the story:
-   the six kinds a plan writes, as whole `theos.factory.io/v1beta1`
+   the six kinds a plan writes, as whole `factory.thopus.io/v1beta1`
    manifests, fields a plan can't write included (`adopt`, `license`,
    `checkCommand`, `checkContexts`, `deploy`). `model/setup.yaml` is what
    a person makes and no plan may write: the GitProvider, the catalog
@@ -415,7 +415,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   story's kinds to `model/model.yaml`, the setup's, Crews and Agents
   included (the lead runtime reads them there, #331), to
   `model/setup.yaml`, by kind then name. Kept of metadata: the name, the
-  labels and the annotations but kubectl's and `theos.factory.io/`'s.
+  labels and the annotations but kubectl's and `factory.thopus.io/`'s.
   Dropped: `status`, a Crew's `paused` and `pauseRuns`. Other kinds are
   named and left out. The files are decoded with the project's
   `model/settings.yaml` before anything is written, and `theos import`

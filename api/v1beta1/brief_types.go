@@ -111,7 +111,7 @@ type BriefSpec struct {
 
 	// paused stops the Brief's work in one step (docs/plans/done/upgrade-in-place.md):
 	// while true, the Brief pauses every Crew it made, marking each with
-	// theos.factory.io/paused-by: brief, starts no new round (a new prompt waits)
+	// factory.thopus.io/paused-by: brief, starts no new round (a new prompt waits)
 	// and tends no failed issue; a planner Task already started runs to its
 	// end. Set back to false, it unpauses only the Crews it marked, so a Crew
 	// paused by hand stays paused. The Paused condition says what still runs.

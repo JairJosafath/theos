@@ -1,7 +1,7 @@
 # go-released-only, a repository the factory adopts as it is: nothing is scaffolded or rewritten.
 # Read from the repository: Go.
 # Look at this: None of the workflows under .github/workflows/ runs on a pull request: nothing checks a change before it merges. Add "pull_request" to the one that tests.
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: SoftwareSystem
 metadata:
   name: billing-core
@@ -9,7 +9,7 @@ metadata:
 spec:
   displayName: billing-core
 ---
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Container
 metadata:
   name: go-released-only
@@ -26,7 +26,7 @@ spec:
 ---
 # Start small: the Crew holds every change for a person. Loosen it rule by
 # rule (docs/getting-started.md, "Start small").
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Crew
 metadata:
   name: go-released-only

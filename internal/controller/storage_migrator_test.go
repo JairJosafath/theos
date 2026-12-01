@@ -39,7 +39,7 @@ import (
 // a next version beside it, as the release that brings one will, and moves
 // the storage there.
 var _ = Describe("Storage migrator", func() {
-	const crdName = "people.theos.factory.io"
+	const crdName = "people.factory.thopus.io"
 	hub := c4v1beta1.GroupVersion.Version
 	const next = "v1"
 

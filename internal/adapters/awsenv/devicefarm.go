@@ -182,7 +182,7 @@ func (f *farm) pool(ctx context.Context) error {
 // leaseTagPrefix starts the project tag of each lease of an environment,
 // which its UID follows, so two factories on one project never read each
 // other's.
-const leaseTagPrefix = "theos.factory.io/lease:"
+const leaseTagPrefix = "factory.thopus.io/lease:"
 
 // leaseRecord is a lease as its tag on the project keeps it.
 type leaseRecord struct {

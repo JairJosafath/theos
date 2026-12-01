@@ -207,7 +207,7 @@ func TestWebhookCertPatchesTheCAIntoWebhookCRDs(t *testing.T) {
 	ctx := context.Background()
 	now := webhookCertStart
 	webhookCRD := &apiextensionsv1.CustomResourceDefinition{}
-	webhookCRD.Name = "crews.theos.factory.io"
+	webhookCRD.Name = "crews.factory.thopus.io"
 	webhookCRD.Spec.Conversion = &apiextensionsv1.CustomResourceConversion{
 		Strategy: apiextensionsv1.WebhookConverter,
 		Webhook: &apiextensionsv1.WebhookConversion{ConversionReviewVersions: []string{"v1"},
@@ -215,7 +215,7 @@ func TestWebhookCertPatchesTheCAIntoWebhookCRDs(t *testing.T) {
 				Namespace: "theos-system", Name: "c4-webhook-service"}}},
 	}
 	noneCRD := &apiextensionsv1.CustomResourceDefinition{}
-	noneCRD.Name = "tasks.theos.factory.io"
+	noneCRD.Name = "tasks.factory.thopus.io"
 	noneCRD.Spec.Conversion = &apiextensionsv1.CustomResourceConversion{Strategy: apiextensionsv1.NoneConverter}
 	c := fake.NewClientBuilder().WithScheme(webhookCertScheme(t)).WithObjects(webhookCRD, noneCRD).Build()
 	w := newWebhookCert(c, &now)
@@ -241,7 +241,7 @@ func TestWebhookCertPatchesTheCAIntoWebhookCRDs(t *testing.T) {
 
 // #1830: a CRD converts by the operator's webhook only while its kind's
 // versions differ in shape; the mark is the annotation
-// theos.factory.io/conversion: webhook on the base, from a +kubebuilder:metadata
+// factory.thopus.io/conversion: webhook on the base, from a +kubebuilder:metadata
 // marker on the kind's hub type. A kind whose versions' schemas match carries
 // no mark, and one whose schemas differ carries it: the change that first
 // makes a shape differ switches the kind to the webhook. A kind served at one
@@ -250,7 +250,7 @@ func TestWebhookCertPatchesTheCAIntoWebhookCRDs(t *testing.T) {
 // conversion hooks and their check here: a hooked kind needs the mark too,
 // since strategy None runs no hook.
 func TestConversionMarkFollowsTheShapes(t *testing.T) {
-	files, err := filepath.Glob(filepath.Join("..", "..", "config", "crd", "bases", "theos.factory.io_*.yaml"))
+	files, err := filepath.Glob(filepath.Join("..", "..", "config", "crd", "bases", "factory.thopus.io_*.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -263,7 +263,7 @@ func TestConversionMarkFollowsTheShapes(t *testing.T) {
 		if err := yaml.Unmarshal(raw, &crd); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
-		marked := crd.Annotations["theos.factory.io/conversion"] == "webhook"
+		marked := crd.Annotations["factory.thopus.io/conversion"] == "webhook"
 		if len(crd.Spec.Versions) < 2 {
 			if marked {
 				t.Errorf("%s: serves one version, so it converts nothing: drop its webhook marker (#1963)", crd.Name)
@@ -279,9 +279,9 @@ func TestConversionMarkFollowsTheShapes(t *testing.T) {
 		switch {
 		case differs && !marked:
 			t.Errorf("%s: its versions differ in shape but its hub type lacks the marker "+
-				"+kubebuilder:metadata:annotations=\"theos.factory.io/conversion=webhook\" (#1830)", crd.Name)
+				"+kubebuilder:metadata:annotations=\"factory.thopus.io/conversion=webhook\" (#1830)", crd.Name)
 		case marked && !differs:
-			t.Errorf("%s: marked theos.factory.io/conversion: webhook, but its versions share a shape: "+
+			t.Errorf("%s: marked factory.thopus.io/conversion: webhook, but its versions share a shape: "+
 				"drop the marker, strategy None serves them (#1830)", crd.Name)
 		}
 	}
@@ -349,14 +349,14 @@ func TestShapeOfKeepsAFieldNamedDescription(t *testing.T) {
 // storage migration cover every kind; a kind served at one version, as every
 // kind is today (#1963), is read, found at strategy None and left alone.
 func TestWebhookCRDsAreEveryCRD(t *testing.T) {
-	files, err := filepath.Glob(filepath.Join("..", "..", "config", "crd", "bases", "theos.factory.io_*.yaml"))
+	files, err := filepath.Glob(filepath.Join("..", "..", "config", "crd", "bases", "factory.thopus.io_*.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := make([]string, 0, len(files))
 	for _, f := range files {
-		plural := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "theos.factory.io_"), ".yaml")
-		want = append(want, plural+".theos.factory.io")
+		plural := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "factory.thopus.io_"), ".yaml")
+		want = append(want, plural+".factory.thopus.io")
 	}
 	if !slices.Equal(want, slices.Sorted(slices.Values(WebhookCRDs))) {
 		t.Errorf("WebhookCRDs = %v, want %v: a new kind joins WebhookCRDs in webhook_cert.go and the RBAC markers "+
@@ -381,9 +381,9 @@ func TestWebhookCRDsAreEveryCRD(t *testing.T) {
 	}
 	plurals := make([]string, 0, len(want))
 	for _, name := range want {
-		plurals = append(plurals, strings.TrimSuffix(name, ".theos.factory.io"))
+		plurals = append(plurals, strings.TrimSuffix(name, ".factory.thopus.io"))
 	}
-	if !strings.Contains(string(src), "groups=theos.factory.io,resources="+strings.Join(plurals, ";")+",verbs=list;patch\n") {
-		t.Error("storage_migrator.go's theos.factory.io RBAC marker doesn't name exactly WebhookCRDs' kinds")
+	if !strings.Contains(string(src), "groups=factory.thopus.io,resources="+strings.Join(plurals, ";")+",verbs=list;patch\n") {
+		t.Error("storage_migrator.go's factory.thopus.io RBAC marker doesn't name exactly WebhookCRDs' kinds")
 	}
 }

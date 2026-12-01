@@ -221,7 +221,10 @@ describe('Needs you', () => {
     for (const [kind, name, reason, message] of want) {
       const li = item(kind, name)
       assert.equal(await li.locator('.need-reason').textContent(), reason, `${kind} ${name}'s reason`)
-      assert.match(await li.locator('.need-why').textContent(), new RegExp(message.replace(/[?.#]/g, '\\$&')))
+      assert.match(
+        await li.locator('.need-why').textContent(),
+        new RegExp(message.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&')),
+      )
       assert.ok((await li.getByRole('link').count()) > 0, `${kind} ${name} links somewhere`)
     }
     for (const name of ['healthy', 'tickets', 'orders-13']) {
@@ -247,14 +250,14 @@ describe('Needs you', () => {
 
   it('shows a copyable kubectl line where no page can do it', async () => {
     const li = item('Container', 'storefront')
-    const line = 'kubectl -n shop annotate container storefront theos.factory.io/retry=$(date +%s) --overwrite'
+    const line = 'kubectl -n shop annotate container storefront factory.thopus.io/retry=$(date +%s) --overwrite'
     assert.equal(await li.locator('.need-command code').textContent(), line)
     await li.getByRole('button', { name: 'Copy' }).click()
     await li.getByRole('button', { name: 'Copied' }).waitFor({ timeout: 5000 })
     assert.equal(await page.evaluate(() => globalThis.navigator.clipboard.readText()), line)
     assert.equal(
       await item('Crew', 'orders').locator('.need-command code').textContent(),
-      'kubectl -n shop annotate crew orders theos.factory.io/rerun-release=$(date +%s) --overwrite',
+      'kubectl -n shop annotate crew orders factory.thopus.io/rerun-release=$(date +%s) --overwrite',
     )
   })
 
@@ -272,7 +275,7 @@ describe('Needs you', () => {
     // The page gives the same next step: re-run the failed release run.
     assert.match(
       await crew.locator('.command-line code').textContent(),
-      /^kubectl -n shop annotate crews\.theos\.factory\.io orders theos\.factory\.io\/rerun-release=/,
+      /^kubectl -n shop annotate crews\.factory\.thopus\.io orders factory\.thopus\.io\/rerun-release=/,
     )
     await page.goBack()
     await item('Brief', 'checkout').getByRole('link', { name: 'Open the Brief' }).click()

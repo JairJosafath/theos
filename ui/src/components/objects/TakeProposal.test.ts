@@ -26,7 +26,7 @@ const crew: Crew = {
 const proposal: CrewSchedule = { name: 'dependencies', cron: '0 6 * * 1', timeZone: 'UTC', goal: 'Update the deps.' }
 
 const DUPLICATE =
-  'Crew.theos.factory.io "orders-api" is invalid: spec.schedules[1]: Duplicate value: {"name":"dependencies"}'
+  'Crew.factory.thopus.io "orders-api" is invalid: spec.schedules[1]: Duplicate value: {"name":"dependencies"}'
 function answer(code: number): Response {
   const body = code === 200 ? crew : { kind: 'Status', status: 'Failure', code, reason: 'Invalid', message: DUPLICATE }
   return new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } })
@@ -90,7 +90,7 @@ describe('taking a schedule the Standard proposes', () => {
     await act(async () => button.click())
     expect(sent()).toEqual([
       {
-        url: 'k8s/apis/theos.factory.io/v1beta1/namespaces/webshop/crews/orders-api',
+        url: 'k8s/apis/factory.thopus.io/v1beta1/namespaces/webshop/crews/orders-api',
         type: 'application/json-patch+json',
         body: [
           {

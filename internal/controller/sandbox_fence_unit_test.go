@@ -139,7 +139,7 @@ func TestAgentNetworkFence(t *testing.T) {
 		return &metav1.LabelSelector{MatchLabels: map[string]string{"kubernetes.io/metadata.name": ns}}
 	}
 	want := networkingv1.NetworkPolicySpec{
-		PodSelector: metav1.LabelSelector{MatchLabels: map[string]string{"theos.factory.io/agent-sandbox": "true"}},
+		PodSelector: metav1.LabelSelector{MatchLabels: map[string]string{"factory.thopus.io/agent-sandbox": "true"}},
 		// Both types, so the empty ingress list denies all traffic in.
 		PolicyTypes: []networkingv1.PolicyType{networkingv1.PolicyTypeIngress, networkingv1.PolicyTypeEgress},
 		Egress: []networkingv1.NetworkPolicyEgressRule{
@@ -266,7 +266,7 @@ func TestTestEnvironmentFence(t *testing.T) {
 		PolicyTypes: []networkingv1.PolicyType{networkingv1.PolicyTypeIngress, networkingv1.PolicyTypeEgress},
 		Ingress: []networkingv1.NetworkPolicyIngressRule{{
 			From: []networkingv1.NetworkPolicyPeer{{PodSelector: &metav1.LabelSelector{
-				MatchLabels: map[string]string{"theos.factory.io/agent-sandbox": "true"}}}},
+				MatchLabels: map[string]string{"factory.thopus.io/agent-sandbox": "true"}}}},
 			Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &envPort}},
 		}},
 		Egress: []networkingv1.NetworkPolicyEgressRule{

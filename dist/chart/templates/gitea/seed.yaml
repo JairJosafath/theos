@@ -129,7 +129,7 @@ subjects:
     namespace: {{ $ns }}
 {{- with include "theos.projectNames" . | fromJsonArray }}
 ---
-# The seed labels each project's namespace theos.factory.io/shared-secrets=true,
+# The seed labels each project's namespace factory.thopus.io/shared-secrets=true,
 # which opts it in to the Secrets the operator shares: the chart's own
 # Namespaces have the label, one made by hand doesn't. Only these namespaces.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -179,10 +179,10 @@ rules:
     resources: [secrets]
     resourceNames: [gitea-credentials]
     verbs: [get, update, patch]
-  - apiGroups: [theos.factory.io]
+  - apiGroups: [factory.thopus.io]
     resources: [projects]
     verbs: [get, create]
-  - apiGroups: [theos.factory.io]
+  - apiGroups: [factory.thopus.io]
     resources: [gitproviders, agents, frameworks, standards, computes, deployments, connectors, bundles, domains, testenvironments]
     verbs: [get, list, create, patch]
 ---

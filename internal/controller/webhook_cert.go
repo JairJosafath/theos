@@ -63,7 +63,7 @@ const (
 )
 
 // WebhookCRDs are the CRDs the operator may serve conversion for and the
-// storage migrator rewrites: every CRD of theos.factory.io (a test keeps the
+// storage migrator rewrites: every CRD of factory.thopus.io (a test keeps the
 // list equal to config/crd/bases; a new kind joins it, and the RBAC markers
 // here and in storage_migrator.go). Only one whose kind's versions differ in
 // shape is at strategy Webhook and gets the CA; the rest convert by the API
@@ -71,18 +71,18 @@ const (
 // serves v1beta1 alone (#1963), so none is today: the webhook, its
 // certificate and the migrator stay, so the next version brings none of them.
 var WebhookCRDs = []string{
-	"agents.theos.factory.io", "alertsources.theos.factory.io", "benchmarks.theos.factory.io",
-	"briefs.theos.factory.io", "bundles.theos.factory.io", "chats.theos.factory.io", "computes.theos.factory.io",
-	"connectors.theos.factory.io", "containers.theos.factory.io", "crews.theos.factory.io",
-	"datastores.theos.factory.io", "deployments.theos.factory.io", "deploytargets.theos.factory.io",
-	"domains.theos.factory.io", "frameworks.theos.factory.io", "gitproviders.theos.factory.io",
-	"people.theos.factory.io", "projects.theos.factory.io", "relationships.theos.factory.io",
-	"scorers.theos.factory.io", "sessions.theos.factory.io", "softwaresystems.theos.factory.io",
-	"standards.theos.factory.io", "tasks.theos.factory.io", "testenvironments.theos.factory.io",
+	"agents.factory.thopus.io", "alertsources.factory.thopus.io", "benchmarks.factory.thopus.io",
+	"briefs.factory.thopus.io", "bundles.factory.thopus.io", "chats.factory.thopus.io", "computes.factory.thopus.io",
+	"connectors.factory.thopus.io", "containers.factory.thopus.io", "crews.factory.thopus.io",
+	"datastores.factory.thopus.io", "deployments.factory.thopus.io", "deploytargets.factory.thopus.io",
+	"domains.factory.thopus.io", "frameworks.factory.thopus.io", "gitproviders.factory.thopus.io",
+	"people.factory.thopus.io", "projects.factory.thopus.io", "relationships.factory.thopus.io",
+	"scorers.factory.thopus.io", "sessions.factory.thopus.io", "softwaresystems.factory.thopus.io",
+	"standards.factory.thopus.io", "tasks.factory.thopus.io", "testenvironments.factory.thopus.io",
 }
 
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create;update
-// +kubebuilder:rbac:groups=apiextensions.k8s.io,resources=customresourcedefinitions,verbs=get;patch,resourceNames=agents.theos.factory.io;alertsources.theos.factory.io;benchmarks.theos.factory.io;briefs.theos.factory.io;bundles.theos.factory.io;chats.theos.factory.io;computes.theos.factory.io;connectors.theos.factory.io;containers.theos.factory.io;crews.theos.factory.io;datastores.theos.factory.io;deployments.theos.factory.io;deploytargets.theos.factory.io;domains.theos.factory.io;frameworks.theos.factory.io;gitproviders.theos.factory.io;people.theos.factory.io;projects.theos.factory.io;relationships.theos.factory.io;scorers.theos.factory.io;sessions.theos.factory.io;softwaresystems.theos.factory.io;standards.theos.factory.io;tasks.theos.factory.io;testenvironments.theos.factory.io
+// +kubebuilder:rbac:groups=apiextensions.k8s.io,resources=customresourcedefinitions,verbs=get;patch,resourceNames=agents.factory.thopus.io;alertsources.factory.thopus.io;benchmarks.factory.thopus.io;briefs.factory.thopus.io;bundles.factory.thopus.io;chats.factory.thopus.io;computes.factory.thopus.io;connectors.factory.thopus.io;containers.factory.thopus.io;crews.factory.thopus.io;datastores.factory.thopus.io;deployments.factory.thopus.io;deploytargets.factory.thopus.io;domains.factory.thopus.io;frameworks.factory.thopus.io;gitproviders.factory.thopus.io;people.factory.thopus.io;projects.factory.thopus.io;relationships.factory.thopus.io;scorers.factory.thopus.io;sessions.factory.thopus.io;softwaresystems.factory.thopus.io;standards.factory.thopus.io;tasks.factory.thopus.io;testenvironments.factory.thopus.io
 
 // WebhookCert keeps the webhook server's certificate: it reads the Secret
 // Namespace/Secret or issues a CA and a serving certificate for

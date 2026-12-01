@@ -1,4 +1,4 @@
-// A tiny in-memory Kubernetes API for theos.factory.io kinds, with lists and
+// A tiny in-memory Kubernetes API for factory.thopus.io kinds, with lists and
 // watches, for the end-to-end test and the screenshots of every view. It
 // answers GETs of collections, and the factory health's Pods and Nodes as
 // empty lists; a GET of one object; a POST that creates an object
@@ -21,14 +21,14 @@ import { RESOURCES } from '../src/k8s/types.ts'
 const REFUSE = {
   tasks: (obj) =>
     typeof obj.spec?.goal === 'string' && obj.spec.goal.length < 1
-      ? `Task.theos.factory.io "${obj.metadata.name}" is invalid: spec.goal: Invalid value: "": spec.goal in body should be at least 1 chars long`
+      ? `Task.factory.thopus.io "${obj.metadata.name}" is invalid: spec.goal: Invalid value: "": spec.goal in body should be at least 1 chars long`
       : undefined,
   crews: (obj) => {
     if (obj.spec?.parallel > 5) {
-      return `Crew.theos.factory.io "${obj.metadata.name}" is invalid: spec.parallel: Invalid value: ${obj.spec.parallel}: spec.parallel in body should be less than or equal to 5`
+      return `Crew.factory.thopus.io "${obj.metadata.name}" is invalid: spec.parallel: Invalid value: ${obj.spec.parallel}: spec.parallel in body should be less than or equal to 5`
     }
     if (obj.spec?.publishReleases && !obj.spec.tagReleases) {
-      return `Crew.theos.factory.io "${obj.metadata.name}" is invalid: spec: Invalid value: "object": publishReleases needs tagReleases: only a release the Crew tagged is published`
+      return `Crew.factory.thopus.io "${obj.metadata.name}" is invalid: spec: Invalid value: "object": publishReleases needs tagReleases: only a release the Crew tagged is published`
     }
     return undefined
   },
@@ -38,11 +38,11 @@ const REFUSE = {
     )
     return i < 0
       ? undefined
-      : `Brief.theos.factory.io "${obj.metadata.name}" is invalid: spec.releases[${i}].requests: Invalid value: "object": requests need authors or teams unless mode is Off`
+      : `Brief.factory.thopus.io "${obj.metadata.name}" is invalid: spec.releases[${i}].requests: Invalid value: "object": requests need authors or teams unless mode is Off`
   },
   standards: (obj) =>
     typeof obj.spec?.template?.ref === 'string' && obj.spec.template.ref.length < 1
-      ? `Standard.theos.factory.io "${obj.metadata.name}" is invalid: spec.template.ref: Invalid value: "": spec.template.ref in body should be at least 1 chars long`
+      ? `Standard.factory.thopus.io "${obj.metadata.name}" is invalid: spec.template.ref: Invalid value: "": spec.template.ref in body should be at least 1 chars long`
       : undefined,
 }
 
@@ -191,7 +191,9 @@ export function fakeApi(namespace) {
   }
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x')
-    const one = url.pathname.match(/^\/apis\/theos\.factory\.io\/v1beta1\/namespaces\/([^/]+)\/([a-z]+)(?:\/([^/]+))?$/)
+    const one = url.pathname.match(
+      /^\/apis\/factory\.thopus\.io\/v1beta1\/namespaces\/([^/]+)\/([a-z]+)(?:\/([^/]+))?$/,
+    )
     if (one && store.has(one[2]) && ((req.method === 'POST' && !one[3]) || (req.method === 'PATCH' && one[3]))) {
       void write(req, res, one[2], one[1], one[3] && decodeURIComponent(one[3]))
       return
@@ -209,7 +211,7 @@ export function fakeApi(namespace) {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ metadata: { resourceVersion: String(rv) }, items: [] }))
     }
-    const m = url.pathname.match(/^\/apis\/theos\.factory\.io\/v1beta1(?:\/namespaces\/([^/]+))?\/([a-z]+)$/)
+    const m = url.pathname.match(/^\/apis\/factory\.thopus\.io\/v1beta1(?:\/namespaces\/([^/]+))?\/([a-z]+)$/)
     if (req.method !== 'GET' || !m || !store.has(m[2])) {
       res.writeHead(404, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ kind: 'Status', code: 404, message: 'not found' }))
@@ -222,7 +224,7 @@ export function fakeApi(namespace) {
           kind: 'Status',
           code: 403,
           reason: 'Forbidden',
-          message: `${plural}.theos.factory.io is forbidden: the UI's role cannot list it`,
+          message: `${plural}.factory.thopus.io is forbidden: the UI's role cannot list it`,
         }),
       )
     }

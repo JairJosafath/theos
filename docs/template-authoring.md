@@ -12,7 +12,7 @@ holds the rules; [templates.md](templates.md) scores the seeded ones.
 A template is one Git repository at a pinned ref. A catalog object names it:
 
 ```yaml
-apiVersion: theos.factory.io/v1beta1
+apiVersion: factory.thopus.io/v1beta1
 kind: Domain                 # or Framework, Standard, Compute, Deployment, Connector
 metadata:
   name: church-ops           # the layer's name; a SoftwareSystem's domainRefs names it

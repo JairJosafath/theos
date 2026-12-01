@@ -184,7 +184,7 @@ var _ = Describe("Brief", func() {
 			mustCreate(brief)
 			Eventually(func() string { return gitFake.AgentUser(ns, repo) }).Should(Equal(model.AgentUsername(ns, repo)))
 			Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
-			Expect(brief.Finalizers).To(ContainElement("theos.factory.io/brief-bot"))
+			Expect(brief.Finalizers).To(ContainElement("factory.thopus.io/brief-bot"))
 
 			Expect(k8sClient.Delete(ctx, brief)).To(Succeed())
 			Eventually(func() bool {
