@@ -14,7 +14,7 @@
 # the environment's fence allows. Published as theos/env-godot with each
 # release.
 # Build: docker build -t theos/env-godot:dev hack/env-godot
-FROM ubuntu:noble-20261024.1@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+FROM ubuntu:noble-20261110.1@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
 ARG GODOT_VERSION=4.7.2
 # The SHA-256 of the zip godotengine.org's download page served for the
