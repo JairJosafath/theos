@@ -149,6 +149,8 @@ var AgentFields = map[string]string{
 	"env":                  ReasonNoSandbox,
 	"credentialsSecretRef": ReasonNoSandbox,
 	"timeoutMinutes":       ReasonNoSandbox,
+	// The model proxy's upstream reaches only a sandbox on the shared key.
+	"upstream": ReasonNoSandbox,
 	// An external Agent's run is offered by the operator, which schedules
 	// (docs/plans/external-agents.md, decision 14): without it nobody offers.
 	"external": ReasonNoScheduler,
