@@ -151,7 +151,7 @@ func (r *CrewReconciler) publishRelease(ctx context.Context, crew *c4v1beta1.Cre
 		case model.PublishDone:
 			r.published(ctx, crew, status, step, pass.private)
 			return
-		case model.PublishReadGitea, model.PublishReadIssues, model.PublishReadRepository, model.PublishReadGitHub,
+		case model.PublishReadHostRelease, model.PublishReadIssues, model.PublishReadRepository, model.PublishReadGitHub,
 			model.PublishReadSource, model.PublishReadGitHubSource:
 			if !pass.read(pubCtx, step.Action) {
 				return
@@ -178,7 +178,7 @@ func (r *CrewReconciler) publishRelease(ctx context.Context, crew *c4v1beta1.Cre
 	}
 }
 
-// publishPass is what one publishing pass read: the facts, and the Gitea
+// publishPass is what one publishing pass read: the facts, and the Git host's
 // release, the GitHub client and what it read of the source folder, which the
 // writes use.
 type publishPass struct {
@@ -197,9 +197,9 @@ type publishPass struct {
 	tag   string
 	facts *model.PublishFacts
 	// merged are the issues of the Container's Merged Tasks.
-	merged []int
-	target ports.ReleaseTarget
-	gitea  *ports.Release
+	merged      []int
+	target      ports.ReleaseTarget
+	hostRelease *ports.Release
 	// source is the release's source, once this pass put its tag out.
 	source *c4v1beta1.CrewReleaseSource
 	// private is whether GitHub reports the repository private, once read.
@@ -207,23 +207,23 @@ type publishPass struct {
 }
 
 // read takes a read step, adding what it read to the facts; false ends the
-// pass, on a failure Gitea's side or of building the GitHub client, both tried
+// pass, on a failure the Git host's side or of building the GitHub client, both tried
 // again on the next poll. A failed GitHub read is a fact.
 func (p *publishPass) read(ctx context.Context, action model.PublishAction) bool {
 	var err error
 	switch action {
-	case model.PublishReadGitea:
-		if p.gitea, err = p.provider.GetRelease(ctx, p.repo, p.tag); err != nil {
-			p.log.Error(err, "Failed to read the Gitea release")
+	case model.PublishReadHostRelease:
+		if p.hostRelease, err = p.provider.GetRelease(ctx, p.repo, p.tag); err != nil {
+			p.log.Error(err, "Failed to read the Git host's release")
 			return false
 		}
-		if p.gitea != nil {
+		if p.hostRelease != nil {
 			// The image goes to a registry, not to the GitHub release.
-			p.gitea.Assets = slices.DeleteFunc(p.gitea.Assets, func(a ports.ReleaseAsset) bool {
+			p.hostRelease.Assets = slices.DeleteFunc(p.hostRelease.Assets, func(a ports.ReleaseAsset) bool {
 				return model.IsImageArchive(a.Name)
 			})
 		}
-		p.facts.Gitea = sourceRelease(p.gitea)
+		p.facts.HostRelease = sourceRelease(p.hostRelease)
 	case model.PublishReadIssues:
 		if p.facts.Issues, err = releaseIssues(ctx, p.provider, p.repo, p.tag, p.merged); err != nil {
 			p.log.Error(err, "Failed to read the release's issues")
@@ -242,7 +242,7 @@ func (p *publishPass) read(ctx context.Context, action model.PublishAction) bool
 		}
 		if p.facts.SourceFiles, err = readSource(ctx, p.r.Client, p.container, p.provider, p.repo, p.tag,
 			known); err != nil {
-			p.log.Error(err, "Failed to read the release's source from Gitea")
+			p.log.Error(err, "Failed to read the release's source from the Git host")
 			return false
 		}
 		p.r.publishSources.Store(p.crew.UID, sourceRead{tag: p.tag, source: p.facts.SourceFiles})
@@ -278,14 +278,14 @@ func (p *publishPass) read(ctx context.Context, action model.PublishAction) bool
 	return true
 }
 
-// write takes a write step; false ends the pass on a failure Gitea's side,
+// write takes a write step; false ends the pass on a failure the Git host's side,
 // tried again on the next poll. A failed GitHub write is returned, for the
 // rule to read as a fact.
 func (p *publishPass) write(ctx context.Context, step model.PublishStep) (bool, error) {
 	var err error
 	switch step.Action {
 	case model.PublishWriteNotes:
-		if err = p.provider.SetReleaseBody(ctx, p.repo, p.gitea.ID, step.Body); err != nil {
+		if err = p.provider.SetReleaseBody(ctx, p.repo, p.hostRelease.ID, step.Body); err != nil {
 			p.log.Error(err, "Failed to write the release notes")
 			return false, nil
 		}
@@ -395,7 +395,7 @@ func (r *CrewReconciler) publishToken(ctx context.Context, ns, name, repository 
 	return r.Publish.GitHubToken(ctx, "", repository, secret.Data)
 }
 
-// sourceRelease is the Gitea release as the rule reads it.
+// sourceRelease is the Git host's release as the rule reads it.
 func sourceRelease(rel *ports.Release) *model.SourceRelease {
 	if rel == nil {
 		return &model.SourceRelease{Missing: true}
@@ -463,24 +463,24 @@ func targetReleases(ctx context.Context, target ports.ReleaseTarget,
 				// An upload GitHub never finished is sent again, whatever its size.
 				size = -1
 			}
-			rel.Assets = append(rel.Assets, model.ReleaseAsset{ID: a.ID, Name: sourceName(facts.Gitea, a.Name),
+			rel.Assets = append(rel.Assets, model.ReleaseAsset{ID: a.ID, Name: sourceName(facts.HostRelease, a.Name),
 				Size: size})
 		}
 	}
 	return &model.TargetReleases{Releases: []model.TargetRelease{rel}}, nil
 }
 
-// sourceName is the name of the Gitea file GitHub stored as name.
-func sourceName(gitea *model.SourceRelease, name string) string {
-	if gitea == nil {
+// sourceName is the name of the Git host's file GitHub stored as name.
+func sourceName(source *model.SourceRelease, name string) string {
+	if source == nil {
 		return name
 	}
-	return model.ShippedFileName(gitea.Assets, name)
+	return model.ShippedFileName(source.Assets, name)
 }
 
 // ship takes the next write of shipping the release to GitHub through the
-// github member's Deployer, streaming its files from Gitea; false ends the
-// pass on a failure the operator's or Gitea's side, tried again on the next
+// github member's Deployer, streaming its files from the Git host; false ends the
+// pass on a failure the operator's or the Git host's side, tried again on the next
 // poll. A failed GitHub write is returned, for the rule to read as a fact.
 func (p *publishPass) ship(ctx context.Context, step model.PublishStep) (bool, error) {
 	deployer, err := p.r.Deployers.For(model.DeployMemberGitHub)
@@ -502,27 +502,27 @@ func (p *publishPass) ship(ctx context.Context, step model.PublishStep) (bool, e
 	target := ports.Target{Name: p.crew.Namespace + "/" + p.crew.Name, Member: model.DeployMemberGitHub,
 		Settings: settings, Secret: map[string][]byte{model.GitHubSecretToken: []byte(p.token)}}
 	shipment := ports.Shipment{App: p.crew.Namespace + "/" + p.facts.Container, DisplayName: p.facts.App,
-		Version: p.tag, Commit: model.ShipCommit(*p.facts), Notes: p.gitea.Body}
-	shipment.Files = releaseFiles(p.provider, p.repo, p.gitea.Assets)
+		Version: p.tag, Commit: model.ShipCommit(*p.facts), Notes: p.hostRelease.Body}
+	shipment.Files = releaseFiles(p.provider, p.repo, p.hostRelease.Assets)
 	if p.facts.SourceFiles != nil {
 		shipment.Source = p.facts.SourceFiles
 		shipment.ReadSource = releaseSource(p.provider, p.repo, p.tag)
 	}
 	err = deployer.Ship(logr.NewContext(ctx, p.log), target, shipment)
-	if ge, ok := errors.AsType[giteaError](err); ok {
-		// Gitea's side: not a GitHub failure.
+	if ge, ok := errors.AsType[hostError](err); ok {
+		// The Git host's side: not a GitHub failure.
 		switch step.Action {
 		case model.PublishSourceCommit, model.PublishSourceTag:
-			p.log.Error(ge.error, "Failed to read the release's source from Gitea")
+			p.log.Error(ge.error, "Failed to read the release's source from the Git host")
 		default:
-			p.log.Error(ge.error, "Failed to download a release file from Gitea", "file", step.Asset.Name)
+			p.log.Error(ge.error, "Failed to download a release file from the Git host", "file", step.Asset.Name)
 		}
 		return false, nil
 	}
 	if _, ok := errors.AsType[*ports.Error](err); !ok && err != nil && isSourceStep(step) {
-		// The source Gitea streamed isn't the one the Crew read (#1598): Gitea's
+		// The source the Git host streamed isn't the one the Crew read (#1598): its
 		// side too; the next poll reads it again.
-		p.log.Error(err, "Failed to read the release's source from Gitea")
+		p.log.Error(err, "Failed to read the release's source from the Git host")
 		return false, nil
 	}
 	return true, err
@@ -534,7 +534,7 @@ func isSourceStep(step model.PublishStep) bool {
 
 // releaseSource streams the files of the Git host's tag for the Deployer,
 // each with its path and size; a failure of the Git host's own, not of each,
-// is a giteaError.
+// is a hostError.
 func releaseSource(provider ports.GitHost, repo ports.Repository,
 	tag string) func(context.Context, func(string, int64, io.Reader) error) error {
 	return func(ctx context.Context, each func(path string, size int64, content io.Reader) error) error {
@@ -544,14 +544,14 @@ func releaseSource(provider ports.GitHost, repo ports.Repository,
 			return eachErr
 		})
 		if err != nil && eachErr == nil {
-			return giteaError{err}
+			return hostError{err}
 		}
 		return err
 	}
 }
 
 // releaseFiles are the files of a Git host's release, each streamed from it
-// when the Deployer sends it; a failure to give one is a giteaError.
+// when the Deployer sends it; a failure to give one is a hostError.
 func releaseFiles(provider ports.GitHost, repo ports.Repository,
 	assets []ports.ReleaseAsset) []ports.File {
 	files := make([]ports.File, 0, len(assets))
@@ -560,7 +560,7 @@ func releaseFiles(provider ports.GitHost, repo ports.Repository,
 			Open: func(ctx context.Context) (io.ReadCloser, int64, error) {
 				body, size, err := provider.OpenReleaseAsset(ctx, repo, a)
 				if err != nil {
-					return nil, 0, giteaError{err}
+					return nil, 0, hostError{err}
 				}
 				return body, size, nil
 			}})
@@ -568,10 +568,10 @@ func releaseFiles(provider ports.GitHost, repo ports.Repository,
 	return files
 }
 
-// giteaError is a release file Gitea failed to give.
-type giteaError struct{ error }
+// hostError is a release file the Git host failed to give.
+type hostError struct{ error }
 
-func (e giteaError) Unwrap() error { return e.error }
+func (e hostError) Unwrap() error { return e.error }
 
 // eventReleaseTargetDiffers is the Warning Event of a Crew held because its
 // release target differs from its Brief's.

@@ -45,7 +45,8 @@ var _ ports.TrackerAdapter = Client{}
 // its GitHub App's installation token for the repository alone, minted and
 // kept as GitHubToken does. A Secret with neither whole is a
 // ports.CredentialMissingError; a mint that fails is a ports.IssuesError
-// with the mint's reason, status and message.
+// with the mint's status and message, and its reason as the port names it
+// (mintReason).
 func (c Client) Tracker(ctx context.Context, source ports.TrackerSource,
 	secret map[string][]byte) (ports.IssueTracker, error) {
 	if _, _, ok := model.GitHubCredential(secret); !ok {
@@ -54,12 +55,35 @@ func (c Client) Tracker(ctx context.Context, source ports.TrackerSource,
 	}
 	token, err := c.GitHubToken(ctx, source.Address, source.Project, secret)
 	if mint, ok := errors.AsType[*ports.ReleaseError](err); ok {
-		return nil, &ports.IssuesError{Reason: mint.Reason, Status: mint.Status, Message: mint.Message}
+		return nil, &ports.IssuesError{Reason: mintReason(mint), Status: mint.Status, Message: mint.Message}
 	}
 	if err != nil {
 		return nil, err
 	}
 	return c.GitHubIssues(ports.GitHubConfig{Repository: source.Project, Token: token, APIURL: source.Address})
+}
+
+// mintReason is the port's reason for a mint that failed with a release
+// reason (#229): a Brief's Requests condition names the port's reasons,
+// whatever the tracker, never the release path's GitHub-named ones. A
+// refused credential stays ReasonUnauthorized, the port's own; a missing
+// repository is ReasonTrackerNotFound; a rate limit, GitHub's own failure
+// or the network (status 0) is ReasonTrackerUnavailable; anything else is
+// ReasonTrackerError.
+func mintReason(mint *ports.ReleaseError) string {
+	switch status := mint.Status; {
+	case mint.Reason == ports.ReasonUnauthorized:
+		return ports.ReasonUnauthorized
+	case mint.Reason == ports.ReasonRepositoryNotFound:
+		return ports.ReasonTrackerNotFound
+	case mint.Reason != ports.ReasonGitHubError:
+		return ports.ReasonTrackerError
+	case status == 0, status == http.StatusForbidden, status == http.StatusTooManyRequests,
+		status >= http.StatusInternalServerError:
+		return ports.ReasonTrackerUnavailable
+	default:
+		return ports.ReasonTrackerError
+	}
 }
 
 // GitHubIssues returns an IssueTracker on cfg's repository, which is a

@@ -297,6 +297,10 @@ func TaskTick(ctx context.Context, rt ports.Runtime, host TaskHost, in TaskInput
 	if err != nil {
 		return TaskResult{}, err
 	}
+	// A last round's request for changes whose findings are all holes merges
+	// the change with them filed (#302): the step, the findings kept for the
+	// merge and what is said on the pull request all read it so.
+	facts.Run = model.HolesMerged(facts)
 	step := model.NextTaskStep(facts)
 	paused, err := t.pause(ctx, facts)
 	if err != nil {

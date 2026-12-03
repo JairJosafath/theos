@@ -529,7 +529,7 @@ func (r *CrewReconciler) rerunRelease(ctx context.Context, crew *c4v1beta1.Crew,
 		return
 	}
 	if len(rerun) == 0 {
-		// Someone re-ran them already, in Gitea: the watch follows those.
+		// Someone re-ran them already, on the Git host: the watch follows those.
 		log.Info("Skipped the release re-run", "value", value, "tag", release.Tag)
 		r.event(crew, corev1.EventTypeNormal, reasonReleaseNothingRerun, "RerunRelease",
 			fmt.Sprintf("No run of %s failed any more, so there is nothing to re-run", release.Tag))

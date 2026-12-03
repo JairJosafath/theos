@@ -455,6 +455,23 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   head is red and `BaseRed` shows it. A head that is behind main, or not
   green, merges without the marker. Standard-update and release merges keep
   their push runs. (#2060)
+- **The last round tells a defect from a hole** (#302,
+  [plan](plans/review-holes.md)). A reviewer that asks for changes sorts each
+  blocking finding: `introduced`, a defect the change adds or makes worse, or
+  `holes`, a new hole in an area the change improves that `main` has too and
+  the change neither opens nor widens, drafted as an issue (title, body, one
+  to three criteria; at most three). Before the last round both block alike,
+  and the next round may close them. In the last round of an issue's build, a
+  request for changes whose every finding is a hole, each fileable, is taken
+  as an approval: the change goes on as an approved one does (its verifier,
+  its approval rules) and merges, and the merge files each hole
+  `status/ready`, outside the *Later* milestone so the Crew builds it, and
+  lists them on the pull request and the issue. Any `introduced` finding, a
+  hole that can't be filed, or a request naming neither fails the Task and
+  hands the issue back `status/needs-human`, the failure saying why. A spec
+  and a Standard change never merge this way. theos-agent reports the
+  approval (the review's summary headed by why), and the engine reads a raw
+  result the same way, so every runtime agrees.
 - **Issues are the work.** The operator labels the issue
   `status/in-progress` (`status/*` labels are exclusive), reads it before
   every run and closes it on merge; a failed Task hands it back
@@ -582,7 +599,8 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   `.mcp.json`, and no agent may change them, as for the agents' rules: they
   configure the agents that check a change. The reviewer reports each
   criterion and may name up to three follow-ups, filed `status/proposed` in
-  the *Later* milestone.
+  the *Later* milestone, and sorts its blocking findings into `introduced`
+  and `holes` (above).
 - **Context comes from the model:** the system's needs and KPIs, its users,
   the Container's Relationships, read-only clones of related repositories,
   and `docs/project-notes.md`, the project's own word to its agents.
@@ -625,7 +643,16 @@ HTTPS. Each run has a deadline. The factory's token never enters a sandbox: a
 sandbox on the shared token reaches Claude through the model proxy in the
 release namespace, which adds the token to the agent's requests, and the fence
 lets it reach the proxy alone
-([plans/done/model-proxy.md](plans/done/model-proxy.md)). The token's one
+([plans/done/model-proxy.md](plans/done/model-proxy.md)). Other vendors' keys
+and models the user hosts go the same way: the proxy forwards a path under
+`/upstreams/<name>/` to the upstream of that name (the chart's
+`agents.modelProxy.upstreams`; `openai` and `gemini` by default), adds that
+upstream's own key from the same Secret, drops every credential header the
+sandbox sent, and answers 404 to a name it doesn't have, so no vendor's key
+reaches another vendor. The fence still keeps a sandbox off private
+addresses; a model served in the cluster is reached through the proxy, whose
+egress is the cluster's to allow ([plans/harnesses.md](plans/harnesses.md)).
+The token's one
 place is that Secret in the release namespace; the operator never copies it
 into a project namespace, and deletes the copies an earlier release made. An
 Agent naming a Secret of its own gets that Secret's keys as the sandbox's
@@ -635,8 +662,8 @@ sandbox fence lets out one more port, `theos-env`'s, to the project's own
 environment pods.
 
 On GitHub the Git host's part of the fence is made of other pieces
-([plans/github-host.md](plans/github-host.md); no GitProvider reaches GitHub
-before that plan's step 8). There is no bot user: an agent's credential is
+([plans/github-host.md](plans/github-host.md); a GitProvider of
+`provider: github` reaches it since that plan's step 8, #81). There is no bot user: an agent's credential is
 an installation token of a GitHub App, minted for the one repository with
 the permissions to write its contents, open its pull request and read its
 issues, and no other. The operator acts with the GitProvider's own token,
@@ -1281,7 +1308,16 @@ be judged by numbers the factory keeps itself.
   read and before a file is written. A person runs it before tagging the
   release and commits both files; `hack/release-notes.sh` links the page
   from the release's notes when the tag's tree has it (`RESULTS` names the
-  directory there).
+  directory there). The median cost per merged Task, over all and by size,
+  stands beside the period before's, each with how many Tasks it is over,
+  and the change (#290): the period before is the report in `--dir` that
+  ends at `--from`, counted again from the Tasks the cluster holds; a first
+  report has none. `--split-at <time> --split-name <what>` compares at a
+  named point instead, such as when a Standard's new version merged: the
+  Tasks that finished up to it against the ones that began work (their
+  first Implementing step) after it, with the ones that ran across it on
+  neither side. The UI's "How well it works" sets its period's cost beside
+  the period of the same length before it, by the same rules.
 - **A Scorer judges finished Tasks.** Plain-words criteria, a judge Agent
   (`judgeRef`), what it selects (kinds, Containers, outcomes; by default
   merged Implement Tasks), a sample picked by a hash of the Scorer and the
@@ -1376,6 +1412,14 @@ release 0.32.0 on `ghcr.io/jairjosafath/theos`, the #263 default; a
 repository rendered by `hack/render` with other images, or whose check a
 person edited, is read the same way, and its check's image then shows as the
 repository's own change, as any edit by hand does.
+The scaffold's commit names its images (`Scaffolded-CI-Image-Go` and
+`Scaffolded-CI-Image-Base` trailers), so a scaffold the operator recovers from
+an earlier attempt's commit records the images it was pushed with, not the
+operator's current ones; a commit without them was scaffolded at 0.32.0 and
+reads as that release's images. A file a person keeps
+(`factory.thopus.io/standard-keep`) records the images of the copy it keeps, and each
+later update merges it against its ref rendered with them, so the next image
+move reaches it like any other file (#287).
 
 An update whose CI fails (`ChecksFailed`) is the Crew's to fix
 ([plans/standard-update-fails.md](plans/standard-update-fails.md), #1447).
@@ -1770,11 +1814,11 @@ controllers call, not by one product's API;
 
 | Port | What the operator asks of it | Today |
 | --- | --- | --- |
-| GitHost | repositories, files, branches, tags, branch rules, pull requests, merges, commit statuses | Gitea; GitLab (#299) |
-| Issues | issues, comments, labels, milestones, dependencies; request intake is a port of its own (`IssueTracker`: the open issues a Brief reads as requests, its answer on each, the close), with any tracker behind it | Gitea; GitLab; GitHub, Linear and Jira Cloud for request intake |
-| CI | runs of a commit or tag, reruns, job logs, runners; the jobs that wait for a label's runner, and a runner registered for one job | Gitea Actions; GitLab CI, on GitLab's runners |
-| AgentAccess | a credential for one repository, and revoking it | Gitea bot users; GitLab project access tokens |
-| Registry | Go modules and the proxy; npm, PyPI and images to come | Gitea packages; GitLab's container and npm registries, Go modules from the project |
+| GitHost | repositories, files, branches, tags, branch rules, pull requests, merges, commit statuses | Gitea; GitLab (#299); GitHub (#81), branch rules as rulesets |
+| Issues | issues, comments, labels, milestones, dependencies; request intake is a port of its own (`IssueTracker`: the open issues a Brief reads as requests, its answer on each, the close), with any tracker behind it | Gitea; GitLab; GitHub; GitHub, Linear and Jira Cloud for request intake |
+| CI | runs of a commit or tag, reruns, job logs, runners; the jobs that wait for a label's runner, and a runner registered for one job | Gitea Actions; GitLab CI, on GitLab's runners; GitHub Actions, on GitHub's hosted runners |
+| AgentAccess | a credential for one repository, and revoking it | Gitea bot users; GitLab project access tokens; a GitHub App's installation tokens, an hour each |
+| Registry | Go modules and the proxy; npm, PyPI and images to come | Gitea packages; GitLab's container and npm registries, Go modules from the project; GHCR and GitHub's npm registry, Go modules from the repository |
 | AgentRuntime | start a run, read its state and result, stop it | Agent Sandbox |
 | Deployer | ship a release to a target, read its state back | the GitHub release copy |
 | ChatHost | a Space and its rooms (a host's rooms alone where it has no Spaces), invites, messages, thread replies, edits, reactions, sync, close | Matrix; Slack |
@@ -1784,9 +1828,10 @@ controllers call, not by one product's API;
   plain Go with no Kubernetes in `internal/ports`; each adapter is its own
   package under `internal/adapters`, and only `cmd/main.go` imports adapters
   (`make lint` enforces it). The Deployer and the Git host's five ports are
-  there today, with Gitea in `internal/adapters/gitea` and GitLab in
+  there today, with Gitea in `internal/adapters/gitea`, GitLab in
   `internal/adapters/gitlab` (#299, which `GitProvider.spec.provider:
-  gitlab` picks); ChatHost, with
+  gitlab` picks) and GitHub in `internal/adapters/github` (#81, which
+  `provider: github` picks); ChatHost, with
   Matrix in `internal/adapters/matrix` and Slack in
   `internal/adapters/slack`; and request intake (`IssueTracker`),
   with GitHub in `internal/adapters/github` and Linear in
@@ -1797,6 +1842,11 @@ controllers call, not by one product's API;
 - **What a host lacks** its adapter emulates, or the port makes an optional
   capability (a second small interface, a condition reason when missing):
   Go modules, npm and PyPI, a project's own runners, webhooks.
+  The GitProvider says what its host lacks: `AgentAccess` is False with
+  the adapter's reason when agents get no credential there (GitHub with a
+  token and no App: `NeedsGitHubApp`), and no Task of its Containers
+  starts; `Capabilities` names the optional ones it lacks, own runners and
+  PyPI by name (#81).
 - **What a CI system writes is a business rule:** one row per CI system in
   `model.CI` (workflow paths, required checks, protected paths); a
   Container's is its host's own (`model.HostCI`).
@@ -1808,7 +1858,7 @@ controllers call, not by one product's API;
   retries and waits on the cluster keep their intervals. The chart's
   install is still to come ([plans/done/git-events.md](plans/done/git-events.md)).
 - **Helm decides what is installed, custom resources what is used:**
-  `GitProvider.spec.provider` names the host (`gitea` or `gitlab`), CI and registry
+  `GitProvider.spec.provider` names the host (`gitea`, `gitlab` or `github`), CI and registry
   default to the host's own (`spec.packages` names another npm registry or
   PyPI index, and the npm scope), a DeployTarget names each deploy's tool.
 - **A user's credential never reaches code the agents wrote:** only the
@@ -1826,9 +1876,10 @@ controllers call, not by one product's API;
   and `theos-chat` run for a Chat with `host: slack`
   ([plans/requests-and-chat.md](plans/requests-and-chat.md), step 8). The
   Git host's ports (GitHost, Issues, CI, AgentAccess, Registry, Events)
-  have their fake and two adapters, Gitea's and GitLab's (#299), passing
-  their contracts, GitLab's against a fake GitLab until a person runs them
-  on a real one (#369). No other port is yet.
+  have their fake and three adapters, Gitea's, GitLab's (#299) and
+  GitHub's (#81), passing their contracts, GitLab's and GitHub's against a
+  fake of their host until a person runs them on a real one (#369, #82):
+  six ports are swappable. No other port is yet.
 
 ## Deploys: each release to its targets
 
@@ -2376,9 +2427,6 @@ The Kind environment, the `config/samples/webshop/` story and the e2e fixture
   deploy target's tool reports and the alerts the tools that watch them
   deliver (**Alerts**, [alerts.md](alerts.md)): theos scrapes no app and
   holds no alert rules.
-- **Two Git hosts.** Gitea and GitLab (#299) are built for a cluster;
-  GitHub's adapter is, short of `provider: github` (#81); another plugs
-  into the [ports](#factory-components-ports-and-adapters) (#1094).
 - **Shared files between layers.** A Connector often needs a line in a file
   the Framework owns, so the Framework gets the Connector list and wires the
   ones it knows. Revisit if that couples them too much.

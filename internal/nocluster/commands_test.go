@@ -334,6 +334,29 @@ func TestStatus268(t *testing.T) {
 	}
 }
 
+// #319: a host that refuses the credential is one plain line naming the
+// repository's web URL, not the adapter's error, and status goes on to the
+// next Container. (A GitProvider url with userinfo is refused before any
+// host is asked; withoutUserinfo's own test covers the line's URL.)
+func TestStatusSaysTheHostRefusedTheCredential319(t *testing.T) {
+	w := newWorld(t)
+	w.git.RefuseCredential(w.token)
+	if err := nocluster.Status(context.Background(), w.env, w.m); err != nil {
+		t.Fatalf("Status() error = %v, want a line for each Container", err)
+	}
+	out := w.out.String()
+	for _, c := range w.m.Containers {
+		if want := c.Name + ": the host refused the credential for http://"; !strings.Contains(out, want) {
+			t.Errorf("status does not say %q:\n%s", want, out)
+		}
+	}
+	for _, leak := range []string{"list refs of", "authentication required", w.token} {
+		if strings.Contains(out, leak) {
+			t.Errorf("status says %q:\n%s", leak, out)
+		}
+	}
+}
+
 // #268: THEOS_GIT_TOKEN is read before git credential fill, which is asked
 // for the GitProvider's host only when the variable is unset; the token is
 // in no error.

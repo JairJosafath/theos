@@ -559,7 +559,9 @@ type StandardFile struct {
 	// rendered with at ref: status.standard.ciImages when an update first left
 	// it out. Each later update merges it against ref rendered with them.
 	// Unset, in a status written before they were kept, reads as
-	// status.standard.ciImages's unset.
+	// status.standard.ciImages's unset. For a kept file, they are the images
+	// of the copy kept, which later updates merge it against at ref (#287);
+	// unset, it is merged against status.standard's ref and images.
 	// +optional
 	CIImages *CIImages `json:"ciImages,omitempty"`
 

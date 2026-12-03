@@ -152,3 +152,62 @@ func TestRenderCIImageFlags263(t *testing.T) {
 		})
 	}
 }
+
+// TestRenderRefusesBadNames273 checks that a -project, -system or -container
+// that is not a DNS label, which the templates would splice raw into YAML,
+// go.mod and TypeScript, is refused with exit 2 and the flag named, before
+// anything is written, and that a valid set of names renders (#273).
+func TestRenderRefusesBadNames273(t *testing.T) {
+	cases := []struct {
+		name  string
+		flags []string
+		flag  string // the flag the refusal names; "" renders
+	}{
+		{"valid names render", []string{"-project", "webshop", "-system", "shop-2", "-container", "checker"}, ""},
+		{"a colon and space in -system", []string{"-system", "a: b"}, "-system"},
+		{"a template action in -system", []string{"-system", "{{ .Foo }}"}, "-system"},
+		{"a lone dash in -system", []string{"-system", "-"}, "-system"},
+		{"a newline in -system", []string{"-system", "shop\nkind: Secret"}, "-system"},
+		{"an empty -project", []string{"-project", ""}, "-project"},
+		{"an upper-case -container", []string{"-container", "Checker"}, "-container"},
+		{"a -container longer than 63", []string{"-container", strings.Repeat("a", 64)}, "-container"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			out := filepath.Join(t.TempDir(), "app")
+			// A layer of its own that splices the names in, as in TestRenderIdentityFlags264.
+			templates := t.TempDir()
+			layer := filepath.Join(templates, "tiny")
+			if err := os.MkdirAll(layer, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			tmpl := []byte("{{ .Project }}/{{ .SoftwareSystem }}/{{ .Container }}\n")
+			if err := os.WriteFile(filepath.Join(layer, "names.txt.tmpl"), tmpl, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			args := append([]string{"-templates", templates, "-out", out}, c.flags...)
+			err := run("render", append(args, "Framework=tiny"), io.Discard, io.Discard)
+			var stderr bytes.Buffer
+			code := exit(err, &stderr)
+			if c.flag == "" {
+				if code != 0 {
+					t.Fatalf("exit %d, want 0: %s", code, stderr.String())
+				}
+				if _, err := os.Stat(filepath.Join(out, "names.txt")); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if code != 2 {
+				t.Errorf("exit %d, want 2 (err = %v)", code, err)
+			}
+			msg := stderr.String()
+			if !strings.HasPrefix(msg, "render: "+c.flag+": ") || !strings.Contains(msg, "is not a DNS label") {
+				t.Errorf("stderr = %q, want the flag %s and the DNS-label rule", msg, c.flag)
+			}
+			if _, err := os.Stat(out); !os.IsNotExist(err) {
+				t.Errorf("%s was written for a refused name (stat: %v)", out, err)
+			}
+		})
+	}
+}

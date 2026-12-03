@@ -38,9 +38,13 @@ metadata:
   labels:
     app.kubernetes.io/managed-by: theos-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
+{{- $provider := $gp.provider | default "gitea" }}
 spec:
-  provider: {{ $gp.provider | default "gitea" }}
+  provider: {{ $provider }}
+  {{- /* Only a github provider has a default url, https://github.com (#81). */}}
+  {{- if or $gp.url (ne $provider "github") }}
   url: {{ required (printf "gitProviders[%d].url is required" $i) $gp.url | quote }}
+  {{- end }}
   owner: {{ required (printf "gitProviders[%d].owner is required" $i) $gp.owner | quote }}
   credentialsSecretRef:
     name: {{ required (printf "gitProviders[%d].existingSecret is required: a Secret you create with keys username and token" $i) $gp.existingSecret }}
@@ -48,8 +52,8 @@ spec:
   packages:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  {{- /* A pool of Gitea Actions runners is Gitea's: a GitLab provider's jobs run on GitLab's runners (#299). */}}
-  {{- if eq ($gp.provider | default "gitea") "gitea" }}
+  {{- /* A pool of Gitea Actions runners is Gitea's: a GitLab provider's jobs run on GitLab's runners (#299), a GitHub provider's on GitHub's (#81). */}}
+  {{- if eq $provider "gitea" }}
   {{- include "theos.gitProviderCI" $ | nindent 2 }}
   {{- end }}
 {{- end }}

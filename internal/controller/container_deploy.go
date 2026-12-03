@@ -267,7 +267,7 @@ func (p *deployPass) ship(ctx context.Context, target ports.Target, deployer por
 	switch {
 	case err == nil:
 		return nil
-	case isGiteaError(err):
+	case isHostError(err):
 		return &model.DeployShipFailure{Reason: model.DeployGitHostUnreachable, Detail: err.Error()}
 	case errors.Is(err, ports.ErrUnreachable):
 		return &model.DeployShipFailure{Reason: model.DeployUnreachable, Detail: err.Error()}
@@ -372,7 +372,7 @@ func (p *deployPass) copyImage(image string) func(context.Context, ports.ImageRe
 		_, digest, _ := strings.Cut(image, "@")
 		err := p.provider.CopyImage(ctx, p.repo, digest, to, repository, tag)
 		if errors.Is(err, oci.ErrSource) {
-			return giteaError{err}
+			return hostError{err}
 		}
 		return err
 	}
@@ -458,8 +458,8 @@ func (r *ContainerReconciler) deployContainer(ctx context.Context,
 	return brings, err
 }
 
-func isGiteaError(err error) bool {
-	_, ok := errors.AsType[giteaError](err)
+func isHostError(err error) bool {
+	_, ok := errors.AsType[hostError](err)
 	return ok
 }
 

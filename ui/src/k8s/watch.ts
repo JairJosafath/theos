@@ -109,6 +109,12 @@ export function backoffDelay(attempt: number, initialMs = 1000, maxMs = 30000, r
 }
 
 /** An HTTP error from the Kubernetes API, with its status code. */
+/**
+ * The API server's whole message when a JSON patch fails to apply, a failed
+ * `test` among them; a refusal of the object itself names it instead.
+ */
+export const PATCH_REJECTED = 'the server rejected our request due to an error in our request'
+
 export class ApiError extends Error {
   readonly code: number
 

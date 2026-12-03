@@ -440,6 +440,9 @@ function answersSourceRequest(body) {
   return body
 }
 
+/** Where the API server keeps an object's generation, which only a write of its spec moves. */
+const GENERATION_PATH = '/metadata/generation'
+
 /** What the CRD allows as a source's name, a DNS label: nothing a JSON encoder escapes. */
 const SOURCE_NAME = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/
 
@@ -459,9 +462,13 @@ const SOURCE_NAME = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/
  * free text of the entry goes upstream, so the encoders agree, and a change
  * landing between the read and the write is refused by the API server. A list
  * the entry does not have yet cannot be tested, as JSON Patch has no test of
- * an absent value: the first answer to it goes without, so two first answers
- * to the same list landing together do not conflict there, and the second
- * replaces the first.
+ * an absent value: an answer that adds one tests the Brief's
+ * metadata.generation as read instead (#272), so two first answers to the
+ * same list landing together conflict there, and the second is refused rather
+ * than replacing the first. The generation moves on every write of the spec
+ * and on no write of the status, so the operator's status writes in between
+ * trip nothing; a test of the resourceVersion would fail on each of them.
+ * A Brief without a generation fails closed.
  */
 async function writeSourceAnswer(args) {
   const { res, upstream, apiPath, namespace, name, body } = args
@@ -487,6 +494,12 @@ async function writeSourceAnswer(args) {
     tests.push({ op: 'test', path: `${at}/${field}`, value: list })
   }
   if (!SOURCE_NAME.test(stored.name)) return refuseSourceAnswer(res, namespace, name)
+  const first = body.slice(1).some((op) => op.op === 'add' && !Object.hasOwn(stored, op.path.split('/').pop()))
+  if (first) {
+    const generation = current.body?.metadata?.generation
+    if (!Number.isInteger(generation) || generation < 1) return refuseSourceAnswer(res, namespace, name)
+    tests.push({ op: 'test', path: GENERATION_PATH, value: generation })
+  }
   return forwardPatch({ ...args, body: [...tests, ...body.slice(1)] })
 }
 

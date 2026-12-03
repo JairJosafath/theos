@@ -18,13 +18,7 @@ import {
   type Crew,
   type Task,
 } from './types'
-import { ApiError, errorFromResponse } from './watch'
-
-/**
- * The API server's whole message when a JSON patch fails to apply, a failed
- * `test` among them; a refusal of the Container itself names it instead.
- */
-const PATCH_REJECTED = 'the server rejected our request due to an error in our request'
+import { ApiError, errorFromResponse, PATCH_REJECTED } from './watch'
 
 /** What the UI says when the approval's tests fail: the entry changed since the page read it (#1461). */
 export const STALE_APPROVAL =

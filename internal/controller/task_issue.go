@@ -20,7 +20,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
@@ -224,17 +223,34 @@ func (r *TaskReconciler) closeIssue(ctx context.Context, provider interface {
 			return provider.EnsureLabels(ctx, repo, labels)
 		}), err)
 	}
+	var holes, proposed []string
 	for _, f := range followUps {
 		body := model.FollowUpIssue(f, agentName(reviewer), status.PullRequestURL, n, task.Name)
+		in := milestone
+		if !model.FollowUpMilestoned(f) {
+			in = 0 // a hole is the Crew's work, not Later's
+		}
 		var issue ports.Issue
 		err := r.gitCall(ctx, func(ctx context.Context) (err error) {
-			issue, err = provider.CreateIssue(ctx, repo, f.Title, body, []string{model.LabelProposed}, milestone)
+			issue, err = provider.CreateIssue(ctx, repo, f.Title, body, []string{model.FollowUpLabel(f)}, in)
 			return err
 		})
 		notes = append(notes, err)
-		if err == nil {
-			filed = append(filed, issue.URL)
+		if err != nil {
+			continue
 		}
+		filed = append(filed, issue.URL)
+		if f.Hole {
+			holes = append(holes, issue.URL)
+		} else {
+			proposed = append(proposed, issue.URL)
+		}
+	}
+	if len(holes) > 0 && status.PullRequest != 0 {
+		// The holes are linked from the pull request that left them open (#302).
+		notes = append(notes, r.gitCall(ctx, func(ctx context.Context) error {
+			return provider.CommentPullRequest(ctx, repo, int(status.PullRequest), model.HolesFiled(holes))
+		}))
 	}
 	if byHand {
 		url, err := r.fileByHand(ctx, provider, repo, task, status, openBy, open, milestone)
@@ -256,8 +272,8 @@ func (r *TaskReconciler) closeIssue(ctx context.Context, provider interface {
 		comment += "\n\n" + openBy + " accepted criteria that need a person as open; they wait in " + status.ByHand +
 			", " + model.LabelByHand + "."
 	}
-	if len(filed) > 0 {
-		comment += "\n\nThe reviewer suggested follow-ups, filed as " + model.LabelProposed + ":\n- " + strings.Join(filed, "\n- ")
+	if note := model.FiledFollowUps(holes, proposed); note != "" {
+		comment += "\n\n" + note
 	}
 	if len(task.Spec.AllowedProtectedPaths) > 0 {
 		// A Standard change merged: nothing reads its proposal branch any more.

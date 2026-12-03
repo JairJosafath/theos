@@ -67,8 +67,15 @@ type Result struct {
 	// Nothing is why the implementer found the issue needs no change
 	// (model.NothingNote), with no change made: the Task ends done.
 	Nothing string `json:"nothing,omitempty"`
-	// FollowUps are the reviewer's suggestions for later work.
+	// FollowUps are the reviewer's suggestions for later work; after a last
+	// round whose findings were all holes, the holes first (model.LastRoundHoles).
 	FollowUps []model.FollowUp `json:"followUps,omitempty"`
+	// Introduced and Holes sort a request for changes' blocking findings:
+	// the defects the change adds or makes worse, and new holes in an area
+	// it improves; HolesLeft counts the holes that can't be filed.
+	Introduced []string         `json:"introduced,omitempty"`
+	Holes      []model.FollowUp `json:"holes,omitempty"`
+	HolesLeft  int              `json:"holesLeft,omitempty"`
 	// Open are the acceptance criteria an approving reviewer accepted as left
 	// open, for a person.
 	Open []model.OpenCriterion `json:"open,omitempty"`
@@ -757,6 +764,20 @@ func review(ctx context.Context, job Job, agent Agent, r *repo, ws Workspace, pr
 	}
 	result.Verdict, result.Summary, result.FollowUps = verdict.Verdict, verdict.Summary, verdict.FollowUps
 	result.Open, result.Risk = verdict.Open, verdict.Risk
+	result.Introduced, result.Holes, result.HolesLeft = verdict.Introduced, verdict.Holes, verdict.HolesLeft
+	return lastRoundHoles(job, result)
+}
+
+// lastRoundHoles reports a last round's request for changes whose findings
+// are all holes as the approval the operator merges (model.LastRoundHoles,
+// #302), so every reader of the result sees the same verdict.
+func lastRoundHoles(job Job, result Result) Result {
+	res := model.LastRoundHoles(&model.RunResult{Verdict: result.Verdict, Summary: result.Summary,
+		FollowUps: result.FollowUps, Open: result.Open, Risk: result.Risk, Introduced: result.Introduced,
+		Holes: result.Holes, HolesLeft: result.HolesLeft}, job.Round, job.MaxRounds,
+		job.SpecPath == "" && len(job.AllowedPaths) == 0)
+	result.Verdict, result.Summary, result.FollowUps = res.Verdict, res.Summary, res.FollowUps
+	result.Introduced, result.Holes, result.HolesLeft = res.Introduced, res.Holes, res.HolesLeft
 	return result
 }
 

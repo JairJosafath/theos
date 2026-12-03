@@ -125,7 +125,7 @@ func (r *BriefReconciler) app(ctx context.Context, brief *c4v1beta1.Brief, conta
 }
 
 // releasePageURL is the page of tag's release in the repository at repoURL,
-// as Gitea serves it; empty without a repository.
+// as the Git host serves it at /releases/tag/<tag>; empty without a repository.
 func releasePageURL(repoURL, tag string) string {
 	if repoURL == "" {
 		return ""

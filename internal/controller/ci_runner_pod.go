@@ -116,7 +116,7 @@ func buildRunnerPod(in runnerPodInput) *corev1.Pod {
 	}
 	goCache := in.runner.GoCache && in.goCacheRoot != ""
 	registerEnv := []corev1.EnvVar{
-		{Name: "GITEA_INSTANCE", Value: in.gitURL},
+		{Name: model.RunnerInstanceEnv, Value: in.gitURL},
 		{Name: "RUNNER_TOKEN", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
 			LocalObjectReference: corev1.LocalObjectReference{Name: in.tokenSecret}, Key: "token"}}},
 		{Name: "RUNNER_LABELS", Value: in.runner.Label + ":host"},
@@ -152,7 +152,7 @@ func buildRunnerPod(in runnerPodInput) *corev1.Pod {
 			Resources: small, VolumeMounts: []corev1.VolumeMount{cache},
 		})
 		mounts = append(mounts, cache,
-			corev1.VolumeMount{Name: "job-env", MountPath: "/etc/gitea-runner/job.env", SubPath: "job.env"})
+			corev1.VolumeMount{Name: "job-env", MountPath: model.RunnerJobEnvPath, SubPath: "job.env"})
 		// The project's cache on the node, or, for a release label, an
 		// emptyDir on the node's disk that c4-go-cache seeds from the image's
 		// warm cache (about 3 GB) and the pod takes with it (#1141).

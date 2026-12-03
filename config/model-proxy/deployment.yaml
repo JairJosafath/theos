@@ -32,6 +32,10 @@ spec:
         args:
         - --listen=:8080
         - --upstream=https://api.anthropic.com
+        # The chart's agents.modelProxy.upstreams defaults, kept in step by
+        # test/chart's TestModelProxyKustomize.
+        - --named-upstream=openai=https://api.openai.com/v1,auth=bearer,key=OPENAI_API_KEY
+        - --named-upstream=gemini=https://generativelanguage.googleapis.com,auth=header:x-goog-api-key,key=GEMINI_API_KEY
         - --credentials-dir=/etc/model-proxy/credentials
         # A stop fails /readyz and keeps serving this long before the listener
         # closes, so the Service's endpoints drop the pod first.
