@@ -437,6 +437,20 @@ func TestCommitMessageRoundTrip(t *testing.T) {
 	if info, err := ParseCommitMessage(CommitMessage(in, from, rels)); err != nil || !slices.Equal(info.Domains, in.Domains) {
 		t.Errorf("domains = %v, %v, want %v", info.Domains, err, in.Domains)
 	}
+	// #287: the commit names the CI images its Standard's files were
+	// rendered with; one without a Standard names none, and a commit without
+	// them reads as the legacy images.
+	if info.CIImages != nil {
+		t.Errorf("CI images of a Container without a Standard = %+v, want none", info.CIImages)
+	}
+	in.CIImages = model.CIImages{Go: "registry.example.com/go:1", Base: "registry.example.com/base:1"}
+	if info, err := ParseCommitMessage(CommitMessage(in, from, rels)); err != nil || info.CIImages == nil ||
+		*info.CIImages != in.CIImages || info.RenderedCIImages() != in.CIImages {
+		t.Errorf("#287 CI images = %+v, %v, want %+v", info.CIImages, err, in.CIImages)
+	}
+	if got := (CommitInfo{}).RenderedCIImages(); got != model.LegacyCIImages() {
+		t.Errorf("#287 CI images of a commit without them = %+v, want the legacy %+v", got, model.LegacyCIImages())
+	}
 	if _, err := ParseCommitMessage("Initial commit\n"); !errors.Is(err, ErrNotOurs) {
 		t.Errorf("ParseCommitMessage(foreign) error = %v, want ErrNotOurs", err)
 	}

@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import type { Problem } from '../../k8s/sources'
 import type { Task } from '../../k8s/types'
-import { formatCost } from '../../model/brief'
+import { formatCost, formatCostChange } from '../../model/brief'
 import { plural } from '../../model/describe'
 import { formatDuration } from '../../model/format'
 import { factoryMetrics, NOT_RECORDED, PERIODS, SIZES, type MetricsRow, type Period } from '../../model/metrics'
@@ -97,27 +97,35 @@ export function MetricsPanel({
         </div>
         <div className="tokens-table-wrap">
           <table className="tokens-table">
-            <caption className="visually-hidden">What a merged Task cost, by the size of its change</caption>
+            <caption className="visually-hidden">
+              What a merged Task cost, by the size of its change, against the {period} days before
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Size</th>
                 <th scope="col">Merged</th>
-                <th scope="col" title="The median, of those that reported their cost">
+                <th scope="col" title="The median, over those that reported their cost">
                   Cost
+                </th>
+                <th scope="col" title="The median, over those that reported their cost">
+                  The {period} days before
+                </th>
+                <th scope="col" title="This period’s median less the one before">
+                  Change
                 </th>
               </tr>
             </thead>
             <tbody>
-              {SIZES.map(({ key, label }) => {
-                const s = m.bySize.find((b) => b.size === key)
-                return (
-                  <tr key={key}>
-                    <th scope="row">{label}</th>
-                    <td>{s?.tasks ?? 0}</td>
-                    <td>{cost(s?.costMilliUSD)}</td>
-                  </tr>
-                )
-              })}
+              <CostRow label="All" merged={m.cost.merged} now={m.cost} before={m.before} />
+              {SIZES.map(({ key, label }) => (
+                <CostRow
+                  key={key}
+                  label={label}
+                  merged={m.cost.bySize.find((b) => b.size === key)?.tasks ?? 0}
+                  now={m.cost.bySize.find((b) => b.size === key)}
+                  before={m.before.bySize.find((b) => b.size === key)}
+                />
+              ))}
             </tbody>
           </table>
         </div>
@@ -130,6 +138,33 @@ export function MetricsPanel({
         </p>
       </PanelState>
     </div>
+  )
+}
+
+/** A median cost and how many Tasks it is over; none when no Task reported one, which is not $0.00. */
+const costOver = (c: { reported: number; costMilliUSD?: number } | undefined) =>
+  c?.reported && c.costMilliUSD !== undefined ? `${formatCost(c.costMilliUSD)} over ${c.reported}` : 'no cost reported'
+
+/** One row of the cost table (#290): this period's median cost beside the period before's, and the change. */
+function CostRow({
+  label,
+  merged,
+  now,
+  before,
+}: {
+  label: string
+  merged: number
+  now?: { reported: number; costMilliUSD?: number }
+  before?: { reported: number; costMilliUSD?: number }
+}) {
+  return (
+    <tr>
+      <th scope="row">{label}</th>
+      <td>{merged}</td>
+      <td>{costOver(now)}</td>
+      <td>{costOver(before)}</td>
+      <td>{formatCostChange(now?.costMilliUSD, before?.costMilliUSD)}</td>
+    </tr>
   )
 }
 

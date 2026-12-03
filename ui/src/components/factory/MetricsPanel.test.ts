@@ -34,12 +34,32 @@ describe('How well it works (measure-and-improve, step 3)', () => {
   })
 
   it('sets the cost against the size of the change', () => {
+    // Merged, the median cost and how many reported one, the 7 days before's, the change.
     expect(rows(panel(), 'by the size of its change')).toEqual([
-      'S (under 100 lines) 1 $2.94',
-      'M (100 to 499) 1 $1.38',
-      'L (500 to 999) 1 $2.21',
-      'XL (1000 or more) 0 –',
+      'All 3 $2.21 over 3 no cost reported –',
+      'S (under 100 lines) 1 $2.94 over 1 no cost reported –',
+      'M (100 to 499) 1 $1.38 over 1 no cost reported –',
+      'L (500 to 999) 1 $2.21 over 1 no cost reported –',
+      'XL (1000 or more) 0 no cost reported no cost reported –',
     ])
+  })
+
+  it('sets the cost beside the 7 days before, with the change (#290)', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const earlier = story.tasks
+      .filter((t) => t.status?.phase === 'Merged' && t.status.pullRequestSize && t.status.costMilliUSD)
+      .map((t) => {
+        const c = structuredClone(t)
+        const status = c.status ?? {}
+        c.metadata.name += '-earlier'
+        status.completedAt = new Date(Date.parse(status.completedAt ?? '') - 8 * DAY).toISOString()
+        status.costMilliUSD = 1000
+        return c
+      })
+    expect(earlier.length).toBeGreaterThan(0)
+    expect(rows(panel([...story.tasks, ...earlier]), 'by the size of its change')[0]).toBe(
+      `All 3 $2.21 over 3 $1.00 over ${earlier.length} +$1.21`,
+    )
   })
 
   it('offers the two periods, the last 7 days pressed, and says what Autonomy counts and what is left out', () => {

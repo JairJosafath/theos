@@ -539,20 +539,28 @@ gitProviders: []
 ## By default the release's own images; point repository at your registry's
 ## copy, which the GitHub runners must be able to pull. The tag defaults to
 ## Chart.appVersion, or to Chart.version for an unreleased chart (appVersion
-## dev), the release it follows. A tag must not move (latest, stable,
-## nightly, edge, dev, main, master; a tag may end in @sha256:<digest>): the
-## operator refuses to start on one. An empty repository leaves the flag out,
-## and the operator falls back to its own release's images on GHCR.
+## dev), the release it follows, unless a digest is set. digest
+## (sha256:<64 hex digits>) pins the image by content: alone it renders
+## repository@digest, with a tag repository:tag@digest. A tag must not move
+## (latest, stable, nightly, edge, dev, main, master): helm install and
+## upgrade fail on one, on a malformed tag or digest, and on a tag or digest
+## without a repository, as the operator would refuse them at startup (#286).
+## An empty repository, tag and digest leave the flag out, and the operator
+## falls back to its own release's images on GHCR.
 ##
 ciImages:
   go:
     repository: ghcr.io/jairjosafath/theos/go
     ## Defaults to Chart.appVersion, or Chart.version while appVersion is dev
     tag: ""
+    ## sha256:<digest>; empty names the image by its tag alone
+    digest: ""
   base:
     repository: ghcr.io/jairjosafath/theos/base
     ## Defaults to Chart.appVersion, or Chart.version while appVersion is dev
     tag: ""
+    ## sha256:<digest>; empty names the image by its tag alone
+    digest: ""
 
 ## Pull secrets for the pods of the UI (unless ui.imagePullSecrets is set),
 ## Gitea, the seed and the runners; the operator's are manager.imagePullSecrets.
@@ -919,7 +927,7 @@ catalog:
               what you updated, and what you left and why.
     - kind: Standard
       name: go-operator-standard
-      ref: v1.9.0
+      ref: v1.9.1
       spec:
         displayName: Go operator quality standard
         description: kubebuilder's golangci-lint, gofmt and goimports, envtest tests, generated files kept up to date, role guides for agents and the make check CI.
@@ -949,7 +957,7 @@ catalog:
         protectedPaths: [internal/agentrunner/, internal/modelproxy/, internal/model/fence.go, internal/controller/task_sandbox.go, internal/controller/project_agent_network.go, internal/controller/ci_runner_pod.go, internal/controller/protection.go, internal/adapters/gitea/gitea_agents.go, internal/adapters/github/github_host_agents.go, internal/adapters/github/github_host_rules.go, internal/adapters/gitlab/gitlab_host_rules.go, internal/adapters/gitlab/gitlab_host_agents.go, dist/chart/, Makefile, .golangci.yml, .custom-gcl.yml, .claude/, CLAUDE.md, GOVERNANCE.md, hack/]
     - kind: Standard
       name: ts-standard
-      ref: v1.12.0
+      ref: v1.12.1
       spec:
         displayName: TypeScript quality standard
         description: Strictest typescript-eslint, Prettier, role guides for agents and the make check CI.
@@ -979,7 +987,7 @@ catalog:
         checksBeforeRelease: true
     - kind: Standard
       name: python-standard
-      ref: v1.12.0
+      ref: v1.12.1
       spec:
         displayName: Python quality standard
         description: Every ruff rule, ruff format, mypy --strict, pytest, role guides for agents and the make check CI.
@@ -1112,8 +1120,29 @@ agents:
   ## fails its readiness probe for drainSeconds before it closes.
   modelProxy:
     replicas: 2
-    ## The one URL every request is forwarded to.
+    ## The URL every request is forwarded to but those under /upstreams/<name>/:
+    ## Anthropic's, which Claude Code uses.
     upstream: https://api.anthropic.com
+    ## Named upstreams (docs/plans/harnesses.md, decision 3): a request under
+    ## /upstreams/<name>/ goes to that entry's url with its key added, and every
+    ## credential the sandbox sent dropped. An entry is a name (lower-case
+    ## letters, digits and dashes), an http or https url, and how the key is sent,
+    ## `auth`: bearer (the default when there is a key), header:<Header>, or
+    ## none; `key` is the key's name in agents.credentialsSecret. An upstream
+    ## whose key the Secret lacks answers 503; a name not listed answers 404.
+    ## The Codex harness uses openai and the Gemini CLI gemini. A model you host
+    ## is one more entry, with auth none when it takes no key, such as
+    ##   - {name: local, url: "http://ollama.models.svc:11434/v1", auth: none}
+    ## where your cluster's policy lets this namespace reach it.
+    upstreams:
+    - name: openai
+      url: https://api.openai.com/v1
+      auth: bearer
+      key: OPENAI_API_KEY
+    - name: gemini
+      url: https://generativelanguage.googleapis.com
+      auth: header:x-goog-api-key
+      key: GEMINI_API_KEY
     drainSeconds: 5
     resources:
       requests: {cpu: 10m, memory: 32Mi}
