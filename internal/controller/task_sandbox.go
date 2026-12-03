@@ -141,6 +141,22 @@ const (
 	modelProxyToken       = "c4-model-proxy"       //nolint:gosec // a placeholder the proxy drops, not a credential
 )
 
+// modelProxyEnv is what a sandbox on the shared token gets instead of the
+// token. Claude Code reads its own variables; every other harness turns the
+// harness-neutral URL into its CLI's setting, on the Agent's upstream when
+// it names one (docs/plans/harnesses.md, decision 4).
+func modelProxyEnv(proxyURL, upstream string) []corev1.EnvVar {
+	env := []corev1.EnvVar{
+		{Name: envAnthropicBaseURL, Value: proxyURL},
+		{Name: envAnthropicAuthToken, Value: modelProxyToken},
+		{Name: agentrunner.EnvModelBaseURL, Value: proxyURL},
+	}
+	if upstream != "" {
+		env = append(env, corev1.EnvVar{Name: agentrunner.EnvModelUpstream, Value: upstream})
+	}
+	return env
+}
+
 // onSharedToken reports whether the Agent is on the factory's shared token:
 // its credentialsSecretRef names one of the --shared-secret Secrets and the
 // operator runs with --model-proxy-url. A stand-in Agent has no ref; an Agent
@@ -260,18 +276,8 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	var envFrom []corev1.EnvFromSource
 	switch ref := agent.Spec.CredentialsSecretRef; {
 	case run.modelProxyURL != "":
-		// The token stays in the release namespace: the proxy adds it. Claude
-		// Code reads its own variables; every other harness turns the
-		// harness-neutral URL into its CLI's setting (docs/plans/harnesses.md,
-		// decision 4).
-		env = append(env,
-			corev1.EnvVar{Name: envAnthropicBaseURL, Value: run.modelProxyURL},
-			corev1.EnvVar{Name: envAnthropicAuthToken, Value: modelProxyToken},
-			corev1.EnvVar{Name: agentrunner.EnvModelBaseURL, Value: run.modelProxyURL})
-		if agent.Spec.Upstream != "" {
-			// The proxy's upstream the Agent calls instead of its harness's own.
-			env = append(env, corev1.EnvVar{Name: agentrunner.EnvModelUpstream, Value: agent.Spec.Upstream})
-		}
+		// The token stays in the release namespace: the proxy adds it.
+		env = append(env, modelProxyEnv(run.modelProxyURL, agent.Spec.Upstream)...)
 	case ref != nil:
 		envFrom = append(envFrom, corev1.EnvFromSource{
 			SecretRef: &corev1.SecretEnvSource{LocalObjectReference: corev1.LocalObjectReference{Name: ref.Name}},
