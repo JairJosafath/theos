@@ -127,3 +127,52 @@ func TestTrackerRefusedMint(t *testing.T) {
 			ports.ReasonUnauthorized)
 	}
 }
+
+// TestMintReason covers #229: a mint that fails while a tracker is built
+// names the port's reason, never the release path's GitHub-named one.
+func TestMintReason(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		mint   ports.ReleaseError
+		reason string
+	}{
+		{"a refused credential", ports.ReleaseError{Reason: ports.ReasonUnauthorized, Status: http.StatusUnauthorized},
+			ports.ReasonUnauthorized},
+		{"a missing repository", ports.ReleaseError{Reason: ports.ReasonRepositoryNotFound, Status: http.StatusNotFound},
+			ports.ReasonTrackerNotFound},
+		{"the network", ports.ReleaseError{Reason: ports.ReasonGitHubError}, ports.ReasonTrackerUnavailable},
+		{"a rate limit", ports.ReleaseError{Reason: ports.ReasonGitHubError, Status: http.StatusForbidden},
+			ports.ReasonTrackerUnavailable},
+		{"too many requests", ports.ReleaseError{Reason: ports.ReasonGitHubError, Status: http.StatusTooManyRequests},
+			ports.ReasonTrackerUnavailable},
+		{"GitHub's own failure", ports.ReleaseError{Reason: ports.ReasonGitHubError, Status: http.StatusBadGateway},
+			ports.ReasonTrackerUnavailable},
+		{"an answer without a token", ports.ReleaseError{Reason: ports.ReasonGitHubError, Status: http.StatusCreated},
+			ports.ReasonTrackerError},
+		{"another release reason", ports.ReleaseError{Reason: ports.ReasonSourceTooLarge,
+			Status: http.StatusRequestEntityTooLarge}, ports.ReasonTrackerError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := mintReason(&tc.mint); got != tc.reason {
+				t.Errorf("mintReason(%s, %d) = %s, want %s", tc.mint.Reason, tc.mint.Status, got, tc.reason)
+			}
+		})
+	}
+}
+
+// TestTrackerMintGitHubFails covers #229: a mint GitHub answers with its
+// own failure is ReasonTrackerUnavailable, not GitHubError.
+func TestTrackerMintGitHubFails(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, `{"message":"down"}`, http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(srv.Close)
+	_, pemKey := appKey(t, false)
+	secret := map[string][]byte{"appId": []byte("88"), "installationId": []byte("5001"), "privateKey": pemKey}
+	_, err := Client{}.Tracker(context.Background(),
+		ports.TrackerSource{Tracker: model.TrackerGitHub, Address: srv.URL, Project: fakeGitHubRepo}, secret)
+	failed, ok := errors.AsType[*ports.IssuesError](err)
+	if !ok || failed.Reason != ports.ReasonTrackerUnavailable || failed.Status != http.StatusServiceUnavailable {
+		t.Fatalf("Tracker() error = %#v, want an IssuesError of %s, HTTP 503", err, ports.ReasonTrackerUnavailable)
+	}
+}
