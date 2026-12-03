@@ -7,10 +7,14 @@ you were given and the system's needs: follow those.
 
 ## The one rule
 
-`make check` must pass before every commit. It checks that `go.mod` is tidy and
+`make check` must pass before every push. It checks that `go.mod` is tidy and
 the code is formatted (gofumpt, goimports), then runs `go vet`, golangci-lint with
 `.golangci.yml` and `go test -race`. CI runs the same command, and nothing reaches
-`main` without it passing and a review. Never commit red.
+`main` without it passing and a review. Never push red.
+
+Before each commit, run `make check-light` (the same without the tests, and a
+build) and `go test` on the packages you changed: it takes a fraction of the
+time, so small commits stay cheap. The full `make check` runs before the push.
 
 ## Tools
 
@@ -50,8 +54,8 @@ change here.
 2. Read the code you are about to change and match it.
 3. Write a failing test first: one per acceptance criterion, or one that shows the bug.
 4. Make the smallest change that meets every criterion. One concern per commit.
-5. `make check`, then commit with a Conventional Commit message
-   (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`).
+5. `make check-light` and the changed packages' tests, then commit with a Conventional Commit message
+   (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`). `make check` before you push.
 6. `AGENTS.md`, `docs/agents/`, `.theos.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json`
    never change: they configure the agents that check a change. Other protected files
    change only through a Standard change (see your role guide), never in a normal pull

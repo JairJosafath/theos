@@ -30,7 +30,11 @@ checks your work against `docs/agents/reviewer.md`, so read that too.
   Commits.
 - **Update what users read** in the same change when behaviour they see changes:
   `README.md`, `--help` text, error messages, doc comments.
-- **`make check` green before every commit.** When a linter fires, fix the code.
+- **`make check-light` green before every commit, `make check` before every
+  push.** `make check-light` is `make check` without the tests; run
+  `go test` on the packages you changed with it. Small commits stay cheap,
+  and the full check, about three minutes, runs once per push. When a
+  linter fires, fix the code.
 - **Protected files** (the Standard's and the platform's, listed in
   `AGENTS.md`) change only through a Standard change, below. The Git host
   refuses them in a normal pull request.
@@ -68,7 +72,7 @@ The Container's owner chooses it (its `checks` setting). When
 `{{ .CI.Dir }}workflows/check.yaml` has a `full` job, the choice is `BeforeRelease`:
 CI runs only `make check-light` (lint and the type or vet checks; no
 tests) on your pull request and on `main`, so your own `make check` before every
-commit is the only full check your change gets until a release. The full
+push is the only full check your change gets until a release. The full
 `make check` runs on a push to `release-check/vX.Y.Z` at the commit a release
 will be tagged at, and a release is tagged only once that `full` job passes. If
 you are asked to tag a release by hand, push that branch at the commit first,

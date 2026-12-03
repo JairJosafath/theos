@@ -514,7 +514,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.10.0) and go-operator-standard (v1.9.1)
+### go-standard (v1.11.0) and go-operator-standard (v1.9.1)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -536,6 +536,13 @@ golangci-lint, Node and uv versions of the toolchain image, which
 `.golangci.yml`, `go.mod`, the README and the devcontainer agree with, and
 this repository's Makefile lints the renders with the same golangci-lint,
 v2.14.0 (`TestGoStandardsNameOneSetOfToolVersions278`, #278).
+Since go-standard v1.11.0 fake secrets on purpose (fixtures, canaries) live
+in `*_fakesecrets.go` and `*_fakesecrets_test.go`, where `.golangci.yml` turns
+gosec's G101 off and nothing else, and the Go digest names those files for
+GitGuardian and gitleaks; it says `nilerr` is silenced, with the reason, only
+where a protocol such as MCP carries a failure in its result. The implementer
+runs `make check-light` before each commit and `make check` before each push
+(`TestGoStandardKeepsFakeSecretsApart279`, #279).
 
 - CI: go-operator-standard: `make test-templates-operator`, as for
   go-kubebuilder. go-standard: its `make check` in `make test-templates`'
@@ -609,7 +616,7 @@ toolchain image's Node, and its README names golangci-lint 2.14 (#278).
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.28.0)
+### aws-standard (v1.29.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -651,7 +658,9 @@ Since v1.26.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
 Since v1.28.0 `AGENTS.md` for aws-lambda-go has go-standard's Tools section,
-with Node for the CDK app and uv for cfn-lint (#278).
+with Node for the CDK app and uv for cfn-lint (#278). Since v1.29.0 its Go
+function's `.golangci.yml` and `docs/style/go.md` are go-standard v1.11.0's,
+with the `*_fakesecrets.go` files and the `nilerr` exception (#279).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by

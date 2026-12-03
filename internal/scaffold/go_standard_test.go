@@ -19,8 +19,11 @@ import (
 	"encoding/json"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 
 	"github.com/JairJosafath/theos/internal/model"
 )
@@ -168,5 +171,102 @@ func TestGoStandardsNameOneSetOfToolVersions278(t *testing.T) {
 				t.Errorf("package.json engines.node = %q, want >=%s", pkg.Engines.Node, major(want["Node"]))
 			}
 		})
+	}
+}
+
+// TestGoStandardKeepsFakeSecretsApart279 pins #279: intentional fake secrets
+// live in *_fakesecrets.go and *_fakesecrets_test.go, where the Go Standards'
+// .golangci.yml turns off gosec's G101 alone, and nowhere else; the digest
+// names the files for secret scanners and says when nilerr may be silenced;
+// the implementer runs make check-light before each commit and make check
+// before each push.
+func TestGoStandardKeepsFakeSecretsApart279(t *testing.T) {
+	for _, c := range []struct {
+		name      string
+		typ       string
+		framework string
+		standard  string
+	}{
+		{"go cli", "cli", "go-cli", "go-standard"},
+		{"aws lambda function in go", model.TypeFunction, "aws-lambda-go", "aws-standard"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, r := renderCombo(t, c.typ, []side{{model.SideFramework, c.framework}, {model.SideStandard, c.standard}})
+			file := func(path string) string {
+				t.Helper()
+				f, ok := r.Files[path]
+				if !ok {
+					t.Fatalf("%s + %s writes no %s", c.framework, c.standard, path)
+				}
+				return string(f.Data)
+			}
+
+			var cfg struct {
+				Linters struct {
+					Exclusions struct {
+						Rules []struct {
+							Path    string   `yaml:"path"`
+							Linters []string `yaml:"linters"`
+							Text    string   `yaml:"text"`
+						} `yaml:"rules"`
+					} `yaml:"exclusions"`
+				} `yaml:"linters"`
+			}
+			if err := yaml.Unmarshal([]byte(file(".golangci.yml")), &cfg); err != nil {
+				t.Fatalf(".golangci.yml: %v", err)
+			}
+			var found int
+			for _, rule := range cfg.Linters.Exclusions.Rules {
+				if !strings.Contains(rule.Text, "G101") && !slices.Contains(rule.Linters, "gosec") {
+					continue
+				}
+				found++
+				if rule.Text != "G101" || !slices.Equal(rule.Linters, []string{"gosec"}) {
+					t.Errorf("the fake secrets' rule excludes %v %q, want gosec's G101 alone", rule.Linters, rule.Text)
+				}
+				re, err := regexp.Compile(rule.Path)
+				if err != nil {
+					t.Fatalf("the fake secrets' path %q: %v", rule.Path, err)
+				}
+				for path, want := range map[string]bool{
+					"internal/canary/tokens_fakesecrets.go":      true,
+					"internal/canary/tokens_fakesecrets_test.go": true,
+					"tokens_fakesecrets_test.go":                 true,
+					"internal/canary/tokens.go":                  false,
+					"internal/canary/tokens_test.go":             false,
+					"internal/fakesecrets/tokens.go":             false,
+					"tokens_fakesecrets.go.orig":                 false,
+				} {
+					if got := re.MatchString(path); got != want {
+						t.Errorf("the fake secrets' path %q matches %s = %v, want %v", rule.Path, path, got, want)
+					}
+				}
+			}
+			if found != 1 {
+				t.Errorf(".golangci.yml has %d exclusions for gosec, want the one for *_fakesecrets.go", found)
+			}
+
+			digest := file("docs/style/go.md")
+			for _, want := range []string{
+				"`*_fakesecrets.go`", "`*_fakesecrets_test.go`", ".gitguardian.yaml", ".gitleaks.toml",
+				"//nolint:nilerr // <protocol> reports this failure",
+			} {
+				if !strings.Contains(digest, want) {
+					t.Errorf("docs/style/go.md does not say %s", want)
+				}
+			}
+		})
+	}
+
+	_, r := renderCombo(t, "cli", []side{{model.SideFramework, "go-cli"}, {model.SideStandard, "go-standard"}})
+	for path, wants := range map[string][]string{
+		"AGENTS.md":                  {"`make check` must pass before every push", "Before each commit, run `make check-light`"},
+		"docs/agents/implementer.md": {"`make check-light` green before every commit, `make check` before every\n  push."},
+	} {
+		for _, want := range wants {
+			if !strings.Contains(string(r.Files[path].Data), want) {
+				t.Errorf("go-standard's %s does not say %q", path, want)
+			}
+		}
 	}
 }
