@@ -1376,6 +1376,14 @@ release 0.32.0 on `ghcr.io/jairjosafath/theos`, the #263 default; a
 repository rendered by `hack/render` with other images, or whose check a
 person edited, is read the same way, and its check's image then shows as the
 repository's own change, as any edit by hand does.
+The scaffold's commit names its images (`Scaffolded-CI-Image-Go` and
+`Scaffolded-CI-Image-Base` trailers), so a scaffold the operator recovers from
+an earlier attempt's commit records the images it was pushed with, not the
+operator's current ones; a commit without them was scaffolded at 0.32.0 and
+reads as that release's images. A file a person keeps
+(`factory.thopus.io/standard-keep`) records the images of the copy it keeps, and each
+later update merges it against its ref rendered with them, so the next image
+move reaches it like any other file (#287).
 
 An update whose CI fails (`ChecksFailed`) is the Crew's to fix
 ([plans/standard-update-fails.md](plans/standard-update-fails.md), #1447).

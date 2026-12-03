@@ -136,7 +136,9 @@ var _ = Describe("Container Standard files behind", func() {
 			container := getContainer(g, ns)
 			g.Expect(container.Status.Standard.Behind).To(BeEmpty())
 			g.Expect(container.Status.Standard.LeftOut).To(BeEmpty())
-			g.Expect(container.Status.Standard.Kept).To(Equal([]c4v1beta1.StandardFile{{Path: makefile, Ref: "v1.2.0"}}))
+			// #287: the kept file records the images of the copy it keeps.
+			g.Expect(container.Status.Standard.Kept).To(Equal([]c4v1beta1.StandardFile{{Path: makefile, Ref: "v1.2.0",
+				CIImages: releaseCIImages()}}))
 			cond := standardCondition(g, container)
 			g.Expect(cond.Status).To(Equal(metav1.ConditionTrue))
 			g.Expect(cond.Reason).To(Equal(c4v1beta1.ReasonUpToDate))
