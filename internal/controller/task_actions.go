@@ -36,6 +36,7 @@ import (
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
 	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/theos/internal/modelfacts"
 	"github.com/JairJosafath/theos/internal/ports"
 )
 
@@ -255,6 +256,14 @@ func (r *TaskReconciler) runInputs(ctx context.Context, task *c4v1beta1.Task, st
 	provider, repo, err := r.gitRepo(ctx, container)
 	if err != nil {
 		return nil, ctrl.Result{}, err
+	}
+	// #81: a host that mints no agent credential as its provider is set up,
+	// such as GitHub with a token and no App, starts no run: a person's
+	// token never reaches a sandbox. The GitProvider's AgentAccess says so too.
+	if available, reason, message := ports.AgentAccessState(provider); !available {
+		r.progress(task, status, metav1.ConditionFalse, reason, fmt.Sprintf("GitProvider %s gives agents no "+
+			"credential, so no run starts: %s", container.Spec.GitProviderRef.Name, message))
+		return nil, ctrl.Result{RequeueAfter: r.secretRecheck()}, nil
 	}
 	// Bring the Git host's rules up to date before an agent gets access: older
 	// repositories were protected with fewer of them.
@@ -934,7 +943,7 @@ func pullBody(task *c4v1beta1.Task, agents taskAgents, round int32, summary stri
 		fmt.Fprintf(&b, "The spec of issue #%d, in `%s`. Once it merges, its acceptance criteria go into the "+
 			"issue, which stays open to be built.\n\n", task.Spec.Issue, model.SpecPath(int(task.Spec.Issue)))
 	case task.Spec.Issue > 0:
-		// Gitea links the issue, and closes it on merge.
+		// The Git host links the issue, and closes it on merge.
 		fmt.Fprintf(&b, "Closes #%d.\n\n", task.Spec.Issue)
 	}
 	fmt.Fprintf(&b, "Task `%s`: implemented by %s, reviewed by %s", task.Name,
@@ -987,11 +996,8 @@ func (r *TaskReconciler) agentGitRepo(ctx context.Context, container *c4v1beta1.
 		&secret); err != nil {
 		return nil, ports.Repository{}, fmt.Errorf("agent Git access of %s: %w", container.Name, err)
 	}
-	provider, err := r.Git.Provider(ports.Config{
-		Kind: string(gp.Spec.Provider), URL: gp.Spec.URL, Owner: gp.Spec.Owner,
-		Credentials: ports.Credentials{Username: string(secret.Data["username"]), Token: string(secret.Data["token"])},
-		Packages:    packagesOf(&gp),
-	})
+	provider, err := r.Git.Provider(modelfacts.Config(&gp,
+		ports.Credentials{Username: string(secret.Data["username"]), Token: string(secret.Data["token"])}))
 	if err != nil {
 		return nil, ports.Repository{}, err
 	}

@@ -58,6 +58,7 @@ import (
 	"github.com/JairJosafath/theos/features"
 	"github.com/JairJosafath/theos/internal/adapters/argocd"
 	githubdeploy "github.com/JairJosafath/theos/internal/adapters/github"
+	"github.com/JairJosafath/theos/internal/adapters/github/githubtest"
 	"github.com/JairJosafath/theos/internal/adapters/gitlab"
 	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
 	"github.com/JairJosafath/theos/internal/adapters/matrix/matrixtest"
@@ -120,6 +121,10 @@ var (
 	// (#299): the real GitLab adapter talks to it; nil where Git has no
 	// git-http-backend, and the specs that need it skip.
 	gitlabHostFake *gitlabtest.Host
+	// githubHostFake is the GitHub a GitProvider of provider github names
+	// (#81): the real GitHub adapter talks to it; nil where Git has no
+	// git-http-backend, and the specs that need it skip.
+	githubHostFake *githubtest.Server
 	// chatFake is the Matrix homeserver every Chat names: the Chat
 	// controller's matrix adapter calls it.
 	chatFake *matrixtest.Server
@@ -431,6 +436,17 @@ var _ = BeforeSuite(func() {
 	if gitlabHostFake != nil {
 		DeferCleanup(gitlabHostFake.Close)
 	}
+	githubHostDir, err := os.MkdirTemp("", "theos-github-")
+	Expect(err).NotTo(HaveOccurred())
+	DeferCleanup(os.RemoveAll, githubHostDir)
+	githubHostFake, err = githubtest.Start(githubHostDir, githubHostLogin, githubHostToken)
+	if errors.Is(err, githubtest.ErrNoGitBackend) {
+		githubHostFake, err = nil, nil
+	}
+	Expect(err).NotTo(HaveOccurred())
+	if githubHostFake != nil {
+		DeferCleanup(githubHostFake.Close)
+	}
 	chatFake = matrixtest.Start()
 	DeferCleanup(chatFake.Close)
 	ghcrFake, registryFake, gitlabRegistryFake = newFakeRegistry(), newFakeRegistry(), newFakeRegistry()
@@ -653,6 +669,13 @@ const (
 	gitlabHostToken = "glpat-suite"
 )
 
+// The account and token of githubHostFake's administrator, the operator's,
+// which a GitHub provider's Secret holds (#81).
+const (
+	githubHostLogin = "c4operator"
+	githubHostToken = "ghp-suite"
+)
+
 // fakeGitClient is the GitClient of the fake Git host: each GitProvider sees
 // the host through its own Config.
 type fakeGitClient struct{ *fake.Git }
@@ -660,6 +683,9 @@ type fakeGitClient struct{ *fake.Git }
 func (c fakeGitClient) Provider(cfg ports.Config) (ports.Provider, error) {
 	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
 		return gitlab.Client{}.Provider(cfg)
+	}
+	if cfg.Kind == string(c4v1beta1.GitProviderGitHub) {
+		return githubdeploy.Client{}.Provider(cfg)
 	}
 	if strings.HasPrefix(cfg.Owner, noEventsOwnerPrefix) {
 		return withoutEvents{c.For(cfg)}, nil

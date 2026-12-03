@@ -108,12 +108,9 @@ type ciRunners struct {
 type poolKey struct{ provider, label string }
 
 // runnerPool is the runners p's ci block keeps, its one member's; nil when
-// it keeps none.
-func runnerPool(p *c4v1beta1.GitProvider) *c4v1beta1.GiteaActionsSpec {
-	if p.Spec.CI == nil {
-		return nil
-	}
-	return p.Spec.CI.GiteaActions
+// it keeps none (c4v1beta1.GitProviderSpec.RunnerPool).
+func runnerPool(p *c4v1beta1.GitProvider) *c4v1beta1.RunnerPoolSpec {
+	return p.Spec.RunnerPool()
 }
 
 // gitNamespacesOf are the in-cluster namespaces of the providers' Git hosts,
@@ -150,7 +147,7 @@ func (r *ProjectReconciler) runnerBackoffBase() time.Duration {
 }
 
 // ensureCIRunners keeps the project's CI runner pool: for every GitProvider with
-// a ci.giteaActions block, a Secret with its runner registration token, and per
+// a ci block that keeps a runner pool, a Secret with its runner registration token, and per
 // label size pods not ended, each registered ephemeral for one job; the job.env
 // ConfigMap and the CI NetworkPolicy once the project has any pool. An ended
 // pod is annotated with its fate (runnerPodFate), then deleted and replaced; a
@@ -525,7 +522,7 @@ func runnerSpecHash(in runnerPodInput) string {
 // its runners the host has given a job are added to busy. A provider whose
 // host cannot register runners, or whose credentials cannot be read, gives a
 // reason instead and no error: the Project's condition says it. A host that
-// gives no token (a 403, Gitea down) gives a reason and tokenErr, which the
+// gives no token (a 403, the host down) gives a reason and tokenErr, which the
 // reconcile retries with (#1699).
 func (r *ProjectReconciler) runnerToken(ctx context.Context, ns, name string,
 	busy map[string]bool) (token, reason string, tokenErr, err error) {

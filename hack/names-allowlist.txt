@@ -904,6 +904,7 @@ internal/controller/container_domains.go
 internal/controller/container_domains_test.go
 internal/controller/container_environments.go
 internal/controller/container_forget_unit_test.go
+internal/controller/container_github_test.go
 internal/controller/container_gitlab_test.go
 internal/controller/container_image.go
 internal/controller/container_image_test.go
@@ -1335,6 +1336,7 @@ internal/model/testenv_remote_test.go
 internal/model/testenv_test.go
 internal/model/testruns.go
 internal/model/testruns_test.go
+internal/model/token_expiring_test.go
 internal/model/tokens.go
 internal/model/tokens_test.go
 internal/model/triage.go
@@ -1669,6 +1671,7 @@ test/chart/chat_test.go
 test/chart/checkpoint_class_test.go
 test/chart/ci_images_test.go
 test/chart/git_events_test.go
+test/chart/gitprovider_github_test.go
 test/chart/gitprovider_gitlab_test.go
 test/chart/gitprovider_pool_test.go
 test/chart/gitproviders_test.go

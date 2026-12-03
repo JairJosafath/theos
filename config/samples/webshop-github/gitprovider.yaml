@@ -1,0 +1,25 @@
+# GitHub as the webshop's Git host (#81, docs/plans/github-host.md): a
+# GitProvider of provider github scaffolds a Container as a repository of
+# the organization your-org on github.com (url left out), its workflows
+# GitHub Actions', and the Crew's agents push with installation tokens of a
+# GitHub App, each for one repository and an hour. A Container names it in
+# spec.gitProviderRef; none here does, so the sample's Containers stay on
+# the factory's Gitea.
+#
+# It needs Secret github-credentials, which you create yourself; only the
+# operator reads it. Its key token is the operator's: of an account that
+# administers the organization's repositories. Its keys appId and
+# privateKey name the GitHub App installed on the organization with the
+# repository permissions Contents (read and write), Pull requests (read and
+# write) and Issues (read-only). Without the App the provider scaffolds and
+# reads issues, its AgentAccess condition says NeedsGitHubApp, and no Task
+# starts: a person's token never reaches a sandbox.
+apiVersion: factory.thopus.io/v1beta1
+kind: GitProvider
+metadata:
+  name: github
+spec:
+  provider: github
+  owner: your-org
+  credentialsSecretRef:
+    name: github-credentials

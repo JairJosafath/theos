@@ -101,20 +101,36 @@ func (r *ContainerReconciler) credentials(ctx context.Context, provider *c4v1bet
 
 // readCredentials reads a GitProvider's Secret without caching it.
 func readCredentials(ctx context.Context, apiReader client.Reader, provider *c4v1beta1.GitProvider) (ports.Credentials, bool, error) {
+	creds, _, found, err := readProviderSecret(ctx, apiReader, provider)
+	return creds, found, err
+}
+
+// readProviderSecret reads a GitProvider's Secret without caching it: the
+// operator's credentials, and what else it holds, by key (ports.Config's
+// Secret), such as the GitHub App that mints a GitHub provider's agent
+// credentials (#81).
+func readProviderSecret(ctx context.Context, apiReader client.Reader,
+	provider *c4v1beta1.GitProvider) (ports.Credentials, map[string][]byte, bool, error) {
 	var secret corev1.Secret
 	err := apiReader.Get(ctx, types.NamespacedName{
 		Namespace: provider.Namespace, Name: provider.Spec.CredentialsSecretRef.Name,
 	}, &secret)
 	if apierrors.IsNotFound(err) {
-		return ports.Credentials{}, false, nil
+		return ports.Credentials{}, nil, false, nil
 	}
 	if err != nil {
-		return ports.Credentials{}, false, err
+		return ports.Credentials{}, nil, false, err
+	}
+	extra := map[string][]byte{}
+	for k, v := range secret.Data {
+		if k != "username" && k != "token" {
+			extra[k] = v
+		}
 	}
 	return ports.Credentials{
 		Username: string(secret.Data["username"]),
 		Token:    string(secret.Data["token"]),
-	}, true, nil
+	}, extra, true, nil
 }
 
 // lookup gets a named object and reports whether it exists.

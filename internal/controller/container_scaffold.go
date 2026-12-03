@@ -38,7 +38,8 @@ import (
 )
 
 // GitClient reaches Git hosts and fetches templates. cmd/main.go builds it
-// from the Gitea and Git adapters; tests use a fake.
+// from the Git host adapter of each GitProvider's kind and the Git adapter;
+// tests use a fake.
 type GitClient interface {
 	Provider(cfg ports.Config) (ports.Provider, error)
 	// FetchTemplate reads the template at url and ref; a non-empty dir reads

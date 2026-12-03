@@ -744,17 +744,21 @@ func main() {
 }
 
 // gitClient is the controllers' GitClient: the adapter of the GitProvider's
-// kind builds its Provider (Gitea's, or GitLab's for provider gitlab,
-// #299), and plain Git fetches templates.
+// kind builds its Provider (Gitea's, GitLab's for provider gitlab, #299,
+// or GitHub's for provider github, #81), and plain Git fetches templates.
 type gitClient struct {
 	hosts     gitea.Client
 	gitlab    gitlab.Client
+	github    github.Client
 	templates git.Client
 }
 
 func (c gitClient) Provider(cfg ports.Config) (ports.Provider, error) {
-	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
+	switch c4v1beta1.GitProviderKind(cfg.Kind) {
+	case c4v1beta1.GitProviderGitLab:
 		return c.gitlab.Provider(cfg)
+	case c4v1beta1.GitProviderGitHub:
+		return c.github.Provider(cfg)
 	}
 	return c.hosts.Provider(cfg)
 }

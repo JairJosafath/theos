@@ -47,8 +47,8 @@ func TestNextPublishStep(t *testing.T) {
 	}
 	read := func(f PublishFacts) PublishFacts {
 		f = ready(f)
-		if f.Gitea == nil {
-			f.Gitea = gitea
+		if f.HostRelease == nil {
+			f.HostRelease = gitea
 		}
 		if f.Remote == nil {
 			f.Remote = remote
@@ -143,36 +143,36 @@ func TestNextPublishStep(t *testing.T) {
 			facts: failure("Teapot"), want: PublishStep{Action: PublishFail, Reason: PublishGitHubError}},
 
 		{name: "the Gitea release is read first",
-			facts: ready(PublishFacts{}), want: PublishStep{Action: PublishReadGitea}},
+			facts: ready(PublishFacts{}), want: PublishStep{Action: PublishReadHostRelease}},
 		{name: "a missing Gitea release fails",
-			facts: ready(PublishFacts{Gitea: &SourceRelease{Missing: true}}),
+			facts: ready(PublishFacts{HostRelease: &SourceRelease{Missing: true}}),
 			want:  PublishStep{Action: PublishFail, Reason: PublishNoReleaseFiles}, message: "Gitea has no release v0.2.0"},
 		{name: "a Gitea release without files fails",
-			facts: ready(PublishFacts{Gitea: &SourceRelease{Body: "notes"}}),
+			facts: ready(PublishFacts{HostRelease: &SourceRelease{Body: "notes"}}),
 			want:  PublishStep{Action: PublishFail, Reason: PublishNoReleaseFiles}, message: "has no files"},
 		{name: "the repository is read next",
-			facts: ready(PublishFacts{Gitea: gitea}), want: PublishStep{Action: PublishReadRepository}},
+			facts: ready(PublishFacts{HostRelease: gitea}), want: PublishStep{Action: PublishReadRepository}},
 		{name: "GitHub's releases are read next",
-			facts: ready(PublishFacts{Gitea: gitea, Remote: remote}), want: PublishStep{Action: PublishReadGitHub}},
+			facts: ready(PublishFacts{HostRelease: gitea, Remote: remote}), want: PublishStep{Action: PublishReadGitHub}},
 		{name: "the repository GitHub answers by another name was renamed",
-			facts: ready(PublishFacts{Gitea: gitea, Remote: &PublishTarget{Repository: "JairJosafath/private-cel-lens",
+			facts: ready(PublishFacts{HostRelease: gitea, Remote: &PublishTarget{Repository: "JairJosafath/private-cel-lens",
 				ID: 7}}),
 			want: PublishStep{Action: PublishFail, Reason: PublishRepositoryRenamed},
 			message: "JairJosafath/cel-lens was renamed to JairJosafath/private-cel-lens; point the Crew's " +
 				"spec.publishReleases at JairJosafath/private-cel-lens, or at another repository"},
 		{name: "a renamed repository names the Brief that sets the target",
-			facts: ready(PublishFacts{Brief: "cel-lens", Gitea: gitea,
+			facts: ready(PublishFacts{Brief: "cel-lens", HostRelease: gitea,
 				Remote: &PublishTarget{Repository: "JairJosafath/private-cel-lens", ID: 7}}),
 			want:    PublishStep{Action: PublishFail, Reason: PublishRepositoryRenamed},
 			message: "point Brief cel-lens's spec.releases at JairJosafath/private-cel-lens"},
 		{name: "GitHub's case of the name is the same repository",
-			facts: ready(PublishFacts{Gitea: gitea, Remote: &PublishTarget{Repository: "jairjosafath/CEL-lens", ID: 7}}),
+			facts: ready(PublishFacts{HostRelease: gitea, Remote: &PublishTarget{Repository: "jairjosafath/CEL-lens", ID: 7}}),
 			want:  PublishStep{Action: PublishReadGitHub}},
 		{name: "the repository the Crew published to before goes on",
-			facts: ready(PublishFacts{Gitea: gitea, Remote: remote, Recorded: remote}),
+			facts: ready(PublishFacts{HostRelease: gitea, Remote: remote, Recorded: remote}),
 			want:  PublishStep{Action: PublishReadGitHub}},
 		{name: "another repository under the name the Crew published to was replaced",
-			facts: ready(PublishFacts{Gitea: gitea, Recorded: remote,
+			facts: ready(PublishFacts{HostRelease: gitea, Recorded: remote,
 				Remote: &PublishTarget{Repository: "JairJosafath/cel-lens", ID: 8}}),
 			want: PublishStep{Action: PublishFail, Reason: PublishRepositoryReplaced},
 			message: "JairJosafath/cel-lens is not the repository this Crew published to before (GitHub id 7, now 8): " +
@@ -184,15 +184,15 @@ func TestNextPublishStep(t *testing.T) {
 				GitHub: onGitHub(draft(vsix, sums))}),
 			want: PublishStep{Action: PublishFail, Reason: PublishRepositoryReplaced}},
 		{name: "an accepted replacement goes on",
-			facts: ready(PublishFacts{Gitea: gitea, Recorded: remote, Accept: "8",
+			facts: ready(PublishFacts{HostRelease: gitea, Recorded: remote, Accept: "8",
 				Remote: &PublishTarget{Repository: "JairJosafath/cel-lens", ID: 8}}),
 			want: PublishStep{Action: PublishReadGitHub}},
 		{name: "accepting another id leaves the replacement refused",
-			facts: ready(PublishFacts{Gitea: gitea, Recorded: remote, Accept: "9",
+			facts: ready(PublishFacts{HostRelease: gitea, Recorded: remote, Accept: "9",
 				Remote: &PublishTarget{Repository: "JairJosafath/cel-lens", ID: 8}}),
 			want: PublishStep{Action: PublishFail, Reason: PublishRepositoryReplaced}},
 		{name: "a record of another repository doesn't hold the new target",
-			facts: ready(PublishFacts{Gitea: gitea, Recorded: &PublishTarget{Repository: "JairJosafath/old", ID: 3},
+			facts: ready(PublishFacts{HostRelease: gitea, Recorded: &PublishTarget{Repository: "JairJosafath/old", ID: 3},
 				Remote: remote}),
 			want: PublishStep{Action: PublishReadGitHub}},
 
@@ -213,15 +213,15 @@ func TestNextPublishStep(t *testing.T) {
 			want: PublishStep{Action: PublishFail, Reason: PublishTagTaken}},
 
 		{name: "notes nobody wrote need the merged issues",
-			facts: read(PublishFacts{Gitea: &SourceRelease{Body: " \n", Assets: []ReleaseAsset{vsix}}}),
+			facts: read(PublishFacts{HostRelease: &SourceRelease{Body: " \n", Assets: []ReleaseAsset{vsix}}}),
 			want:  PublishStep{Action: PublishReadIssues}},
 		{name: "notes nobody wrote are written on Gitea first",
-			facts: read(PublishFacts{Gitea: &SourceRelease{Assets: []ReleaseAsset{vsix}},
+			facts: read(PublishFacts{HostRelease: &SourceRelease{Assets: []ReleaseAsset{vsix}},
 				Issues: []ReleaseIssue{{3, "Lens the CEL"}, {5, "Show errors"}}}),
 			want: PublishStep{Action: PublishWriteNotes, Tag: "v0.2.0",
 				Body: "- Lens the CEL (#3)\n- Show errors (#5)\n"}},
 		{name: "a release with no notes and no merged issue gets the marker alone",
-			facts: read(PublishFacts{Gitea: &SourceRelease{Assets: []ReleaseAsset{vsix}}, Issues: []ReleaseIssue{}}),
+			facts: read(PublishFacts{HostRelease: &SourceRelease{Assets: []ReleaseAsset{vsix}}, Issues: []ReleaseIssue{}}),
 			want:  PublishStep{Action: PublishCreateDraft, Tag: "v0.2.0", Name: name, Body: marker + "\n"}},
 		{name: "a release with notes gets a marked draft",
 			facts: read(PublishFacts{}),
@@ -252,7 +252,7 @@ func TestNextPublishStep(t *testing.T) {
 				ReleaseAsset{ID: 72, Name: "extra.txt", Size: 1}))}),
 			want: PublishStep{Action: PublishDraft, Release: 9, Latest: true}},
 		{name: "retry: a draft with notes nobody wrote doesn't write them again",
-			facts: read(PublishFacts{Gitea: &SourceRelease{Assets: []ReleaseAsset{vsix}},
+			facts: read(PublishFacts{HostRelease: &SourceRelease{Assets: []ReleaseAsset{vsix}},
 				GitHub: onGitHub(draft(ReleaseAsset{ID: 70, Name: vsix.Name, Size: vsix.Size}))}),
 			want: PublishStep{Action: PublishDraft, Release: 9, Latest: true}},
 		{name: "a release of an app that isn't Latest is published as not Latest",
@@ -332,8 +332,8 @@ func TestNextPublishStepRuns(t *testing.T) {
 				for {
 					step := NextPublishStep(f)
 					switch step.Action {
-					case PublishReadGitea:
-						f.Gitea = &SourceRelease{Body: giteaBody, Assets: assets}
+					case PublishReadHostRelease:
+						f.HostRelease = &SourceRelease{Body: giteaBody, Assets: assets}
 						continue
 					case PublishReadIssues:
 						f.Issues = []ReleaseIssue{{1, "First"}}

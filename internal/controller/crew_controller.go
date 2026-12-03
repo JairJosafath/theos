@@ -115,7 +115,7 @@ type CrewReconciler struct {
 	// its release target differs from its Brief's, so each gets one Event.
 	targetSaid sync.Map
 	// publishSources is, by Crew UID, the last release's source read from
-	// Gitea (sourceRead), so each poll of its publish doesn't download the
+	// the Git host (sourceRead), so each poll of its publish doesn't download the
 	// archive again.
 	publishSources sync.Map
 	// moduleSaid is, by Crew UID, the tag and outcome of the last Go module

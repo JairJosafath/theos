@@ -60,8 +60,8 @@ type PublishFacts struct {
 	SecretError string
 	// Failure is the GitHub call that failed in this pass, or nil.
 	Failure *PublishFailure
-	// Gitea is the Gitea release of Tag, nil until read.
-	Gitea *SourceRelease
+	// HostRelease is the Git host's release of Tag, nil until read.
+	HostRelease *SourceRelease
 	// Issues are the issues merged in the release, nil until read; only read
 	// when the operator writes the notes.
 	Issues []ReleaseIssue
@@ -143,8 +143,8 @@ type PublishAction string
 const (
 	// PublishNone does nothing: the Crew doesn't publish its releases.
 	PublishNone PublishAction = "None"
-	// PublishReadGitea reads the Gitea release of the tag into Gitea.
-	PublishReadGitea PublishAction = "ReadGitea"
+	// PublishReadHostRelease reads the Git host's release of the tag into HostRelease.
+	PublishReadHostRelease PublishAction = "ReadHostRelease"
 	// PublishReadIssues reads the issues merged in the release into Issues.
 	PublishReadIssues PublishAction = "ReadIssues"
 	// PublishReadRepository reads the GitHub repository into Remote.
@@ -358,11 +358,11 @@ func NextPublishStep(f PublishFacts) PublishStep {
 	case f.Source != nil && len(f.Overlaps) > 0:
 		return fail(PublishFolderOverlaps, "source folder %s of %s overlaps that of Crew %s; nothing is published until one moves",
 			f.Source.Path, f.Repository, strings.Join(f.Overlaps, ", "))
-	case f.Gitea == nil:
-		return PublishStep{Action: PublishReadGitea}
-	case f.Gitea.Missing:
+	case f.HostRelease == nil:
+		return PublishStep{Action: PublishReadHostRelease}
+	case f.HostRelease.Missing:
 		return fail(PublishNoReleaseFiles, "Gitea has no release %s to publish", f.Tag)
-	case len(f.Gitea.Assets) == 0:
+	case len(f.HostRelease.Assets) == 0:
 		return fail(PublishNoReleaseFiles, "Gitea release %s has no files to publish", f.Tag)
 	}
 	if step, ok := repositoryStep(f); !ok {
@@ -395,10 +395,10 @@ func NextPublishStep(f PublishFacts) PublishStep {
 		target = src.Commit
 	}
 	if ours != nil {
-		return NextReleaseStep(ReleaseShip{Commit: target, Files: f.Gitea.Assets, Latest: f.Latest}, ours)
+		return NextReleaseStep(ReleaseShip{Commit: target, Files: f.HostRelease.Assets, Latest: f.Latest}, ours)
 	}
 
-	notes := f.Gitea.Body
+	notes := f.HostRelease.Body
 	if strings.TrimSpace(notes) == "" {
 		if f.Issues == nil {
 			return PublishStep{Action: PublishReadIssues}

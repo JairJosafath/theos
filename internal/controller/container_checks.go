@@ -114,7 +114,7 @@ func gitAccessFor(ctx context.Context, c client.Client, apiReader client.Reader,
 	if err := c.Get(ctx, client.ObjectKey{Namespace: ns, Name: name}, &provider); err != nil {
 		return gitAccess{}, fmt.Errorf("GitProvider %s: %w", name, err)
 	}
-	creds, found, err := readCredentials(ctx, apiReader, &provider)
+	creds, secret, found, err := readProviderSecret(ctx, apiReader, &provider)
 	if err != nil {
 		return gitAccess{}, err
 	}
@@ -126,13 +126,9 @@ func gitAccessFor(ctx context.Context, c client.Client, apiReader client.Reader,
 	if err != nil {
 		return gitAccess{}, fmt.Errorf("GitProvider %s: %w", name, err)
 	}
-	p, err := git.Provider(ports.Config{
-		Kind:        string(provider.Spec.Provider),
-		URL:         provider.Spec.URL,
-		Owner:       provider.Spec.Owner,
-		Credentials: creds,
-		Packages:    packages,
-	})
+	cfg := modelfacts.Config(&provider, creds)
+	cfg.Packages, cfg.Secret = packages, secret
+	p, err := git.Provider(cfg)
 	if err != nil {
 		return gitAccess{}, err
 	}

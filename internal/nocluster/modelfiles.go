@@ -144,7 +144,7 @@ func Decode(story, setup, settings []byte) (*Model, error) {
 			return nil, fmt.Errorf("%s: %s: spec.provider is not a host the factory knows a CI system of: "+
 				"it is one of %s", SetupFile, named(gitProviderKind, gp.Name), strings.Join(model.Hosts(), ", "))
 		}
-		name, err := hostName(gp.Spec.URL)
+		name, err := hostName(modelfacts.URL(&gp))
 		if err != nil {
 			return nil, fmt.Errorf("%s: %s: spec.url %w", SetupFile, named(gitProviderKind, gp.Name), err)
 		}
