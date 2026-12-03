@@ -75,6 +75,8 @@ const (
 	trailerRelationship = "Applied-Relationship"
 	trailerBundle       = "Scaffolded-Bundle"
 	trailerDomain       = "Scaffolded-Domain"
+	trailerCIImageGo    = "Scaffolded-CI-Image-Go"
+	trailerCIImageBase  = "Scaffolded-CI-Image-Base"
 )
 
 // Author of the initial commit.
@@ -99,6 +101,13 @@ func CommitMessage(in Input, scaffoldedFrom []string, relationships []model.Appl
 	}
 	if checks := scaffoldedChecks(in); checks != "" {
 		fmt.Fprintf(&b, "%s: %s\n", trailerChecks, checks)
+	}
+	if in.Standard != "" {
+		// #287: the images the Standard's files were rendered with, which a
+		// recovered scaffold records.
+		images := in.CIImages.OrDefault()
+		fmt.Fprintf(&b, "%s: %s\n", trailerCIImageGo, images.Go)
+		fmt.Fprintf(&b, "%s: %s\n", trailerCIImageBase, images.Base)
 	}
 	if in.Bundle != "" {
 		fmt.Fprintf(&b, "%s: %s\n", trailerBundle, scaffoldedBundle(in))
@@ -128,6 +137,11 @@ type CommitInfo struct {
 	// Domains are the Domains the scaffold wrote, by name, sorted; empty for a
 	// Container whose system named none.
 	Domains []string
+	// CIImages are the toolchain images the Standard's files were rendered
+	// with (#287); nil for a Container without a Standard, or a commit made
+	// before they were recorded, which was rendered with
+	// model.LegacyCIImages.
+	CIImages *model.CIImages
 }
 
 // ErrNotOurs means a commit wasn't made by the operator.
@@ -156,12 +170,35 @@ func ParseCommitMessage(msg string) (CommitInfo, error) {
 			info.Bundle = &bundle
 		case trailerDomain:
 			info.Domains = append(info.Domains, strings.TrimSpace(value))
+		case trailerCIImageGo:
+			info.ciImages().Go = strings.TrimSpace(value)
+		case trailerCIImageBase:
+			info.ciImages().Base = strings.TrimSpace(value)
 		}
 	}
 	if info.Container == "" {
 		return CommitInfo{}, ErrNotOurs
 	}
 	return info, nil
+}
+
+// ciImages is info's CI images, made on first use.
+func (info *CommitInfo) ciImages() *model.CIImages {
+	if info.CIImages == nil {
+		info.CIImages = &model.CIImages{}
+	}
+	return info.CIImages
+}
+
+// RenderedCIImages are the toolchain images the Standard's files in the
+// scaffold commit were rendered with: its trailers', each one missing
+// model.LegacyCIImages', as a commit without them was scaffolded at 0.32.0
+// (#287).
+func (info CommitInfo) RenderedCIImages() model.CIImages {
+	if info.CIImages == nil {
+		return model.LegacyCIImages()
+	}
+	return info.CIImages.OrLegacy()
 }
 
 // scaffoldedChecks is when CI runs the full check as in's Standard files

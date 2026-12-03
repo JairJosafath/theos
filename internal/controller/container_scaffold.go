@@ -151,7 +151,7 @@ func (r *ContainerReconciler) scaffold(ctx context.Context, container *c4v1beta1
 			standard = b.Standard
 		}
 		return r.ready(ctx, container, status, standard, model.ScaffoldedRef(info.ScaffoldedFrom, standard),
-			info.ScaffoldedFrom, info.Domains, info.Relationships, info.Checks,
+			info.ScaffoldedFrom, info.Domains, info.Relationships, info.Checks, info.RenderedCIImages(),
 			modelfacts.FrameworkEntry(res.Entries).ReadsOperations,
 			"Found the initial commit from an earlier attempt")
 	case model.HistoryForeign:
@@ -211,7 +211,7 @@ func (r *ContainerReconciler) scaffold(ctx context.Context, container *c4v1beta1
 	log.Info("Scaffolded repository", "url", repo.WebURL, "files", len(result.Files),
 		"scaffoldedFrom", result.ScaffoldedFrom)
 	return r.ready(ctx, container, status, res.Choices.Standard, model.ScaffoldedRef(result.ScaffoldedFrom, res.Choices.Standard),
-		result.ScaffoldedFrom, render.Input.Domains, res.Use.Relationships, render.Input.Checks,
+		result.ScaffoldedFrom, render.Input.Domains, res.Use.Relationships, render.Input.Checks, r.ciImages(),
 		modelfacts.FrameworkEntry(res.Entries).ReadsOperations,
 		fmt.Sprintf("Pushed the initial commit with %d files", len(result.Files)))
 }
@@ -336,7 +336,7 @@ func (r *ContainerReconciler) adopt(ctx, gitCtx context.Context, container *c4v1
 		domains := domainSets[model.ClosestRender(differ)]
 		log.Info("Adopted repository without its Standard's files", "url", repo.WebURL,
 			"standard", res.Choices.Standard, "ref", standardRef, "domains", domains)
-		return r.ready(ctx, container, status, "", "", nil, domains, nil, checks,
+		return r.ready(ctx, container, status, "", "", nil, domains, nil, checks, r.ciImages(),
 			modelfacts.FrameworkEntry(res.Entries).ReadsOperations, fmt.Sprintf(
 				"Adopted repository %s; the files of its Standard %s arrive as a pull request", repo.WebURL,
 				res.Choices.Standard))
@@ -348,7 +348,7 @@ func (r *ContainerReconciler) adopt(ctx, gitCtx context.Context, container *c4v1
 	}
 	log.Info("Adopted repository", "url", repo.WebURL, "standard", res.Choices.Standard, "ref", standardRef,
 		"domains", domains)
-	return r.ready(ctx, container, status, res.Choices.Standard, standardRef, nil, domains, nil, checks,
+	return r.ready(ctx, container, status, res.Choices.Standard, standardRef, nil, domains, nil, checks, r.ciImages(),
 		modelfacts.FrameworkEntry(res.Entries).ReadsOperations, fmt.Sprintf("Adopted repository %s", repo.WebURL))
 }
 
@@ -376,23 +376,23 @@ func (r *ContainerReconciler) adoptionDomains(ctx context.Context, ns string, sc
 // standardRef is the ref the Standard's files on main are at: the one the
 // scaffold pinned, or the one an adopted repository was checked against; empty
 // records no Standard. checks is when CI runs the full check as the scaffold
-// rendered the Standard's files; empty reads as EveryChange. The Standard is
-// recorded as rendered with the operator's CI images (#284): the scaffold's
-// own, the ones an adopted repository was checked against, and, for a
-// recovered scaffold, the ones the earlier attempt most likely pushed with,
-// as its commit doesn't say. readsOperations says the Framework
+// rendered the Standard's files; empty reads as EveryChange. images are the
+// CI images the Standard's files were rendered with (#284): the operator's
+// for a scaffold or an adopted repository checked against them, and, for a
+// recovered scaffold, the ones its commit names (#287). readsOperations says the Framework
 // rendered spec.operations into the repository (#1209): only then is the
 // block recorded, so a Framework that doesn't read it never reports it
 // applied.
 func (r *ContainerReconciler) ready(ctx context.Context, container *c4v1beta1.Container,
 	status *c4v1beta1.ContainerStatus, standard, standardRef string, from, domains []string,
-	relationships []model.AppliedRelationship, checks string, readsOperations bool, message string) (ctrl.Result, error) {
+	relationships []model.AppliedRelationship, checks string, images model.CIImages, readsOperations bool,
+	message string) (ctrl.Result, error) {
 	status.Phase = c4v1beta1.ContainerReady
 	status.ScaffoldedFrom = from
 	status.ScaffoldedDomains = domains
 	if standard != "" && standardRef != "" {
 		status.Standard = &c4v1beta1.ContainerStandardStatus{Name: standard, Ref: standardRef,
-			Checks: c4v1beta1.ChecksMode(checks), CIImages: ciImagesRecord(r.ciImages())}
+			Checks: c4v1beta1.ChecksMode(checks), CIImages: ciImagesRecord(images)}
 	}
 	status.AppliedRelationships, status.AppliedConnectors = appliedStatus(relationships)
 	// The commit an earlier attempt pushed doesn't say its operations, so a
