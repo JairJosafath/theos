@@ -719,7 +719,7 @@ func CheckPlan(plan Plan, current CurrentModel) []Refusal {
 				joinAnd(planKinds), PlanAPIVersion)
 			continue
 		}
-		if reason := checkDNSLabel(o.Name); reason != "" {
+		if reason := CheckDNSLabel(o.Name); reason != "" {
 			refuse(subject, "%s", reason)
 		}
 		checkSpecLimits(o, refuse)
@@ -1346,8 +1346,10 @@ func sameObject(a, b PlanObject) bool {
 
 var dnsLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)
 
-// checkDNSLabel says why name isn't a DNS label, or returns "".
-func checkDNSLabel(name string) string {
+// CheckDNSLabel says why name isn't a DNS label, or returns "": the rule the
+// CRDs hold a Project's, a Software System's and a Container's name to, which
+// hack/render applies to its -project, -system and -container (#273).
+func CheckDNSLabel(name string) string {
 	if len(name) > 63 || !dnsLabel.MatchString(name) {
 		return fmt.Sprintf("name %q is not a DNS label: at most 63 lowercase letters, digits and '-', "+
 			"starting and ending with a letter or digit", name)
