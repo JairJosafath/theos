@@ -78,9 +78,9 @@ func (r *TaskReconciler) reviewFindings(ctx context.Context, task *c4v1beta1.Tas
 		return status.Review
 	}
 	review := &c4v1beta1.TaskReview{Verdict: run.Verdict, Summary: run.Summary, Open: taskOpen(run.Open)}
-	for _, f := range run.FollowUps[:min(len(run.FollowUps), model.MaxFollowUps)] {
+	for _, f := range run.FollowUps[:min(len(run.FollowUps), model.MaxFollowUps+model.MaxHoles)] {
 		review.FollowUps = append(review.FollowUps, c4v1beta1.TaskFollowUp{Title: f.Title, Body: f.Body,
-			Criteria: f.Criteria[:min(len(f.Criteria), model.MaxFollowUpCriteria)]})
+			Criteria: f.Criteria[:min(len(f.Criteria), model.MaxFollowUpCriteria)], Hole: f.Hole})
 	}
 	return review
 }
@@ -110,7 +110,8 @@ func mergeFindings(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus, agents ta
 		followUps, open = reviewRun.FollowUps, reviewRun.Open
 	case status.Review != nil:
 		for _, f := range status.Review.FollowUps {
-			followUps = append(followUps, model.FollowUp{Title: f.Title, Body: f.Body, Criteria: f.Criteria})
+			followUps = append(followUps, model.FollowUp{Title: f.Title, Body: f.Body, Criteria: f.Criteria,
+				Hole: f.Hole})
 		}
 		open = modelOpen(status.Review.Open)
 	}
