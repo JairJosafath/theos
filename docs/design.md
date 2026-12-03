@@ -625,7 +625,16 @@ HTTPS. Each run has a deadline. The factory's token never enters a sandbox: a
 sandbox on the shared token reaches Claude through the model proxy in the
 release namespace, which adds the token to the agent's requests, and the fence
 lets it reach the proxy alone
-([plans/done/model-proxy.md](plans/done/model-proxy.md)). The token's one
+([plans/done/model-proxy.md](plans/done/model-proxy.md)). Other vendors' keys
+and models the user hosts go the same way: the proxy forwards a path under
+`/upstreams/<name>/` to the upstream of that name (the chart's
+`agents.modelProxy.upstreams`; `openai` and `gemini` by default), adds that
+upstream's own key from the same Secret, drops every credential header the
+sandbox sent, and answers 404 to a name it doesn't have, so no vendor's key
+reaches another vendor. The fence still keeps a sandbox off private
+addresses; a model served in the cluster is reached through the proxy, whose
+egress is the cluster's to allow ([plans/harnesses.md](plans/harnesses.md)).
+The token's one
 place is that Secret in the release namespace; the operator never copies it
 into a project namespace, and deletes the copies an earlier release made. An
 Agent naming a Secret of its own gets that Secret's keys as the sandbox's
