@@ -9,7 +9,7 @@ issue and pull request templates, and the `make check` contract CI runs.
   `docs/style/`, `docs/agents/implementer.md`, `docs/agents/reviewer.md`,
   `.gitea/workflows/check.yaml`, `.gitea/ISSUE_TEMPLATE/task.md`,
   `.gitea/PULL_REQUEST_TEMPLATE.md`
-- **Lints:** golangci-lint v2.14 with the standard linters plus 21 more and a
+- **Lints:** golangci-lint v2.14 with the standard linters plus 27 more and a
   curated revive rule set; gofumpt and goimports as formatters. No exclusion
   presets, no per-line deduplication, no caps on findings. Every linter was
   checked to fire on code written to break it.
@@ -25,6 +25,11 @@ issue and pull request templates, and the `make check` contract CI runs.
   names the files for GitGuardian and gitleaks and says when `nilerr` may be
   silenced. Agents run `make check-light` before each commit and `make check`
   before each push.
+- **Size and complexity** (since v1.12.0, #262): cyclop (10), gocognit (15),
+  nestif (4), maintidx (20), funlen (60 lines, 40 statements; not in
+  `_test.go`), lll (120) and revive's `file-length-limit` (300 lines of code),
+  `argument-limit` (5) and `function-result-limit` (3). A limit is never
+  raised in a task.
 - **Check contract:** `make check` = `go mod download`, `go mod tidy -diff`,
   `golangci-lint fmt --diff`, `go vet`, `golangci-lint run`,
   `go test -race -count=1`. `.gitea/workflows/check.yaml` runs it on pull

@@ -270,3 +270,124 @@ func TestGoStandardKeepsFakeSecretsApart279(t *testing.T) {
 		}
 	}
 }
+
+// goLintLimits is the part of a .golangci.yml the readability limits live in.
+type goLintLimits struct {
+	Linters struct {
+		Enable   []string `yaml:"enable"`
+		Settings struct {
+			Cyclop struct {
+				MaxComplexity int `yaml:"max-complexity"`
+			} `yaml:"cyclop"`
+			Gocognit struct {
+				MinComplexity int `yaml:"min-complexity"`
+			} `yaml:"gocognit"`
+			Nestif struct {
+				MinComplexity int `yaml:"min-complexity"`
+			} `yaml:"nestif"`
+			Maintidx struct {
+				Under int `yaml:"under"`
+			} `yaml:"maintidx"`
+			Funlen struct {
+				Lines          int  `yaml:"lines"`
+				Statements     int  `yaml:"statements"`
+				IgnoreComments bool `yaml:"ignore-comments"`
+			} `yaml:"funlen"`
+			Lll struct {
+				LineLength int `yaml:"line-length"`
+			} `yaml:"lll"`
+			Revive struct {
+				Rules []struct {
+					Name      string `yaml:"name"`
+					Arguments []any  `yaml:"arguments"`
+				} `yaml:"rules"`
+			} `yaml:"revive"`
+		} `yaml:"settings"`
+		Exclusions struct {
+			Rules []struct {
+				Path    string   `yaml:"path"`
+				Linters []string `yaml:"linters"`
+			} `yaml:"rules"`
+		} `yaml:"exclusions"`
+	} `yaml:"linters"`
+}
+
+// TestGoStandardLimitsComplexityAndSize262 pins #262: go-standard's lint
+// keeps agent-written Go readable, with few paths, short functions, shallow
+// nesting, short lines and files of at most 300 lines of code, and the digest
+// says so and that a limit is never raised in a task. aws-standard copies
+// both files (TestAWSStandardKeepsGoStandardsFilesForGo).
+func TestGoStandardLimitsComplexityAndSize262(t *testing.T) {
+	_, r := renderCombo(t, "cli", []side{{model.SideFramework, "go-cli"}, {model.SideStandard, "go-standard"}})
+	var cfg goLintLimits
+	if err := yaml.Unmarshal(r.Files[".golangci.yml"].Data, &cfg); err != nil {
+		t.Fatalf("go-standard's .golangci.yml: %v", err)
+	}
+	for _, linter := range []string{"cyclop", "funlen", "gocognit", "lll", "maintidx", "nestif", "revive"} {
+		if !slices.Contains(cfg.Linters.Enable, linter) {
+			t.Errorf("go-standard does not enable %s", linter)
+		}
+	}
+	s := cfg.Linters.Settings
+	for name, c := range map[string]struct{ got, want int }{
+		"cyclop max-complexity":   {s.Cyclop.MaxComplexity, 10},
+		"gocognit min-complexity": {s.Gocognit.MinComplexity, 15},
+		"nestif min-complexity":   {s.Nestif.MinComplexity, 4},
+		"maintidx under":          {s.Maintidx.Under, 20},
+		"funlen lines":            {s.Funlen.Lines, 60},
+		"funlen statements":       {s.Funlen.Statements, 40},
+		"lll line-length":         {s.Lll.LineLength, 120},
+	} {
+		if c.got != c.want {
+			t.Errorf("go-standard's %s is %d, want %d", name, c.got, c.want)
+		}
+	}
+	if !s.Funlen.IgnoreComments {
+		t.Error("go-standard's funlen counts comments")
+	}
+
+	rules := map[string]string{}
+	for _, rule := range s.Revive.Rules {
+		args, err := yaml.Marshal(rule.Arguments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rules[rule.Name] = strings.Join(strings.Fields(string(args)), " ")
+	}
+	for rule, want := range map[string]string{
+		"argument-limit":        "- 5",
+		"function-result-limit": "- 3",
+		"file-length-limit":     "- max: 300 skipBlankLines: true skipComments: true",
+	} {
+		if got, ok := rules[rule]; !ok || got != want {
+			t.Errorf("go-standard's revive %s has arguments %q, want %q", rule, got, want)
+		}
+	}
+
+	var testsExempt bool
+	for _, rule := range cfg.Linters.Exclusions.Rules {
+		if slices.Contains(rule.Linters, "funlen") {
+			testsExempt = rule.Path == `_test\.go$` && slices.Equal(rule.Linters, []string{"funlen"})
+		}
+	}
+	if !testsExempt {
+		t.Error("go-standard does not exempt _test.go files from funlen alone")
+	}
+
+	digest := string(r.Files["docs/style/go.md"].Data)
+	i := strings.Index(digest, "\n## Functions and declarations\n")
+	j := strings.Index(digest, "\n## Global state")
+	if i < 0 || j < i {
+		t.Fatal("docs/style/go.md has no Functions and declarations section")
+	}
+	section := digest[i:j]
+	for _, want := range []string{
+		"funlen", "cyclop", "gocognit", "nestif", "maintidx", "lll",
+		"file-length-limit", "argument-limit", "function-result-limit",
+		"A limit is never raised",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("docs/style/go.md's Functions and declarations does not name %s", want)
+		}
+	}
+}
