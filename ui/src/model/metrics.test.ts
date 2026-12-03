@@ -166,12 +166,39 @@ describe('How well it works (measure-and-improve, step 3)', () => {
       7,
     )
     expect(m.bySize).toEqual([
-      { size: 'S', tasks: 3, costMilliUSD: 1000 },
-      { size: 'M', tasks: 0, costMilliUSD: undefined },
-      { size: 'L', tasks: 1, costMilliUSD: 9000 },
-      { size: 'XL', tasks: 0, costMilliUSD: undefined },
+      { size: 'S', tasks: 3, reported: 2, costMilliUSD: 1000 },
+      { size: 'M', tasks: 0, reported: 0, costMilliUSD: undefined },
+      { size: 'L', tasks: 1, reported: 1, costMilliUSD: 9000 },
+      { size: 'XL', tasks: 0, reported: 0, costMilliUSD: undefined },
     ])
     expect(m.withoutSize).toBe(1)
+  })
+
+  it('sets the cost beside the period of the same length before it (#290)', () => {
+    const m = factoryMetrics(
+      [
+        merged('now', { size: [10, 0], cost: 900 }),
+        merged('before-s', { endedAgo: 8 * DAY, size: [10, 0], cost: 300 }),
+        merged('before-s2', { endedAgo: 13 * DAY, size: [20, 0], cost: 500 }),
+        // A medium Task before that reported no cost: no number, not zero.
+        merged('before-m', { endedAgo: 9 * DAY, size: [200, 0] }),
+        merged('too-old', { endedAgo: 15 * DAY, size: [10, 0], cost: 90000 }),
+      ],
+      NOW,
+      7,
+    )
+    expect([m.cost.merged, m.cost.reported, m.cost.costMilliUSD]).toEqual([1, 1, 900])
+    expect([m.before.merged, m.before.reported, m.before.costMilliUSD]).toEqual([3, 2, 400])
+    expect(m.before.bySize.slice(0, 2)).toEqual([
+      { size: 'S', tasks: 2, reported: 2, costMilliUSD: 400 },
+      { size: 'M', tasks: 1, reported: 0, costMilliUSD: undefined },
+    ])
+    expect(factoryMetrics([merged('now', { cost: 900 })], NOW, 7).before).toEqual({
+      merged: 0,
+      reported: 0,
+      costMilliUSD: undefined,
+      bySize: ['S', 'M', 'L', 'XL'].map((size) => ({ size, tasks: 0, reported: 0, costMilliUSD: undefined })),
+    })
   })
 
   it('has nothing to say without merged Tasks', () => {

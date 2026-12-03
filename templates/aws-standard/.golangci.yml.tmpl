@@ -166,6 +166,16 @@ linters:
     # No presets: they hide real findings, such as unchecked Close errors and
     # missing doc comments.
     presets: []
+    rules:
+      # Fake secrets on purpose: test fixtures and canaries in a real
+      # credential's format, which are the point of the code. They live only
+      # in files named *_fakesecrets.go or *_fakesecrets_test.go, where gosec's
+      # G101 (hardcoded credentials) is off and every other check stays on.
+      # Secret scanners ignore the same names (docs/style/go.md, Security).
+      - path: _fakesecrets(_test)?\.go$
+        linters:
+          - gosec
+        text: G101
 
 formatters:
   enable:

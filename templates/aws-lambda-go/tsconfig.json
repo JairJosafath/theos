@@ -9,7 +9,7 @@
     "moduleResolution": "bundler",
     // The CDK app names its stack from package.json.
     "resolveJsonModule": true,
-    // engines.node >=22, which has all of ES2023.
+    // engines.node >=24, which has all of ES2023.
     "target": "ES2023",
     "lib": ["ES2023"],
     "types": ["node"],

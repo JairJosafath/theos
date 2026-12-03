@@ -22,19 +22,23 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
-// GitProviderKind is the kind of Git hosting, or gitlab: gitlab.com or a
+// GitProviderKind is the kind of Git hosting; gitlab: gitlab.com or a
 // self-managed GitLab (#299), whose jobs run on GitLab's runners, so a
-// gitlab provider registers none of spec.ci's and its Project says so.
-// +kubebuilder:validation:Enum=gitea;gitlab
+// gitlab provider registers none of spec.ci's and its Project says so;
+// github: github.com or a GitHub Enterprise Server (#81), whose jobs run on
+// GitHub's hosted runners, likewise.
+// +kubebuilder:validation:Enum=gitea;gitlab;github
 type GitProviderKind string
 
 // Git provider kinds.
 const (
 	GitProviderGitea  GitProviderKind = "gitea"
 	GitProviderGitLab GitProviderKind = "gitlab"
+	GitProviderGitHub GitProviderKind = "github"
 )
 
 // GitProviderSpec defines where Container repositories are created.
+// +kubebuilder:validation:XValidation:rule="has(self.url) || (has(self.provider) && self.provider == 'github')",message="url is required: only a github provider has a default, https://github.com"
 type GitProviderSpec struct {
 	// provider is the kind of Git hosting.
 	// +kubebuilder:default=gitea
@@ -43,13 +47,16 @@ type GitProviderSpec struct {
 
 	// url is the base address of the Git host, such as
 	// http://gitea.gitea.svc.cluster.local:3000, or https://gitlab.com or a
-	// self-managed GitLab's address, a path under it included, for gitlab.
+	// self-managed GitLab's address, a path under it included, for gitlab,
+	// or https://github.com or a GitHub Enterprise Server's address for
+	// github. Only a github provider may leave it out, for https://github.com.
 	// +kubebuilder:validation:Pattern=`^https?://`
-	// +required
-	URL string `json:"url"`
+	// +optional
+	URL string `json:"url,omitempty"`
 
 	// owner is the organization that holds Container repositories: on
-	// GitLab, a group (group/subgroup) or the token's user.
+	// GitLab, a group (group/subgroup) or the token's user; on GitHub, an
+	// organization or the token's user.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=100
 	// +required
@@ -57,7 +64,13 @@ type GitProviderSpec struct {
 
 	// credentialsSecretRef names a Secret with keys "username" and "token".
 	// On GitLab the token is of a maintainer of the owner's projects, with
-	// the api scope (and write_registry for images).
+	// the api scope (and write_registry for images). On GitHub the token is
+	// the operator's, of an account that administers the owner's
+	// repositories, and the keys "appId" and "privateKey" (and, where it is
+	// known, "installationId") name the GitHub App installed on the owner
+	// that mints the agents' credentials: without them the provider
+	// scaffolds and reads issues, its AgentAccess condition is False with
+	// reason NeedsGitHubApp, and no Task starts.
 	// +required
 	CredentialsSecretRef LocalRef `json:"credentialsSecretRef"`
 
@@ -172,6 +185,19 @@ type GiteaActionsSpec struct {
 	PublicURL string `json:"publicURL,omitempty"`
 }
 
+// RunnerPoolSpec is a pool of the project's own CI runners, whichever
+// member of spec.ci keeps it: the controllers name it so, not by its member.
+type RunnerPoolSpec = GiteaActionsSpec
+
+// RunnerPool is the pool of runners spec.ci keeps, its one member's; nil
+// when it keeps none.
+func (s *GitProviderSpec) RunnerPool() *RunnerPoolSpec {
+	if s.CI == nil {
+		return nil
+	}
+	return s.CI.GiteaActions
+}
+
 // CIRunnerSpec is one label's runners in a project's pool.
 // +kubebuilder:validation:XValidation:rule="!(has(self.goCache) && self.goCache && has(self.freshGoCache) && self.freshGoCache)",message="goCache and freshGoCache exclude each other: a label's pods mount the project's Go cache or start from a fresh one"
 type CIRunnerSpec struct {
@@ -235,6 +261,25 @@ const (
 	ReasonEventsRefused        = "DeliveryRefused"
 )
 
+// ConditionGitProviderAgentAccess on a GitProvider says whether the host
+// mints the agents' credentials, as ports.AgentAccessState reads its
+// adapter: True with reason Available, else False with the adapter's
+// reason, such as NeedsGitHubApp for a GitHub provider whose Secret holds a
+// token alone. No Task of a Container on a provider without it starts.
+const ConditionGitProviderAgentAccess = "AgentAccess"
+
+// ConditionGitProviderCapabilities on a GitProvider names the optional
+// capabilities its host lacks: a pool of the project's own CI runners, a
+// Python package index. True with reason Complete when it lacks none, else
+// False with reason Missing and each named in the message, with what to do.
+const ConditionGitProviderCapabilities = "Capabilities"
+
+// The reasons of the Capabilities condition.
+const (
+	ReasonCapabilitiesComplete = "Complete"
+	ReasonCapabilitiesMissing  = "Missing"
+)
+
 // GitProviderStatus is what the operator last found of the Git host.
 type GitProviderStatus struct {
 	// operatorLogin is the login of the account the operator acts as on the
@@ -247,7 +292,9 @@ type GitProviderStatus struct {
 	// +optional
 	OperatorLogin string `json:"operatorLogin,omitempty"`
 
-	// conditions: Events, whether the host's deliveries reach the operator.
+	// conditions: Events, whether the host's deliveries reach the operator;
+	// AgentAccess, whether agents get credentials there; Capabilities, what
+	// optional capabilities the host lacks.
 	// +listType=map
 	// +listMapKey=type
 	// +optional
@@ -262,6 +309,7 @@ type GitProviderStatus struct {
 // +kubebuilder:printcolumn:name="URL",type=string,JSONPath=".spec.url"
 // +kubebuilder:printcolumn:name="Owner",type=string,JSONPath=".spec.owner"
 // +kubebuilder:printcolumn:name="Events",type=string,JSONPath=".status.conditions[?(@.type==\"Events\")].reason"
+// +kubebuilder:printcolumn:name="Agents",type=string,JSONPath=".status.conditions[?(@.type==\"AgentAccess\")].reason"
 // +kubebuilder:printcolumn:name="Age",type=date,JSONPath=".metadata.creationTimestamp"
 
 // GitProvider is where repositories are created, with credentials. Owned by the Project.

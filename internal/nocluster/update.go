@@ -243,7 +243,7 @@ func (u *standardUpdate) input(ctx context.Context, from, to model.StandardVersi
 func (u *standardUpdate) fetch(ctx context.Context, tmpl c4v1beta1.TemplateSource, ref string) (scaffold.Tree,
 	error) {
 	var creds *ports.Credentials
-	if ports.SameHost(u.c.res.Provider.Spec.URL, tmpl.URL) {
+	if ports.SameHost(modelfacts.URL(u.c.res.Provider), tmpl.URL) {
 		creds = &u.c.res.Credentials
 	}
 	return u.c.templates.FetchTemplate(ctx, tmpl.URL, ref, tmpl.Path, creds)

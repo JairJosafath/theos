@@ -84,7 +84,21 @@ export interface MetricsRow {
 export interface SizeCost {
   size: Size
   tasks: number
+  /** How many of them reported a cost: the median's whole. */
+  reported: number
   costMilliUSD?: number
+}
+
+/**
+ * What a merged Task cost over a period, over all and by size (#290), with how
+ * many Tasks merged and how many of them reported a cost. A period with no
+ * reported cost has no median, which is not zero.
+ */
+export interface PeriodCost {
+  merged: number
+  reported: number
+  costMilliUSD?: number
+  bySize: SizeCost[]
 }
 
 export interface Metrics {
@@ -95,6 +109,9 @@ export interface Metrics {
   bySize: SizeCost[]
   /** Merged Tasks whose size wasn't read: left out of bySize. */
   withoutSize: number
+  /** What a merged Task cost in the period and in the period of the same length before it (#290). */
+  cost: PeriodCost
+  before: PeriodCost
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -167,13 +184,27 @@ export function factoryMetrics(tasks: Task[], now: number, period: Period): Metr
         b.merged - a.merged ||
         compareText(a.key, b.key),
     )
+  const cost = periodCost(merged)
+  const before = periodCost(tasks.filter((t) => mergedIn(t, now - 2 * period * DAY, now - period * DAY)))
+  const withoutSize = merged.filter((t) => !t.status?.pullRequestSize).length
+  return { period, all: row('all', merged), byConfig, bySize: cost.bySize, withoutSize, cost, before }
+}
+
+/** The reported costs of tasks: a cost of 0 is none reported. */
+function costs(tasks: Task[]): number[] {
+  return tasks.map((t) => t.status?.costMilliUSD).filter((c): c is number => c !== undefined && c > 0)
+}
+
+/** What the merged Tasks cost, over all and by the size of their change. */
+function periodCost(merged: Task[]): PeriodCost {
   const sized = merged.filter((t) => t.status?.pullRequestSize)
   const bySize = SIZES.map(({ key }) => {
     const ts = sized.filter(
       (t) => changeSize(t.status?.pullRequestSize?.additions, t.status?.pullRequestSize?.deletions) === key,
     )
-    const costs = ts.map((t) => t.status?.costMilliUSD).filter((c): c is number => c !== undefined && c > 0)
-    return { size: key, tasks: ts.length, costMilliUSD: median(costs) }
+    const c = costs(ts)
+    return { size: key, tasks: ts.length, reported: c.length, costMilliUSD: median(c) }
   })
-  return { period, all: row('all', merged), byConfig, bySize, withoutSize: merged.length - sized.length }
+  const all = costs(merged)
+  return { merged: merged.length, reported: all.length, costMilliUSD: median(all), bySize }
 }

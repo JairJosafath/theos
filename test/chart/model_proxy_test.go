@@ -24,6 +24,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -32,6 +33,8 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"k8s.io/client-go/kubernetes/scheme"
+
+	"github.com/JairJosafath/theos/internal/modelproxy"
 )
 
 // The model proxy (docs/plans/done/model-proxy.md, decisions 2 and 7, #1135) is the
@@ -299,4 +302,96 @@ func managerArg(t *testing.T, where string, manifests []byte, prefix string) str
 	}
 	t.Fatalf("%s: no Deployment with a manager container", where)
 	return ""
+}
+
+// namedUpstreamArg is the flag a named upstream of the proxy comes in
+// (docs/plans/harnesses.md, decision 3, #58).
+const namedUpstreamArg = "--named-upstream="
+
+// modelProxyNamedUpstreams returns the proxy container's --named-upstream
+// values in manifests, each checked to parse as the proxy parses it.
+func modelProxyNamedUpstreams(t *testing.T, where string, manifests []byte, name string) []string {
+	t.Helper()
+	got := decodeModelProxy(t, where, manifests, name)
+	if got.deployment == nil {
+		t.Fatalf("%s renders no Deployment %s", where, name)
+	}
+	var specs []string
+	for _, c := range got.deployment.Spec.Template.Spec.Containers {
+		for _, a := range c.Args {
+			spec, ok := strings.CutPrefix(a, namedUpstreamArg)
+			if !ok {
+				continue
+			}
+			if _, err := modelproxy.ParseUpstream(spec); err != nil {
+				t.Errorf("%s: %s%s: the proxy would refuse it: %v", where, namedUpstreamArg, spec, err)
+			}
+			specs = append(specs, spec)
+		}
+	}
+	return specs
+}
+
+// TestModelProxyNamedUpstreams checks agents.modelProxy.upstreams (#58): by
+// default the proxy gets openai and gemini, each with its own key in the one
+// Secret; config/model-proxy passes the same; a model the user hosts renders
+// with no key; and a name or URL the proxy would refuse fails the render
+// instead of a pod that never starts.
+func TestModelProxyNamedUpstreams(t *testing.T) {
+	helm := helmBinary(t)
+	out, err := exec.Command(helm, "template", release, chartDir, "--namespace", releaseNS).Output()
+	if err != nil {
+		t.Fatalf("helm template: %v", err)
+	}
+	want := []string{
+		"openai=https://api.openai.com/v1,auth=bearer,key=OPENAI_API_KEY",
+		"gemini=https://generativelanguage.googleapis.com,auth=header:x-goog-api-key,key=GEMINI_API_KEY",
+	}
+	if got := modelProxyNamedUpstreams(t, "the chart", out, modelProxyName); !slices.Equal(got, want) {
+		t.Errorf("the chart's proxy has named upstreams %q, want %q", got, want)
+	}
+
+	var manifest []byte
+	if manifest, err = os.ReadFile(filepath.Join("..", "..", "config", "model-proxy", "deployment.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	if got := modelProxyNamedUpstreams(t, "config/model-proxy", manifest, "model-proxy"); !slices.Equal(got, want) {
+		t.Errorf("config/model-proxy's proxy has named upstreams %q, want the chart's %q", got, want)
+	}
+
+	values := filepath.Join(t.TempDir(), "values.yaml")
+	if err := os.WriteFile(values, []byte(`agents:
+  modelProxy:
+    upstreams:
+    - {name: local, url: "http://ollama.models.svc:11434/v1", auth: none}
+    - {name: vllm, url: "https://vllm.example.com/v1", key: VLLM_KEY}
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err = exec.Command(helm, "template", release, chartDir, "--namespace", releaseNS, "-f", values).Output()
+	if err != nil {
+		t.Fatalf("helm template with a hosted model: %v", err)
+	}
+	want = []string{"local=http://ollama.models.svc:11434/v1,auth=none", "vllm=https://vllm.example.com/v1,key=VLLM_KEY"}
+	if got := modelProxyNamedUpstreams(t, "the chart with a hosted model", out, modelProxyName); !slices.Equal(got, want) {
+		t.Errorf("the chart's proxy has named upstreams %q, want %q", got, want)
+	}
+
+	// --set on a list item replaces the list, so each case is a values file.
+	for _, bad := range []struct{ upstream, says string }{
+		{`{name: Open_AI, url: "https://api.openai.com/v1", key: OPENAI_API_KEY}`, "is not a name"},
+		{`{name: openai, url: "ftp://example.com", key: OPENAI_API_KEY}`, "is not an http or https URL"},
+	} {
+		doc := "agents:\n  modelProxy:\n    upstreams:\n    - " + bad.upstream + "\n"
+		if err := os.WriteFile(values, []byte(doc), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(helm, "template", release, chartDir, "--namespace", releaseNS, "-f", values)
+		var stderr bytes.Buffer
+		cmd.Stderr = &stderr
+		if err := cmd.Run(); err == nil || !strings.Contains(stderr.String(), bad.says) {
+			t.Errorf("helm template with upstream %s: err %v, stderr %q, want a failure saying %q",
+				bad.upstream, err, stderr.String(), bad.says)
+		}
+	}
 }

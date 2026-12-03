@@ -132,6 +132,14 @@ func AdoptedChecks(required []string, contexts map[string]string) (ok bool, mess
 // CIGiteaActions names Gitea Actions, the CI system of a Gitea host.
 const CIGiteaActions = "giteaActions"
 
+// What the runner image of a giteaActions pool reads (ci_runner_pod.go): the
+// variable that names the host it registers to, and the file of the job
+// environment it gives each job.
+const (
+	RunnerInstanceEnv = "GITEA_INSTANCE"
+	RunnerJobEnvPath  = "/etc/gitea-runner/job.env"
+)
+
 // CIGitHubActions names GitHub Actions, the CI system of a GitHub host
 // (docs/plans/github-host.md, step 5).
 const CIGitHubActions = "githubActions"

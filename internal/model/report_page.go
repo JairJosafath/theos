@@ -172,6 +172,9 @@ func (r Report) Markdown() (string, error) {
 			plural(r.WithoutSize, "Task", "Tasks"), plural(r.WithoutSize, "is", "are"))
 		line("")
 	}
+	if c := r.Comparison; c != nil {
+		reportComparisonPage(line, table, c)
+	}
 	groups := func(title string, rows []ReportGroup) {
 		if len(rows) == 0 {
 			return
@@ -221,6 +224,71 @@ func (r Report) Markdown() (string, error) {
 		line("- %s", s)
 	}
 	return b.String(), nil
+}
+
+// reportComparisonPage writes a comparison of the cost per merged Task
+// (#290): a sentence of what the two sides are, and a row for all the merged
+// Tasks and one for each size, with how many Tasks each median is over.
+func reportComparisonPage(line func(string, ...any), table func(string, string, [][]string), c *ReportComparison) {
+	span := func(s ReportSide) string {
+		if s.From == "" {
+			return "up to " + reportTime(s.To)
+		}
+		return "after " + reportTime(s.From) + ", up to " + reportTime(s.To)
+	}
+	beforeHead, afterHead := "The period before", "This period"
+	if c.Split == "" {
+		before := "the period before"
+		if c.Before.Name != "" {
+			before += " (" + reportCell(c.Before.Name) + ")"
+		}
+		line("Against %s: the Tasks that finished %s. Each median is over the merged Tasks whose agents "+
+			"reported a cost; the change is this period's less that one's.", before, span(c.Before))
+	} else {
+		beforeHead, afterHead = "Before", "After"
+		line("Before and after %s, at %s: the merged Tasks that finished %s, against the ones that began work "+
+			"after it and finished up to %s. Each median is over the merged Tasks whose agents reported a cost; "+
+			"the change is after's less before's.", reportCell(c.Split), reportTime(c.Before.To), span(c.Before),
+			reportTime(c.After.To))
+		if c.LeftOut > 0 {
+			line("")
+			line("%d merged %s began before it and finished after it, so ran under both, and %s on neither side.",
+				c.LeftOut, plural(c.LeftOut, "Task", "Tasks"), plural(c.LeftOut, "is", "are"))
+		}
+	}
+	line("")
+	// A side with no cost reported has no number, which is not $0.00.
+	cost := func(v ReportCost) string {
+		if v.Tasks == 0 {
+			return "no cost reported"
+		}
+		return fmt.Sprintf("%s over %d", reportMoney(v.MedianMilliUSD), v.Tasks)
+	}
+	all := fmt.Sprintf("All: %d merged before, %d after", c.Before.Merged, c.After.Merged)
+	if c.Split == "" {
+		all = fmt.Sprintf("All: %d merged before, %d in this period", c.Before.Merged, c.After.Merged)
+	}
+	rows := make([][]string, 0, 1+len(c.CostBySize))
+	rows = append(rows, []string{all, cost(c.Cost.Before), cost(c.Cost.After), reportChange(c.Cost.ChangeMilliUSD)})
+	for _, s := range c.CostBySize {
+		rows = append(rows, []string{reportSizeLabel(s.Size), cost(s.Before), cost(s.After),
+			reportChange(s.ChangeMilliUSD)})
+	}
+	table("| Merged Tasks | "+beforeHead+" | "+afterHead+" | Change |", "| --- | ---: | ---: | ---: |", rows)
+}
+
+// reportChange writes a change of cost with its sign: +$0.31, -$0.05, $0.00.
+func reportChange(milliUSD *float64) string {
+	switch {
+	case milliUSD == nil || math.IsNaN(*milliUSD):
+		return reportNone
+	case *milliUSD > 0:
+		return "+" + reportMoney(milliUSD)
+	case *milliUSD < 0:
+		less := -*milliUSD
+		return "-" + reportMoney(&less)
+	}
+	return reportMoney(milliUSD)
 }
 
 // reportTime writes an RFC 3339 time as a page says it: 2026-11-05 12:00 UTC.

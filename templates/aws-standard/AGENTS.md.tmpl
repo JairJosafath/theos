@@ -72,6 +72,26 @@ its build context, and `cdk deploy` builds it, with Docker, on the deployer's
 machine.{{ end }}{{ if $site }} Vite builds the site at synth, into an asset there, offline
 too; `npm run dev` serves it on your machine.{{ end }}
 
+{{ if $go -}}
+## Tools
+
+`make check` runs with these versions. CI, agents and the devcontainer run in
+the factory's Go toolchain image (`theos/go:1.26`), which has every one; on a
+machine of your own, install these and no others. `.golangci.yml`,
+`src/go.mod`, `package.json`, the README and the devcontainer name the same
+versions.
+
+| Tool          | Version | For                                                                                |
+| ------------- | ------- | ---------------------------------------------------------------------------------- |
+| Go            | 1.26.11 | the function; `src/go.mod` says `go 1.26.0`, so an older Go refuses the module     |
+| golangci-lint | 2.14.0  | `make lint` and `make fmt`; it must be built with Go 1.26 or newer                 |
+| Node          | 24.21.0 | the CDK app, ESLint, Prettier and vitest; `package.json` asks for Node 24 or later |
+| uv            | 0.12.21 | `cfn-lint`, which the `Makefile` runs through uv                                   |
+
+Set `GOTOOLCHAIN=local`, as the image does, so a Go that is too old fails
+instead of downloading another.
+
+{{ end -}}
 {{ if .Domains -}}
 ## The domains
 

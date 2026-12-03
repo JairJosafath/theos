@@ -42,7 +42,8 @@ import (
 // github_host_issues.go, AgentAccess, step 4 (#77), in
 // github_host_agents.go, CI, step 5 (#78), in github_host_ci.go, Events,
 // step 6 (#79), in github_host_events.go, and the Registry, step 7 (#80),
-// in github_host_registry.go. No GitProvider reaches this before step 8.
+// in github_host_registry.go. Step 8 (#81) makes it a GitProvider's
+// Provider: cmd/main.go builds it for provider github.
 
 // GitHubWebURL is github.com, where a GitProvider's spec.url means the public
 // GitHub; any other URL is a GitHub Enterprise Server.
@@ -85,6 +86,10 @@ type Host interface {
 	ports.Events
 	ports.Registry
 }
+
+// Provider returns the Provider of cfg's owner, as Host does: what
+// cmd/main.go hands the reconcilers for a GitProvider of provider github.
+func (c Client) Provider(cfg ports.Config) (ports.Provider, error) { return c.Host(cfg) }
 
 // GitHost returns the GitHost of cfg's owner, as Host does.
 func (c Client) GitHost(cfg ports.Config) (ports.GitHost, error) { return c.Host(cfg) }

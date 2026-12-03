@@ -45,7 +45,7 @@
 # (docs/plans/done/go-mod-tests-nothing.md). They tested every package, and
 # the controller suite alone is a quarter of an hour.
 # A change to a file no Go test reads tests nothing: docs/, .claude/,
-# .vscode/, ui/, the other .github/ files, the top-level *.md, the Makefile,
+# .vscode/, ui/, the other .github/ files, the top-level *.md,
 # the rest of hack/ outside its packages, and any file the table doesn't
 # name. It used to test every package for the Makefile, a workflow, a
 # Dockerfile, README.md and a file in no listed path, in case a test read
@@ -82,7 +82,10 @@ say() { echo "make test: $*" >&2; }
 # guide and the UI's Dockerfile; those of internal/model the CloudFormation
 # adapter's testdata and the report fixture the UI's tests share with them
 # (#66), which cmd/theos-session's read too, for theos-session report's
-# mapping, and test/e2e/standin the e2e fixtures.
+# mapping, and test/e2e/standin the e2e fixtures. internal/scaffold's read
+# the Go toolchain image's Dockerfile, whose versions the Go Standards name,
+# and the Makefile's golangci-lint pin
+# (#278).
 declare -A readers=(
   [templates]="hack/template-go-kubebuilder cmd/theos internal/controller internal/adapters/gitea internal/model internal/modelfacts internal/nocluster internal/scaffold test/chart"
   [config]="cmd/theos internal/controller internal/model internal/modelfacts internal/nocluster internal/sessionclient test/chart test/compat"
@@ -103,6 +106,8 @@ declare -A readers=(
   [docs/getting-started.md]="test/chart"
   [hack/seed]="test/chart"
   [hack/boilerplate.go.txt]="hack/template-go-kubebuilder internal/scaffold"
+  [hack/toolchain-go/Dockerfile]="cmd internal/scaffold"
+  [Makefile]="internal/scaffold"
   [hack/boilerplate.go.txt.tmpl]="hack/template-go-kubebuilder"
   [hack/new.sh]="hack/template-go-kubebuilder"
   [hack/setup.sh]="internal/adapters/git"

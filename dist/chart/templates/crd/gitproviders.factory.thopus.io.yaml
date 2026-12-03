@@ -34,6 +34,9 @@ spec:
     - jsonPath: .status.conditions[?(@.type=="Events")].reason
       name: Events
       type: string
+    - jsonPath: .status.conditions[?(@.type=="AgentAccess")].reason
+      name: Agents
+      type: string
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
@@ -221,7 +224,13 @@ spec:
                 description: |-
                   credentialsSecretRef names a Secret with keys "username" and "token".
                   On GitLab the token is of a maintainer of the owner's projects, with
-                  the api scope (and write_registry for images).
+                  the api scope (and write_registry for images). On GitHub the token is
+                  the operator's, of an account that administers the owner's
+                  repositories, and the keys "appId" and "privateKey" (and, where it is
+                  known, "installationId") name the GitHub App installed on the owner
+                  that mints the agents' credentials: without them the provider
+                  scaffolds and reads issues, its AgentAccess condition is False with
+                  reason NeedsGitHubApp, and no Task starts.
                 properties:
                   name:
                     description: name of the referenced object.
@@ -234,7 +243,8 @@ spec:
               owner:
                 description: |-
                   owner is the organization that holds Container repositories: on
-                  GitLab, a group (group/subgroup) or the token's user.
+                  GitLab, a group (group/subgroup) or the token's user; on GitHub, an
+                  organization or the token's user.
                 maxLength: 100
                 minLength: 1
                 type: string
@@ -318,25 +328,32 @@ spec:
                 enum:
                 - gitea
                 - gitlab
+                - github
                 type: string
               url:
                 description: |-
                   url is the base address of the Git host, such as
                   http://gitea.gitea.svc.cluster.local:3000, or https://gitlab.com or a
-                  self-managed GitLab's address, a path under it included, for gitlab.
+                  self-managed GitLab's address, a path under it included, for gitlab,
+                  or https://github.com or a GitHub Enterprise Server's address for
+                  github. Only a github provider may leave it out, for https://github.com.
                 pattern: ^https?://
                 type: string
             required:
             - credentialsSecretRef
             - owner
-            - url
             type: object
+            x-kubernetes-validations:
+            - message: 'url is required: only a github provider has a default, https://github.com'
+              rule: has(self.url) || (has(self.provider) && self.provider == 'github')
           status:
             description: status defines the observed state of GitProvider
             properties:
               conditions:
-                description: 'conditions: Events, whether the host''s deliveries reach
-                  the operator.'
+                description: |-
+                  conditions: Events, whether the host's deliveries reach the operator;
+                  AgentAccess, whether agents get credentials there; Capabilities, what
+                  optional capabilities the host lacks.
                 items:
                   description: Condition contains details for one aspect of the current
                     state of this API Resource.

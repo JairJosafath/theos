@@ -20,6 +20,8 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
@@ -79,6 +81,7 @@ const eventsHostTimeout = time.Minute
 // +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=factory.thopus.io,resources=gitproviders/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;create
+// +kubebuilder:rbac:groups=factory.thopus.io,resources=containers;briefs,verbs=get;list;watch
 
 // Reconcile records the operator's login on the host in
 // status.operatorLogin (#306), and ensures the GitProvider's event hook:
@@ -95,6 +98,7 @@ func (r *GitProviderReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	}
 	status := gp.Status.DeepCopy()
 	loginRead := r.setOperatorLogin(ctx, &gp, status)
+	r.setHostConditions(ctx, &gp, status)
 	res, err := r.ensureEvents(ctx, &gp, status)
 	if !loginRead && res.RequeueAfter == 0 {
 		res.RequeueAfter = r.ensureInterval()
@@ -125,6 +129,78 @@ func (r *GitProviderReconciler) setOperatorLogin(ctx context.Context, gp *c4v1be
 	return true
 }
 
+// setHostConditions sets AgentAccess and Capabilities from what the
+// GitProvider's adapter says of itself, without calling the host (#81):
+// whether it mints the agents' credentials (ports.AgentAccessState), and
+// which optional capabilities it lacks. A provider that can't be built
+// leaves both as they were; setOperatorLogin logs why.
+func (r *GitProviderReconciler) setHostConditions(ctx context.Context, gp *c4v1beta1.GitProvider,
+	status *c4v1beta1.GitProviderStatus) {
+	p, err := providerOf(ctx, r.APIReader, r.Git, gp)
+	if err != nil {
+		return
+	}
+	available, reason, message := ports.AgentAccessState(p)
+	cond := metav1.ConditionTrue
+	if !available {
+		cond = metav1.ConditionFalse
+		message += " No Task of a Container on GitProvider " + gp.Name + " starts until it is."
+	}
+	r.setCondition(ctx, gp, status, c4v1beta1.ConditionGitProviderAgentAccess, cond, reason, message)
+
+	if missing := model.MissingCapabilities(hostCapabilities(p, gp)); len(missing) == 0 {
+		r.setCondition(ctx, gp, status, c4v1beta1.ConditionGitProviderCapabilities, metav1.ConditionTrue,
+			c4v1beta1.ReasonCapabilitiesComplete, "The host has every optional capability the factory uses.")
+	} else {
+		r.setCondition(ctx, gp, status, c4v1beta1.ConditionGitProviderCapabilities, metav1.ConditionFalse,
+			c4v1beta1.ReasonCapabilitiesMissing, "The host lacks "+strings.Join(missing, "; and ")+".")
+	}
+}
+
+// hostCapabilities is which optional capabilities p has, as its adapter
+// implements them or its addresses name them.
+func hostCapabilities(p ports.Provider, gp *c4v1beta1.GitProvider) model.HostCapabilities {
+	_, runners := p.(ports.OwnerRunners)
+	return model.HostCapabilities{OwnRunners: runners, PyPI: p.Repository(gp.Spec.Owner).PyPIIndex != ""}
+}
+
+// setCondition sets a condition of the GitProvider's, and logs when its
+// reason changes.
+func (r *GitProviderReconciler) setCondition(ctx context.Context, gp *c4v1beta1.GitProvider,
+	status *c4v1beta1.GitProviderStatus, kind string, cond metav1.ConditionStatus, reason, message string) {
+	if cur := apimeta.FindStatusCondition(status.Conditions, kind); cur == nil || cur.Reason != reason {
+		logf.FromContext(ctx).Info("Set a condition", "condition", kind, "reason", reason, "message", message)
+	}
+	setCondition(&status.Conditions, gp.Generation, kind, cond, reason, message)
+}
+
+// hookRepositories are the GitProvider's repositories the operator works
+// in: its Containers' and its Briefs', sorted (ports.EventHook.Repositories),
+// which a host whose owner is a user's account hooks one by one.
+func (r *GitProviderReconciler) hookRepositories(ctx context.Context, gp *c4v1beta1.GitProvider) ([]string, error) {
+	var containers c4v1beta1.ContainerList
+	if err := r.List(ctx, &containers, client.InNamespace(gp.Namespace)); err != nil {
+		return nil, err
+	}
+	var briefs c4v1beta1.BriefList
+	if err := r.List(ctx, &briefs, client.InNamespace(gp.Namespace)); err != nil {
+		return nil, err
+	}
+	var repos []string
+	for _, c := range containers.Items {
+		if c.Spec.GitProviderRef.Name == gp.Name {
+			repos = append(repos, c.Name)
+		}
+	}
+	for _, b := range briefs.Items {
+		if b.Spec.GitProviderRef.Name == gp.Name {
+			repos = append(repos, model.BriefRepository(b.Name))
+		}
+	}
+	slices.Sort(repos)
+	return slices.Compact(repos), nil
+}
+
 // ensureEvents is Reconcile's work on the event hook, which writes status.
 func (r *GitProviderReconciler) ensureEvents(ctx context.Context, gp *c4v1beta1.GitProvider,
 	status *c4v1beta1.GitProviderStatus) (ctrl.Result, error) {
@@ -151,9 +227,13 @@ func (r *GitProviderReconciler) ensureEvents(ctx context.Context, gp *c4v1beta1.
 		return ctrl.Result{}, err
 	}
 	hookURL := model.GitEventsURL(r.GitEventsURL, gp.Namespace, gp.Name)
+	repos, err := r.hookRepositories(ctx, gp)
+	if err != nil {
+		return ctrl.Result{}, err
+	}
 	hostCtx, cancel := context.WithTimeout(ctx, eventsHostTimeout)
 	defer cancel()
-	changed, err := events.EnsureEventHook(hostCtx, ports.EventHook{URL: hookURL, Secret: secret})
+	changed, err := events.EnsureEventHook(hostCtx, ports.EventHook{URL: hookURL, Secret: secret, Repositories: repos})
 	if err != nil {
 		r.setEvents(ctx, gp, status, metav1.ConditionFalse, c4v1beta1.ReasonEventsRegisterFailed,
 			fmt.Sprintf("Could not register the hook to %s on %s: %v", hookURL, gp.Spec.Owner, err))

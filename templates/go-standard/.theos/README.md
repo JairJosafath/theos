@@ -13,6 +13,18 @@ issue and pull request templates, and the `make check` contract CI runs.
   curated revive rule set; gofumpt and goimports as formatters. No exclusion
   presets, no per-line deduplication, no caps on findings. Every linter was
   checked to fire on code written to break it.
+- **Tools** (since v1.10.0, #278): `AGENTS.md`'s Tools section names the
+  versions `make check` runs with, the toolchain image's: Go 1.26.11,
+  golangci-lint 2.14.0, Node 24.21.0 and uv 0.12.21. `.golangci.yml`, the
+  Framework's `go.mod`, README and devcontainer agree with it;
+  `TestGoStandardsNameOneSetOfToolVersions278` in theos checks them against
+  `hack/toolchain-go/Dockerfile`.
+- **Fake secrets** (since v1.11.0, #279): fixtures and canaries in a real
+  credential's format live in `*_fakesecrets.go` and `*_fakesecrets_test.go`;
+  `.golangci.yml` turns gosec's G101 off there alone, and `docs/style/go.md`
+  names the files for GitGuardian and gitleaks and says when `nilerr` may be
+  silenced. Agents run `make check-light` before each commit and `make check`
+  before each push.
 - **Check contract:** `make check` = `go mod download`, `go mod tidy -diff`,
   `golangci-lint fmt --diff`, `go vet`, `golangci-lint run`,
   `go test -race -count=1`. `.gitea/workflows/check.yaml` runs it on pull
@@ -77,11 +89,13 @@ release), which is the check main requires; it runs on the runner the
 organization's Actions variable `THEOS_CI_RUNS_ON` names (`ubuntu-latest`
 without one) and in the toolchain image `THEOS_CI_IMAGE_GO` names, which the operator
 sets for an organization: GitHub's own runners carry none of the factory's
-toolchain. Since v1.7.0, without the variable the job runs in the factory
-release's own toolchain image, `ghcr.io/jairjosafath/theos/go:<release>`,
-the release the scaffold names (`model.ToolchainRelease` in theos), so a
+toolchain. Since v1.7.0, without the variable the job runs in the toolchain
+image the operator was configured with: the chart's `ciImages.go`
+(`--ci-image-go`; `-ci-image-go` for `hack/render`), by default the
+factory release's own `ghcr.io/jairjosafath/theos/go:<release>`, the
+release the scaffold names (`model.ToolchainRelease` in theos). So a
 repository in a personal account, rendered by `hack/render` or adopted by
-hand runs its check too (#263). The runner must be able to pull that image:
+hand runs its check too (#263, #284, #286). The runner must be able to pull that image:
 the variable names another where it can't. `.github/` is always protected
 there, as `.gitea/` is on Gitea.
 

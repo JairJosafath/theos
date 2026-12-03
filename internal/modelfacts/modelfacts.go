@@ -320,7 +320,7 @@ func FetchLayers(ctx context.Context, fetcher TemplateFetcher, res Resolved) ([]
 	layers := make([]scaffold.Layer, 0, len(res.Entries))
 	for _, entry := range res.Entries {
 		var creds *ports.Credentials
-		if ports.SameHost(res.Provider.Spec.URL, entry.TemplateURL) {
+		if ports.SameHost(URL(res.Provider), entry.TemplateURL) {
 			creds = &res.Credentials
 		}
 		files, err := fetcher.FetchTemplate(ctx, entry.TemplateURL, entry.TemplateRef, entry.TemplatePath, creds)
@@ -468,11 +468,17 @@ func Packages(gp *c4v1beta1.GitProvider) ports.Packages {
 	return p
 }
 
+// URL is the GitProvider's address, its default filled in: github.com for
+// a github provider that names none (#81).
+func URL(gp *c4v1beta1.GitProvider) string {
+	return model.ProviderURL(string(gp.Spec.Provider), gp.Spec.URL)
+}
+
 // Config is how to reach the GitProvider's host with creds.
 func Config(gp *c4v1beta1.GitProvider, creds ports.Credentials) ports.Config {
 	return ports.Config{
 		Kind:        string(gp.Spec.Provider),
-		URL:         gp.Spec.URL,
+		URL:         URL(gp),
 		Owner:       gp.Spec.Owner,
 		Credentials: creds,
 		Packages:    Packages(gp),

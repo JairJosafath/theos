@@ -23,6 +23,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -47,7 +48,10 @@ var reportTo = time.Date(2026, 11, 5, 12, 0, 0, 0, time.UTC)
 // its own rules for. It is called "report", so the fixture's directory holds
 // it as a repository holds a release's: report.md and the report.json its
 // page links, which the check of the Markdown's links finds there.
-var reportFixturePeriod = ReportPeriod{Name: "report", From: reportTo.Add(-30 * 24 * time.Hour), To: reportTo}
+// The period before it is the 30 days before, called "earlier" (#290): the
+// UI's test asks its rules for the same 30 days.
+var reportFixturePeriod = ReportPeriod{Name: "report", From: reportTo.Add(-30 * 24 * time.Hour), To: reportTo,
+	Before: &ReportBefore{Name: "earlier", From: reportTo.Add(-60 * 24 * time.Hour)}}
 
 // fixtureTask is a Task as the API serves it, as far as the report reads it.
 type fixtureTask struct {
@@ -834,6 +838,198 @@ func TestReportMoneyIsTheUIs(t *testing.T) {
 	for _, c := range cases {
 		if got := reportMoney(&c.MilliUSD); got != c.Shown {
 			t.Errorf("%v thousandths of a dollar: %q, want %q", c.MilliUSD, got, c.Shown)
+		}
+	}
+}
+
+// #290: the report sets the median cost per merged Task beside the period
+// before's, over all and by size, with how many Tasks each is over and the
+// difference; a side with no reported cost has no number, and a first
+// report has no comparison.
+func TestFactoryReportComparesTheCostWithThePeriodBefore(t *testing.T) {
+	const day = 24 * 60
+	task := func(ago int, cost int64, size *ReportSize) ReportTask {
+		t := mergedTask(ago, reportStep{TaskImplementing, 30, ""})
+		t.CostMilliUSD, t.Size = cost, size
+		return t
+	}
+	small, medium, large := &ReportSize{10, 0}, &ReportSize{100, 50}, &ReportSize{600, 0}
+	failed := task(day+100, 90000, small)
+	failed.Phase, failed.PullRequest = TaskFailed, 0
+	tasks := []ReportTask{
+		// This period: the day up to reportTo.
+		task(10, 1000, small), task(20, 3000, small), task(30, 2000, medium), task(40, 0, large),
+		// The period before: the day before that, its last instant included.
+		task(day, 400, small), task(day+10, 600, small), task(day+20, 1000, small),
+		task(day+30, 5000, large), task(day+40, 0, medium),
+		// A failed Task's cost is in no number.
+		failed,
+		// Before the period before.
+		task(2*day+10, 70000, small),
+	}
+	before := &ReportBefore{Name: "v0", From: reportTo.Add(-48 * time.Hour)}
+	p := period()
+	p.Before = before
+	c := FactoryReport(p, tasks).Comparison
+	if c == nil {
+		t.Fatal("a report with a period before has no comparison")
+	}
+	if c.Split != "" || c.LeftOut != 0 {
+		t.Errorf("split %q, left out %d: want neither without a split", c.Split, c.LeftOut)
+	}
+	want := ReportSide{Name: "v0", From: "2026-11-03T12:00:00Z", To: "2026-11-04T12:00:00Z", Merged: 5}
+	if c.Before != want {
+		t.Errorf("before = %+v, want %+v", c.Before, want)
+	}
+	want = ReportSide{Name: "v1", From: "2026-11-04T12:00:00Z", To: "2026-11-05T12:00:00Z", Merged: 4}
+	if c.After != want {
+		t.Errorf("after = %+v, want %+v", c.After, want)
+	}
+
+	// A row is its size, how many Tasks each median is over, the two medians
+	// and the change; "none" where there is no number.
+	type row struct {
+		size                 string
+		beforeN, afterN      int
+		before, after, delta string
+	}
+	value := func(v *float64) string {
+		if v == nil {
+			return "none"
+		}
+		return strconv.FormatFloat(*v, 'f', -1, 64)
+	}
+	rows := func(c *ReportComparison) []row {
+		out := make([]row, 0, 1+len(c.CostBySize))
+		for _, s := range append([]ReportCostChange{c.Cost}, c.CostBySize...) {
+			out = append(out, row{s.Size, s.Before.Tasks, s.After.Tasks, value(s.Before.MedianMilliUSD),
+				value(s.After.MedianMilliUSD), value(s.ChangeMilliUSD)})
+		}
+		return out
+	}
+	if got, want := rows(c), []row{
+		// Over all: 400, 600, 1000, 5000 before, and 1000, 2000, 3000 after.
+		{"", 4, 3, "800", "2000", "1200"},
+		{SizeS, 3, 2, "600", "2000", "1400"},
+		// The medium Task before reported no cost: no number, not zero, and no change.
+		{SizeM, 0, 1, "none", "2000", "none"},
+		{SizeL, 1, 0, "5000", "none", "none"},
+		{SizeXL, 0, 0, "none", "none", "none"},
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("the costs compared:\n got %+v\nwant %+v", got, want)
+	}
+
+	page := reportPage(t, FactoryReport(p, tasks))
+	for _, line := range []string{
+		"Against the period before (v0): the Tasks that finished after 2026-11-03 12:00 UTC, up to 2026-11-04 12:00 UTC.",
+		"| Merged Tasks | The period before | This period | Change |",
+		"| All: 5 merged before, 4 in this period | $0.80 over 4 | $2.00 over 3 | +$1.20 |",
+		"| M (100 to 499) | no cost reported | $2.00 over 1 | – |",
+		"| L (500 to 999) | $5.00 over 1 | no cost reported | – |",
+		"- What the period before has lost since.",
+	} {
+		if !strings.Contains(page, line) {
+			t.Errorf("the page lacks %q:\n%s", line, page)
+		}
+	}
+
+	// A first report has nothing to compare with, and says nothing of it.
+	first := FactoryReport(ReportPeriod{Name: "v1", To: reportTo}, tasks)
+	if first.Comparison != nil || slices.Contains(first.NotShown, reportComparisonNotShown) {
+		t.Errorf("a first report compares: %+v", first.Comparison)
+	}
+	if page := reportPage(t, first); strings.Contains(page, "The period before") {
+		t.Errorf("a first report's page has a comparison:\n%s", page)
+	}
+	if document, err := first.JSON(); err != nil || strings.Contains(string(document), `"comparison"`) {
+		t.Errorf("a first report's JSON has a comparison (%v):\n%s", err, document)
+	}
+
+	// A period before from the first Task takes every Task before this period.
+	p.Before = &ReportBefore{}
+	c = FactoryReport(p, tasks).Comparison
+	if c.Before.From != "" || c.Before.Name != "" || c.Before.Merged != 6 || c.Cost.Before.Tasks != 5 {
+		t.Errorf("before, from the first Task = %+v, cost over %d: want no beginning, 6 merged and 5 costs",
+			c.Before, c.Cost.Before.Tasks)
+	}
+}
+
+// #290, #259: split at a named point, such as a Standard's new version, the
+// Tasks that finished up to it are before, the ones that began work after
+// it are after, and one that ran across it is on neither side.
+func TestFactoryReportComparesAtASplit(t *testing.T) {
+	const day = 24 * 60
+	// A Task that implemented for an hour and merged so many minutes ago.
+	task := func(ago int, cost int64) ReportTask {
+		t := mergedTask(ago, reportStep{TaskPending, 30, ""}, reportStep{TaskImplementing, 60, ""})
+		t.CostMilliUSD, t.Size = cost, &ReportSize{10, 0}
+		return t
+	}
+	split := &ReportSplit{Name: "Standard go-service v2.1.0", At: minutesAgo(day + 120)}
+	tasks := []ReportTask{
+		// After: began work after the split, in this period or the one before.
+		task(10, 2000), task(day+30, 4000),
+		// Queued before the split, but took the repository after it.
+		task(day+50, 3000),
+		// Began before the split and finished after it: on neither side.
+		task(day+90, 9000),
+		// Before: finished up to the split, its instant included.
+		task(day+120, 500), task(day+300, 700),
+		// Before the period before: in neither.
+		task(2*day+10, 90000),
+	}
+	p := period()
+	p.Before = &ReportBefore{Name: "v0", From: reportTo.Add(-48 * time.Hour)}
+	p.Split = split
+	c := FactoryReport(p, tasks).Comparison
+	if c == nil {
+		t.Fatal("a split report has no comparison")
+	}
+	if c.Split != split.Name || c.LeftOut != 1 {
+		t.Errorf("split %q, left out %d: want %q and 1", c.Split, c.LeftOut, split.Name)
+	}
+	if want := (ReportSide{From: "2026-11-03T12:00:00Z", To: "2026-11-04T10:00:00Z", Merged: 2}); c.Before != want {
+		t.Errorf("before = %+v, want %+v", c.Before, want)
+	}
+	if want := (ReportSide{From: "2026-11-04T10:00:00Z", To: "2026-11-05T12:00:00Z", Merged: 3}); c.After != want {
+		t.Errorf("after = %+v, want %+v", c.After, want)
+	}
+	if got := []float64{*c.Cost.Before.MedianMilliUSD, *c.Cost.After.MedianMilliUSD, *c.Cost.ChangeMilliUSD}; !reflect.DeepEqual(got, []float64{600, 3000, 2400}) {
+		t.Errorf("before, after, change = %v, want 600, 3000 and 2400", got)
+	}
+	page := reportPage(t, FactoryReport(p, tasks))
+	for _, line := range []string{
+		"Before and after Standard go-service v2.1.0, at 2026-11-04 10:00 UTC: the merged Tasks that finished after " +
+			"2026-11-03 12:00 UTC, up to 2026-11-04 10:00 UTC, against the ones that began work after it and finished " +
+			"up to 2026-11-05 12:00 UTC.",
+		"1 merged Task began before it and finished after it, so ran under both, and is on neither side.",
+		"| Merged Tasks | Before | After | Change |",
+		"| All: 2 merged before, 3 after | $0.60 over 2 | $3.00 over 3 | +$2.40 |",
+	} {
+		if !strings.Contains(page, line) {
+			t.Errorf("the page lacks %q:\n%s", line, page)
+		}
+	}
+
+	// A first report split at a point compares within its own period.
+	p.Before = nil
+	c = FactoryReport(p, tasks).Comparison
+	if c == nil || c.Before.From != "2026-11-04T12:00:00Z" || c.Before.Merged != 0 || c.Cost.Before.MedianMilliUSD != nil ||
+		c.Cost.ChangeMilliUSD != nil {
+		t.Errorf("a first report split at a point before its period = %+v: want nothing before, and no change", c)
+	}
+}
+
+func TestReportChange(t *testing.T) {
+	for _, c := range []struct {
+		milliUSD *float64
+		want     string
+	}{
+		{new(312.5), "+$0.31"}, {new(-250.0), "-$0.25"}, {new(0.0), "$0.00"}, {new(5.0), "+<$0.01"},
+		{nil, "–"}, {new(math.NaN()), "–"},
+	} {
+		if got := reportChange(c.milliUSD); got != c.want {
+			t.Errorf("reportChange(%v) = %q, want %q", c.milliUSD, got, c.want)
 		}
 	}
 }

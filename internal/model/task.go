@@ -102,6 +102,14 @@ type RunResult struct {
 	Nothing string
 	// FollowUps are the reviewer's suggestions for later work.
 	FollowUps []FollowUp
+	// Introduced are a requested change's blocking findings that the change
+	// adds or makes worse; Holes are those it neither opens nor widens, new
+	// holes in an area it improves, each drafted as an issue
+	// (LastRoundHoles, #302). HolesLeft counts the holes the review gave that
+	// can't be filed: past MaxHoles, or without a title or criteria.
+	Introduced []string
+	Holes      []FollowUp
+	HolesLeft  int
 	// Open are the criteria an approved review accepted as left open: they need
 	// what no agent's sandbox has, so a person does them.
 	Open []OpenCriterion
@@ -148,6 +156,10 @@ type FollowUp struct {
 	Title    string   `json:"title"`
 	Body     string   `json:"body,omitempty"`
 	Criteria []string `json:"criteria,omitempty"`
+	// Hole marks a blocking finding of the last round that the merge leaves
+	// open (LastRoundHoles): it is filed status/ready, for the Crew to build,
+	// not status/proposed in the Later milestone.
+	Hole bool `json:"hole,omitempty"`
 }
 
 // OpenCriterion is an acceptance criterion the implementer left open, and the
@@ -164,6 +176,9 @@ type OpenCriterion struct {
 const (
 	MaxFollowUps        = 3
 	MaxFollowUpCriteria = 3
+	// MaxHoles is how many holes one review may leave for a merge after its
+	// last round (LastRoundHoles).
+	MaxHoles = 3
 )
 
 // FollowUpIssue renders the body of the issue filed for a reviewer's follow-up:
@@ -182,6 +197,12 @@ func FollowUpIssue(f FollowUp, by, review string, issue int, task string) string
 		for _, c := range f.Criteria {
 			fmt.Fprintf(&b, "\n- [ ] %s", strings.Join(strings.Fields(c), " "))
 		}
+	}
+	if f.Hole {
+		fmt.Fprintf(&b, "\n\n---\nFound by %s in the last review round of %s for #%d (Task `%s`), which merged "+
+			"with it open: that change neither opens nor widens it. Labelled %s, so the Crew builds it.",
+			by, review, issue, task, LabelReady)
+		return strings.TrimLeft(b.String(), "\n")
 	}
 	fmt.Fprintf(&b, "\n\n---\nSuggested by %s while reviewing %s for #%d (Task `%s`). ", by, review, issue, task)
 	if len(f.Criteria) > 0 {
@@ -1317,6 +1338,7 @@ func pauseState(f TaskFacts, step TaskStep) PauseState {
 // NextTaskStep decides what happens next to a Task. Starting a sandbox waits
 // for a free agent slot.
 func NextTaskStep(f TaskFacts) TaskStep {
+	f.Run = HolesMerged(f)
 	f.Run = settleSuspended(f.Run)
 	step := nextTaskStep(f)
 	starts := step.Action == ActionStartImplement || step.Action == ActionStartReview ||
@@ -1745,7 +1767,7 @@ func reviewingStep(f TaskFacts) TaskStep {
 		}
 		return acceptedStep(f, "The reviewer approved", "Approved; merging")
 	}
-	return roundFailed(f, "The reviewer asked for changes:\n"+f.Run.Result.Summary)
+	return roundFailed(f, ReviewFeedback(f.Run.Result, f.Round >= f.MaxRounds))
 }
 
 // acceptedStep decides what follows the last of the agents' approvals, by
@@ -2493,4 +2515,26 @@ func stripLogPrefix(line string) string {
 		return rest
 	}
 	return line
+}
+
+// TokenRenewBefore is how long before an agent's token runs out the
+// operator mints a new one for the next run: a GitHub App's installation
+// token lives an hour, so a run starts with 45 minutes of it at least, and a
+// Container's token is minted at most every quarter of an hour (#81). A run
+// holds the token it started with: one that outlasts it can no longer push.
+const TokenRenewBefore = 45 * time.Minute
+
+// TokenExpiring reports whether a token that runs out at expires, RFC 3339,
+// is within TokenRenewBefore of it at now, or past it. "" is a token that
+// lives until it is revoked; a value that doesn't parse is treated as
+// expiring, so it is minted again.
+func TokenExpiring(expires string, now time.Time) bool {
+	if expires == "" {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339, expires)
+	if err != nil {
+		return true
+	}
+	return !now.Add(TokenRenewBefore).Before(at)
 }

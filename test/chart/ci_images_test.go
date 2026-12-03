@@ -20,6 +20,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/JairJosafath/theos/internal/model"
@@ -63,6 +64,18 @@ func TestChartNamesTheCIImages284(t *testing.T) {
 				"base": "registry.example.com:5000/tools/base:" + model.ToolchainRelease}},
 		{"an empty repository leaves its flag out", chartDir, []string{"ciImages.base.repository="},
 			map[string]string{"go": defaults.Go}},
+		{"#286 a digest alone", chartDir,
+			[]string{"ciImages.go.digest=" + digest286, "ciImages.base.repository=registry.example.com/base",
+				"ciImages.base.digest=" + digest286},
+			map[string]string{"go": model.ToolchainRegistry + "/go@" + digest286,
+				"base": "registry.example.com/base@" + digest286}},
+		{"#286 a tag and a digest", chartDir, []string{"ciImages.go.tag=9.9.9", "ciImages.go.digest=" + digest286},
+			map[string]string{"go": model.ToolchainRegistry + "/go:9.9.9@" + digest286, "base": defaults.Base}},
+		{"#286 a tag that is only a digest names the digest", chartDir, []string{"ciImages.go.tag=@" + digest286},
+			map[string]string{"go": model.ToolchainRegistry + "/go@" + digest286, "base": defaults.Base}},
+		{"#286 a tag ending in a digest, as before the digest field", chartDir,
+			[]string{"ciImages.go.tag=9.9.9@" + digest286},
+			map[string]string{"go": model.ToolchainRegistry + "/go:9.9.9@" + digest286, "base": defaults.Base}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			args := make([]string, 0, 7+2*len(c.sets))
@@ -86,6 +99,59 @@ func TestChartNamesTheCIImages284(t *testing.T) {
 				if got[toolchain] != c.want[toolchain] {
 					t.Errorf("--ci-image-%s is %q, want %q", toolchain, got[toolchain], c.want[toolchain])
 				}
+			}
+		})
+	}
+}
+
+// digest286 is a well-formed image digest.
+const digest286 = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+// TestChartRefusesAnUnpinnedCIImage286 covers #286: a ciImages entry the
+// operator would refuse at startup fails helm template (and so helm install
+// and upgrade), naming the value, instead of rendering a flag that leaves
+// the operator crash-looping: a tag or a digest without a repository, each
+// tag that moves, a malformed tag or digest, and a digest named twice.
+func TestChartRefusesAnUnpinnedCIImage286(t *testing.T) {
+	helm := helmBinary(t)
+	type refusal struct {
+		name string
+		sets []string
+		want string
+	}
+	movingTags := []string{"latest", "stable", "nightly", "edge", "dev", "main", "master"}
+	fixed := []refusal{
+		{"a tag without a repository", []string{"ciImages.go.repository=", "ciImages.go.tag=1.2.3"},
+			"ciImages.go.repository is empty"},
+		{"a digest without a repository", []string{"ciImages.base.repository=", "ciImages.base.digest=" + digest286},
+			"ciImages.base.repository is empty"},
+		{"a malformed digest", []string{"ciImages.go.digest=sha256:abc"}, "ciImages.go.digest"},
+		{"a digest without its algorithm", []string{"ciImages.go.digest=" + strings.TrimPrefix(digest286, "sha256:")},
+			"ciImages.go.digest"},
+		{"a tag that is a digest", []string{"ciImages.go.tag=" + digest286}, "ciImages.go.tag"},
+		{"a tag with a malformed digest", []string{"ciImages.base.tag=1.2.3@sha256:abc"}, "ciImages.base.digest"},
+		{"a digest named twice", []string{"ciImages.go.tag=1.2.3@" + digest286, "ciImages.go.digest=" + digest286},
+			"name the digest once"},
+	}
+	cases := make([]refusal, 0, len(fixed)+len(movingTags))
+	cases = append(cases, fixed...)
+	for _, tag := range movingTags {
+		cases = append(cases, refusal{"the moving tag " + tag, []string{"ciImages.base.tag=" + tag},
+			"ciImages.base.tag " + tag + " moves"})
+	}
+	for _, c := range cases {
+		t.Run("#286 "+c.name, func(t *testing.T) {
+			args := []string{"template", release, chartDir, "--namespace", releaseNS,
+				"--show-only", "templates/manager/manager.yaml"}
+			for _, s := range c.sets {
+				args = append(args, "--set", s)
+			}
+			out, err := exec.Command(helm, args...).CombinedOutput()
+			if err == nil {
+				t.Fatalf("helm template accepted %q:\n%s", c.sets, ciImageFlag.FindAll(out, -1))
+			}
+			if !strings.Contains(string(out), c.want) {
+				t.Errorf("helm template failed without naming %q:\n%s", c.want, out)
 			}
 		})
 	}

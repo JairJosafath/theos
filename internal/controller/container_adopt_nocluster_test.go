@@ -38,6 +38,7 @@ import (
 	"sigs.k8s.io/yaml"
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	githubdeploy "github.com/JairJosafath/theos/internal/adapters/github"
 	"github.com/JairJosafath/theos/internal/adapters/gitlab"
 	"github.com/JairJosafath/theos/internal/nocluster"
 	"github.com/JairJosafath/theos/internal/ports"
@@ -50,6 +51,9 @@ type suiteHosts struct{}
 func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
 	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
 		return gitlab.Client{}.GitHost(cfg)
+	}
+	if onGitHubHostFake(cfg) {
+		return githubdeploy.Client{}.GitHost(cfg)
 	}
 	return gitFake.For(cfg), nil
 }

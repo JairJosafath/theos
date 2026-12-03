@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -99,7 +100,7 @@ func containers(ctx context.Context, env Env, m *Model) ([]container, error) {
 	templates := TemplatesFor(bound, env.Templates)
 	objs.Secrets = map[string]ports.Credentials{}
 	for _, gp := range objs.GitProviders {
-		creds, err := env.Credential(ctx, bound, gp.Spec.URL)
+		creds, err := env.Credential(ctx, bound, modelfacts.URL(&gp))
 		if err != nil {
 			return nil, fmt.Errorf("GitProvider %s: %w", gp.Name, err)
 		}
@@ -412,6 +413,13 @@ func CrewSetup(m *Model, c *c4v1beta1.Crew) model.CrewSetup {
 func status(ctx context.Context, env Env, m *Model, c container, connectorOf map[string]string) error {
 	repo := c.host.Repository(c.obj.Name)
 	h, err := readMain(ctx, c, repo)
+	if errors.Is(err, ports.ErrGitCredentialRefused) {
+		// The adapter's error is left out: it names the clone URL, which may
+		// carry userinfo, and the host's words for 401 and 403 (#319).
+		_, err = fmt.Fprintf(env.Out, "%s: the host refused the credential for %s; "+
+			"check the token and its access to the repository\n", c.obj.Name, withoutUserinfo(repo.WebURL))
+		return err
+	}
 	if err != nil {
 		return err
 	}
@@ -455,6 +463,17 @@ func status(ctx context.Context, env Env, m *Model, c container, connectorOf map
 	return nil
 }
 
+// withoutUserinfo is raw with any user name and password taken out, or
+// raw as it is when it is no URL.
+func withoutUserinfo(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.User == nil {
+		return raw
+	}
+	u.User = nil
+	return u.String()
+}
+
 // losses prints the losses that apply to each host the Containers are on.
 // The sessions hold the credential theos reads, the one that protects main:
 // no setting names another account's yet.
@@ -470,7 +489,7 @@ func losses(ctx context.Context, env Env, m *Model, cs []container) error {
 		if err != nil {
 			login = fmt.Sprintf("an account the host did not name (%v)", err)
 		}
-		if _, err := fmt.Fprintf(env.Out, "Without a cluster, on %s as %s:\n", c.res.Provider.Spec.URL,
+		if _, err := fmt.Fprintf(env.Out, "Without a cluster, on %s as %s:\n", modelfacts.URL(c.res.Provider),
 			login); err != nil {
 			return err
 		}
