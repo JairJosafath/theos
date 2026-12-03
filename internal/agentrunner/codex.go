@@ -63,8 +63,8 @@ var DefaultCodexCommand = []string{
 const (
 	codexUpstream       = "openai"
 	envOpenAIBaseURL    = "OPENAI_BASE_URL"
-	envCodexAPIKey      = "CODEX_API_KEY"
-	envOpenAIAPIKey     = "OPENAI_API_KEY"
+	envCodexAPIKey      = "CODEX_API_KEY"  //nolint:gosec // an environment variable's name
+	envOpenAIAPIKey     = "OPENAI_API_KEY" //nolint:gosec // an environment variable's name
 	codexProxyKeyHolder = "c4-model-proxy" //nolint:gosec // a placeholder the proxy drops, not a credential
 )
 
