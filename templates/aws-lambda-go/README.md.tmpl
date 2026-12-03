@@ -24,7 +24,9 @@ later that changes data must be as safe to repeat.
 
 ## Develop
 
-Open the repository in its devcontainer, which has Go 1.26 and Node 24.
+Open the repository in its devcontainer, which has Go 1.26, Node 24 and
+golangci-lint 2.14.{{ if .Standard }} `AGENTS.md` (Tools) names the exact versions to install
+without it.{{ end }}
 
 ```sh
 npm ci                     # install the CDK app's exact packages

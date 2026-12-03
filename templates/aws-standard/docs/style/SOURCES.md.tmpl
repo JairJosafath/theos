@@ -145,7 +145,7 @@ relying on a detail it alone gives.
 {{- if eq .Framework "aws-lambda-go" }}
 
 For the Go function, `go.md` and `.golangci.yml` are go-standard's, copied
-from go-standard v1.9.0, and a test in theos keeps them equal; its Go
+from go-standard v1.10.0, and a test in theos keeps them equal; its Go
 sources were read on 2026-10-02 for go-standard and are listed in its own
 `SOURCES.md`. The Go pages of the AWS docs below are the references the
 digests follow, not fetched for them: check one before relying on a detail
@@ -269,8 +269,8 @@ vitest 5.0.3, @types/node 24.19.1, aws-cdk-lib 2.273.0, constructs 10.8.1,
 aws-cdk (the CLI) 2.1145.0, cdk-nag 3.0.2, tsx 4.23.15{{ if $operations }}, and for the alarms
 cdk-monitoring-constructs 10.3.2{{ end }}. In `src/go.mod` and `src/go.sum`: Go 1.26,
 github.com/aws/aws-lambda-go 1.55.1, github.com/aws/aws-sdk-go-v2 1.47.3, its
-`config` 1.33.9 and `service/dynamodb` 1.70.3. golangci-lint is the runner's
-(v2.14). The `Makefile` runs cfn-lint 1.57.2 with uv. The CDK Nag rules these
+`config` 1.33.9 and `service/dynamodb` 1.70.3. golangci-lint is the toolchain image's
+(**v2.14.0**). The `Makefile` runs cfn-lint 1.57.2 with uv 0.12.21. The CDK Nag rules these
 docs name were read from cdk-nag 3.0.2's `RULES.md`, and `cdk.json`'s feature
 flags are the ones `cdk init` of aws-cdk 2.1145.0 writes.
 {{- else if eq .Framework "aws-static-site-ts" -}}
