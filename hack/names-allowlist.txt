@@ -759,6 +759,7 @@ internal/adapters/packages/pep440.go
 internal/adapters/packages/pep440_test.go
 internal/adapters/slack/slack.go
 internal/adapters/slack/slack_234_test.go
+internal/adapters/slack/slack_261_test.go
 internal/adapters/slack/slack_contract_test.go
 internal/adapters/slack/slack_room_test.go
 internal/adapters/slack/slack_test.go

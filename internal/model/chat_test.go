@@ -257,6 +257,28 @@ func TestChatPostMrkdwn(t *testing.T) {
 		{"* _ ~ and a backtick in a body are kept",
 			ChatPost{Title: "snake_case ~x~ `y`", Body: []string{"*bold* _it_ ~gone~ `code`"}},
 			"*snake_case ~x~ `y`*\n\n*bold* _it_ ~gone~ `code`"},
+		// #261: a marker left open would run into the blocks after it, so the
+		// last of an odd number in a block becomes a look-alike; what was
+		// written in pairs, and a marker inside a word, stay; &, < and > stay
+		// escaped.
+		{"an unmatched fence in a body does not open a code block",
+			ChatPost{Body: []string{"run ``` <this> & that", "next"}, Code: []string{"kubectl"}},
+			"run \u02cb\u02cb\u02cb &lt;this&gt; &amp; that\n\nnext\n\n```\nkubectl\n```"},
+		{"a matched fence in a body is kept, an unmatched _ in it too",
+			ChatPost{Body: []string{"see ```a _b``` _now"}},
+			"see ```a _b``` \u02cdnow"},
+		{"an unmatched _ and ~ in a body become look-alikes",
+			ChatPost{Body: []string{"_open and ~gone <x>", "_it_ ~s~ snake_case"}},
+			"\u02cdopen and \u223cgone &lt;x&gt;\n\n_it_ ~s~ snake_case"},
+		{"the last of three is the one changed",
+			ChatPost{Status: "*a* *b & `c` `d"},
+			"*a* \u2217b &amp; `c` \u02cbd"},
+		{"a title's unmatched _ and ~ do not run into the status",
+			ChatPost{Title: "Fix _all ~bugs", Status: "ok_"},
+			"*Fix \u02cdall \u223cbugs*\nok\u02cd"},
+		{"a fence in a code line does not end the block, _ and ~ there are kept",
+			ChatPost{Code: []string{"echo ``` _x ~y", "echo '<b>'"}},
+			"```\necho \u02cb\u02cb\u02cb _x ~y\necho '&lt;b&gt;'\n```"},
 		{"paragraphs apart", ChatPost{Body: []string{"one", " ", "two"}}, "one\n\ntwo"},
 		{"links, the address escaped and a | in it encoded",
 			ChatPost{Links: []ChatLink{{"Pull request #4", "https://git.example/acme/shop/pulls/4?a=1&b=2|3"},
