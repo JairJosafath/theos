@@ -18,6 +18,7 @@ package controller
 
 import (
 	"context"
+	"maps"
 
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -121,16 +122,11 @@ func readProviderSecret(ctx context.Context, apiReader client.Reader,
 	if err != nil {
 		return ports.Credentials{}, nil, false, err
 	}
-	extra := map[string][]byte{}
-	for k, v := range secret.Data {
-		if k != "username" && k != "token" {
-			extra[k] = v
-		}
-	}
-	return ports.Credentials{
-		Username: string(secret.Data["username"]),
-		Token:    string(secret.Data["token"]),
-	}, extra, true, nil
+	extra := maps.Clone(secret.Data)
+	creds := ports.Credentials{Username: string(extra["username"]), Token: string(extra["token"])}
+	delete(extra, "username")
+	delete(extra, "token")
+	return creds, extra, true, nil
 }
 
 // lookup gets a named object and reports whether it exists.

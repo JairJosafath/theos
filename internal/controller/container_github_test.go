@@ -95,8 +95,8 @@ func githubHostOf(ns string) githubdeploy.Host {
 }
 
 // githubOrdersAPI makes, in ns, what the Container orders-api on the
-// GitProvider github needs, and the Container, and returns it.
-func githubOrdersAPI(ns string, provider *c4v1beta1.GitProvider) *c4v1beta1.Container {
+// GitProvider github needs, and the Container.
+func githubOrdersAPI(ns string, provider *c4v1beta1.GitProvider) {
 	GinkgoHelper()
 	service := c4v1beta1.ContainerTypeService
 	container := newContainer(ns, "orders-api", "webshop-core", service)
@@ -110,7 +110,6 @@ func githubOrdersAPI(ns string, provider *c4v1beta1.GitProvider) *c4v1beta1.Cont
 		&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
 			Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.11.0", service)},
 		newSystem(ns, "webshop-core"), container)
-	return container
 }
 
 // gitProviderCondition is the GitProvider github's condition kind, once set.
@@ -140,8 +139,9 @@ var _ = Describe("A GitProvider of provider github (#81)", func() {
 		}
 		Expect(workflows).NotTo(BeEmpty(), "the scaffold writes GitHub Actions' workflows, of %v", files)
 		Eventually(func() []string {
-			var names []string
-			for _, rs := range githubHostFake.Rulesets(ns, "orders-api") {
+			rulesets := githubHostFake.Rulesets(ns, "orders-api")
+			names := make([]string, 0, len(rulesets))
+			for _, rs := range rulesets {
 				names = append(names, rs.Name)
 			}
 			return names
