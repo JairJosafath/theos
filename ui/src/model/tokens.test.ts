@@ -290,6 +290,47 @@ describe('totalTokens', () => {
   })
 })
 
+describe('a Task that reaches Merged having merged nothing (#235)', () => {
+  const ended = (name: string, spec: Partial<Task['spec']>, reason: string) =>
+    task(name, '2026-10-16T00:00:00Z', spec, {
+      phase: 'Merged',
+      round: 1,
+      conditions: [
+        { type: 'Succeeded', status: 'True', reason, message: '', lastTransitionTime: '2026-10-16T02:00:00Z' },
+      ],
+      runs: [run(1, 'implement', 30_000)],
+    })
+
+  it('says the runs of a NothingToDo and a Triage Task did not merge, and an implementing Task’s still did', () => {
+    const tasks = [
+      ended('nothing', {}, 'NothingToDo'),
+      ended('triage', { kind: 'Triage' }, 'Merged'),
+      task(
+        'done',
+        '2026-10-16T00:00:00Z',
+        {},
+        {
+          phase: 'Merged',
+          round: 1,
+          pullRequest: 7,
+          runs: [run(1, 'implement', 30_000)],
+        },
+      ),
+    ]
+    const [impl] = agentTokens(tasks, [agent('impl', 130_000)])
+    const said = Object.fromEntries(impl.points.map((p) => [p.name, describeRun(p, undefined)]))
+    expect(said.nothing).not.toMatch(/merg/i)
+    expect(said.triage).not.toMatch(/merg/i)
+    expect(said.nothing).toContain('the Task ended after 1 round with no change to land')
+    expect(said.done).toContain('the Task merged after 1 round')
+    expect(Object.fromEntries(impl.points.map((p) => [p.name, p.outcome]))).toEqual({
+      nothing: 'ended',
+      triage: 'ended',
+      done: 'merged',
+    })
+  })
+})
+
 describe('describeRun', () => {
   const point: RunPoint = {
     task: 'shop/t',
