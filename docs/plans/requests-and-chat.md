@@ -1548,6 +1548,42 @@ Left as it is, and why:
   written is absent. It would close it, since generation does not move on
   status writes (by reading the apiextensions source, not a run).
 
+## #229 as built
+
+The Jira adapter's and the tracker seam's findings (#157, #154), carried
+into steps 9, 10 and 13:
+
+- **A mint's reason is the port's** (step 10). Only the GitHub adapter
+  makes a call while its tracker is built: it mints a GitHub App's
+  installation token, and a mint that failed handed the `Requests`
+  condition the release path's reasons (`GitHubError`,
+  `RepositoryNotFound`). `mintReason` in `internal/adapters/github` now
+  names the port's: a refused credential stays `Unauthorized` (the port's
+  own, which Linear's and Jira's calls give too), a missing repository is
+  `TrackerNotFound`, a rate limit, GitHub's own failure or the network is
+  `TrackerUnavailable`, anything else `TrackerError`. Linear's and Jira's
+  adapters make no call while built; a credential they refuse is refused
+  by the first call, `Unauthorized` as well (`TestMintReason`,
+  `TestTrackerMintGitHubFails`).
+- **The passthrough is held** (step 10). The envtest spec "names a refused
+  credential by the port's reason, whether the build or a call refuses it
+  (#229)" builds a Jira source whose build is refused with `Unauthorized`
+  (the suite's fake trackers gained `refuseBuild`) and a Linear source
+  whose credential the tracker doesn't know: both say `Unauthorized`.
+  With `requestsTracker`'s `errors.AsType[*ports.IssuesError]` removed, the
+  spec fails (it said `TrackerError`); run so before it merged.
+- **Already on main:** the three Jira scopes are in the CRD's docs and the
+  sample (step 9), and the lag is accounted for in step 10 ("An item the
+  Brief closed is no new request").
+- **Left for step 13 (#164), the guide and the chart:** the Jira page names
+  the three scopes, `read:jira-work`, `write:jira-work` and
+  `read:jira-user` (the last for `GET /myself`); and it says that Jira's
+  search lags and where that is accounted for: the Brief reads one item
+  (`GET /issue/{key}`, which doesn't lag) before an item becomes a
+  request, so a closed item a lagging list still shows is no new request,
+  and a person who reopens or relabels an item the Brief closed waits up to
+  a suggestions recheck ("What the lag still leaves" under step 10).
+
 ## How we will know #61 is done
 
 The issue's done-when, by step:
