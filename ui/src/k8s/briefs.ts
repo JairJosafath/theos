@@ -107,7 +107,6 @@ type SourceOp = { op: 'add' | 'remove' | 'test'; path: string; value?: unknown }
 export const STALE_SOURCE_ANSWER =
   'The page is out of date: this request source changed as it was answered, perhaps by someone else. Look again and answer once more if it still waits.'
 
-
 /**
  * The JSON patch that answers an item of a request source: a test of the whole
  * entry as the page read it, then, for each of accepted and declined that
