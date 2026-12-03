@@ -19,6 +19,12 @@ issue and pull request templates, and the `make check` contract CI runs.
   Framework's `go.mod`, README and devcontainer agree with it;
   `TestGoStandardsNameOneSetOfToolVersions278` in theos checks them against
   `hack/toolchain-go/Dockerfile`.
+- **Fake secrets** (since v1.11.0, #279): fixtures and canaries in a real
+  credential's format live in `*_fakesecrets.go` and `*_fakesecrets_test.go`;
+  `.golangci.yml` turns gosec's G101 off there alone, and `docs/style/go.md`
+  names the files for GitGuardian and gitleaks and says when `nilerr` may be
+  silenced. Agents run `make check-light` before each commit and `make check`
+  before each push.
 - **Check contract:** `make check` = `go mod download`, `go mod tidy -diff`,
   `golangci-lint fmt --diff`, `go vet`, `golangci-lint run`,
   `go test -race -count=1`. `.gitea/workflows/check.yaml` runs it on pull

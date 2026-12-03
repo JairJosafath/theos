@@ -1,7 +1,8 @@
 # The quality contract of this repository. CI runs `make check` on every pull
 # request, or, when the Container's checks are BeforeRelease, `make check-light`
 # there and `make check` before each release; agents and people run
-# `make check` before every commit. `make help` lists the targets.
+# `make check-light` before every commit and `make check` before every push.
+# `make help` lists the targets.
 
 BINARY := {{ .Container }}
 # The version stamped into binaries: the tag at HEAD, else a describe such as

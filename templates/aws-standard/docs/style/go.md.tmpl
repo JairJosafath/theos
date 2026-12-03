@@ -80,6 +80,13 @@ dependency.
 - Handle the error first and return; the happy path stays unindented, no `else`
   after `return`. [lint: revive indent-error-flow, superfluous-else, early-return]
 - Never `return nil` when `err != nil`. [lint: nilerr]
+- Except where a protocol carries the failure in the result: an MCP tool
+  handler or a JSON-RPC method that turns a failed call into an error result
+  returns that result with a nil protocol error (`return errorResult(err), nil`),
+  and keeps `error` in its signature for the failures the protocol can't
+  report. Only there, on the return line,
+  `//nolint:nilerr // <protocol> reports this failure in its result`; never
+  by dropping `error` from the signature to get past the lint. [lint: nilerr, nolintlint; where review]
 - Handle an error once: return it or log it, never both. [review]
 - Don't panic. Return errors, including for bad input. Panic only for an
   impossible state (a bug), with a message; a panic never crosses a package
@@ -157,6 +164,16 @@ dependency.
 - Paths from untrusted input (a request, a config file, a YAML document) are
   cleaned and confined to the directory they belong in. [review; gosec G304 is off for CLI arguments]
 - Never log secrets or whole documents a user didn't ask to see. [review]
+- Fake secrets on purpose (a test's fixture, a canary in a real credential's
+  format) live only in files named `*_fakesecrets.go` or
+  `*_fakesecrets_test.go`, next to the code that uses them, with a comment
+  saying they are fake. `.golangci.yml` turns gosec's G101 off there and
+  nowhere else; no `//nolint:gosec` for them. A secret scanner on the
+  repository ignores the same names: GitGuardian with
+  `secret: ignored-paths: ["**/*_fakesecrets.go", "**/*_fakesecrets_test.go"]`
+  in `.gitguardian.yaml`, gitleaks with `paths = ['''_fakesecrets(_test)?\.go$''']`
+  under `[allowlist]` in `.gitleaks.toml`. Ask the repository's owner to set
+  that up; a real secret is never put in such a file. [lint: gosec G101; scanners review]
 
 ## Tests
 
