@@ -79,7 +79,7 @@ func TestGoStandardsNameOneSetOfToolVersions278(t *testing.T) {
 			"the renders with another golangci-lint than their CI", want["golangci-lint"])
 	}
 
-	row := regexp.MustCompile("(?m)^\\| (Go|Node|golangci-lint|uv) \\| ([^ |]+) \\|")
+	row := regexp.MustCompile(`(?m)^\| (Go|Node|golangci-lint|uv) \| ([^ |]+) \|`)
 	engines := regexp.MustCompile(`^>=(\d+)$`)
 	for _, c := range []struct {
 		name      string
