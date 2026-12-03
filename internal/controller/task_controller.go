@@ -146,6 +146,10 @@ type TaskReconciler struct {
 	SharedSecrets   []string
 	SourceNamespace string
 	ModelProxyURL   string
+	// Prices are the models' prices (--model-price): a run whose agent
+	// reported tokens and no cost, on a model with a price, gets a cost worked
+	// out from them. Nil prices nothing.
+	Prices model.Prices
 	// Recorder posts the Task's Events; nil posts none.
 	Recorder events.EventRecorder
 	// TestEnvironments are the test environments' providers by member, as

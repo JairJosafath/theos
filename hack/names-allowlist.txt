@@ -1280,6 +1280,8 @@ internal/model/person_merge_test.go
 internal/model/planner.md
 internal/model/planner_guide_test.go
 internal/model/planner_operator_test.go
+internal/model/prices.go
+internal/model/prices_test.go
 internal/model/publish.go
 internal/model/publish_check.go
 internal/model/publish_check_test.go
@@ -1684,6 +1686,7 @@ test/chart/gitproviders_test.go
 test/chart/guide_version_test.go
 test/chart/install_wait_test.go
 test/chart/keep_secrets_test.go
+test/chart/model_prices_test.go
 test/chart/model_proxy_test.go
 test/chart/monitoring_test.go
 test/chart/operations_test.go

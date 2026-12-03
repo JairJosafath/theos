@@ -112,6 +112,7 @@ func main() {
 	var sharedSecrets, sharedPullSecrets stringList
 	var uiServiceAccount string
 	var modelProxyURL string
+	modelPrices := modelPriceFlags{}
 	var chatHomeserver, chatSlackAPIURL string
 	var linearAPIURL, jiraAPIURL string
 	var gitEventsURL string
@@ -205,6 +206,10 @@ func main() {
 	flag.StringVar(&modelProxyURL, "model-proxy-url", "",
 		"The model proxy's URL, such as http://c4-model-proxy.<namespace>.svc:8080: an agent sandbox whose Agent "+
 			"names a --shared-secret Secret holds no token and reaches Claude through it. None: no shared token.")
+	flag.Var(modelPrices, "model-price",
+		"A model's price, <model>=<input>,<output>[,<cache read>,<cache write>] in US dollars per million tokens: "+
+			"a run whose agent reports tokens and no cost, on that model, gets a cost worked out from them, marked "+
+			"estimated. Repeatable. None: such a run counts as one without a cost.")
 	flag.StringVar(&uiServiceAccount, "ui-service-account", "",
 		"The UI's ServiceAccount, as namespace/name, let read the pods and their metrics in every project "+
 			"namespace for the Factory view's health. None: the UI sees no agent sandboxes.")
@@ -560,6 +565,7 @@ func main() {
 		SharedSecrets:     sharedSecrets,
 		SourceNamespace:   podNamespace,
 		ModelProxyURL:     modelProxyURL,
+		Prices:            model.Prices(modelPrices),
 		Recorder:          mgr.GetEventRecorder("task"),
 		GitEvents:         gitEvents,
 		TestEnvironments:  testEnvProviders,
@@ -786,5 +792,20 @@ func (l *stringList) Set(v string) error {
 		return errors.New("must not be empty")
 	}
 	*l = append(*l, v)
+	return nil
+}
+
+// modelPriceFlags collects the --model-price flags; a model named twice
+// takes the later price.
+type modelPriceFlags model.Prices
+
+func (p modelPriceFlags) String() string { return model.Prices(p).String() }
+
+func (p modelPriceFlags) Set(spec string) error {
+	name, price, err := model.ParsePrice(spec)
+	if err != nil {
+		return err
+	}
+	p[name] = price
 	return nil
 }

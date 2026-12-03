@@ -926,10 +926,17 @@ spec:
                         before it was recorded.
                       maxLength: 253
                       type: string
+                    costEstimated:
+                      description: |-
+                        costEstimated means the agent reported tokens and no cost, and
+                        costMilliUSD was worked out from them and the manager's price for the
+                        run's model (--model-price).
+                      type: boolean
                     costMilliUSD:
                       description: |-
                         costMilliUSD is what the run cost, in thousandths of a US dollar, as its
-                        agent reported it; unset when the agent didn't say.
+                        agent reported it, or as worked out from its tokens and its model's
+                        price when costEstimated; unset when neither is known.
                       format: int64
                       type: integer
                     endedAt:

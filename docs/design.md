@@ -620,7 +620,12 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   `docs/agents/` and `.claude/agents/`).
 - **A Task keeps its record:** `status.history`, `status.runs` per agent run,
   the cost (`status.costMilliUSD`) and tokens (`status.tokens`, with
-  `largestSession`) its agents reported. `WaitingForSlot` says it waits for
+  `largestSession`) its agents reported. A run whose agent reported tokens
+  and no cost, on a model the manager has a price for (the chart's
+  `manager.modelPrices`, US dollars per million tokens), gets a cost worked
+  out from them, marked `costEstimated` on the run; a run on a model with no
+  price counts in `status.runsWithoutCost`. The chart ships no prices
+  ([plans/harnesses.md](plans/harnesses.md), decision 7). `WaitingForSlot` says it waits for
   an agent slot, `WaitingForEnvironment` for a test environment (*Test
   environments*), and `BaseRed` that it waits for `main`'s checks to pass. The Work area charts the runs against their Agent's
   `sessionTokenLimit` ([plan](plans/done/token-chart.md)): the line and the

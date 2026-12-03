@@ -169,6 +169,10 @@ var (
 	alertReceiver *AlertReceiver
 )
 
+// testPrices are the suite operator's --model-price flags: a dollar per
+// million input tokens and ten per million output of testPricedModel.
+var testPrices = model.Prices{testPricedModel: {Input: 1, Output: 10}}
+
 // The operator's namespace in the suite, and the Secrets it shares from there.
 const (
 	operatorNamespace = "theos-system"
@@ -183,6 +187,8 @@ const (
 	// noEventsOwnerPrefix starts the owner of a GitProvider whose adapter
 	// has no events in the suite (fakeGitClient).
 	noEventsOwnerPrefix = "no-events-"
+	// testPricedModel is the one model the suite's --model-price prices.
+	testPricedModel = "priced-model"
 )
 
 // managerUser is the operator's ServiceAccount in config/rbac/role_binding.yaml.
@@ -530,7 +536,7 @@ func setupReconcilers(mgr ctrl.Manager) error {
 		&TaskReconciler{Client: taskStatusFaults.wrap(c), Scheme: s, APIReader: mgr.GetAPIReader(), Git: fakeGitClient{gitFake}, ChecksRecheck: time.Second, SecretRecheck: time.Second,
 			StandardChangeRecheck: time.Second, PullRequestRecheck: time.Second, Recorder: mgr.GetEventRecorder("task"),
 			SharedSecrets: []string{sharedToken}, SourceNamespace: operatorNamespace, ModelProxyURL: testModelProxyURL,
-			Now: taskNow, GitEvents: gitEvents,
+			Prices: testPrices, Now: taskNow, GitEvents: gitEvents,
 			TestEnvironments: ports.TestEnvironmentProviders{model.TestEnvMemberLocal: envFake,
 				model.TestEnvMemberAWS: envAWSFake, model.TestEnvMemberDeviceFarm: envDeviceFarmFake},
 			EnvironmentRecheck: time.Second, ExternalRecheck: time.Second},

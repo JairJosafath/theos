@@ -431,6 +431,44 @@ var _ = Describe("Task", func() {
 		}
 	})
 
+	It("works out a run's cost from its tokens when its agent reported none and its model has a price (#58)", func() {
+		ns := newProjectNamespace()
+		readyContainer(ns)
+		agent := newAgent(ns, 3)
+		agent.Spec.Model = testPricedModel
+		mustCreate(agent, newTask(ns, "add-crop", "Add crop"))
+		Eventually(func(g Gomega) { sandboxExists(g, ns, "add-crop-r1-implement") }).Should(Succeed())
+		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r1")
+		// 1M input tokens at $1 and 100k output at $10: two dollars.
+		finishSandbox(ns, "add-crop-r1-implement", "add-crop",
+			&agentrunner.Result{Role: "implement", Commit: "sha-r1",
+				Tokens: &model.TokenUsage{Input: 1_000_000, Output: 100_000}}, "")
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, "add-crop")
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskChecking))
+			g.Expect(task.Status.CostMilliUSD).To(Equal(int64(2000)))
+			g.Expect(task.Status.RunsWithoutCost).To(BeZero())
+			g.Expect(task.Status.Runs).To(HaveLen(1))
+			g.Expect(task.Status.Runs[0].Model).To(Equal(testPricedModel))
+			g.Expect(task.Status.Runs[0].CostMilliUSD).To(Equal(new(int64(2000))))
+			g.Expect(task.Status.Runs[0].CostEstimated).To(BeTrue())
+		}).Should(Succeed())
+
+		By("leaving a reported cost as the agent said it, not estimated")
+		gitFake.SetChecks(ns, "orders-api", "sha-r1", "success")
+		Eventually(func(g Gomega) { sandboxExists(g, ns, "add-crop-r1-review-a1") }).Should(Succeed())
+		finishSandbox(ns, "add-crop-r1-review-a1", "add-crop",
+			&agentrunner.Result{Role: "review", Verdict: "changes", Summary: "Test an empty image.",
+				CostMilliUSD: new(int64(7)), Tokens: &model.TokenUsage{Input: 1_000_000}}, "")
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, "add-crop")
+			g.Expect(task.Status.CostMilliUSD).To(Equal(int64(2007)))
+			g.Expect(task.Status.Runs).To(HaveLen(2))
+			g.Expect(task.Status.Runs[1].CostMilliUSD).To(Equal(new(int64(7))))
+			g.Expect(task.Status.Runs[1].CostEstimated).To(BeFalse())
+		}).Should(Succeed())
+	})
+
 	It("adds up what its runs cost and used, and counts the runs whose agent didn't say", func() {
 		ns := newProjectNamespace()
 		readyContainer(ns)

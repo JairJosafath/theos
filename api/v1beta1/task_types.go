@@ -469,9 +469,16 @@ type TaskAgentRun struct {
 	EndedAt metav1.Time `json:"endedAt"`
 
 	// costMilliUSD is what the run cost, in thousandths of a US dollar, as its
-	// agent reported it; unset when the agent didn't say.
+	// agent reported it, or as worked out from its tokens and its model's
+	// price when costEstimated; unset when neither is known.
 	// +optional
 	CostMilliUSD *int64 `json:"costMilliUSD,omitempty"`
+
+	// costEstimated means the agent reported tokens and no cost, and
+	// costMilliUSD was worked out from them and the manager's price for the
+	// run's model (--model-price).
+	// +optional
+	CostEstimated bool `json:"costEstimated,omitempty"`
 
 	// tokens is what the run's agent sessions used; runsWithout is 1 when the
 	// agent didn't report them.

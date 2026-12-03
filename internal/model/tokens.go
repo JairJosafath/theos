@@ -123,6 +123,9 @@ type RunRecord struct {
 	// CostMilliUSD is what the run cost when CostReported.
 	CostMilliUSD int64
 	CostReported bool
+	// CostEstimated means the cost was worked out from the run's tokens and
+	// its model's price, not reported by its agent.
+	CostEstimated bool
 	// Tokens is what the run adds to its Task's tokens (RunState.Tokens).
 	Tokens          TokenUsage
 	SessionHandoffs []int64
@@ -140,7 +143,7 @@ func (s RunState) Record(round int, sandbox string, at time.Time) (RunRecord, bo
 		Tokens: s.Tokens()}
 	rec.CostMilliUSD, _ = s.Cost()
 	if s.Result != nil {
-		rec.CostReported = s.Result.CostReported
+		rec.CostReported, rec.CostEstimated = s.Result.CostReported, s.Result.CostEstimated
 		if slices.Contains([]string{RoleImplementer, RoleReviewer, RoleVerifier, RolePlanner, RoleScorer}, s.Result.Role) {
 			rec.Role = s.Result.Role
 		}

@@ -731,9 +731,11 @@ func (r *TaskReconciler) recordRun(ctx context.Context, task *c4v1beta1.Task,
 	return ended, nil
 }
 
-// countRun adds what the current sandbox's run cost to the Task's, and
-// records the run.
+// countRun adds what the current sandbox's run cost to the Task's, worked
+// out from its tokens when its agent reported none and its model has a
+// price (model.RunState.Priced), and records the run.
 func (r *TaskReconciler) countRun(status *c4v1beta1.TaskStatus, run model.RunState) {
+	run = run.Priced(r.Prices)
 	milliUSD, withoutCost := run.Cost()
 	status.CostMilliUSD += milliUSD
 	status.RunsWithoutCost += withoutCost
@@ -783,6 +785,7 @@ func runRecord(rec model.RunRecord) c4v1beta1.TaskAgentRun {
 		Tokens: addTokens(nil, rec.Tokens)}
 	if rec.CostReported {
 		out.CostMilliUSD = &rec.CostMilliUSD
+		out.CostEstimated = rec.CostEstimated
 	}
 	return out
 }

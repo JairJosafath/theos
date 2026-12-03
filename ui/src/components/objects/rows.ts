@@ -88,6 +88,8 @@ export interface AgentRun {
   outside?: boolean
   /** For an outside turn under way, where it stands: offered, claimed, or done for a commit that is not the head. */
   outsideTurn?: string
+  /** Whether its recorded cost was worked out from its tokens and its model's price, not reported by its agent. */
+  costEstimated?: boolean
 }
 
 /** History reasons on an Implementing or Reviewing step that mean no agent runs yet. */
@@ -127,6 +129,7 @@ function recordedRuns(task: Task): AgentRun[] {
       recorded: true,
       handoffs: r.sessionHandoffs ?? [],
       ...(r.harness === HARNESS_EXTERNAL ? { outside: true } : {}),
+      ...(r.costEstimated ? { costEstimated: true } : {}),
     }
   })
   const status = task.status

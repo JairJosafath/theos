@@ -32,7 +32,8 @@ export function TaskPage({ task, agents, tasks = [] }: { task: Task; agents: Age
   const container = task.spec.containerRef?.name
   const brief = task.spec.briefRef?.name
   const limit = implementer?.spec.sessionTokenLimit
-  const usage = describeUsage(status?.costMilliUSD, status?.runsWithoutCost, status?.tokens, limit)
+  const estimated = (status?.runs ?? []).filter((r) => r.costEstimated).length
+  const usage = describeUsage(status?.costMilliUSD, status?.runsWithoutCost, status?.tokens, limit, estimated)
 
   const links: OutLink[] = []
   if (headline.url) links.push({ href: headline.url, label: `Issue #${headline.issue}` })
@@ -53,6 +54,7 @@ export function TaskPage({ task, agents, tasks = [] }: { task: Task; agents: Age
         {r.outsideTurn ? `${r.outsideTurn}, since` : r.recorded ? 'ended' : 'started'} <When at={r.at} full />
         {r.current && !r.outsideTurn ? ' · running now' : ''}
         {r.outside && r.recorded ? ' · no cost recorded' : ''}
+        {r.costEstimated ? ' · cost estimated from tokens' : ''}
         {r.handoffs?.length ? ` · ${describeHandoffs(r.handoffs)}` : ''}
       </>
     ),
