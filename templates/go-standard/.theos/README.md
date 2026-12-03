@@ -13,6 +13,12 @@ issue and pull request templates, and the `make check` contract CI runs.
   curated revive rule set; gofumpt and goimports as formatters. No exclusion
   presets, no per-line deduplication, no caps on findings. Every linter was
   checked to fire on code written to break it.
+- **Tools** (since v1.10.0, #278): `AGENTS.md`'s Tools section names the
+  versions `make check` runs with, the toolchain image's: Go 1.26.11,
+  golangci-lint 2.14.0, Node 24.21.0 and uv 0.12.21. `.golangci.yml`, the
+  Framework's `go.mod`, README and devcontainer agree with it;
+  `TestGoStandardsNameOneSetOfToolVersions278` in theos checks them against
+  `hack/toolchain-go/Dockerfile`.
 - **Check contract:** `make check` = `go mod download`, `go mod tidy -diff`,
   `golangci-lint fmt --diff`, `go vet`, `golangci-lint run`,
   `go test -race -count=1`. `.gitea/workflows/check.yaml` runs it on pull

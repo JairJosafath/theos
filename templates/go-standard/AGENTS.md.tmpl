@@ -12,6 +12,23 @@ the code is formatted (gofumpt, goimports), then runs `go vet`, golangci-lint wi
 `.golangci.yml` and `go test -race`. CI runs the same command, and nothing reaches
 `main` without it passing and a review. Never commit red.
 
+## Tools
+
+`make check` runs with these versions. CI, agents and the devcontainer run in
+the factory's Go toolchain image (`theos/go:1.26`), which has every one; on a
+machine of your own, install these and no others. `.golangci.yml`, `go.mod`,
+the README and the devcontainer name the same versions.
+
+| Tool | Version | For |
+| --- | --- | --- |
+| Go | 1.26.11 | building and testing; `go.mod` says `go 1.26.0`, so an older Go refuses the module |
+| golangci-lint | 2.14.0 | `make lint` and `make fmt`; it must be built with Go 1.26 or newer |
+| Node | 24.21.0 | in the image; this repository needs none |
+| uv | 0.12.21 | in the image; this repository needs none |
+
+Set `GOTOOLCHAIN=local`, as the image does, so a Go that is too old fails
+instead of downloading another.
+
 {{ if .Domains -}}
 ## The domains
 

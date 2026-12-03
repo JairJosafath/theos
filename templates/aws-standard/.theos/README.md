@@ -457,6 +457,10 @@ byte for byte.
   SDK clients are faked behind interfaces), nothing deploys, permissions come
   from CDK grants, and the reviewer checks every CDK Nag acknowledgement's
   reason.
+- **Tools** (since v1.28.0, #278): for aws-lambda-go, `AGENTS.md` has
+  go-standard's Tools section: Go, golangci-lint, Node and uv at the
+  toolchain image's versions, which `.golangci.yml`, `src/go.mod`,
+  `package.json`, the README and the devcontainer agree with.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the

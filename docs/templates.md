@@ -510,7 +510,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.9.0) and go-operator-standard (v1.9.0)
+### go-standard (v1.10.0) and go-operator-standard (v1.9.0)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -525,6 +525,11 @@ lenses, an explorer and a test writer), and the role guides say when to
 delegate and that the role's decision is never delegated; `.claude/`,
 `CLAUDE.md` and `.mcp.json` are in both Standards' `protectedPaths`, and no
 agent changes them (#259).
+Since go-standard v1.10.0 `AGENTS.md` has a Tools section naming the Go,
+golangci-lint, Node and uv versions of the toolchain image, which
+`.golangci.yml`, `go.mod`, the README and the devcontainer agree with, and
+this repository's Makefile lints the renders with the same golangci-lint,
+v2.14.0 (`TestGoStandardsNameOneSetOfToolVersions278`, #278).
 
 - CI: go-operator-standard: `make test-templates-operator`, as for
   go-kubebuilder. go-standard: its `make check` in `make test-templates`'
@@ -559,7 +564,7 @@ for GitLab CI as well.
 
 ### The AWS Frameworks
 
-aws-lambda-ts (v1.5.1), aws-lambda-go (v1.5.1) and aws-lambda-py (v1.5.1): an
+aws-lambda-ts (v1.5.1), aws-lambda-go (v1.6.0) and aws-lambda-py (v1.5.1): an
 HTTP API on Lambda with a DynamoDB table. aws-ec2-ts (v1.4.1) and
 aws-fargate-ts (v2.2.1): a Node service behind an HTTPS load balancer.
 aws-queue-ts, aws-schedule-ts and aws-event-ts (v1.3.1): an SQS, EventBridge
@@ -568,7 +573,8 @@ site on S3 behind CloudFront and WAF. Each is a CDK app paired with
 aws-standard. Since these versions `package.json` and `package-lock.json`
 name the license the repository is scaffolded with, `UNLICENSED` when it has
 none (#73); so do react-vite v1.0.1, node-cli v1.1.2 and vscode-extension
-v1.1.1.
+v1.1.1. Since aws-lambda-go v1.6.0 its `engines.node` is `>=24`, the
+toolchain image's Node, and its README names golangci-lint 2.14 (#278).
 
 - CI: `make test-templates` runs each one's combo's `make check` (combos
   "aws lambda function", "aws lambda function in go", "aws python lambda
@@ -597,7 +603,7 @@ v1.1.1.
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.27.0)
+### aws-standard (v1.28.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -636,6 +642,8 @@ when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263
 Since v1.26.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
+Since v1.28.0 `AGENTS.md` for aws-lambda-go has go-standard's Tools section,
+with Node for the CDK app and uv for cfn-lint (#278).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by

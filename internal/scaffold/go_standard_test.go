@@ -1,0 +1,172 @@
+/*
+Copyright 2026 The theos Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+	http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+package scaffold
+
+import (
+	"encoding/json"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/JairJosafath/theos/internal/model"
+)
+
+// toolchainVersions reads the versions the Go toolchain image is built with
+// (hack/toolchain-go/Dockerfile): the image CI, agents and the devcontainers
+// run, and so the versions the Go Standards are cut with.
+func toolchainVersions(t *testing.T) map[string]string {
+	t.Helper()
+	data, err := os.ReadFile("../../hack/toolchain-go/Dockerfile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	versions := map[string]string{}
+	for tool, re := range map[string]*regexp.Regexp{
+		"Go":            regexp.MustCompile(`(?m)^FROM golang:(\d+\.\d+\.\d+)-`),
+		"Node":          regexp.MustCompile(`(?m)^ARG NODE_VERSION=(\d+\.\d+\.\d+)$`),
+		"golangci-lint": regexp.MustCompile(`(?m)^ARG GOLANGCI_LINT_VERSION=(\d+\.\d+\.\d+)$`),
+		"uv":            regexp.MustCompile(`(?m)^ARG UV_IMAGE=ghcr\.io/astral-sh/uv:(\d+\.\d+\.\d+)@`),
+	} {
+		m := re.FindSubmatch(data)
+		if m == nil {
+			t.Fatalf("hack/toolchain-go/Dockerfile: no %s version (%s)", tool, re)
+		}
+		versions[tool] = string(m[1])
+	}
+	return versions
+}
+
+// majorMinor returns "1.26" for "1.26.11".
+func majorMinor(v string) string {
+	parts := strings.SplitN(v, ".", 3)
+	return parts[0] + "." + parts[1]
+}
+
+// major returns "24" for "24.21.0".
+func major(v string) string {
+	return strings.SplitN(v, ".", 2)[0]
+}
+
+// TestGoStandardsNameOneSetOfToolVersions278 pins #278: the Go Standards'
+// AGENTS.md has a Tools section naming the toolchain image's Go, Node,
+// golangci-lint and uv, and every other file that names one of them agrees:
+// .golangci.yml, go.mod, the README, package.json, the devcontainer, the
+// Standard's SOURCES.md and the golangci-lint this repository's Makefile
+// renders the templates' checks with.
+func TestGoStandardsNameOneSetOfToolVersions278(t *testing.T) {
+	want := toolchainVersions(t)
+
+	makefile, err := os.ReadFile("../../Makefile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(makefile), "\nGOLANGCI_LINT_VERSION ?= v"+want["golangci-lint"]+"\n") {
+		t.Errorf("Makefile: GOLANGCI_LINT_VERSION is not v%s, the toolchain image's: test-templates would lint "+
+			"the renders with another golangci-lint than their CI", want["golangci-lint"])
+	}
+
+	row := regexp.MustCompile("(?m)^\\| (Go|Node|golangci-lint|uv) \\| ([^ |]+) \\|")
+	engines := regexp.MustCompile(`^>=(\d+)$`)
+	for _, c := range []struct {
+		name      string
+		typ       string
+		framework string
+		standard  string
+		goMod     string
+		node      bool // the Framework has a package.json
+	}{
+		{"go cli", "cli", "go-cli", "go-standard", "go.mod", false},
+		{"aws lambda function in go", model.TypeFunction, "aws-lambda-go", "aws-standard", "src/go.mod", true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, r := renderCombo(t, c.typ, []side{{model.SideFramework, c.framework}, {model.SideStandard, c.standard}})
+			file := func(path string) string {
+				t.Helper()
+				f, ok := r.Files[path]
+				if !ok {
+					t.Fatalf("%s + %s writes no %s", c.framework, c.standard, path)
+				}
+				return string(f.Data)
+			}
+
+			agents := file("AGENTS.md")
+			if !strings.Contains(agents, "\n## Tools\n") {
+				t.Fatalf("AGENTS.md has no Tools section")
+			}
+			got := map[string]string{}
+			for _, m := range row.FindAllStringSubmatch(agents, -1) {
+				got[m[1]] = m[2]
+			}
+			for tool, v := range want {
+				if got[tool] != v {
+					t.Errorf("AGENTS.md's Tools name %s %q, want %q, the toolchain image's", tool, got[tool], v)
+				}
+			}
+
+			lint := "golangci-lint v" + majorMinor(want["golangci-lint"])
+			if !strings.Contains(file(".golangci.yml"), lint) {
+				t.Errorf(".golangci.yml does not say it is for %s", lint)
+			}
+			goLine := "\ngo " + majorMinor(want["Go"]) + ".0\n"
+			if !strings.Contains(file(c.goMod), goLine) {
+				t.Errorf("%s has no %q", c.goMod, strings.TrimSpace(goLine))
+			}
+			readme := file("README.md")
+			if !strings.Contains(readme, "Go "+majorMinor(want["Go"])) {
+				t.Errorf("README.md does not name Go %s", majorMinor(want["Go"]))
+			}
+			if !strings.Contains(file("docs/style/SOURCES.md"), "**v"+want["golangci-lint"]+"**") {
+				t.Errorf("docs/style/SOURCES.md does not name golangci-lint v%s", want["golangci-lint"])
+			}
+
+			dc, err := os.ReadFile(templatesDir + "/" + c.framework + "/.theos/devcontainer.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var devcontainer struct {
+				Image string `json:"image"`
+			}
+			if err := json.Unmarshal(dc, &devcontainer); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasSuffix(devcontainer.Image, "/go:"+majorMinor(want["Go"])) {
+				t.Errorf("devcontainer image %q is not the Go %s toolchain image", devcontainer.Image, majorMinor(want["Go"]))
+			}
+
+			if !c.node {
+				return
+			}
+			if !strings.Contains(readme, "Node "+major(want["Node"])) {
+				t.Errorf("README.md does not name Node %s", major(want["Node"]))
+			}
+			if !strings.Contains(readme, "golangci-lint "+majorMinor(want["golangci-lint"])) {
+				t.Errorf("README.md does not name golangci-lint %s", majorMinor(want["golangci-lint"]))
+			}
+			var pkg struct {
+				Engines struct {
+					Node string `json:"node"`
+				} `json:"engines"`
+			}
+			if err := json.Unmarshal([]byte(file("package.json")), &pkg); err != nil {
+				t.Fatal(err)
+			}
+			if m := engines.FindStringSubmatch(pkg.Engines.Node); m == nil || m[1] != major(want["Node"]) {
+				t.Errorf("package.json engines.node = %q, want >=%s", pkg.Engines.Node, major(want["Node"]))
+			}
+		})
+	}
+}

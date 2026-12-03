@@ -1459,6 +1459,7 @@ internal/scaffold/diff_test.go
 internal/scaffold/dockerfile_test.go
 internal/scaffold/domain_guides_test.go
 internal/scaffold/domain_test.go
+internal/scaffold/go_standard_test.go
 internal/scaffold/identity.go
 internal/scaffold/license.go
 internal/scaffold/license_test.go
