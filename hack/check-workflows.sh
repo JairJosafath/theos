@@ -30,7 +30,8 @@
 # merges a pull request unchecked and main's run is what shows a red main
 # (#1556). Tests leaves ui/ out of its paths and takes ui/src/model/testdata/
 # back in after it: the Go tests read the fixtures there, which the UI's
-# tests share with them (#66).
+# tests share with them (#66). Tests leaves hack/ out and takes
+# hack/**/*.go back in after it: only it runs the hack packages' Go tests (#281).
 # Every check is partial, against main, and only a release runs every step
 # (#127). So Lint and Tests clone the whole history (fetch-depth: 0, or there
 # is no merge base and everything runs), name what a run is compared with
@@ -268,6 +269,19 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
         END { exit !(out == 0 || back > out) }
       ' <<<"$pr"; then
         echo "$f: leaves out ui/** without taking ui/src/model/testdata/** back in after it, so a pull request that changes the fixtures the UI's tests share with Go's never runs the Go tests that read them (#66)" >&2
+        fail=1
+      fi
+      # #281: hack/ holds Go packages with tests (hack/render,
+      # hack/runner-fence, ...) that only this workflow runs; Lint's make
+      # check has no test step. Left out with hack/** and not taken back in
+      # after it, a change to one of them ran none of its tests.
+      if ! awk '
+        { gsub(/['"'"'"]/, "") }
+        $0 == "path !hack/**" { out = NR }
+        $0 == "path hack/**/*.go" { back = NR }
+        END { exit !(out == 0 || back > out) }
+      ' <<<"$pr"; then
+        echo "$f: leaves out hack/** without taking hack/**/*.go back in after it, so a change to a Go package under hack/ runs none of its tests (#281)" >&2
         fail=1
       fi
       ;;
