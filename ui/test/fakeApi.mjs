@@ -85,11 +85,14 @@ function mergePatch(target, patch) {
  * U+2029 escaped, which JSON.stringify leaves as they are.
  */
 function goJson(value) {
-  return JSON.stringify(value).replace(
-    /[&<>\u2028\u2029]/g,
-    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
-  )
+  return JSON.stringify(value).replace(GO_ESCAPED, goEscape)
 }
+
+/** What Go's JSON encoder writes as a \u escape inside a string. */
+const GO_ESCAPED = /[&<>\u2028\u2029]/g
+
+/** The escape Go's encoder writes for character c. */
+const goEscape = (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
 
 /**
  * Whether a JSON patch `test` of `value` matches `stored`, as the API server's
@@ -120,6 +123,9 @@ function patchEqual(stored, value) {
   return stored !== undefined && goJson(stored) === JSON.stringify(value)
 }
 
+/** A JSON pointer's reference token as the key it names: ~1 is /, ~0 is ~. */
+const unescapeKey = (k) => k.replaceAll('~1', '/').replaceAll('~0', '~')
+
 /** A list index of a JSON pointer: digits with no leading zero. */
 const INDEX = /^(0|[1-9][0-9]*)$/
 
@@ -140,10 +146,7 @@ function jsonPatch(target, ops) {
       !op.path.startsWith('/')
     )
       return undefined
-    const keys = op.path
-      .slice(1)
-      .split('/')
-      .map((k) => k.replaceAll('~1', '/').replaceAll('~0', '~'))
+    const keys = Array.from(op.path.slice(1).split('/'), unescapeKey)
     const last = keys.pop()
     let at = out
     for (const k of keys) {
@@ -239,8 +242,10 @@ export function fakeApi(namespace) {
       if (!old) return status(res, 404, 'NotFound', `${plural} "${name}" not found`)
       obj = type === 'application/merge-patch+json' ? mergePatch(old, body) : jsonPatch(old, body)
       // What the API server answers a JSON patch whose test fails.
-      if (obj === null) return status(res, 422, 'Invalid', 'the server rejected our request due to an error in our request')
-      if (!obj) return status(res, 422, 'UnprocessableEntity', 'the fake API takes only add, remove, replace and test ops')
+      if (obj === null)
+        return status(res, 422, 'Invalid', 'the server rejected our request due to an error in our request')
+      if (!obj)
+        return status(res, 422, 'UnprocessableEntity', 'the fake API takes only add, remove, replace and test ops')
       // The generation moves on a write of the spec, never on one of the status alone.
       const generation = old.metadata.generation ?? 1
       obj.metadata = { ...obj.metadata, generation: generation + (goJson(obj.spec) === goJson(old.spec) ? 0 : 1) }

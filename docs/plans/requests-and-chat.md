@@ -1486,7 +1486,8 @@ Left as it is, and why:
     read and its write is not caught there, and the write does not touch
     them. The server's comparison still refuses a page that showed them
     differently.
-  - **A list the entry does not have yet is not tested upstream.** JSON
+  - **A list the entry does not have yet is not tested upstream** (closed
+    since by #272: see "#272 as built"). JSON
     Patch has no test of an absent member, so the first answer to a list
     (`accepted` of an entry with none) goes without one. That answer is
     still bound to the entry by the name's test, and a page out of date on
@@ -1547,6 +1548,49 @@ Left as it is, and why:
   with a `test` of `/metadata/generation`, sent only when a list being
   written is absent. It would close it, since generation does not move on
   status writes (by reading the apiextensions source, not a run).
+
+## #272 as built
+
+Follow-ups from #163's review. Accepting and declining on a real cluster is a
+person's, in #370, and was not done here.
+
+- **The first answer's gap is closed.** When an answer adds a list that the
+  stored entry does not have, `writeSourceAnswer` (`ui/server.mjs`) adds a
+  `test` of `/metadata/generation`, as it read it, after the tests of the
+  name and the lists. The generation moves on every write of the spec and on
+  no write of the status (a CRD with a status subresource), so the
+  operator's status writes in between trip nothing. A test of the
+  resourceVersion would fail on each of them. Two first answers to the same
+  list that land together now conflict: the second gets the API server's
+  `422`, and the first stays. A Brief read without a generation is refused
+  (`403`, fail closed). `LiveBriefWriter.answerSourceRequest` turns that
+  `422` into "The page is out of date: this request source changed as it
+  was answered…", as the deploy approval does (#1461). `PATCH_REJECTED`
+  moved to `ui/src/k8s/watch.ts` for both.
+- **The Needs-you link has one rule.** `describeNeedsYou` runs the failed
+  issue's url through `httpUrl` too, so a `javascript:`, `data:`, `//host`
+  or `ftp:` url is not linked (`brief.test.ts`).
+- **The fake API runs a source's patch.** `ui/test/fakeApi.mjs` walks into
+  lists by index and adds, removes and replaces items. Its `test` compares
+  as the API server's JSON patch library does: objects by members, lists by
+  items, and a scalar by its bytes, the stored one as Go's encoder writes it
+  (`&`, `<`, `>`, U+2028, U+2029 escaped). So a test of a label holding `&`
+  fails there, as it does on a cluster. A failed test answers the API
+  server's `422`. Each object has a `metadata.generation` that moves when a
+  write changes its spec.
+- **Tests.**
+  - `ui/test/server.test.mjs`: the generation test is sent only when a list
+    is new.
+  - The same file: a race against the fake API, behind a gate that holds
+    both reads until each has read. The second answer is refused, and the
+    first one's `accepted` stays. With the generation test removed, this
+    spec fails, which was run.
+  - `ui/test/requests.e2e.mjs` adds a Brief with a Linear source whose label
+    is `R&D`. Accept and Decline go through the browser, the UI server and
+    the fake API. The source's entry is stored as it was, with its lists
+    added.
+- **Not done:** `status.requests[].shipped` is still not in the UI's type,
+  because no page reads it yet.
 
 ## How we will know #61 is done
 

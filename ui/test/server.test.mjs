@@ -2578,7 +2578,12 @@ describe('two first answers to a request source landing together (#272)', () => 
       if (held.length === 2) for (const go of held.splice(0)) go()
     })
     const gateUrl = await listenFake(gate)
-    ui = createServer({ distDir: tmpdir(), upstream: resolveUpstream({ K8S_API: gateUrl }), log: () => {}, actions: 'service-account' })
+    ui = createServer({
+      distDir: tmpdir(),
+      upstream: resolveUpstream({ K8S_API: gateUrl }),
+      log: () => {},
+      actions: 'service-account',
+    })
     uiBase = await listen(ui)
   })
 
