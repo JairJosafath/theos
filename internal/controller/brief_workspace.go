@@ -73,7 +73,7 @@ func (r *BriefReconciler) briefGit(ctx context.Context, brief *c4v1beta1.Brief) 
 	if err != nil {
 		return nil, err
 	}
-	creds, found, err := readCredentials(ctx, r.APIReader, &provider)
+	creds, secret, found, err := readProviderSecret(ctx, r.APIReader, &provider)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,9 @@ func (r *BriefReconciler) briefGit(ctx context.Context, brief *c4v1beta1.Brief) 
 		return nil, errNeedsInput{fmt.Sprintf("Secret %s of GitProvider %s is missing: make it with the Git host's "+
 			"username and token, so the Brief has a repository to plan in", provider.Spec.CredentialsSecretRef.Name, name)}
 	}
-	return r.Git.Provider(modelfacts.Config(&provider, creds))
+	cfg := modelfacts.Config(&provider, creds)
+	cfg.Secret = secret
+	return r.Git.Provider(cfg)
 }
 
 // prepareWorkspace makes the Brief's repository and its bot the first time,
@@ -529,19 +531,26 @@ func installedBundles(ctx context.Context, c client.Reader, ns string) ([]model.
 	return modelfacts.Bundles(bundles.Items), nil
 }
 
+// agentTokenExpires is the key of an agent Git Secret that says when its
+// token runs out (RFC 3339), for a host whose agent tokens expire, such as a
+// GitHub App's installation tokens, which live an hour (#81). The Secret is
+// minted again before then.
+const agentTokenExpires = "expires"
+
 // ensureAgentSecret returns Secret name holding a bot's Git credentials, owned
 // by owner, making the bot with access and the Secret the first time, and
 // again when the Secret's data lacks any of extra, such as the repository the
 // bot was given. Made again, the Secret's annotationOldTokensBefore says the
 // bot's older tokens may still be live, in sandboxes started before now. The
 // Secret is read and written without the cache: the operator doesn't watch
-// Secrets.
+// Secrets. A token that runs out (agentTokenExpires) is minted again once
+// it is near its end (model.TokenExpiring).
 func ensureAgentSecret(ctx context.Context, c client.Client, apiReader client.Reader, owner client.Object,
 	name string, labels, extra map[string]string, now time.Time,
 	access func() (ports.Credentials, error)) (string, error) {
 	var secret corev1.Secret
 	err := apiReader.Get(ctx, client.ObjectKey{Namespace: owner.GetNamespace(), Name: name}, &secret)
-	current := err == nil && len(secret.Data["token"]) > 0
+	current := err == nil && len(secret.Data["token"]) > 0 && !model.TokenExpiring(string(secret.Data[agentTokenExpires]), now)
 	for k, v := range extra {
 		current = current && string(secret.Data[k]) == v
 	}
@@ -562,6 +571,9 @@ func ensureAgentSecret(ctx context.Context, c client.Client, apiReader client.Re
 	}
 	for k, v := range extra {
 		desired.Data[k] = []byte(v)
+	}
+	if !creds.Expires.IsZero() {
+		desired.Data[agentTokenExpires] = []byte(creds.Expires.UTC().Format(time.RFC3339))
 	}
 	if err := controllerutil.SetControllerReference(owner, &desired, c.Scheme()); err != nil {
 		return "", err

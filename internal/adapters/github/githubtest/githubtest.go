@@ -64,6 +64,7 @@ package githubtest
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/cgi" //nolint:gosec // a test fake on Go 1.26, long past the 1.6.3 Httpoxy fix
@@ -144,26 +145,48 @@ type repo struct {
 	invitations []*invitation
 }
 
+// ErrNoGitBackend is Start's error where Git has no git-http-backend, or
+// there is no git: the fake can't serve Git there.
+var ErrNoGitBackend = errors.New("githubtest: git has no git-http-backend")
+
 // New starts a fake GitHub that takes token, whose user is user. It skips the
 // test where Git has no git-http-backend.
 func New(t *testing.T, user, token string) *Server {
 	t.Helper()
+	s, err := Start(t.TempDir(), user, token)
+	if errors.Is(err, ErrNoGitBackend) {
+		t.Skip(err)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Close)
+	return s
+}
+
+// Start starts a fake GitHub that takes token, whose user is user, keeping
+// its repositories under root, for a suite with no *testing.T, such as the
+// controllers' envtest (#81). It fails with ErrNoGitBackend where Git has no
+// git-http-backend. Close stops it.
+func Start(root, user, token string) (*Server, error) {
 	out, err := exec.Command("git", "--exec-path").Output()
 	if err != nil {
-		t.Skipf("no git on PATH: %v", err)
+		return nil, fmt.Errorf("%w: no git on PATH: %v", ErrNoGitBackend, err)
 	}
 	backend := filepath.Join(strings.TrimSpace(string(out)), "git-http-backend")
 	if _, err := os.Stat(backend); err != nil {
-		t.Skipf("git has no git-http-backend: %v", err)
+		return nil, fmt.Errorf("%w: %v", ErrNoGitBackend, err)
 	}
-	s := &Server{tokens: map[string]string{token: user}, admin: user, grants: map[string]*grant{}, root: t.TempDir(),
+	s := &Server{tokens: map[string]string{token: user}, admin: user, grants: map[string]*grant{}, root: root,
 		orgs: map[string]bool{}, repos: map[string]*repo{}, orgHooks: map[string][]*hook{}}
 	s.git = &cgi.Handler{Path: backend, Env: []string{"GIT_PROJECT_ROOT=" + s.root, "GIT_HTTP_EXPORT_ALL=1"}}
 	s.newRegistries()
 	s.srv = httptest.NewServer(http.HandlerFunc(s.serve))
-	t.Cleanup(s.srv.Close)
-	return s
+	return s, nil
 }
+
+// Close stops the fake.
+func (s *Server) Close() { s.srv.Close() }
 
 // URL is the instance's address: the adapter's spec.url.
 func (s *Server) URL() string { return s.srv.URL }

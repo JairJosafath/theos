@@ -646,7 +646,8 @@ helm-lint: install-helm ## Lint the Helm chart, render it without Gitea, with it
 	@mkdir -p "$(YAML_OUT)"
 	$(HELM) lint $(HELM_CHART_DIR) --set gitea.enabled=false
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
-		--set 'gitea.enabled=false,gitProviders[0].namespace=default,gitProviders[0].url=http://git.example:3000,gitProviders[0].owner=apps,gitProviders[0].existingSecret=git-credentials' >"$(YAML_OUT)/chart.yaml"
+		--set 'gitea.enabled=false,gitProviders[0].namespace=default,gitProviders[0].url=http://git.example:3000,gitProviders[0].owner=apps,gitProviders[0].existingSecret=git-credentials' \
+		--set 'gitProviders[1].namespace=default,gitProviders[1].name=github,gitProviders[1].provider=github,gitProviders[1].owner=acme,gitProviders[1].existingSecret=github-credentials' >"$(YAML_OUT)/chart.yaml"
 	$(HELM) lint $(HELM_CHART_DIR)
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},global.imagePullSecrets[0].name=ghcr' >"$(YAML_OUT)/chart-gitea.yaml"

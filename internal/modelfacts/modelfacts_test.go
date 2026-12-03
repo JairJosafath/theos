@@ -190,7 +190,7 @@ func TestWebshopOrdersAPITree(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := []string{"python-fastapi@v1.6.0", "python-standard@v1.12.0", "small@v1.1.0", "k8s-manifests@v1.11.0",
+	want := []string{"python-fastapi@v1.6.0", "python-standard@v1.12.1", "small@v1.1.0", "k8s-manifests@v1.11.0",
 		"postgres@v1.3.0", "webshop@v1.0.0"}
 	if !slices.Equal(render.Result.ScaffoldedFrom, want) {
 		t.Errorf("scaffolded from %v, want %v", render.Result.ScaffoldedFrom, want)

@@ -66,3 +66,39 @@ func CheckAddressProvider(hostname, provider string) error {
 	}
 	return nil
 }
+
+// ProviderURL is a GitProvider's address: url as given, or, for a github
+// provider that names none, github.com (#81). Only github has a default:
+// every other host is one someone runs, at an address they name.
+func ProviderURL(provider, url string) string {
+	if url == "" && provider == ProviderGitHub {
+		return GitHubWeb
+	}
+	return url
+}
+
+// HostCapabilities are the optional capabilities of a Git host the factory
+// uses where a host has them (docs/plans/github-host.md, decision 3).
+type HostCapabilities struct {
+	// OwnRunners: the operator keeps a pool of the project's own CI runners
+	// registered to the owner (spec.ci).
+	OwnRunners bool
+	// PyPI: there is a Python package index, the host's own or one
+	// spec.packages.pypi names.
+	PyPI bool
+}
+
+// MissingCapabilities names, in a sentence each, the optional capabilities c
+// lacks and what follows from it, in a fixed order; none when it has all.
+func MissingCapabilities(c HostCapabilities) []string {
+	var missing []string
+	if !c.OwnRunners {
+		missing = append(missing, "own runners: the host's runners take the jobs, so spec.ci keeps no pool of the "+
+			"project's own")
+	}
+	if !c.PyPI {
+		missing = append(missing, "PyPI: the host has no Python package index, so name one in spec.packages.pypi "+
+			"or Python packages aren't published")
+	}
+	return missing
+}

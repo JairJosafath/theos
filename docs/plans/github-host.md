@@ -102,8 +102,92 @@ Each step is its own issue, names #57 and lands with `make check`.
 | 5. CI on GitHub Actions (done) | #78 | #75 | the CI contract passes with `JobRunners` in `Cannot`; `model.CI` has `githubActions`, and every Standard renders its workflow for both hosts |
 | 6. Events (done) | #79 | #74 | the Events contract passes: one organization hook, signed deliveries, a bad signature refused |
 | 7. Registry (done) | #80 | #74 | the Registry contract passes for images and npm; Go modules resolve from the repository; PyPI is in `Cannot` |
-| 8. `provider: github` | #81 | #74 to #80 | the CRD takes it, `cmd/main.go` wires it, envtest scaffolds a Container, runs a Task to a merge and adopts a repository on the fake; the GitProvider's `AgentAccess` condition comes from `ports.AgentAccessState` and no Task starts without it; an agent's credential is minted again before it expires; the organization's `THEOS_CI_*` variables are set from the GitProvider; the GitProvider's hook names its Containers' and Briefs' repositories (`ports.EventHook.Repositories`), for an owner that is a user's account; a Framework's Go module path is the repository's own where the host serves modules from repositories, `DecideModule` takes such a module as published, a run and a job get a credential that reads the project's other repositories, and the GitProvider's own registries reach a job (`ports.OwnerActions`); `TestHostNeutral`'s allowlist has no controller in it |
-| 9. The guide, and a run on the real thing | #82 | #81 | "Use the factory on your GitHub organization" in the guide, the App's permissions listed with why; a human runs `make test-github` and the first-app Crew on a test organization, with the output as evidence |
+| 8. `provider: github` (done) | #81 | #74 to #80 | the CRD takes it, `cmd/main.go` wires it, envtest scaffolds a Container, runs a Task to a merge and adopts a repository on the fake; the GitProvider's `AgentAccess` condition comes from `ports.AgentAccessState` and no Task starts without it; an agent's credential is minted again before it expires; the GitProvider's hook names its Containers' and Briefs' repositories (`ports.EventHook.Repositories`), for an owner that is a user's account; no production controller file is in `TestHostNeutral`'s allowlist |
+| 8b. What step 8 left | #418 | #81 | the organization's `THEOS_CI_*` variables are set from the GitProvider and its own registries reach a job (`ports.OwnerActions`); a Framework's Go module path is the repository's own where the host serves modules from repositories, and `DecideModule` takes such a module as published; a run and a job get a credential that reads the project's other repositories; a running sandbox gets a re-minted token; the controllers' test files leave `TestHostNeutral`'s allowlist |
+| 9. The guide, and a run on the real thing | #82 | #81, #418 | "Use the factory on your GitHub organization" in the guide, the App's permissions listed with why; a human runs `make test-github` and the first-app Crew on a test organization, with the output as evidence |
+
+## What step 8 found
+
+`provider: github` is on: a GitProvider names an organization (or the
+token's user) on github.com or a GitHub Enterprise Server, and every
+reconciler reaches it through the `ports.Provider` cmd/main.go builds.
+Envtest runs the real GitHub adapter against the fake GitHub
+(`githubtest.Start`, the suite's `githubHostFake`): a Container is
+scaffolded as a repository of the organization with its workflows under
+`.github/workflows/` and `main` fenced by a ruleset; a Task's implementer
+pushes with an installation token of the App, the operator opens the pull
+request, waits for GitHub Actions' `check`, reviews and squash-merges it;
+a repository scaffolded without a cluster is adopted, nothing pushed; a
+token-only provider scaffolds and starts no Task
+(`internal/controller/container_github_test.go`).
+
+- **`url` defaults to github.com for `provider: github` alone.** A CRD
+  default can't depend on another field, so `url` is optional and a CEL
+  rule on the spec requires it for every other provider ("url is
+  required: only a github provider has a default"); `model.ProviderURL`
+  (through `modelfacts.URL`) fills it in wherever the controllers and the
+  no-cluster commands read the address. The chart renders no `url` for a
+  github entry that gives none.
+- **The Secret is checked by the adapter, not by CEL.** The issue asked
+  for "a token, or an App, one or the other" in CEL; a GitProvider's CEL
+  can't read its Secret, and decision 1 as rewritten in step 4 makes the
+  token the operator's and the App the agents', both at once. So the token
+  is required (the adapter refuses to build without one) and the App is
+  optional: without it `AgentAccess` is False, `NeedsGitHubApp`.
+- **`ports.Config.Secret` is filled.** `readProviderSecret` reads the
+  GitProvider's Secret once and hands the adapter every key beside
+  `username` and `token` (`appId`, `privateKey`, `installationId`), in
+  every place a Provider is built with the operator's credentials:
+  `gitAccessFor`, `providerOf`, the Brief's workspace.
+- **Two conditions say what the host lacks,** set by the GitProvider
+  reconciler from the adapter alone, without calling the host:
+  `AgentAccess` (`ports.AgentAccessState`: `Available`, or the adapter's
+  reason and message) and `Capabilities` (`Complete`, or `Missing` with
+  "own runners" for a CI that is no `ports.OwnerRunners` and "PyPI" for a
+  provider whose Repository names no index, `model.MissingCapabilities`).
+  A printer column shows `AgentAccess`'s reason.
+- **No Task runs without agent access.** `runInputs` asks
+  `ports.AgentAccessState` before it touches the host's rules or mints:
+  the Task's `Progressing` is False with the adapter's reason
+  (`NeedsGitHubApp`) and "GitProvider github gives agents no credential, so
+  no run starts", and it looks again after the Secret recheck. A
+  person's token never reaches a sandbox.
+- **A token that runs out is minted again before it does.** An agent Git
+  Secret keeps `expires` (RFC 3339) when the host's token runs out, and
+  `ensureAgentSecret` mints a new one once it has less than
+  `model.TokenRenewBefore`, 45 minutes, left: a run starts with at least
+  45 minutes of an installation token's hour, and a Container's token is
+  minted at most every quarter of an hour. The old one stays until no
+  sandbox started before it runs (`annotationOldTokensBefore`, as for a
+  scope change). A run holds the token it started with, as an
+  environment variable: one that outlasts its hour can no longer push,
+  which #418 takes up.
+- **The hook names the GitProvider's repositories:** its Containers' and
+  its Briefs' (`model.BriefRepository`), sorted, on every ensure; a
+  repository made after an ensure is hooked at the next, within 10
+  minutes.
+- **No production controller names Gitea.** The publish pass's release is
+  the Git host's (`hostError`, `PublishReadHostRelease`,
+  `PublishFacts.HostRelease`); the runner pool is
+  `GitProviderSpec.RunnerPool()` of type `RunnerPoolSpec`, and the runner
+  image's variable and job file are `model.RunnerInstanceEnv` and
+  `model.RunnerJobEnvPath`, beside `model.CI`'s rows. Those two moved
+  names raise the API type's and `model/ci.go`'s entries by two and three;
+  every controller's non-test file left the allowlist. The 48 controller
+  test files that still name Gitea, mostly fixtures with its URL, are
+  #418's.
+- **The chart without Gitea.** `helm-lint` renders `gitea.enabled=false`
+  with a github entry beside a gitea one; `hack/chart-pools.sh` counts the
+  runner pools of the gitea providers only, since a github or gitlab
+  provider's jobs run on its host's runners.
+- **Left to #418, and why.** The Actions variables need `ports.OwnerActions`
+  on the GitHub adapter, whose secrets GitHub takes only sealed with the
+  organization's public key; the Go module path is a scaffold value and
+  `DecideModule` a model rule of their own; a credential that reads the
+  project's other repositories is a decision about the fence; and a
+  running sandbox's token needs the agent runner to read its credential
+  again. None of them stops a Container from being scaffolded, adopted or
+  worked on GitHub.
 
 ## What step 1 found
 

@@ -29,15 +29,25 @@ import (
 // #43: a model applied in one go may create a Container's Relationships after
 // it. The scaffold waits out a settle window after the Container's creation,
 // so they count, and the Connector they name is scaffolded.
+//
+// The window is measured from creationTimestamp, which is cut to the second,
+// and the suite's manager may still be starting when the spec begins, so the
+// Relationship is created a second after the Container itself rather than a
+// second after Settling is first seen, and the window is wide enough that a
+// slow start can't close it first.
+const settleSpecWindow = 6 * time.Second
+
 var _ = Describe("Container scaffold settle window", func() {
 	It("scaffolds the Connector of a Relationship created just after the Container (#43)", func() {
-		scaffoldSettle.Store(int64(3 * time.Second))
+		scaffoldSettle.Store(int64(settleSpecWindow))
 		DeferCleanup(func() { scaffoldSettle.Store(0) })
 		ns := newProjectNamespace()
 		createFactory(ns)
 		container := newContainer(ns, "orders-api", "webshop-core", c4v1beta1.ContainerTypeService)
 		container.Spec.DisplayName = "Orders API"
-		mustCreate(newSystem(ns, "webshop-core"), newOrdersDB(ns), container)
+		mustCreate(newSystem(ns, "webshop-core"), newOrdersDB(ns))
+		created := time.Now()
+		mustCreate(container)
 
 		By("waiting, Settling, while the window is open")
 		Eventually(func(g Gomega) {
@@ -51,7 +61,9 @@ var _ = Describe("Container scaffold settle window", func() {
 		Expect(gitFake.Repo(ns, "orders-api").Commits).To(BeEmpty(), "nothing is scaffolded inside the window")
 
 		By("creating its Relationship to the DataStore a second later, as kubectl apply does")
-		time.Sleep(time.Second)
+		time.Sleep(time.Until(created.Add(time.Second)))
+		Expect(time.Since(created)).To(BeNumerically("<", settleSpecWindow-2*time.Second),
+			"the Relationship is created well inside the window")
 		mustCreate(newRelationship(ns, "orders-api-to-orders-db",
 			element(c4v1beta1.ElementContainer, "orders-api"),
 			element(c4v1beta1.ElementDataStore, "orders-db")))
@@ -59,7 +71,7 @@ var _ = Describe("Container scaffold settle window", func() {
 		container = eventuallyOrdersAPI(ns, c4v1beta1.ContainerReady)
 		Expect(container.Status.ScaffoldedFrom).To(Equal(ordersAPIScaffoldedFrom),
 			"the Connector the Relationship names is scaffolded")
-		Expect(container.CreationTimestamp.Add(3*time.Second)).To(BeTemporally("<=",
+		Expect(container.CreationTimestamp.Add(settleSpecWindow)).To(BeTemporally("<=",
 			condition(container.Status.Conditions, c4v1beta1.ConditionScaffolded).LastTransitionTime.Add(time.Second)),
 			"not before the window closed")
 		Expect(container.Status.AppliedRelationships).To(ContainElement("orders-api-to-orders-db"))

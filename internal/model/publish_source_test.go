@@ -323,7 +323,7 @@ func TestNextPublishStepSource(t *testing.T) {
 		f := PublishFacts{Configured: true, Namespace: "cel-lens", Container: "engine", Tag: "v0.6.1",
 			TagPrefix: "core-", App: "CEL engine", Repository: "JairJosafath/cel-lens", Secret: "s",
 			SecretFound: true, Runs: RunSucceeded, Source: &PublishSource{Path: "engine"},
-			Gitea:        &SourceRelease{Body: "notes\n", Assets: []ReleaseAsset{asset}},
+			HostRelease:  &SourceRelease{Body: "notes\n", Assets: []ReleaseAsset{asset}},
 			Remote:       &PublishTarget{Repository: "JairJosafath/cel-lens", ID: 7},
 			GitHub:       &TargetReleases{},
 			SourceFiles:  src,
@@ -353,7 +353,7 @@ func TestNextPublishStepSource(t *testing.T) {
 		message string
 	}{
 		{name: "overlapping folders publish nothing, before anything is read",
-			facts: read(func(f *PublishFacts) { f.Overlaps, f.Gitea = []string{"cel-lens/core", "other/all"}, nil }),
+			facts: read(func(f *PublishFacts) { f.Overlaps, f.HostRelease = []string{"cel-lens/core", "other/all"}, nil }),
 			want:  PublishStep{Action: PublishFail, Reason: PublishFolderOverlaps},
 			message: "source folder engine of JairJosafath/cel-lens overlaps that of Crew cel-lens/core, other/all; " +
 				"nothing is published until one moves"},
@@ -636,8 +636,8 @@ func TestNextPublishStepSourceRuns(t *testing.T) {
 				for {
 					step := NextPublishStep(f)
 					switch step.Action {
-					case PublishReadGitea:
-						f.Gitea = &SourceRelease{Body: "notes\n", Assets: []ReleaseAsset{asset}}
+					case PublishReadHostRelease:
+						f.HostRelease = &SourceRelease{Body: "notes\n", Assets: []ReleaseAsset{asset}}
 						continue
 					case PublishReadRepository:
 						f.Remote = &PublishTarget{Repository: f.Repository, ID: 7}

@@ -298,7 +298,7 @@ func (u *standardUpdate) plan(ctx, gitCtx context.Context, standard *c4v1beta1.S
 		return
 	}
 	var creds *ports.Credentials
-	if ports.SameHost(git.gitProvider.Spec.URL, standard.Spec.Template.URL) {
+	if ports.SameHost(modelfacts.URL(git.gitProvider), standard.Spec.Template.URL) {
 		creds = &git.creds
 	}
 	oldFiles, err := u.r.Git.FetchTemplate(gitCtx, standard.Spec.Template.URL, from.Ref, standard.Spec.Template.Path, creds)
@@ -517,7 +517,7 @@ func (e *renderError) Error() string { return fmt.Sprintf("at %s: %v", e.ref, e.
 func (u *standardUpdate) renders(ctx, gitCtx context.Context, git *gitAccess,
 	standard *c4v1beta1.Standard) (*standardRenders, error) {
 	var creds *ports.Credentials
-	if ports.SameHost(git.gitProvider.Spec.URL, standard.Spec.Template.URL) {
+	if ports.SameHost(modelfacts.URL(git.gitProvider), standard.Spec.Template.URL) {
 		creds = &git.creds
 	}
 	license, err := u.scaffoldedLicense(ctx, gitCtx, git)
@@ -581,7 +581,7 @@ func (u *standardUpdate) frameworkFiles(ctx, gitCtx context.Context, git *gitAcc
 			return nil, &frameworkNotFoundError{name: name}
 		}
 		var creds *ports.Credentials
-		if ports.SameHost(git.gitProvider.Spec.URL, framework.Spec.Template.URL) {
+		if ports.SameHost(modelfacts.URL(git.gitProvider), framework.Spec.Template.URL) {
 			creds = &git.creds
 		}
 		files, err := u.r.Git.FetchTemplate(gitCtx, framework.Spec.Template.URL, ref, framework.Spec.Template.Path, creds)
