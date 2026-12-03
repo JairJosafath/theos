@@ -50,12 +50,15 @@ func LastRoundHoles(res *RunResult, round, maxRounds int, build bool) *RunResult
 	out := *res
 	out.Verdict = VerdictApprove
 	out.Summary = HolesNote + "\n\n" + strings.TrimSpace(res.Summary)
-	out.FollowUps = make([]FollowUp, 0, len(res.Holes)+len(res.FollowUps))
+	// HolesOnly bounds the holes by MaxHoles, and a review files at most
+	// MaxFollowUps of its own, so the capacity is a constant: sizing it from
+	// the lengths of a result built anywhere but ParseVerdict could overflow.
+	out.FollowUps = make([]FollowUp, 0, MaxHoles+MaxFollowUps)
 	for _, h := range res.Holes {
 		h.Hole = true
 		out.FollowUps = append(out.FollowUps, h)
 	}
-	for _, f := range res.FollowUps {
+	for _, f := range res.FollowUps[:min(len(res.FollowUps), MaxFollowUps)] {
 		f.Hole = false
 		out.FollowUps = append(out.FollowUps, f)
 	}
@@ -94,27 +97,33 @@ func ReviewFeedback(res *RunResult, last bool) string {
 
 // HolesOnly reports whether LastRoundHoles merges res: a request for changes
 // in the last round of a build whose blocking findings are all holes, each
-// one fileable.
+// one fileable: no more than MaxHoles.
 func HolesOnly(res *RunResult, round, maxRounds int, build bool) bool {
 	return build && res != nil && res.Error == "" && res.Verdict == VerdictChanges &&
 		maxRounds > 0 && round >= maxRounds &&
-		len(res.Introduced) == 0 && len(res.Holes) > 0 && res.HolesLeft == 0
+		len(res.Introduced) == 0 && len(res.Holes) > 0 && holesLeft(res) == 0
+}
+
+// holesLeft is how many of res's holes can't be filed: those ParseVerdict
+// set aside, and any past MaxHoles in a result it didn't build.
+func holesLeft(res *RunResult) int {
+	return res.HolesLeft + max(0, len(res.Holes)-MaxHoles)
 }
 
 // LastRoundFailure says, for the failure of a Task whose last round's review
 // asked for changes, why the holes it named didn't merge it; empty when it
 // named none.
 func LastRoundFailure(res *RunResult) string {
-	if res == nil || len(res.Holes)+res.HolesLeft == 0 {
+	if res == nil || (len(res.Holes) == 0 && res.HolesLeft == 0) {
 		return ""
 	}
 	switch {
 	case len(res.Introduced) > 0:
 		return fmt.Sprintf("the reviewer also found %d %s this change adds or makes worse, so it doesn't merge "+
 			"with its holes filed", len(res.Introduced), plural(len(res.Introduced), "defect", "defects"))
-	case res.HolesLeft > 0:
+	case holesLeft(res) > 0:
 		return fmt.Sprintf("%d of the reviewer's holes can't be filed (more than %d, or without a title or "+
-			"acceptance criteria), so the change doesn't merge with them open", res.HolesLeft, MaxHoles)
+			"acceptance criteria), so the change doesn't merge with them open", holesLeft(res), MaxHoles)
 	}
 	return ""
 }

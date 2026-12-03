@@ -34,6 +34,10 @@ func TestLastRoundHoles302(t *testing.T) {
 	withDefect.Introduced = []string{"The new parser drops the trailer."}
 	unfiled := holesOnly
 	unfiled.HolesLeft = 1
+	// A result built anywhere but ParseVerdict may carry more holes than
+	// MaxHoles: the extra ones can't be filed, so it doesn't merge.
+	tooMany := holesOnly
+	tooMany.Holes = []FollowUp{hole, hole, hole, hole, hole}
 	tests := []struct {
 		name    string
 		facts   TaskFacts
@@ -50,6 +54,9 @@ func TestLastRoundHoles302(t *testing.T) {
 		{name: "a hole that can't be filed fails the last round (#302)", facts: TaskFacts{Phase: TaskReviewing,
 			Round: 3, MaxRounds: 3, Run: done(unfiled)}, want: ActionFail,
 			message: "1 of the reviewer's holes can't be filed"},
+		{name: "holes past MaxHoles fail the last round (#302)", facts: TaskFacts{Phase: TaskReviewing,
+			Round: 3, MaxRounds: 3, Run: done(tooMany)}, want: ActionFail,
+			message: "2 of the reviewer's holes can't be filed (more than 3"},
 		{name: "changes naming neither kind fail the last round as before (#302)", facts: TaskFacts{
 			Phase: TaskReviewing, Round: 3, MaxRounds: 3,
 			Run: done(RunResult{Verdict: VerdictChanges, Summary: "Broken."})}, want: ActionFail},
@@ -81,6 +88,18 @@ func TestLastRoundHoles302(t *testing.T) {
 	}
 	if holesOnly.Verdict != VerdictChanges || holesOnly.Holes[0].Hole {
 		t.Error("LastRoundHoles changed the result it was given")
+	}
+	// #302: the merge files at most MaxHoles+MaxFollowUps, whatever the result holds.
+	many := holesOnly
+	many.Holes = []FollowUp{hole, hole, hole}
+	many.FollowUps = []FollowUp{suggestion, suggestion, suggestion, suggestion, suggestion}
+	if got := LastRoundHoles(&many, 3, 3, true); len(got.FollowUps) != MaxHoles+MaxFollowUps ||
+		cap(got.FollowUps) != MaxHoles+MaxFollowUps {
+		t.Errorf("LastRoundHoles() of %d holes and %d follow-ups kept %d (cap %d), want %d", len(many.Holes),
+			len(many.FollowUps), len(got.FollowUps), cap(got.FollowUps), MaxHoles+MaxFollowUps)
+	}
+	if HolesOnly(&tooMany, 3, 3, true) {
+		t.Error("HolesOnly() of more than MaxHoles holes = true (#302)")
 	}
 	if again := LastRoundHoles(merged, 3, 3, true); again != merged {
 		t.Error("LastRoundHoles of an approval is not that approval")
