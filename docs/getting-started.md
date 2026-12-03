@@ -319,6 +319,32 @@ kubectl -n webshop patch brief webshop --type merge -p '{"spec":{"autopilot":"On
 Either way the Crew's three tries hold, and each tending round is in the
 Brief's history, so a prompt can overrule it.
 
+### Codex instead of Claude Code (experimental)
+
+An Agent with `harness: codex` runs OpenAI's Codex CLI, which the agent
+image carries next to Claude Code. It is experimental: its parser was
+written from Codex's documentation and nobody has recorded a real run yet
+([plans/harnesses.md](plans/harnesses.md), decision 11). On the shared
+Secret, add your OpenAI key to it as `OPENAI_API_KEY`; the model proxy sends
+it to OpenAI for a sandbox whose Agent runs Codex, and the sandbox holds a
+placeholder:
+
+```bash
+read -rs -p 'OpenAI key: ' OPENAI_KEY; echo
+[ -n "$OPENAI_KEY" ] && kubectl -n theos-system patch secret claude-credentials --type merge \
+  -p "{\"data\":{\"OPENAI_API_KEY\":\"$(printf '%s' "$OPENAI_KEY" | base64 | tr -d '\n')\"}}"
+unset OPENAI_KEY
+```
+
+Then give an Agent `harness: codex` and an OpenAI `model`. With a Secret of
+its own instead, `CODEX_API_KEY` in it is all a Codex Agent needs. Codex
+reports tokens and no dollars, so its runs count as runs without a cost
+unless the chart's `manager.modelPrices` has a price for the model; then
+each run gets a cost worked out from its tokens, marked estimated. A Codex
+run is one session to its end: `sessionTokenLimit` does nothing for it (Codex
+compacts its own context), a pause stops it between steps, not between tool
+calls, and a resumed run starts its step again from the checkpoint.
+
 ### Without a token
 
 To watch the loop before making the token Secret, name Agent `stand-in` for

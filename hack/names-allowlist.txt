@@ -770,6 +770,8 @@ internal/agentrunner/agentrunner_test.go
 internal/agentrunner/checkpoint.go
 internal/agentrunner/checkpoint_test.go
 internal/agentrunner/claude.go
+internal/agentrunner/codex.go
+internal/agentrunner/codex_test.go
 internal/agentrunner/git.go
 internal/agentrunner/goproxy.go
 internal/agentrunner/goproxy_test.go

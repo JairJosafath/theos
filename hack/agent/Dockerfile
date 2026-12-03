@@ -23,6 +23,10 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 FROM ${BASE}
 ARG CLAUDE_CODE_VERSION=2.1.286
 RUN npm install -g --fetch-retries=5 "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && npm cache clean --force
+# Every harness's CLI, pinned, so an Agent's harness picks and not its image
+# (docs/plans/harnesses.md, decision 9). Codex is experimental (step 4).
+ARG CODEX_VERSION=0.173.0
+RUN npm install -g --fetch-retries=5 "@openai/codex@${CODEX_VERSION}" && npm cache clean --force
 COPY --from=build /theos-agent /usr/local/bin/theos-agent
 COPY --from=build /theos-env /usr/local/bin/theos-env
 # IS_SANDBOX: the pod is the sandbox, so Claude Code may skip permission prompts

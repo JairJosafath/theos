@@ -48,6 +48,7 @@ const contractModel = "contract-model"
 var harnessContracts = map[string]harnessContract{
 	HarnessClaudeCode: {cli: true, model: []string{"--model", contractModel}, failure: "the tool crashed"},
 	HarnessStandIn:    {},
+	HarnessCodex:      {cli: true, model: []string{"--model", contractModel, "-"}, failure: "the tool crashed"},
 }
 
 // standInCLI makes a program that stands in for h's CLI: it keeps its

@@ -589,7 +589,16 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   resume runs its step again with no rerun spent. A Task still waiting past
   when its agent was due back is a needs-you item, as before.
 - **Roles get their own model and guide.** An Agent has a `harness` and a
-  `model`. A Standard ships `docs/agents/implementer.md` and `reviewer.md`,
+  `model`. The harness is `claude-code`, `codex` (OpenAI's Codex CLI,
+  experimental until a person records a real run with
+  `hack/record-harness.sh`) or `stand-in`, one table in
+  `internal/agentrunner` that the API's enum must match; the one agent image
+  carries every harness's CLI, pinned. A sandbox on the shared key gets the
+  model proxy's URL as `THEOS_MODEL_BASE_URL`, and the harness turns it into
+  its CLI's setting: Codex goes to the proxy's `openai` upstream with a
+  placeholder key. Only Claude Code keeps sessions: the others run one
+  session to its end, with no session handoff and no pause between tool
+  calls ([plans/harnesses.md](plans/harnesses.md)). A Standard ships `docs/agents/implementer.md` and `reviewer.md`,
   and may ship `verifier.md`, read from the base branch so a change can't
   rewrite its own review. go-standard, go-operator-standard, ts-standard,
   python-standard and aws-standard also ship the roles' Claude Code

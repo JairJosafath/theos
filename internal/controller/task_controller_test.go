@@ -881,6 +881,8 @@ var _ = Describe("Task", func() {
 		}
 		Expect(env).To(HaveKeyWithValue(envAnthropicBaseURL, testModelProxyURL))
 		Expect(env).To(HaveKeyWithValue(envAnthropicAuthToken, modelProxyToken))
+		// Every harness gets the proxy, in a variable of the runner's (#58).
+		Expect(env).To(HaveKeyWithValue(agentrunner.EnvModelBaseURL, testModelProxyURL))
 	})
 })
 
