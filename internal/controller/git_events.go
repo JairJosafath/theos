@@ -41,6 +41,7 @@ import (
 
 	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
 	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/theos/internal/modelfacts"
 	"github.com/JairJosafath/theos/internal/ports"
 )
 
@@ -335,15 +336,16 @@ func providerEvents(ctx context.Context, apiReader client.Reader, git GitClient,
 // providerOf is gp's Provider with the credentials of its Secret, read live.
 func providerOf(ctx context.Context, apiReader client.Reader, git GitClient,
 	gp *c4v1beta1.GitProvider) (ports.Provider, error) {
-	creds, found, err := readCredentials(ctx, apiReader, gp)
+	creds, secret, found, err := readProviderSecret(ctx, apiReader, gp)
 	if err != nil {
 		return nil, fmt.Errorf("could not read Secret %s: %w", gp.Spec.CredentialsSecretRef.Name, err)
 	}
 	if !found {
 		return nil, fmt.Errorf("secret %s of GitProvider %s not found", gp.Spec.CredentialsSecretRef.Name, gp.Name)
 	}
-	return git.Provider(ports.Config{Kind: string(gp.Spec.Provider), URL: gp.Spec.URL,
-		Owner: gp.Spec.Owner, Credentials: creds})
+	cfg := modelfacts.Config(gp, creds)
+	cfg.Secret = secret
+	return git.Provider(cfg)
 }
 
 // The mapping of an Event to the objects it concerns (decision 7): the

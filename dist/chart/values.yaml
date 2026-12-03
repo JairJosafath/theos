@@ -515,7 +515,13 @@ gitProviders: []
 #    # gitea (Gitea or Forgejo), or gitlab: gitlab.com or a self-managed
 #    # GitLab, whose url is its address (a path under it too) and whose
 #    # owner is a group; its jobs run on GitLab's runners, so it gets no
-#    # pool of the runners below (#299).
+#    # pool of the runners below (#299). Or github: github.com, where url
+#    # may be left out, or a GitHub Enterprise Server's address; owner is
+#    # an organization or the token's user, and the Secret holds the
+#    # operator's token and, for the agents, a GitHub App's appId and
+#    # privateKey. Its jobs run on GitHub's runners, so it gets no pool
+#    # either, and with gitea.enabled=false the factory runs with no Gitea
+#    # at all (#81).
 #    provider: gitea
 #    url: http://git.example.com:3000
 #    owner: webshop

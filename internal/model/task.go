@@ -2494,3 +2494,25 @@ func stripLogPrefix(line string) string {
 	}
 	return line
 }
+
+// TokenRenewBefore is how long before an agent's token runs out the
+// operator mints a new one for the next run: a GitHub App's installation
+// token lives an hour, so a run starts with 45 minutes of it at least, and a
+// Container's token is minted at most every quarter of an hour (#81). A run
+// holds the token it started with: one that outlasts it can no longer push.
+const TokenRenewBefore = 45 * time.Minute
+
+// TokenExpiring reports whether a token that runs out at expires, RFC 3339,
+// is within TokenRenewBefore of it at now, or past it. "" is a token that
+// lives until it is revoked; a value that doesn't parse is treated as
+// expiring, so it is minted again.
+func TokenExpiring(expires string, now time.Time) bool {
+	if expires == "" {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339, expires)
+	if err != nil {
+		return true
+	}
+	return !now.Add(TokenRenewBefore).Before(at)
+}

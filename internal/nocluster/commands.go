@@ -100,7 +100,7 @@ func containers(ctx context.Context, env Env, m *Model) ([]container, error) {
 	templates := TemplatesFor(bound, env.Templates)
 	objs.Secrets = map[string]ports.Credentials{}
 	for _, gp := range objs.GitProviders {
-		creds, err := env.Credential(ctx, bound, gp.Spec.URL)
+		creds, err := env.Credential(ctx, bound, modelfacts.URL(&gp))
 		if err != nil {
 			return nil, fmt.Errorf("GitProvider %s: %w", gp.Name, err)
 		}
@@ -489,7 +489,7 @@ func losses(ctx context.Context, env Env, m *Model, cs []container) error {
 		if err != nil {
 			login = fmt.Sprintf("an account the host did not name (%v)", err)
 		}
-		if _, err := fmt.Fprintf(env.Out, "Without a cluster, on %s as %s:\n", c.res.Provider.Spec.URL,
+		if _, err := fmt.Fprintf(env.Out, "Without a cluster, on %s as %s:\n", modelfacts.URL(c.res.Provider),
 			login); err != nil {
 			return err
 		}

@@ -265,7 +265,7 @@ func (u *operationsUpdate) plan(ctx, gitCtx context.Context) {
 		return
 	}
 	var creds *ports.Credentials
-	if ports.SameHost(git.gitProvider.Spec.URL, framework.Spec.Template.URL) {
+	if ports.SameHost(modelfacts.URL(git.gitProvider), framework.Spec.Template.URL) {
 		creds = &git.creds
 	}
 	files, err := u.r.Git.FetchTemplate(gitCtx, framework.Spec.Template.URL, ref, framework.Spec.Template.Path, creds)

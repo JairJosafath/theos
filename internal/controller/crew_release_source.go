@@ -73,7 +73,7 @@ func (r *CrewReconciler) sourceOverlaps(ctx context.Context, crew *c4v1beta1.Cre
 		Repository: spec.GitHub.Repository, Path: spec.Source.Path}, places), nil
 }
 
-// readSource reads the Container's files at tag from Gitea and hashes them
+// readSource reads the Container's files at tag from the Git host and hashes them
 // into the release's source, the factory's own on its CI system left out; it
 // reads the module path from the root go.mod. Each file is scanned for
 // secrets as it streams, known among them, and the files kept are checked
@@ -184,7 +184,7 @@ func secretData(ctx context.Context, apiReader client.Reader, ns, name string) (
 	return secret.Data, nil
 }
 
-// sourceRead is a release's source as read from Gitea at its tag.
+// sourceRead is a release's source as read from the Git host at its tag.
 type sourceRead struct {
 	tag    string
 	source *model.ReleaseSource

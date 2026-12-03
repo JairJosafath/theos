@@ -159,7 +159,7 @@ func CredentialHost(ctx context.Context, getenv func(string) string, run Runner,
 // go to (Bound.Check).
 func CheckHosts(b Bound, providers []c4v1beta1.GitProvider) error {
 	for _, gp := range providers {
-		if err := b.Check(gp.Spec.URL); err != nil {
+		if err := b.Check(modelfacts.URL(&gp)); err != nil {
 			return fmt.Errorf("GitProvider %s: %w", gp.Name, err)
 		}
 	}
