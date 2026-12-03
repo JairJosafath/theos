@@ -63,7 +63,8 @@ Each has an issue under #46, and the order is in
 
 1. It works only against the Gitea it installs, so a team must move its work
    to try it (#57).
-2. It runs one vendor's agent (#58).
+2. Beyond Claude Code it runs only Codex, and that one experimental until a
+   real run is recorded; OpenCode and the Gemini CLI wait for theirs (#58).
 3. A repository you already have must move to the factory's Git host to
    be adopted (#57 again), and the one-command first run is a local demo,
    not yet your own code.
