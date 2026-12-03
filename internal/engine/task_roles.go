@@ -200,14 +200,26 @@ func (t *taskTick) fileFindings(ctx context.Context) {
 	note("the milestone", err)
 	note("the labels", t.host.EnsureLabels(ctx, repo, hostLabels(append(model.StatusLabels(),
 		model.ByHandLabel())...)))
-	var filed []string
+	var holes, proposed []string
 	for _, up := range f.FollowUps {
 		body := model.FollowUpIssue(up, t.in.Reviewer, t.rec.PullRequestURL, t.in.Issue, t.in.Task)
-		issue, err := t.host.CreateIssue(ctx, repo, up.Title, body, []string{model.LabelProposed}, milestone)
-		note("a follow-up", err)
-		if err == nil {
-			filed = append(filed, issue.URL)
+		in := milestone
+		if !model.FollowUpMilestoned(up) {
+			in = 0 // a hole is the Crew's work, not Later's
 		}
+		issue, err := t.host.CreateIssue(ctx, repo, up.Title, body, []string{model.FollowUpLabel(up)}, in)
+		note("a follow-up", err)
+		switch {
+		case err != nil:
+		case up.Hole:
+			holes = append(holes, issue.URL)
+		default:
+			proposed = append(proposed, issue.URL)
+		}
+	}
+	if len(holes) > 0 && t.rec.PullRequest != 0 {
+		// The holes are linked from the pull request that left them open (#302).
+		note("the holes' comment", t.host.CommentPullRequest(ctx, repo, t.rec.PullRequest, model.HolesFiled(holes)))
 	}
 	var lines []string
 	if open := model.OpenCriteria(f.Open, f.VerifyOpen); len(open) > 0 {
@@ -219,9 +231,8 @@ func (t *taskTick) fileFindings(ctx context.Context) {
 				by, url, model.LabelByHand))
 		}
 	}
-	if len(filed) > 0 {
-		lines = append(lines, "The reviewer suggested follow-ups, filed as "+model.LabelProposed+":\n- "+
-			strings.Join(filed, "\n- "))
+	if filedNote := model.FiledFollowUps(holes, proposed); filedNote != "" {
+		lines = append(lines, filedNote)
 	}
 	if len(lines) > 0 {
 		note("the comment", t.host.CommentIssue(ctx, repo, t.in.Issue, fmt.Sprintf("Merged in %s.\n\n%s",

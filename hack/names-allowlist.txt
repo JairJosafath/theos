@@ -775,6 +775,7 @@ internal/agentrunner/goproxy.go
 internal/agentrunner/goproxy_test.go
 internal/agentrunner/harness.go
 internal/agentrunner/harness_test.go
+internal/agentrunner/holes_test.go
 internal/agentrunner/images.go
 internal/agentrunner/job.go
 internal/agentrunner/netrc.go
@@ -1243,6 +1244,8 @@ internal/model/gomodule.go
 internal/model/gomodule_test.go
 internal/model/history.go
 internal/model/history_test.go
+internal/model/holes.go
+internal/model/holes_test.go
 internal/model/image.go
 internal/model/image_test.go
 internal/model/improve.go

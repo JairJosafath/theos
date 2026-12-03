@@ -342,6 +342,7 @@ func verdictFindings(res *RunResult, role string) {
 	if role == RoleReviewer {
 		// A verifier suggests no follow-ups: that is the reviewer's part.
 		res.FollowUps, res.Risk = v.FollowUps, v.Risk
+		res.Introduced, res.Holes, res.HolesLeft = v.Introduced, v.Holes, v.HolesLeft
 	}
 }
 

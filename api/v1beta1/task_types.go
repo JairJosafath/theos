@@ -298,9 +298,11 @@ type TaskReview struct {
 	Summary string `json:"summary,omitempty"`
 
 	// followUps are the work an approving reviewer suggested for later, kept
-	// here while its change is verified, and filed as issues when it merges.
+	// here while its change is verified, and filed as issues when it merges:
+	// up to three suggestions, and after a last round whose findings were all
+	// holes, up to three holes before them.
 	// +listType=atomic
-	// +kubebuilder:validation:MaxItems=3
+	// +kubebuilder:validation:MaxItems=6
 	// +optional
 	FollowUps []TaskFollowUp `json:"followUps,omitempty"`
 
@@ -331,6 +333,13 @@ type TaskFollowUp struct {
 	// +kubebuilder:validation:items:MaxLength=512
 	// +optional
 	Criteria []string `json:"criteria,omitempty"`
+
+	// hole marks a blocking finding of the last round that the change neither
+	// opened nor widened, a new hole in an area it improves: the change merged
+	// with it open, and it is filed status/ready for the Crew to build, not
+	// status/proposed.
+	// +optional
+	Hole bool `json:"hole,omitempty"`
 }
 
 // TaskOpenCriterion is an acceptance criterion an approval left open, as it
@@ -757,9 +766,10 @@ type TaskStatus struct {
 	// +optional
 	IssueURL string `json:"issueURL,omitempty"`
 
-	// followUps are the issues filed from the reviewer's suggestions on merge.
+	// followUps are the issues filed on merge from the reviewer's suggestions,
+	// and from the holes a last round's review left open (status/ready).
 	// +listType=atomic
-	// +kubebuilder:validation:MaxItems=3
+	// +kubebuilder:validation:MaxItems=6
 	// +optional
 	FollowUps []string `json:"followUps,omitempty"`
 

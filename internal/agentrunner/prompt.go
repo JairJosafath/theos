@@ -231,7 +231,13 @@ func ReviewPrompt(job Job, ws Workspace) string {
 			job.Round, job.Feedback)
 	}
 	if job.MaxRounds > 0 && job.Round >= job.MaxRounds {
-		b.WriteString("\nThis is the last round: asking for changes fails the task and nothing is merged.\n")
+		if len(job.AllowedPaths) > 0 {
+			b.WriteString("\nThis is the last round: asking for changes fails the task and nothing is merged.\n")
+		} else {
+			b.WriteString("\nThis is the last round. Asking for changes with any \"introduced\" finding fails the " +
+				"task, nothing is merged and a person takes the issue; asking for changes whose every finding is " +
+				"in \"holes\" merges the change and files each hole as a ready issue.\n")
+		}
 	}
 	writeGuide(&b, ws, RoleReview)
 	writeRelated(&b, ws)
@@ -313,7 +319,7 @@ defect: the goal not met, a bug or crash, lost data, a privacy or security gap,
 points after "Non-blocking:" in the summary and approve.
 `, untested)
 	b.WriteString(`
-Work worth doing later that is outside this change can go in "followUps": up to
+` + holesText(gated) + `Work worth doing later that is outside this change can go in "followUps": up to
 three, each a title, a few sentences saying what and why, and one to three
 "criteria": short checks a reviewer could verify to call it done, each one
 sentence of at most ` + strconv.Itoa(maxCriterionChars) + ` characters (each becomes an "Acceptance criteria"
@@ -328,9 +334,41 @@ have a person approve it after you. It replaces no change you require, and
 most changes are not high-risk: leave both out for them.
 
 End your reply with one line of JSON and nothing after it:
-{"verdict": "approve" or "changes", "summary": "<what is good, and every change required, concretely>", "followUps": [{"title": "...", "body": "...", "criteria": ["..."]}], "open": [{"criterion": "...", "why": "..."}], "risk": "high" or "", "riskReason": "..."}
+{"verdict": "approve" or "changes", "summary": "<what is good, and every change required, concretely>", ` +
+		holesJSON(gated) + `"followUps": [{"title": "...", "body": "...", "criteria": ["..."]}], "open": [{"criterion": "...", "why": "..."}], "risk": "high" or "", "riskReason": "..."}
 `)
 	return b.String()
+}
+
+// holesText tells the reviewer of a build to sort its blocking findings
+// (model.LastRoundHoles, #302); a Standard change's review merges through
+// its gate, so it is told nothing.
+func holesText(gated bool) string {
+	if gated {
+		return ""
+	}
+	return `When you ask for changes, sort every blocking finding into one of two kinds,
+and still say each in the summary:
+- "introduced": a defect this change adds, or makes worse than on the base
+  branch. One sentence each.
+- "holes": a new hole in an area this change improves, which it neither opens
+  nor widens: the base branch has it too, and the change still leaves the
+  code strictly better. Draft each as an issue, as a follow-up: a title, a
+  few sentences, and one to three "criteria". At most ` + strconv.Itoa(model.MaxHoles) + `.
+Both kinds block this round, and the next round may close them. Once the
+rounds run out, a change whose every finding is a hole merges, and its holes
+are filed as ready issues; any "introduced" finding fails it to a person.
+When in doubt, a finding is "introduced".
+
+`
+}
+
+// holesJSON is the JSON verdict's fields for holesText.
+func holesJSON(gated bool) string {
+	if gated {
+		return ""
+	}
+	return `"introduced": ["..."], "holes": [{"title": "...", "body": "...", "criteria": ["..."]}], `
 }
 
 // takesNothing reports whether the job's Task may end on "nothing to do"

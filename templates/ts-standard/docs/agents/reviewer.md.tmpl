@@ -138,6 +138,14 @@ They read only: none runs a command or changes a file.
 - **Blocking** means the change would ship a defect or break a stated need or
   acceptance criterion. Request changes only for blocking findings, and for a
   red CI (quote the failing step).
+- **Tell the two kinds of blocking finding apart.** A defect this change adds,
+  or makes worse than on `main`, goes in `"introduced"`. A new hole in an area
+  this change improves, which `main` has too and the change neither opens nor
+  widens, goes in `"holes"`, drafted as an issue (title, what and why, one to
+  three criteria). Both block, and the next round may close them; once the
+  rounds run out, a change whose every finding is a hole merges and its holes
+  are filed as `status/ready` issues, and any `"introduced"` finding sends the
+  issue to a person. When in doubt, a finding is `"introduced"`.
 - **Everything else is non-blocking:** list it and approve.
 - Each finding says what is wrong, where (`file:line`), the input that shows it,
   and what would fix it. No vague advice.
