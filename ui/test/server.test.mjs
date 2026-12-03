@@ -12,6 +12,7 @@ import { after, before, describe, it } from 'node:test'
 import { DEFAULT_COMPONENTS } from '../health.mjs'
 import { identity, oidcFromEnv } from '../oidc.mjs'
 import { actionsFromEnv, allowedHostsFromEnv, createServer, resolveUpstream } from '../server.mjs'
+import { fakeApi, listen as listenFake } from './fakeApi.mjs'
 
 // The SHA256SUMS ui/Dockerfile writes next to the Session client binaries, in
 // sha256sum's format, over the fixtures below (#1175).
@@ -150,15 +151,16 @@ describe('server.mjs', () => {
       }
       if (url.pathname === `${briefs}sourced`) {
         const spec = { idea: 'x', requestSources: SOURCES }
-        return json(200, { kind: 'Brief', metadata: { name: 'sourced', resourceVersion: '12' }, spec })
+        return json(200, { kind: 'Brief', metadata: { name: 'sourced', resourceVersion: '12', generation: 3 }, spec })
       }
       if (url.pathname === `${briefs}texty`) {
         const spec = { idea: 'x', requestSources: [TEXTY] }
-        return json(200, { kind: 'Brief', metadata: { name: 'texty', resourceVersion: '13' }, spec })
+        return json(200, { kind: 'Brief', metadata: { name: 'texty', resourceVersion: '13', generation: 4 }, spec })
       }
       if (url.pathname === `${briefs}odd`) {
         const spec = { idea: 'x', requestSources: [odd.entry] }
-        return json(200, { kind: 'Brief', metadata: { name: 'odd', resourceVersion: '14' }, spec })
+        const generation = odd.generation === undefined ? 2 : odd.generation
+        return json(200, { kind: 'Brief', metadata: { name: 'odd', resourceVersion: '14', generation }, spec })
       }
       if (url.pathname === `${briefs}fresh`) {
         return json(200, { kind: 'Brief', metadata: { name: 'fresh', resourceVersion: '8' }, spec: { idea: 'x' } })
@@ -814,14 +816,17 @@ describe('server.mjs', () => {
     const SRC = '/spec/requestSources'
     const testEntry = (i, value = SOURCES[i]) => ({ op: 'test', path: `${SRC}/${i}`, value })
     const answer = [testEntry(0), add(`${SRC}/0/accepted`, [412, 413]), { op: 'remove', path: `${SRC}/0/declined` }]
-    // What goes upstream for a page's answer (#163): a test of the stored entry's name and of each list it has, then the writes.
+    // What goes upstream for a page's answer (#163): a test of the stored entry's name and of each list it has,
+    // of the Brief's generation when the answer adds a list the entry has not (#272), then the writes.
     const forwarded = (body) => {
       const i = Number(body[0].path.split('/').pop())
       const entry = SOURCES[i]
       const lists = ['accepted', 'declined'].filter((f) => entry[f] !== undefined)
+      const first = body.slice(1).some((op) => op.op === 'add' && entry[op.path.split('/').pop()] === undefined)
       return [
         { op: 'test', path: `${SRC}/${i}/name`, value: entry.name },
         ...lists.map((f) => ({ op: 'test', path: `${SRC}/${i}/${f}`, value: entry[f] })),
+        ...(first ? [{ op: 'test', path: '/metadata/generation', value: 3 }] : []),
         ...body.slice(1),
       ]
     }
@@ -858,6 +863,7 @@ describe('server.mjs', () => {
       assert.deepEqual(seen[1].body, [
         { op: 'test', path: `${SRC}/0/name`, value: 'rnd' },
         { op: 'test', path: `${SRC}/0/accepted`, value: [3] },
+        { op: 'test', path: '/metadata/generation', value: 4 },
         add(`${SRC}/0/declined`, [4]),
         add(`${SRC}/0/accepted`, [3, 5]),
       ])
@@ -895,6 +901,42 @@ describe('server.mjs', () => {
         { op: 'test', path: `${SRC}/0/accepted`, value: [412] },
         { op: 'test', path: `${SRC}/0/declined`, value: [415] },
       ])
+    })
+
+    it('tests the Brief’s generation only when the answer adds a list the entry has not (#272)', async () => {
+      for (const [body, tested] of [
+        // Entry 0 has both lists: no generation test.
+        [answer, false],
+        [[testEntry(0), add(`${SRC}/0/accepted`, [412, 413])], false],
+        // Entry 1 has neither: its first accepted or declined tests it.
+        [[testEntry(1), add(`${SRC}/1/declined`, [7])], true],
+        [[testEntry(1), add(`${SRC}/1/accepted`, [7]), add(`${SRC}/1/declined`, [8])], true],
+      ]) {
+        seen.length = 0
+        const res = await write('PATCH', '/briefs/sourced', body, JP)
+        assert.equal(res.status, 200)
+        const generation = seen[1].body.filter((op) => op.path === '/metadata/generation')
+        assert.deepEqual(generation, tested ? [{ op: 'test', path: '/metadata/generation', value: 3 }] : [])
+        // The tests all come before the first write.
+        const firstWrite = seen[1].body.findIndex((op) => op.op !== 'test')
+        assert.ok(seen[1].body.slice(firstWrite).every((op) => op.op !== 'test'))
+      }
+    })
+
+    it('refuses a first answer to a Brief without a generation, fail closed (#272)', async () => {
+      odd.entry = { name: 'rnd', credentialsSecretRef: { name: 'x' } }
+      odd.generation = null
+      try {
+        seen.length = 0
+        const res = await write('PATCH', '/briefs/odd', [testEntry(0, odd.entry), add(`${SRC}/0/accepted`, [1])], JP)
+        assert.equal(res.status, 403)
+        assert.deepEqual(
+          seen.map((r) => r.method),
+          ['GET'],
+        )
+      } finally {
+        delete odd.generation
+      }
     })
 
     it('refuses an answer when the stored lists changed since the page read them, before any write (#163)', async () => {
@@ -2486,5 +2528,105 @@ describe('resolveUpstream', () => {
   it('falls back to a local kubectl proxy', () => {
     const up = resolveUpstream({}, '/nonexistent')
     assert.equal(up.url.href, 'http://127.0.0.1:8001/')
+  })
+})
+
+// #272: two first answers to the same list of a request source, landing
+// together, against the fake API, which runs JSON patch tests as the API
+// server does. Each request's read of the Brief is held until both have read
+// it, so both work from the same Brief; the second write is refused, and the
+// first answer stays.
+describe('two first answers to a request source landing together (#272)', () => {
+  const NS = 'webshop'
+  let api
+  let gate
+  let ui
+  let uiBase
+  // Whether the gate pairs the reads of the Brief.
+  let pairing = true
+
+  before(async () => {
+    api = fakeApi(NS)
+    const apiUrl = await listenFake(api.server)
+    api.add('briefs', {
+      apiVersion: 'factory.thopus.io/v1beta1',
+      kind: 'Brief',
+      metadata: { name: 'feedback' },
+      spec: {
+        idea: 'x',
+        requestSources: [
+          {
+            name: 'product',
+            linear: { team: 'ENG', label: 'R&D' },
+            credentialsSecretRef: { name: 'product-linear' },
+          },
+        ],
+      },
+    })
+    // Holds each GET of the Brief until two are waiting, then lets both through.
+    const held = []
+    gate = http.createServer((req, res) => {
+      const pass = () => {
+        const up = http.request(`${apiUrl}${req.url}`, { method: req.method, headers: req.headers }, (r) => {
+          res.writeHead(r.statusCode ?? 502, r.headers)
+          r.pipe(res)
+        })
+        req.pipe(up)
+      }
+      if (!pairing || req.method !== 'GET' || !req.url.endsWith('/briefs/feedback')) return pass()
+      held.push(pass)
+      if (held.length === 2) for (const go of held.splice(0)) go()
+    })
+    const gateUrl = await listenFake(gate)
+    ui = createServer({ distDir: tmpdir(), upstream: resolveUpstream({ K8S_API: gateUrl }), log: () => {}, actions: 'service-account' })
+    uiBase = await listen(ui)
+  })
+
+  after(async () => {
+    for (const s of [ui, gate, api.server]) {
+      s.closeAllConnections?.()
+      await new Promise((r) => s.close(r))
+    }
+  })
+
+  const entry = {
+    name: 'product',
+    linear: { team: 'ENG', label: 'R&D' },
+    credentialsSecretRef: { name: 'product-linear' },
+  }
+  const answer = (numbers) =>
+    fetch(`${uiBase}/k8s/apis/factory.thopus.io/v1beta1/namespaces/${NS}/briefs/feedback`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json-patch+json' },
+      body: JSON.stringify([
+        { op: 'test', path: '/spec/requestSources/0', value: entry },
+        { op: 'add', path: '/spec/requestSources/0/accepted', value: numbers },
+      ]),
+    })
+
+  it('refuses the second, so the first is not replaced', async () => {
+    const [one, two] = await Promise.all([answer([412]), answer([418])])
+    const statuses = [one.status, two.status].sort()
+    assert.deepEqual(statuses, [200, 422])
+    const refused = await (one.status === 422 ? one : two).json()
+    assert.equal(refused.message, 'the server rejected our request due to an error in our request')
+    const won = one.status === 200 ? [412] : [418]
+    assert.deepEqual(api.get('briefs', 'feedback').spec.requestSources[0].accepted, won)
+    assert.equal(api.get('briefs', 'feedback').metadata.generation, 2)
+  })
+
+  it('takes the next answer, worked out from the Brief as it is now', async () => {
+    pairing = false
+    const stored = api.get('briefs', 'feedback').spec.requestSources[0]
+    const res = await fetch(`${uiBase}/k8s/apis/factory.thopus.io/v1beta1/namespaces/${NS}/briefs/feedback`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json-patch+json' },
+      body: JSON.stringify([
+        { op: 'test', path: '/spec/requestSources/0', value: stored },
+        { op: 'add', path: '/spec/requestSources/0/declined', value: [500] },
+      ]),
+    })
+    assert.equal(res.status, 200)
+    assert.deepEqual(api.get('briefs', 'feedback').spec.requestSources[0].declined, [500])
   })
 })

@@ -384,7 +384,8 @@ export function describeNeedsYou(
       : request
         ? requestLabel(request)
         : `${entry.kind} ${entry.name}`,
-    url: failed?.url || httpUrl(requested?.url),
+    // One rule for every link it shows: http or https only (#272).
+    url: httpUrl(failed?.url) || httpUrl(requested?.url),
     issue: issue && { ...issue, title: failed?.title || filed?.title || undefined },
     request,
     container: entry.kind === 'Container' ? entry.name : undefined,

@@ -9,7 +9,9 @@ import {
   promptPatch,
   settingsPatch,
   sourceAnswerPatch,
+  STALE_SOURCE_ANSWER,
 } from './briefs'
+import { PATCH_REJECTED } from './watch'
 
 function respond(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -136,6 +138,25 @@ describe('sourceAnswerPatch (#163)', () => {
       { op: 'test', path: '/spec/requestSources/0', value: entry },
       { op: 'add', path: '/spec/requestSources/0/accepted', value: [409, 412] },
     ])
+  })
+})
+
+describe('answering a request source as someone else does (#272)', () => {
+  const entry = { name: 'product', credentialsSecretRef: { name: 'product-linear' } }
+  const answer = { index: 0, entry, accepted: [412] }
+
+  it("says the page is out of date when the API server refuses the answer's tests", async () => {
+    const rejected = { kind: 'Status', code: 422, reason: 'Invalid', message: PATCH_REJECTED }
+    const writer = new LiveBriefWriter('k8s', async () => respond(422, rejected))
+    await expect(writer.answerSourceRequest('webshop', 'feedback', answer)).rejects.toThrow(STALE_SOURCE_ANSWER)
+  })
+
+  it("passes on any other refusal in the API server's words", async () => {
+    const refused = { kind: 'Status', code: 422, reason: 'Invalid', message: 'spec.requestSources[0]: too many' }
+    const writer = new LiveBriefWriter('k8s', async () => respond(422, refused))
+    await expect(writer.answerSourceRequest('webshop', 'feedback', answer)).rejects.toThrow(
+      'spec.requestSources[0]: too many',
+    )
   })
 })
 

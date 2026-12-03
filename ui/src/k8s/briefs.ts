@@ -6,7 +6,7 @@
 
 import { GROUP, VERSION, resourcePath, RESOURCES, type Brief, type BriefAutopilot, type BriefRelease } from './types'
 import type { SourceAnswer } from '../model/requests'
-import { errorFromResponse } from './watch'
+import { ApiError, errorFromResponse, PATCH_REJECTED } from './watch'
 
 /** What a new Brief may choose besides its idea; each unset leaves the factory's default. */
 export interface BriefOptions {
@@ -98,6 +98,15 @@ export function settingsPatch(settings: BriefSettings): SettingsOp[] {
 }
 
 type SourceOp = { op: 'add' | 'remove' | 'test'; path: string; value?: unknown }
+
+/**
+ * What the UI says when the API server refuses an answer's tests: the entry
+ * changed between the UI server's read and its write, answered by someone
+ * else at the same moment (#272).
+ */
+export const STALE_SOURCE_ANSWER =
+  'The page is out of date: this request source changed as it was answered, perhaps by someone else. Look again and answer once more if it still waits.'
+
 
 /**
  * The JSON patch that answers an item of a request source: a test of the whole
@@ -217,7 +226,14 @@ export class LiveBriefWriter implements BriefWriter {
   }
 
   async answerSourceRequest(namespace: string, name: string, answer: SourceAnswer): Promise<void> {
-    await this.patch(namespace, name, sourceAnswerPatch(answer))
+    try {
+      await this.patch(namespace, name, sourceAnswerPatch(answer))
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 422 && err.message === PATCH_REJECTED) {
+        throw new ApiError(err.code, STALE_SOURCE_ANSWER)
+      }
+      throw err
+    }
   }
 
   private async patch(namespace: string, name: string, ops: unknown[]): Promise<void> {

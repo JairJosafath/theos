@@ -3,12 +3,16 @@
 // answers GETs of collections, and the factory health's Pods and Nodes as
 // empty lists; a GET of one object; a POST that creates an object
 // (generateName included), a merge patch of one and a JSON patch of add,
-// remove, replace and test ops, refusing what a CRD rule of REFUSE would, or
+// remove, replace and test ops, list items by index included, whose test
+// compares as the API server's does (#272), refusing what a CRD rule of REFUSE would, or
 // what refuseNextWrite() asks, with the API server's message; everything
 // else is 404. A kind it is told to refuse answers 403, as RBAC would.
 // changeBeforeNextWrite() moves an object on just before the next write is
 // judged, as an operator's status write does between a client's read and its
-// patch: a patch that tests the resourceVersion it read then fails.
+// patch: a patch that tests the resourceVersion it read then fails. An
+// object's metadata.generation starts at 1 and moves on each write that
+// changes its spec, as the API server's does for a kind with a status
+// subresource.
 
 import http from 'node:http'
 // The UI's own list of kinds, so the fake API serves every one.
@@ -77,9 +81,54 @@ function mergePatch(target, patch) {
 }
 
 /**
- * A JSON patch (RFC 6902) of add, remove, replace and test ops onto `target`, on
- * object members, and an add at `-` appending to a list; undefined for any
- * other op or path, or when a test fails.
+ * A value as the API server's Go encoder writes it: `&`, `<`, `>`, U+2028 and
+ * U+2029 escaped, which JSON.stringify leaves as they are.
+ */
+function goJson(value) {
+  return JSON.stringify(value).replace(
+    /[&<>\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
+}
+
+/**
+ * Whether a JSON patch `test` of `value` matches `stored`, as the API server's
+ * JSON patch library decides it (#272): objects by their members and lists by
+ * their items, whatever the order of an object's keys, and a string, number,
+ * boolean or null by its bytes, the stored one as Go's encoder writes it and
+ * the tested one as the client sent it. So a test of a string holding `&`
+ * fails, as it does there.
+ */
+function patchEqual(stored, value) {
+  if (Array.isArray(stored) || Array.isArray(value)) {
+    return (
+      Array.isArray(stored) &&
+      Array.isArray(value) &&
+      stored.length === value.length &&
+      stored.every((v, i) => patchEqual(v, value[i]))
+    )
+  }
+  const object = (v) => v !== null && typeof v === 'object'
+  if (object(stored) || object(value)) {
+    if (!object(stored) || !object(value)) return false
+    const keys = Object.keys(stored)
+    return (
+      keys.length === Object.keys(value).length &&
+      keys.every((k) => Object.hasOwn(value, k) && patchEqual(stored[k], value[k]))
+    )
+  }
+  return stored !== undefined && goJson(stored) === JSON.stringify(value)
+}
+
+/** A list index of a JSON pointer: digits with no leading zero. */
+const INDEX = /^(0|[1-9][0-9]*)$/
+
+/**
+ * A JSON patch (RFC 6902) of add, remove, replace and test ops onto `target`:
+ * on object members and on list items by index, an add at `-` appending to a
+ * list and an add at an index inserting there. Returns the patched object;
+ * null when a test fails, which the API server answers with 422; undefined for
+ * any other op, or a path that is not there.
  */
 function jsonPatch(target, ops) {
   if (!Array.isArray(ops)) return undefined
@@ -91,22 +140,33 @@ function jsonPatch(target, ops) {
       !op.path.startsWith('/')
     )
       return undefined
-    const keys = op.path.slice(1).split('/')
+    const keys = op.path
+      .slice(1)
+      .split('/')
+      .map((k) => k.replaceAll('~1', '/').replaceAll('~0', '~'))
     const last = keys.pop()
     let at = out
-    for (const [i, k] of keys.entries()) {
-      // A list only as the target of an append.
-      const list = Array.isArray(at[k]) && i === keys.length - 1 && last === '-'
-      if (at[k] === null || typeof at[k] !== 'object' || (Array.isArray(at[k]) && !list)) return undefined
-      at = at[k]
+    for (const k of keys) {
+      const next = Array.isArray(at) ? (INDEX.test(k) ? at[Number(k)] : undefined) : at[k]
+      if (next === null || typeof next !== 'object') return undefined
+      at = next
     }
-    if (op.op === 'test') {
-      if (at[last] !== op.value) return undefined
-    } else if (op.op === 'remove') {
-      if (Array.isArray(at) || !(last in at)) return undefined
-      delete at[last]
-    } else if (last === '-' && Array.isArray(at)) at.push(op.value)
-    else at[last] = op.value
+    if (Array.isArray(at)) {
+      const append = op.op === 'add' && last === '-'
+      const i = append ? at.length : INDEX.test(last) ? Number(last) : -1
+      if (i < 0 || i > at.length || (i === at.length && op.op !== 'add')) return undefined
+      if (op.op === 'test') {
+        if (!patchEqual(at[i], op.value)) return null
+      } else if (op.op === 'remove') at.splice(i, 1)
+      else if (op.op === 'add') at.splice(i, 0, op.value)
+      else at[i] = op.value
+    } else if (op.op === 'test') {
+      if (!patchEqual(at[last], op.value)) return null
+    } else if (op.op === 'remove' || op.op === 'replace') {
+      if (!Object.hasOwn(at, last)) return undefined
+      if (op.op === 'remove') delete at[last]
+      else at[last] = op.value
+    } else at[last] = op.value
   }
   return out
 }
@@ -123,7 +183,7 @@ export function fakeApi(namespace) {
   }
   const key = (obj) => `${obj.metadata.namespace}/${obj.metadata.name}`
   const put = (plural, obj) => {
-    obj.metadata = { namespace, ...obj.metadata, resourceVersion: String(++rv) }
+    obj.metadata = { namespace, generation: 1, ...obj.metadata, resourceVersion: String(++rv) }
     store.get(plural).set(key(obj), obj)
     return obj
   }
@@ -178,7 +238,12 @@ export function fakeApi(namespace) {
       const old = store.get(plural).get(`${ns}/${name}`)
       if (!old) return status(res, 404, 'NotFound', `${plural} "${name}" not found`)
       obj = type === 'application/merge-patch+json' ? mergePatch(old, body) : jsonPatch(old, body)
-      if (!obj) return status(res, 422, 'UnprocessableEntity', 'the fake API takes only add, remove and replace ops')
+      // What the API server answers a JSON patch whose test fails.
+      if (obj === null) return status(res, 422, 'Invalid', 'the server rejected our request due to an error in our request')
+      if (!obj) return status(res, 422, 'UnprocessableEntity', 'the fake API takes only add, remove, replace and test ops')
+      // The generation moves on a write of the spec, never on one of the status alone.
+      const generation = old.metadata.generation ?? 1
+      obj.metadata = { ...obj.metadata, generation: generation + (goJson(obj.spec) === goJson(old.spec) ? 0 : 1) }
     }
     const refused = REFUSE[plural]?.(obj)
     if (refused) return status(res, 422, 'Invalid', refused)
