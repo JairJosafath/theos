@@ -20,6 +20,7 @@ import (
 	"html"
 	"net/url"
 	"strings"
+	"unicode"
 )
 
 // ChatLink is a link in a chat message: to the UI's object page, the Git
@@ -104,20 +105,24 @@ func (p ChatPost) HTML() string {
 // http or https. *, _, ~ and a backtick are not escaped: mrkdwn has no
 // escape for them, and what people wrote with them (a review's `code`, an
 // issue's *emphasis*) reads as they meant it. Only the bold title, which a
-// * would end, takes care of it (#234). The adapter sends it as it is and
-// parses no HTML.
+// * would end, takes care of it (#234). A marker left open, though, would
+// run into the blocks after it, so each block is balanced on its own
+// (mrkdwnBalance, #261): what was written in pairs stays, and the last of
+// an odd number becomes a look-alike that mrkdwn does not read. A ``` in a
+// code line, which would end the code block, always does. The adapter
+// sends it as it is and parses no HTML.
 func (p ChatPost) Mrkdwn() string {
 	var blocks []string
 	switch title, status := strings.TrimSpace(p.Title), strings.TrimSpace(p.Status); {
 	case title != "" && status != "":
-		blocks = append(blocks, mrkdwnBold(title)+"\n"+mrkdwnEscape(status))
+		blocks = append(blocks, mrkdwnBold(title)+"\n"+mrkdwnBalance(mrkdwnEscape(status)))
 	case title != "":
 		blocks = append(blocks, mrkdwnBold(title))
 	case status != "":
-		blocks = append(blocks, mrkdwnEscape(status))
+		blocks = append(blocks, mrkdwnBalance(mrkdwnEscape(status)))
 	}
 	for _, para := range nonEmpty(p.Body...) {
-		blocks = append(blocks, mrkdwnEscape(para))
+		blocks = append(blocks, mrkdwnBalance(mrkdwnEscape(para)))
 	}
 	var links []string
 	for _, l := range p.Links {
@@ -132,7 +137,9 @@ func (p ChatPost) Mrkdwn() string {
 		blocks = append(blocks, strings.Join(links, " · "))
 	}
 	if code := nonEmpty(p.Code...); len(code) > 0 {
-		blocks = append(blocks, "```\n"+mrkdwnEscape(strings.Join(code, "\n"))+"\n```")
+		// A fence in a line would end the block early.
+		lines := strings.ReplaceAll(mrkdwnEscape(strings.Join(code, "\n")), mrkdwnFence, mrkdwnFenceLookalike)
+		blocks = append(blocks, "```\n"+lines+"\n```")
 	}
 	return strings.Join(blocks, "\n\n")
 }
@@ -150,7 +157,64 @@ func mrkdwnEscape(text string) string { return mrkdwnEscaper.Replace(text) }
 // same (#234).
 func mrkdwnBold(text string) string {
 	line := strings.ReplaceAll(strings.Join(strings.Fields(text), " "), "*", "\u2217")
-	return "*" + mrkdwnEscape(line) + "*"
+	return "*" + mrkdwnBalance(mrkdwnEscape(line)) + "*"
+}
+
+// mrkdwnFence opens and closes a code block in mrkdwn; mrkdwnFenceLookalike
+// is three U+02CB, which look like backticks and are not read as one.
+const (
+	mrkdwnFence          = "```"
+	mrkdwnFenceLookalike = "\u02cb\u02cb\u02cb"
+)
+
+// mrkdwnLookalikes are the characters mrkdwn reads as formatting, each
+// with a look-alike it does not: the asterisk operator, the modifier
+// letter low macron, the tilde operator and the modifier letter grave
+// accent.
+var mrkdwnLookalikes = map[rune]rune{'*': '\u2217', '_': '\u02cd', '~': '\u223c', '`': '\u02cb'}
+
+// mrkdwnBalance keeps a block's formatting inside it (#261). An odd number
+// of ``` makes the last one a look-alike; outside the code blocks that are
+// left, so does the last of an odd number of each of *, _, ~ and a
+// backtick. A marker inside a word (snake_case) is no formatting in mrkdwn
+// and is neither counted nor changed. What was written in pairs is kept.
+func mrkdwnBalance(block string) string {
+	if n := strings.Count(block, mrkdwnFence); n%2 == 1 {
+		i := strings.LastIndex(block, mrkdwnFence)
+		block = block[:i] + mrkdwnFenceLookalike + block[i+len(mrkdwnFence):]
+	}
+	parts := strings.Split(block, mrkdwnFence)
+	for i := 0; i < len(parts); i += 2 { // the even parts are outside code blocks
+		parts[i] = mrkdwnBalanceMarkers(parts[i])
+	}
+	return strings.Join(parts, mrkdwnFence)
+}
+
+// mrkdwnBalanceMarkers makes the last of an odd number of each marker in
+// text a look-alike, counting only the markers not inside a word.
+func mrkdwnBalanceMarkers(text string) string {
+	runes := []rune(text)
+	last := map[rune]int{}
+	count := map[rune]int{}
+	for i, r := range runes {
+		if _, ok := mrkdwnLookalikes[r]; !ok || mrkdwnInWord(runes, i) {
+			continue
+		}
+		count[r]++
+		last[r] = i
+	}
+	for r, n := range count {
+		if n%2 == 1 {
+			runes[last[r]] = mrkdwnLookalikes[r]
+		}
+	}
+	return string(runes)
+}
+
+// mrkdwnInWord is whether runes[i] has a letter or digit on both sides.
+func mrkdwnInWord(runes []rune, i int) bool {
+	word := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
+	return i > 0 && i < len(runes)-1 && word(runes[i-1]) && word(runes[i+1])
 }
 
 // chatEscape escapes text for HTML and keeps its line breaks.

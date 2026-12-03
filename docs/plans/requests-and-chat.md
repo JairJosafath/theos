@@ -1174,6 +1174,42 @@ its test (`slack_234_test.go`, `TestChatPostMrkdwn`):
 - **A `Retry-After` is clamped to 24 hours** before it becomes a
   `time.Duration`; the client's own maximum wait still bounds the sleep.
 
+## #261 as built
+
+The follow-ups of #234's review, each with its test:
+
+- **The unreadable-frame line is rate-limited.** The first frame that does
+  not parse is logged; after it, at most one line a minute
+  (`unreadableLogEvery`), with the running count and `sinceLastLine`, how
+  many were dropped since the line before. Every frame is still counted.
+  Test: `TestUnreadableFrameLogIsRateLimited` (`slack_261_test.go`).
+- **A marker left open no longer runs into the next block.** `Mrkdwn`
+  balances each block on its own (the title with the status, each
+  paragraph): an odd number of ``` makes the last one three U+02CB; outside
+  the code blocks left, the last of an odd number of `*`, `_`, `~` or a
+  backtick becomes a look-alike (U+2217, U+02CD, U+223C, U+02CB). A marker
+  inside a word (`snake_case`) is no formatting in mrkdwn, so it is neither
+  counted nor changed, and what was written in pairs stays as written. In
+  the code block, where mrkdwn reads no formatting, only a ``` changes,
+  since it would end the block; `_` and `~` there stay. `&`, `<` and `>`
+  stay escaped everywhere. Pairing by count is a reading of mrkdwn, not its
+  grammar: a pair Slack would not render (`*a *b`) is left as it is, which
+  is harmless, since a pair cannot reach past its block. Test: the #261
+  cases of `TestChatPostMrkdwn`.
+- **A command the reader lost shows in the log alone; decided, not built.**
+  A Chat condition or event was weighed and left: `theos-chat` writes no
+  status and emits no events (the operator owns the Chat's status), so
+  either would give it a new writer and RBAC for a loss that needs more than
+  10000 messages to come in between two of its passes, which follow each
+  other within seconds, and that a restart cannot cause, since a new
+  client starts with a new buffer. The loss is not a room's either (the
+  buffer holds every room), so a post in a room could not say whose
+  command was lost. The log line ("Messages were dropped from the Slack
+  buffer before they were read", with `lost`) stays the sign; if a
+  workspace ever shows it, a condition is the next step.
+- **`chat.update` on a real Slack** (`blocks: []` or omitted on an edit with
+  no mrkdwn) is a person's check, moved to #368; `Edit` is unchanged.
+
 ## Step 9 as built (#160)
 
 Atlassian's reference was not read again: step 6 as built, Jira, records
