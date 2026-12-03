@@ -114,11 +114,13 @@ const digest286 = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef012345
 // tag that moves, a malformed tag or digest, and a digest named twice.
 func TestChartRefusesAnUnpinnedCIImage286(t *testing.T) {
 	helm := helmBinary(t)
-	cases := []struct {
+	type refusal struct {
 		name string
 		sets []string
 		want string
-	}{
+	}
+	movingTags := []string{"latest", "stable", "nightly", "edge", "dev", "main", "master"}
+	fixed := []refusal{
 		{"a tag without a repository", []string{"ciImages.go.repository=", "ciImages.go.tag=1.2.3"},
 			"ciImages.go.repository is empty"},
 		{"a digest without a repository", []string{"ciImages.base.repository=", "ciImages.base.digest=" + digest286},
@@ -131,12 +133,11 @@ func TestChartRefusesAnUnpinnedCIImage286(t *testing.T) {
 		{"a digest named twice", []string{"ciImages.go.tag=1.2.3@" + digest286, "ciImages.go.digest=" + digest286},
 			"name the digest once"},
 	}
-	for _, tag := range []string{"latest", "stable", "nightly", "edge", "dev", "main", "master"} {
-		cases = append(cases, struct {
-			name string
-			sets []string
-			want string
-		}{"the moving tag " + tag, []string{"ciImages.base.tag=" + tag}, "ciImages.base.tag " + tag + " moves"})
+	cases := make([]refusal, 0, len(fixed)+len(movingTags))
+	cases = append(cases, fixed...)
+	for _, tag := range movingTags {
+		cases = append(cases, refusal{"the moving tag " + tag, []string{"ciImages.base.tag=" + tag},
+			"ciImages.base.tag " + tag + " moves"})
 	}
 	for _, c := range cases {
 		t.Run("#286 "+c.name, func(t *testing.T) {
