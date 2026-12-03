@@ -54,6 +54,15 @@ check "a label with no match fails (#1730)" $? 1
 check "it still names the label (#1730)" \
 	"$(grep -c 'The chart (none.yaml) renders 1 GitProviders but 0 go runners' "$T/out")" 1
 
+# #81: a github or gitlab provider's jobs run on its host's runners, so it
+# carries no pool and isn't counted.
+: >"$T/hosted.yaml"
+provider "$T/hosted.yaml" base go
+printf -- '---\napiVersion: factory.thopus.io/v1beta1\nkind: GitProvider\nspec:\n  provider: github\n' >>"$T/hosted.yaml"
+printf -- '---\napiVersion: factory.thopus.io/v1beta1\nkind: GitProvider\nspec:\n  provider: gitlab\n' >>"$T/hosted.yaml"
+run "$T/hosted.yaml"
+check "a github and a gitlab provider without a pool pass (#81)" $? 0
+
 # A render without GitProviders is a problem the caller reports: zero runners
 # match zero providers here.
 : >"$T/empty.yaml"

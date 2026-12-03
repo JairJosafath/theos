@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# make validate-yaml: every GitProvider of provider gitea the chart renders
-# carries a runner
+# make validate-yaml: every GitProvider the chart renders carries a runner
 # pool with a base and a go runner, the labels the templates' check workflows
 # run on, since the shared runners serve the templates organization only and
 # a project's checks run on the pool its GitProvider's ci block names (#1698;
@@ -16,7 +15,9 @@ set -euo pipefail
 
 [ $# -gt 0 ] || { echo "usage: hack/chart-pools.sh RENDERED..." >&2; exit 2; }
 for f in "$@"; do
-	providers=$(grep -c '^  provider: gitea$' "$f" || true)
+	all=$(grep -c '^kind: GitProvider$' "$f" || true)
+	hosted=$(grep -cE '^  provider: (github|gitlab)$' "$f" || true)
+	providers=$((all - hosted))
 	for label in base go; do
 		pools=$(grep -c "^ *- label: $label$" "$f" || true)
 		if [ "$pools" -ne "$providers" ]; then
@@ -25,4 +26,4 @@ for f in "$@"; do
 		fi
 	done
 done
-echo "Every Gitea GitProvider the chart renders carries a base and a go runner pool"
+echo "Every GitProvider the chart renders carries a base and a go runner pool, but a github or gitlab one"
