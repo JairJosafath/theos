@@ -120,7 +120,7 @@ func TestCloseIssueFilesHolesReady302(t *testing.T) {
 	r := &TaskReconciler{GitTimeout: time.Second}
 	task := &c4v1beta1.Task{ObjectMeta: objectMeta("tools", "customs-1"), Spec: c4v1beta1.TaskSpec{Issue: int32(n)}}
 	reviewer := &c4v1beta1.Agent{ObjectMeta: objectMeta("tools", "reviewer")}
-	status := &c4v1beta1.TaskStatus{Round: 3, PullRequest: 21, PullRequestURL: "http://gitea/tools/customs/pulls/21"}
+	status := &c4v1beta1.TaskStatus{Round: 3, PullRequest: 21, PullRequestURL: "http://git.example/tools/customs/pulls/21"}
 
 	filed := r.closeIssue(context.Background(), git, repo, task, status, reviewer, agentName(reviewer),
 		[]model.FollowUp{
