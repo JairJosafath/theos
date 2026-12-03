@@ -110,6 +110,10 @@ spec:
         - --shared-secret={{ .Values.agents.credentialsSecret }}
         - --model-proxy-url=http://{{ include "theos.modelProxyName" . }}.{{ .Release.Namespace }}.svc:8080
         {{- end }}
+        {{- /* A run that reports tokens and no cost gets one from these prices (docs/plans/harnesses.md, decision 7). */}}
+        {{- range $model, $p := .Values.manager.modelPrices }}
+        - --model-price={{ $model }}={{ $p.input | default 0 }},{{ $p.output | default 0 }},{{ $p.cacheRead | default 0 }},{{ $p.cacheWrite | default 0 }}
+        {{- end }}
         {{- range .Values.global.imagePullSecrets }}
         - --shared-pull-secret={{ .name }}
         {{- end }}

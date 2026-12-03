@@ -772,8 +772,10 @@ export interface TaskAgentRun {
   model?: string
   /** When the Task saw the run end. */
   endedAt: string
-  /** What the run cost, in thousandths of a US dollar; omitted when the agent didn't say. */
+  /** What the run cost, in thousandths of a US dollar; omitted when the agent didn't say and its model has no price. */
   costMilliUSD?: number
+  /** Whether costMilliUSD was worked out from the run's tokens and its model's price, not reported by the agent. */
+  costEstimated?: boolean
   tokens?: TokenUsage
   /** The sizes, in tokens, at which the run's sessions handed off to fresh ones. */
   sessionHandoffs?: number[]

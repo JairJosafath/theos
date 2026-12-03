@@ -146,7 +146,8 @@ Each is an issue under #58.
 | --- | --- |
 | 1. The harness table | built: `internal/agentrunner/harness.go`, Claude's code in `claude.go` and the stand-in's in `standin.go`, moved as they were; `TestEveryHarnessMeetsTheContract`, `TestAgentFor`, and `TestTheHarnessEnumIsTheRunnersTable` in `internal/controller` |
 | 2. Named upstreams | built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`; the chart's `agents.modelProxy.upstreams` (`openai` and `gemini` by default, a bad name or URL fails the render), the same two in `config/model-proxy`, `TestModelProxyNamedUpstreams` in `test/chart`, and "The fence" in the design |
-| 3 to 8 | open |
+| 3. The price table | built: `model.Prices`, `ParsePrice` and `RunState.Priced` (`internal/model/prices.go`), the manager's `--model-price`, the chart's `manager.modelPrices` (none by default), `costEstimated` on a Task's run, and the Task page's "estimated from tokens"; tests: `TestParsePrice`, `TestPricesEstimate`, `TestRunStatePriced`, the envtest "works out a run's cost from its tokens…", `TestModelPrices` in `test/chart`, and `describeCost` in the UI |
+| 4 to 8 | open |
 
 Found on the way:
 
@@ -161,6 +162,11 @@ Found on the way:
   once that key is in it; without the key those paths answer 503 and the
   Anthropic path is unchanged. The chart checks each entry's name and URL
   the way the proxy does, so a typo fails `helm install`, not the pod.
+- A price is per model name, as an Agent's `spec.model` gives it. An Agent
+  that names no model has no price, though its CLI picks one: the run
+  doesn't say which. A cost estimated from tokens counts toward a Crew's
+  `taskBudgetUSD` like a reported one; the Task's own total keeps no mark,
+  and its page says how many of its runs were estimated.
 - This session was refused the installing of the Codex and OpenCode CLIs,
   which is what decision 11 is written from.
 

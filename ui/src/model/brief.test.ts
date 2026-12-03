@@ -330,6 +330,13 @@ describe('describeCost', () => {
     expect(describeCost(milli, without)).toBe(want)
   })
 
+  it('says how many runs had their cost estimated from their tokens (#58)', () => {
+    expect(describeCost(2000, 0, 1)).toBe('$2.00 (1 run estimated from tokens)')
+    expect(describeCost(2000, 1, 2)).toBe(
+      '$2.00 (2 runs estimated from tokens), plus 1 run whose cost the agent didn’t report',
+    )
+  })
+
   it('says on the Brief when the agent reported no cost', () => {
     const view = describeBrief({
       ...brief('shop', '2026-01-01T00:00:00Z'),

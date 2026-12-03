@@ -23,6 +23,18 @@ manager:
     tag: ""
     pullPolicy: IfNotPresent
 
+  ## Models' prices (docs/plans/harnesses.md, decision 7), in US dollars per
+  ## million tokens of input, output, cache read and cache write, by the model
+  ## name an Agent's spec.model gives. A run whose agent reports its tokens and
+  ## no cost (only Claude Code reports a cost), on a model listed here, gets a
+  ## cost worked out from its tokens, marked estimated; on a model not listed it
+  ## counts as a run without a cost. The chart ships no prices: they change, and
+  ## you know the ones you pay. A model you host can be listed at 0.
+  ##   modelPrices:
+  ##     gpt-5.1-codex: {input: 1.25, output: 10, cacheRead: 0.125}
+  ##     qwen3-coder: {input: 0, output: 0}
+  modelPrices: {}
+
   ## Arguments (go run ./cmd --help lists them). These are the Kind test
   ## rig's, one node's (#123): four agent sandboxes at once, each workspace
   ## in memory up to 3Gi, and a Go build cache the sandboxes share on the node (#120).

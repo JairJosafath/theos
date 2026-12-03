@@ -612,14 +612,16 @@ function releaseTone(app: BriefApp): Tone {
 }
 
 /**
- * What runs cost, as their agents reported it: dollars and cents, or that the
- * agent didn't report it for some or all runs. Undefined before any run.
+ * What runs cost, as their agents reported it or as worked out from their
+ * tokens (runsEstimated of them): dollars and cents, or that the agent didn't
+ * report it for some or all runs. Undefined before any run.
  */
-export function describeCost(milliUSD = 0, runsWithoutCost = 0): string | undefined {
-  if (runsWithoutCost === 0) return milliUSD ? formatCost(milliUSD) : undefined
+export function describeCost(milliUSD = 0, runsWithoutCost = 0, runsEstimated = 0): string | undefined {
+  const estimated = runsEstimated ? ` (${plural(runsEstimated, 'run')} estimated from tokens)` : ''
+  if (runsWithoutCost === 0) return milliUSD ? `${formatCost(milliUSD)}${estimated}` : undefined
   if (!milliUSD) return 'cost not reported by the agent'
   const runs = runsWithoutCost === 1 ? '1 run' : `${runsWithoutCost} runs`
-  return `${formatCost(milliUSD)}, plus ${runs} whose cost the agent didn’t report`
+  return `${formatCost(milliUSD)}${estimated}, plus ${runs} whose cost the agent didn’t report`
 }
 
 /** What agent runs used, for display: each part of the line, and whether an agent run got too long. */
@@ -642,15 +644,17 @@ export interface UsageView {
  * What agent runs used, as their agents reported it: the cost, the tokens,
  * the largest agent run, marked when it passed limit (the Agent's
  * spec.sessionTokenLimit, when the caller knows it), and how often an agent
- * run handed off to a fresh one. Undefined before any run.
+ * run handed off to a fresh one. runsEstimated counts the runs whose cost was
+ * worked out from their tokens and a model's price. Undefined before any run.
  */
 export function describeUsage(
   milliUSD = 0,
   runsWithoutCost = 0,
   tokens: TokenUsage = {},
   limit?: number,
+  runsEstimated = 0,
 ): UsageView | undefined {
-  let cost = describeCost(milliUSD, runsWithoutCost)
+  let cost = describeCost(milliUSD, runsWithoutCost, runsEstimated)
   const total = (tokens.input ?? 0) + (tokens.output ?? 0) + (tokens.cacheRead ?? 0) + (tokens.cacheWrite ?? 0)
   const without = tokens.runsWithout ?? 0
   let used: string | undefined
