@@ -642,11 +642,12 @@ spec:
                   checks or the reason the last round failed.
                 type: string
               followUps:
-                description: followUps are the issues filed from the reviewer's suggestions
-                  on merge.
+                description: |-
+                  followUps are the issues filed on merge from the reviewer's suggestions,
+                  and from the holes a last round's review left open (status/ready).
                 items:
                   type: string
-                maxItems: 3
+                maxItems: 6
                 type: array
                 x-kubernetes-list-type: atomic
               history:
@@ -828,7 +829,9 @@ spec:
                   followUps:
                     description: |-
                       followUps are the work an approving reviewer suggested for later, kept
-                      here while its change is verified, and filed as issues when it merges.
+                      here while its change is verified, and filed as issues when it merges:
+                      up to three suggestions, and after a last round whose findings were all
+                      holes, up to three holes before them.
                     items:
                       description: |-
                         TaskFollowUp is work a reviewer suggested for later: the title, body and
@@ -846,6 +849,13 @@ spec:
                           maxItems: 3
                           type: array
                           x-kubernetes-list-type: atomic
+                        hole:
+                          description: |-
+                            hole marks a blocking finding of the last round that the change neither
+                            opened nor widened, a new hole in an area it improves: the change merged
+                            with it open, and it is filed status/ready for the Crew to build, not
+                            status/proposed.
+                          type: boolean
                         title:
                           description: title is the issue's title.
                           maxLength: 256
@@ -853,7 +863,7 @@ spec:
                       required:
                       - title
                       type: object
-                    maxItems: 3
+                    maxItems: 6
                     type: array
                     x-kubernetes-list-type: atomic
                   open:

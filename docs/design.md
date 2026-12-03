@@ -455,6 +455,23 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   head is red and `BaseRed` shows it. A head that is behind main, or not
   green, merges without the marker. Standard-update and release merges keep
   their push runs. (#2060)
+- **The last round tells a defect from a hole** (#302,
+  [plan](plans/review-holes.md)). A reviewer that asks for changes sorts each
+  blocking finding: `introduced`, a defect the change adds or makes worse, or
+  `holes`, a new hole in an area the change improves that `main` has too and
+  the change neither opens nor widens, drafted as an issue (title, body, one
+  to three criteria; at most three). Before the last round both block alike,
+  and the next round may close them. In the last round of an issue's build, a
+  request for changes whose every finding is a hole, each fileable, is taken
+  as an approval: the change goes on as an approved one does (its verifier,
+  its approval rules) and merges, and the merge files each hole
+  `status/ready`, outside the *Later* milestone so the Crew builds it, and
+  lists them on the pull request and the issue. Any `introduced` finding, a
+  hole that can't be filed, or a request naming neither fails the Task and
+  hands the issue back `status/needs-human`, the failure saying why. A spec
+  and a Standard change never merge this way. theos-agent reports the
+  approval (the review's summary headed by why), and the engine reads a raw
+  result the same way, so every runtime agrees.
 - **Issues are the work.** The operator labels the issue
   `status/in-progress` (`status/*` labels are exclusive), reads it before
   every run and closes it on merge; a failed Task hands it back
@@ -582,7 +599,8 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   `.mcp.json`, and no agent may change them, as for the agents' rules: they
   configure the agents that check a change. The reviewer reports each
   criterion and may name up to three follow-ups, filed `status/proposed` in
-  the *Later* milestone.
+  the *Later* milestone, and sorts its blocking findings into `introduced`
+  and `holes` (above).
 - **Context comes from the model:** the system's needs and KPIs, its users,
   the Container's Relationships, read-only clones of related repositories,
   and `docs/project-notes.md`, the project's own word to its agents.

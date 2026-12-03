@@ -108,3 +108,42 @@ func TestCloseIssueFilesByHandOnce(t *testing.T) {
 		}
 	}
 }
+
+// A merge after a last round whose findings were all holes files them
+// status/ready outside the Later milestone, for the Crew to build, and links
+// them from the pull request; the reviewer's suggestions stay proposed in
+// Later (#302).
+func TestCloseIssueFilesHolesReady302(t *testing.T) {
+	git := fake.New()
+	repo := ports.Repository{Owner: "tools", Name: "customs"}
+	n := git.AddIssue(repo.Owner, repo.Name, "Check dependencies", "", []string{model.LabelInProgress})
+	r := &TaskReconciler{GitTimeout: time.Second}
+	task := &c4v1beta1.Task{ObjectMeta: objectMeta("tools", "customs-1"), Spec: c4v1beta1.TaskSpec{Issue: int32(n)}}
+	reviewer := &c4v1beta1.Agent{ObjectMeta: objectMeta("tools", "reviewer")}
+	status := &c4v1beta1.TaskStatus{Round: 3, PullRequest: 21, PullRequestURL: "http://git.example/tools/customs/pulls/21"}
+
+	filed := r.closeIssue(context.Background(), git, repo, task, status, reviewer, agentName(reviewer),
+		[]model.FollowUp{
+			{Title: "Bound the results", Criteria: []string{"At most 100 results"}, Hole: true},
+			{Title: "Tidy the docs"},
+		}, nil)
+	if len(filed) != 2 {
+		t.Fatalf("filed %v, want two issues", filed)
+	}
+	ready, err := git.ListIssues(context.Background(), repo, model.LabelReady)
+	if err != nil || len(ready) != 1 || ready[0].Title != "Bound the results" || ready[0].Milestone != 0 {
+		t.Fatalf("ready issues %+v, %v; want the hole, outside any milestone", ready, err)
+	}
+	proposed, err := git.ListIssues(context.Background(), repo, model.LabelProposed)
+	if err != nil || len(proposed) != 1 || proposed[0].MilestoneTitle != model.FollowUpMilestone {
+		t.Fatalf("proposed issues %+v, %v; want the suggestion in %s", proposed, err, model.FollowUpMilestone)
+	}
+	comments := git.PullComments(repo.Owner, repo.Name, 21)
+	if len(comments) != 1 || !strings.Contains(comments[0], ready[0].URL) {
+		t.Errorf("pull request comments %q; want the hole linked", comments)
+	}
+	if got := git.Issue(repo.Owner, repo.Name, n).Comments; len(got) != 1 ||
+		!strings.Contains(got[0], ready[0].URL) || !strings.Contains(got[0], proposed[0].URL) {
+		t.Errorf("issue comments %q; want both filed issues named", got)
+	}
+}
