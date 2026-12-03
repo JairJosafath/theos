@@ -337,6 +337,13 @@ var ErrTemplatePathNotFound = errors.New("template path is not a directory at th
 // have, as Git's own "repository not found".
 var ErrRepositoryNotFound = errors.New("repository not found")
 
+// ErrGitCredentialRefused is History's error for a host that refuses the
+// credential it was given: HTTP 401 (no credential it takes) or 403 (a
+// credential it takes that may not read the repository) (#319). It assumes
+// a host answers 404, not 401 or 403, for a repository it doesn't have when
+// the credential is valid; #372 checks that on GitHub.
+var ErrGitCredentialRefused = errors.New("the host refused the credential")
+
 // GitHost is the Git host port (docs/architecture.md, "Ports"): repositories,
 // files, pushes, branches, tags, branch rules, pull requests, merges, commit
 // statuses, a release beside its tag, and the source at a tag. One GitHost
@@ -346,7 +353,8 @@ type GitHost interface {
 	EnsureRepository(ctx context.Context, name, description string) (Repository, error)
 	// History returns up to limit commits on the default branch, newest first, or
 	// on another branch when the default one is missing. An empty repository has
-	// none; a missing one is ErrRepositoryNotFound.
+	// none; a missing one is ErrRepositoryNotFound, and one the host refuses
+	// the credential for is ErrGitCredentialRefused.
 	History(ctx context.Context, repo Repository, limit int) ([]Commit, error)
 	// PushInitialCommit pushes files as the first commit on the default branch.
 	// It fails, without force, if the branch already exists.
