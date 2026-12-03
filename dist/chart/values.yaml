@@ -1112,8 +1112,29 @@ agents:
   ## fails its readiness probe for drainSeconds before it closes.
   modelProxy:
     replicas: 2
-    ## The one URL every request is forwarded to.
+    ## The URL every request is forwarded to but those under /upstreams/<name>/:
+    ## Anthropic's, which Claude Code uses.
     upstream: https://api.anthropic.com
+    ## Named upstreams (docs/plans/harnesses.md, decision 3): a request under
+    ## /upstreams/<name>/ goes to that entry's url with its key added, and every
+    ## credential the sandbox sent dropped. An entry is a name (lower-case
+    ## letters, digits and dashes), an http or https url, and how the key is sent,
+    ## `auth`: bearer (the default when there is a key), header:<Header>, or
+    ## none; `key` is the key's name in agents.credentialsSecret. An upstream
+    ## whose key the Secret lacks answers 503; a name not listed answers 404.
+    ## The Codex harness uses openai and the Gemini CLI gemini. A model you host
+    ## is one more entry, with auth none when it takes no key, such as
+    ##   - {name: local, url: "http://ollama.models.svc:11434/v1", auth: none}
+    ## where your cluster's policy lets this namespace reach it.
+    upstreams:
+    - name: openai
+      url: https://api.openai.com/v1
+      auth: bearer
+      key: OPENAI_API_KEY
+    - name: gemini
+      url: https://generativelanguage.googleapis.com
+      auth: header:x-goog-api-key
+      key: GEMINI_API_KEY
     drainSeconds: 5
     resources:
       requests: {cpu: 10m, memory: 32Mi}
