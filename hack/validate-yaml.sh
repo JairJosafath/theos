@@ -179,6 +179,10 @@ if grep -A1 '^apiVersion: factory.thopus.io/' "$OUT/chart-gitea-bare-catalog.yam
 	exit 1
 fi
 echo "The chart's catalog matches templates/versions.txt; off, it renders no catalog, bundles or Agents"
+# The samples pin each template of the in-cluster Gitea at the tag the seed
+# pushes, as the chart's catalog does (#289).
+hack/check-sample-pins.sh
+echo "The samples pin the templates at the tags the seed pushes"
 # Each language Standard of the chart proposes a weekly dependencies schedule to
 # its Crews; aws-standard and factory-self propose none (#145). The render is
 # validated against the Standard CRD above, so the cron and the name are
