@@ -696,6 +696,18 @@ export function formatCost(milliUSD: number): string {
   return `$${(milliUSD / 1000).toFixed(2)}`
 }
 
+/**
+ * A change of cost, now less before, with its sign: +$0.31, -$0.25, $0.00; "–"
+ * when either has no cost, since no number is not zero (#290). internal/model's
+ * reportChange writes the report's page the same way.
+ */
+export function formatCostChange(now: number | undefined, before: number | undefined): string {
+  if (now === undefined || before === undefined || !Number.isFinite(now - before)) return '–'
+  const d = now - before
+  if (d === 0) return formatCost(0)
+  return `${d > 0 ? '+' : '-'}${formatCost(Math.abs(d))}`
+}
+
 /** Newest first, then by namespace and name (#190). */
 export function sortBriefs(briefs: Brief[]): Brief[] {
   return [...briefs].sort(

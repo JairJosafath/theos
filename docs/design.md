@@ -1290,7 +1290,16 @@ be judged by numbers the factory keeps itself.
   read and before a file is written. A person runs it before tagging the
   release and commits both files; `hack/release-notes.sh` links the page
   from the release's notes when the tag's tree has it (`RESULTS` names the
-  directory there).
+  directory there). The median cost per merged Task, over all and by size,
+  stands beside the period before's, each with how many Tasks it is over,
+  and the change (#290): the period before is the report in `--dir` that
+  ends at `--from`, counted again from the Tasks the cluster holds; a first
+  report has none. `--split-at <time> --split-name <what>` compares at a
+  named point instead, such as when a Standard's new version merged: the
+  Tasks that finished up to it against the ones that began work (their
+  first Implementing step) after it, with the ones that ran across it on
+  neither side. The UI's "How well it works" sets its period's cost beside
+  the period of the same length before it, by the same rules.
 - **A Scorer judges finished Tasks.** Plain-words criteria, a judge Agent
   (`judgeRef`), what it selects (kinds, Containers, outcomes; by default
   merged Implement Tasks), a sample picked by a hash of the Scorer and the
