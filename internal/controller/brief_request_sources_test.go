@@ -451,6 +451,30 @@ var _ = Describe("Brief requests from a request source", func() {
 			g.Expect(sourceRequests(g, ns, "quiet")).To(BeEmpty())
 		}, "2s").Should(Succeed())
 	})
+
+	It("names a refused credential by the port's reason, whether the build or a call refuses it (#229)", func() {
+		jira, support := jiraTracker(ns, "support")
+		_, product := linearTracker(ns, "product")
+		jira.refuseBuild(ports.ReasonUnauthorized, "minting the token failed: bad credentials")
+		sourceBrief(ns, support, product)
+		By("passing the reason a build fails with through, not TrackerError")
+		Eventually(func(g Gomega) {
+			g.Expect(requestsCondition(g, ns)).To(And(HaveField("Status", metav1.ConditionFalse),
+				HaveField("Reason", ports.ReasonUnauthorized),
+				HaveField("Message", And(HavePrefix("request source support: "),
+					ContainSubstring("minting the token failed")))))
+		}).Should(Succeed())
+
+		By("naming a Linear credential the tracker refuses on a call the same way")
+		jira.refuseBuild("", "")
+		sourceSecret(ns, "product-refused", "not-a-token")
+		setSource(ns, 1, func(s *c4v1beta1.BriefRequestSource) { s.CredentialsSecretRef.Name = "product-refused" })
+		Eventually(func(g Gomega) {
+			g.Expect(requestsCondition(g, ns)).To(And(HaveField("Status", metav1.ConditionFalse),
+				HaveField("Reason", ports.ReasonUnauthorized),
+				HaveField("Message", HavePrefix("request source product: "))))
+		}).Should(Succeed())
+	})
 })
 
 // roundTwoIssues counts the issues Brief cel-lens filed in round 2.

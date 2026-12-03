@@ -177,7 +177,7 @@ A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 - Logging: results to stdout, errors to stderr (`src/cli.ts`), exit 2 on a bad
   command line.
 
-### python-standard (v1.12.0)
+### python-standard (v1.12.1)
 
 The Python rulebook and its `make check`. Since v1.5.0 the check workflow
 writes `~/.npmrc` and `~/.netrc` from the owner's Actions variables and
@@ -195,6 +195,8 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THEOS_CI_IMAGE_BASE` is empty, instead of failing (#263).
+Since v1.12.1 its `.theos/README.md` says that image is the one the operator
+was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
@@ -212,7 +214,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 - README, Deploy, Auth: n/a: a Standard writes rules, not the app; its
   `AGENTS.md` and `docs/` are what it adds.
 
-### ts-standard (v1.12.0)
+### ts-standard (v1.12.1)
 
 The TypeScript rulebook for react-vite, node-cli and vscode-extension. Since
 v1.6.0 the check workflow writes `~/.npmrc` and `~/.netrc` from the owner's
@@ -228,6 +230,8 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+Since v1.12.1 its `.theos/README.md` says that image is the one the operator
+was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
@@ -510,7 +514,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.11.0) and go-operator-standard (v1.9.0)
+### go-standard (v1.11.0) and go-operator-standard (v1.9.1)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -520,6 +524,8 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.7.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+Since v1.9.1 its `.theos/README.md` says that image is the one the operator
+was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.8.0 `.claude/agents/` holds the role subagents (three reviewer
 lenses, an explorer and a test writer), and the role guides say when to
 delegate and that the role's decision is never delegated; `.claude/`,
@@ -646,6 +652,8 @@ and its implementer guide the data rule (`RDS_*`, the Data API or a
 driver with the secret) (#1927).
 Since v1.25.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+Since v1.27.1 its `.theos/README.md` says that image is the one the operator
+was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.26.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).

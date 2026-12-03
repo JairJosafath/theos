@@ -154,6 +154,77 @@
     }
   ],
   "withoutSize": 2,
+  "comparison": {
+    "before": {
+      "name": "earlier",
+      "from": "2026-09-06T12:00:00Z",
+      "to": "2026-10-06T12:00:00Z",
+      "merged": 5
+    },
+    "after": {
+      "name": "report",
+      "from": "2026-10-06T12:00:00Z",
+      "to": "2026-11-05T12:00:00Z",
+      "merged": 14
+    },
+    "cost": {
+      "before": {
+        "tasks": 4,
+        "medianMilliUSD": 700
+      },
+      "after": {
+        "tasks": 12,
+        "medianMilliUSD": 1012.5
+      },
+      "changeMilliUSD": 312.5
+    },
+    "costBySize": [
+      {
+        "size": "S",
+        "before": {
+          "tasks": 3,
+          "medianMilliUSD": 700
+        },
+        "after": {
+          "tasks": 6,
+          "medianMilliUSD": 450
+        },
+        "changeMilliUSD": -250
+      },
+      {
+        "size": "M",
+        "before": {
+          "tasks": 1,
+          "medianMilliUSD": 1500
+        },
+        "after": {
+          "tasks": 3,
+          "medianMilliUSD": 2500
+        },
+        "changeMilliUSD": 1000
+      },
+      {
+        "size": "L",
+        "before": {
+          "tasks": 0
+        },
+        "after": {
+          "tasks": 1,
+          "medianMilliUSD": 9000
+        }
+      },
+      {
+        "size": "XL",
+        "before": {
+          "tasks": 0
+        },
+        "after": {
+          "tasks": 1,
+          "medianMilliUSD": 20000
+        }
+      }
+    ]
+  },
   "byConfig": [
     {
       "key": "claude-code · sonnet",
@@ -524,6 +595,7 @@
     "Why a Task failed. Failed Tasks are counted by the reason the Task recorded; what went wrong is on each Task's issue and pull request.",
     "What the failures cost. Cost is the median of the merged Tasks whose agents reported one. A failed Task's runs cost money too, and are in no number here.",
     "What is no longer recorded. The numbers come from the Tasks the cluster held when the report was made: a Task deleted before that is not counted, and a Task keeps the newest 64 steps of its timeline, so the times of a longer one are cut short.",
-    "Other projects. This is one factory building one codebase, with its own Standards, Agents and issues. It says how that went, not how another project would go."
+    "Other projects. This is one factory building one codebase, with its own Standards, Agents and issues. It says how that went, not how another project would go.",
+    "What the period before has lost since. The side before is counted again from the Tasks the cluster held when this report was made, so it differs from that period's own report where a Task was deleted in between. Neither side holds a failed Task's cost."
   ]
 }

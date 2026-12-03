@@ -60,13 +60,17 @@ func (f *fakeTrackers) Tracker(ctx context.Context, source ports.TrackerSource,
 	if tr == nil {
 		return nil, &ports.IssuesError{Reason: ports.ReasonTrackerNotFound, Message: "no tracker of " + source.Project}
 	}
+	tr.mu.Lock()
+	tr.source = source
+	refused := tr.refused
+	tr.mu.Unlock()
+	if refused != nil {
+		return nil, refused
+	}
 	port, err := tr.Tracker(ctx, source, secret)
 	if err != nil {
 		return nil, err
 	}
-	tr.mu.Lock()
-	tr.source = source
-	tr.mu.Unlock()
 	counted := countedTracker{IssueTracker: port, notModified: &tr.notModified}
 	if members, ok := port.(ports.TeamMembers); ok {
 		return countedTeams{counted, members}, nil
@@ -87,6 +91,20 @@ type specTracker struct {
 	// source is the last source a tracker was built for.
 	mu     sync.Mutex
 	source ports.TrackerSource
+	// refused, when set, is how building the tracker fails, as an adapter
+	// that mints a token while it builds one can fail.
+	refused *ports.IssuesError
+}
+
+// refuseBuild makes building the tracker fail with reason, as a mint the
+// tracker refuses does (#229); "" builds it again.
+func (tr *specTracker) refuseBuild(reason, message string) {
+	tr.mu.Lock()
+	defer tr.mu.Unlock()
+	tr.refused = nil
+	if reason != "" {
+		tr.refused = &ports.IssuesError{Reason: reason, Status: 401, Message: message}
+	}
 }
 
 // builtFor is the last source the Brief built this tracker for.

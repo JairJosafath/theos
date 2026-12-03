@@ -384,7 +384,8 @@ export function describeNeedsYou(
       : request
         ? requestLabel(request)
         : `${entry.kind} ${entry.name}`,
-    url: failed?.url || httpUrl(requested?.url),
+    // One rule for every link it shows: http or https only (#272).
+    url: httpUrl(failed?.url) || httpUrl(requested?.url),
     issue: issue && { ...issue, title: failed?.title || filed?.title || undefined },
     request,
     container: entry.kind === 'Container' ? entry.name : undefined,
@@ -694,6 +695,18 @@ export function formatCost(milliUSD: number): string {
   if (!Number.isFinite(milliUSD) || milliUSD < 0) return '–'
   if (milliUSD > 0 && milliUSD < 10) return '<$0.01'
   return `$${(milliUSD / 1000).toFixed(2)}`
+}
+
+/**
+ * A change of cost, now less before, with its sign: +$0.31, -$0.25, $0.00; "–"
+ * when either has no cost, since no number is not zero (#290). internal/model's
+ * reportChange writes the report's page the same way.
+ */
+export function formatCostChange(now: number | undefined, before: number | undefined): string {
+  if (now === undefined || before === undefined || !Number.isFinite(now - before)) return '–'
+  const d = now - before
+  if (d === 0) return formatCost(0)
+  return `${d > 0 ? '+' : '-'}${formatCost(Math.abs(d))}`
 }
 
 /** Newest first, then by namespace and name (#190). */

@@ -1351,6 +1351,325 @@
       "apiVersion": "factory.thopus.io/v1beta1",
       "kind": "Task",
       "metadata": {
+        "name": "before-61",
+        "namespace": "shop",
+        "creationTimestamp": "2026-09-20T11:40:00Z"
+      },
+      "spec": {
+        "containerRef": {
+          "name": "api"
+        },
+        "agentRef": {
+          "name": "implementer"
+        },
+        "issue": 161
+      },
+      "status": {
+        "phase": "Merged",
+        "round": 1,
+        "pullRequest": 61,
+        "completedAt": "2026-09-20T12:00:00Z",
+        "history": [
+          {
+            "at": "2026-09-20T11:40:00Z",
+            "phase": "Implementing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-20T11:50:00Z",
+            "phase": "Checking",
+            "round": 1
+          },
+          {
+            "at": "2026-09-20T11:55:00Z",
+            "phase": "Reviewing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-20T12:00:00Z",
+            "phase": "Merged",
+            "round": 1
+          }
+        ],
+        "personCommits": 0,
+        "pullRequestSize": {
+          "additions": 120,
+          "deletions": 30,
+          "files": 3
+        },
+        "costMilliUSD": 1500,
+        "runs": [
+          {
+            "round": 1,
+            "role": "implement",
+            "agent": "implementer",
+            "endedAt": "2026-09-20T12:00:00Z",
+            "harness": "claude-code",
+            "model": "sonnet"
+          },
+          {
+            "round": 1,
+            "role": "review",
+            "agent": "reviewer",
+            "endedAt": "2026-09-20T12:00:00Z",
+            "harness": "claude-code",
+            "model": "opus"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "Succeeded",
+            "status": "True",
+            "reason": "Merged",
+            "message": "Approved; merging",
+            "lastTransitionTime": "2026-09-20T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "factory.thopus.io/v1beta1",
+      "kind": "Task",
+      "metadata": {
+        "name": "before-62",
+        "namespace": "shop",
+        "creationTimestamp": "2026-09-25T11:40:00Z"
+      },
+      "spec": {
+        "containerRef": {
+          "name": "api"
+        },
+        "agentRef": {
+          "name": "implementer"
+        },
+        "issue": 162
+      },
+      "status": {
+        "phase": "Merged",
+        "round": 1,
+        "pullRequest": 62,
+        "completedAt": "2026-09-25T12:00:00Z",
+        "history": [
+          {
+            "at": "2026-09-25T11:40:00Z",
+            "phase": "Implementing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-25T11:50:00Z",
+            "phase": "Checking",
+            "round": 1
+          },
+          {
+            "at": "2026-09-25T11:55:00Z",
+            "phase": "Reviewing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-25T12:00:00Z",
+            "phase": "Merged",
+            "round": 1
+          }
+        ],
+        "personCommits": 0,
+        "pullRequestSize": {
+          "additions": 40,
+          "deletions": 0,
+          "files": 3
+        },
+        "costMilliUSD": 600,
+        "runs": [
+          {
+            "round": 1,
+            "role": "implement",
+            "agent": "implementer",
+            "endedAt": "2026-09-25T12:00:00Z",
+            "harness": "claude-code",
+            "model": "sonnet"
+          },
+          {
+            "round": 1,
+            "role": "review",
+            "agent": "reviewer",
+            "endedAt": "2026-09-25T12:00:00Z",
+            "harness": "claude-code",
+            "model": "opus"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "Succeeded",
+            "status": "True",
+            "reason": "Merged",
+            "message": "Approved; merging",
+            "lastTransitionTime": "2026-09-25T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "factory.thopus.io/v1beta1",
+      "kind": "Task",
+      "metadata": {
+        "name": "before-63",
+        "namespace": "shop",
+        "creationTimestamp": "2026-09-30T11:40:00Z"
+      },
+      "spec": {
+        "containerRef": {
+          "name": "api"
+        },
+        "agentRef": {
+          "name": "implementer"
+        },
+        "issue": 163
+      },
+      "status": {
+        "phase": "Merged",
+        "round": 1,
+        "pullRequest": 63,
+        "completedAt": "2026-09-30T12:00:00Z",
+        "history": [
+          {
+            "at": "2026-09-30T11:40:00Z",
+            "phase": "Implementing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-30T11:50:00Z",
+            "phase": "Checking",
+            "round": 1
+          },
+          {
+            "at": "2026-09-30T11:55:00Z",
+            "phase": "Reviewing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-30T12:00:00Z",
+            "phase": "Merged",
+            "round": 1
+          }
+        ],
+        "personCommits": 0,
+        "pullRequestSize": {
+          "additions": 500,
+          "deletions": 100,
+          "files": 3
+        },
+        "runs": [
+          {
+            "round": 1,
+            "role": "implement",
+            "agent": "implementer",
+            "endedAt": "2026-09-30T12:00:00Z",
+            "harness": "claude-code",
+            "model": "opus"
+          },
+          {
+            "round": 1,
+            "role": "review",
+            "agent": "reviewer",
+            "endedAt": "2026-09-30T12:00:00Z",
+            "harness": "claude-code",
+            "model": "opus"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "Succeeded",
+            "status": "True",
+            "reason": "Merged",
+            "message": "Approved; merging",
+            "lastTransitionTime": "2026-09-30T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "factory.thopus.io/v1beta1",
+      "kind": "Task",
+      "metadata": {
+        "name": "older-64",
+        "namespace": "shop",
+        "creationTimestamp": "2026-09-01T11:40:00Z"
+      },
+      "spec": {
+        "containerRef": {
+          "name": "api"
+        },
+        "agentRef": {
+          "name": "implementer"
+        },
+        "issue": 164
+      },
+      "status": {
+        "phase": "Merged",
+        "round": 1,
+        "pullRequest": 64,
+        "completedAt": "2026-09-01T12:00:00Z",
+        "history": [
+          {
+            "at": "2026-09-01T11:40:00Z",
+            "phase": "Implementing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-01T11:50:00Z",
+            "phase": "Checking",
+            "round": 1
+          },
+          {
+            "at": "2026-09-01T11:55:00Z",
+            "phase": "Reviewing",
+            "round": 1
+          },
+          {
+            "at": "2026-09-01T12:00:00Z",
+            "phase": "Merged",
+            "round": 1
+          }
+        ],
+        "personCommits": 0,
+        "pullRequestSize": {
+          "additions": 40,
+          "deletions": 0,
+          "files": 3
+        },
+        "costMilliUSD": 5000,
+        "runs": [
+          {
+            "round": 1,
+            "role": "implement",
+            "agent": "implementer",
+            "endedAt": "2026-09-01T12:00:00Z",
+            "harness": "claude-code",
+            "model": "sonnet"
+          },
+          {
+            "round": 1,
+            "role": "review",
+            "agent": "reviewer",
+            "endedAt": "2026-09-01T12:00:00Z",
+            "harness": "claude-code",
+            "model": "opus"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "Succeeded",
+            "status": "True",
+            "reason": "Merged",
+            "message": "Approved; merging",
+            "lastTransitionTime": "2026-09-01T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "factory.thopus.io/v1beta1",
+      "kind": "Task",
+      "metadata": {
         "name": "late-21",
         "namespace": "shop",
         "creationTimestamp": "2026-11-05T12:40:00Z"

@@ -89,11 +89,13 @@ release), which is the check main requires; it runs on the runner the
 organization's Actions variable `THEOS_CI_RUNS_ON` names (`ubuntu-latest`
 without one) and in the toolchain image `THEOS_CI_IMAGE_GO` names, which the operator
 sets for an organization: GitHub's own runners carry none of the factory's
-toolchain. Since v1.7.0, without the variable the job runs in the factory
-release's own toolchain image, `ghcr.io/jairjosafath/theos/go:<release>`,
-the release the scaffold names (`model.ToolchainRelease` in theos), so a
+toolchain. Since v1.7.0, without the variable the job runs in the toolchain
+image the operator was configured with: the chart's `ciImages.go`
+(`--ci-image-go`; `-ci-image-go` for `hack/render`), by default the
+factory release's own `ghcr.io/jairjosafath/theos/go:<release>`, the
+release the scaffold names (`model.ToolchainRelease` in theos). So a
 repository in a personal account, rendered by `hack/render` or adopted by
-hand runs its check too (#263). The runner must be able to pull that image:
+hand runs its check too (#263, #284, #286). The runner must be able to pull that image:
 the variable names another where it can't. `.github/` is always protected
 there, as `.gitea/` is on Gitea.
 

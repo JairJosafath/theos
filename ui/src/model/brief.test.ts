@@ -686,6 +686,24 @@ describe('the Needs you box', () => {
     expect(view.needsInput).toBe('Agent planner is missing: create it.')
   })
 
+  it("links a failed issue's url only when it is http or https (#272)", () => {
+    const linked = (url: string) =>
+      describeBrief({
+        ...brief('lens', '2026-01-01T00:00:00Z'),
+        spec: { idea: 'A lens', autopilot: 'Ask' },
+        status: {
+          phase: 'Planned',
+          failed: [{ container: 'cli', number: 3, url, kind: 'failed' }],
+          needsYou: [{ kind: 'Issue', name: 'cli#3', question: 'Issue cli#3 needs you.' }],
+        },
+      }).needsYou[0].url
+    for (const url of ['javascript:alert(1)', 'data:text/html,<b>x</b>', '//host/cli/issues/3', 'ftp://git/cli/3']) {
+      expect(linked(url), url).toBeUndefined()
+    }
+    expect(linked('https://git/cli/issues/3')).toBe('https://git/cli/issues/3')
+    expect(linked('HTTP://git/cli/issues/3')).toBe('HTTP://git/cli/issues/3')
+  })
+
   it('names the issue to answer, its title, and the answer the asking round would give', () => {
     const view = describeBrief({
       ...brief('lens', '2026-01-01T00:00:00Z'),

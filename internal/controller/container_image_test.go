@@ -201,7 +201,11 @@ var _ = Describe("Container images", func() {
 		setDeploy(ns, c4v1beta1.ContainerDeploy{Target: "staging"})
 		gitFake.SetImage(ns, "orders-api", "v0.1.0", ports.Image{Outcome: ports.ImagePublished,
 			Digest: testDigest, Platforms: []string{"linux/amd64"}})
-		gitFake.FailImagePushes(ns, "orders-api", 5)
+		// #326: every push fails until the spec lets one through, so the
+		// deploy stays Waiting on the failure for the first Eventually to see,
+		// however slowly it polls; with a count of 5 it lasted about five 1s
+		// polls and then shipped.
+		gitFake.FailImagePushes(ns, "orders-api", 1_000_000)
 		shipRelease(ns, "v0.1.0", true)
 
 		// The push runs beside the reconciler (#1572), so the deploy waits on
@@ -217,6 +221,7 @@ var _ = Describe("Container images", func() {
 		Expect(shippedImages(ns, "staging")).To(BeEmpty())
 
 		By("shipping once the push succeeds")
+		gitFake.FailImagePushes(ns, "orders-api", 0)
 		imageIs(ns, "v0.1.0", model.ImageStatePublished)
 		deployIs(ns, "staging", model.DeployPhaseDeployed, model.DeployDeployed, "v0.1.0", model.DeployDeployed)
 		Expect(shippedImages(ns, "staging")).To(Equal([]string{imageRegistry + ns + "/orders-api@" + testDigest}))
