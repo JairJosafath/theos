@@ -132,14 +132,14 @@ func TestCodexWithoutATurn(t *testing.T) {
 }
 
 // TestRecordedRuns holds each harness's parser to the real runs a person
-// recorded with hack/record-harness.sh, in testdata/harness/<name>/recorded
+// recorded with the record-harness.sh script, in testdata/harness/<name>/recorded
 // (docs/plans/harnesses.md, decision 11). A harness with none is skipped:
 // it is experimental, held by its documentation's examples alone.
 func TestRecordedRuns(t *testing.T) {
 	for _, h := range harnesses {
 		t.Run(h.Name, func(t *testing.T) {
 			if _, err := os.Stat(filepath.Join("testdata", "harness", h.Name, "recorded")); err != nil {
-				t.Skipf("no recorded run of %s: hack/record-harness.sh %s records one", h.Name, h.Name)
+				t.Skipf("no recorded run of %s: the record-harness script records one", h.Name)
 			}
 			agent, _, _ := standInCLI(t, h, "recorded/change", 0)
 			answer, usage, err := agent.(UsageReporter).RunReportingUsage(context.Background(), t.TempDir(), "p")
