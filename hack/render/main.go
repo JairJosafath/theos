@@ -39,21 +39,31 @@ import (
 )
 
 func main() {
-	if err := run(os.Args[0], os.Args[1:], os.Stdout, os.Stderr); err != nil {
-		if errors.Is(err, errFlags) {
-			// The flag package already printed the error and the usage.
-			os.Exit(2)
-		}
-		if errors.Is(err, errUsage) {
-			fmt.Fprintln(os.Stderr, "usage: render -out DIR Side=template ...")
-			os.Exit(2)
-		}
-		if errors.Is(err, flag.ErrHelp) {
-			return
-		}
-		fmt.Fprintln(os.Stderr, "render:", err)
-		os.Exit(1)
+	if code := exit(run(os.Args[0], os.Args[1:], os.Stdout, os.Stderr), os.Stderr); code != 0 {
+		os.Exit(code)
 	}
+}
+
+// exit prints what err needs said to stderr and returns the exit code for it:
+// 2 for a usage error, a flag that did not parse or a name that is not a DNS
+// label, 1 for any other error, 0 for none or -h.
+func exit(err error, stderr io.Writer) int {
+	var bad badName
+	switch {
+	case err == nil, errors.Is(err, flag.ErrHelp):
+		return 0
+	case errors.Is(err, errFlags):
+		// The flag package already printed the error and the usage.
+		return 2
+	case errors.Is(err, errUsage):
+		_, _ = fmt.Fprintln(stderr, "usage: render -out DIR Side=template ...")
+		return 2
+	case errors.As(err, &bad):
+		_, _ = fmt.Fprintln(stderr, "render:", err)
+		return 2
+	}
+	_, _ = fmt.Fprintln(stderr, "render:", err)
+	return 1
 }
 
 var (
@@ -61,6 +71,26 @@ var (
 	// errFlags is a flag that did not parse; the flag set has printed why.
 	errFlags = errors.New("bad flags")
 )
+
+// badName is a -project, -system or -container that is not a DNS label: the
+// templates splice these names raw into YAML, go.mod and TypeScript, so one
+// the CRDs would refuse renders files that don't parse (#273).
+type badName string
+
+func (e badName) Error() string { return string(e) }
+
+// checkNames refuses a -project, -system or -container the operator could
+// never be given: the CRDs hold these names to model.CheckDNSLabel's rule.
+func checkNames(in scaffold.Input) error {
+	for _, f := range []struct{ flag, value string }{
+		{"project", in.Project}, {"system", in.SoftwareSystem}, {"container", in.Container},
+	} {
+		if reason := model.CheckDNSLabel(f.value); reason != "" {
+			return badName(fmt.Sprintf("-%s: %s", f.flag, reason))
+		}
+	}
+	return nil
+}
 
 // run renders what args ask for and prints its summary line to stdout. name
 // heads the usage text the flag set prints to stderr.
@@ -100,6 +130,9 @@ func run(name string, args []string, stdout, stderr io.Writer) error {
 	}
 	if *out == "" || flags.NArg() == 0 {
 		return errUsage
+	}
+	if err := checkNames(in); err != nil {
+		return err
 	}
 	var err error
 	if in.CI, err = model.CIByName(*ci); err != nil {

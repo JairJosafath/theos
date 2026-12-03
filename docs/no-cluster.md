@@ -102,6 +102,11 @@ subagent, and any other pair of roles needs two Agents. `.mcp.json` starts
 status` names a file that changed by hand. A claim clones a Task's branch
 into `work/<task>`, which ignores itself.
 
+When the Git host answers 401 or 403 for a Container's repository, `status`
+prints `<container>: the host refused the credential for <url>` and goes on
+to the next one: the token is wrong, expired, or may not read that
+repository. A repository the host answers 404 for reads as not scaffolded.
+
 ## 3. One Task in Claude Code on a laptop
 
 File an issue on the Container's repository with an "Acceptance criteria"

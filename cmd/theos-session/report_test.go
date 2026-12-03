@@ -20,6 +20,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -45,7 +46,26 @@ const (
 	reportFixture     = "../../ui/src/model/testdata/report"
 	reportFixtureFrom = "2026-10-06T12:00:00Z"
 	reportFixtureTo   = "2026-11-05T12:00:00Z"
+	// reportFixtureEarlier is when the fixture's period before began: its
+	// report, called "earlier", ends at reportFixtureFrom (#290).
+	reportFixtureEarlier = "2026-09-06T12:00:00Z"
 )
+
+// writeReportBefore writes into dir a report called name over the period
+// from, up to to, as the command finds the report before (#290).
+func writeReportBefore(t *testing.T, dir, name, from, to string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(model.Report{Name: name, From: from, To: to})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, name+".json"), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
 
 // fixtureTasks decodes the fixture's tasks.json into the typed TaskList, as
 // the command's client does a cluster's answer. A field the API's types don't
@@ -113,6 +133,7 @@ func written(t *testing.T, dir, name string) (page, document []byte) {
 func TestReportOfTheFixture(t *testing.T) {
 	cluster := newCluster(t, fixtureTasks(t))
 	dir := filepath.Join(t.TempDir(), "site", "numbers")
+	writeReportBefore(t, dir, "earlier", reportFixtureEarlier, reportFixtureFrom)
 	var stdout bytes.Buffer
 	f := reportFlags{name: "report", dir: dir, from: reportFixtureFrom, to: reportFixtureTo}
 	if err := report(context.Background(), f, cluster.open, time.Now(), &stdout); err != nil {
@@ -129,8 +150,9 @@ func TestReportOfTheFixture(t *testing.T) {
 				"written for.\n--- got ---\n%s", name, got)
 		}
 	}
-	if want := "Wrote " + dir + "/report.md and " + dir + "/report.json: of 38 Tasks read, 14 merged, 4 failed and " +
-		"1 ended with no change in the period.\n"; stdout.String() != want {
+	if want := "Wrote " + dir + "/report.md and " + dir + "/report.json: of 42 Tasks read, 14 merged, 4 failed and " +
+		"1 ended with no change in the period.\nThe cost per merged Task is compared with earlier's period: 5 " +
+		"merged then.\n"; stdout.String() != want {
 		t.Errorf("it said %q, want %q", stdout.String(), want)
 	}
 	if cluster.opened != 1 {
@@ -171,6 +193,7 @@ func TestReportAddsEachContainersRepository(t *testing.T) {
 		container(gone.Namespace, "no-repository-yet", ""))
 
 	dir := t.TempDir()
+	writeReportBefore(t, dir, "earlier", reportFixtureEarlier, reportFixtureFrom)
 	f := reportFlags{name: "report", dir: dir, from: reportFixtureFrom, to: reportFixtureTo}
 	cluster := newCluster(t, tasks, containers...)
 	if err := report(context.Background(), f, cluster.open, time.Now(), &bytes.Buffer{}); err != nil {
@@ -236,6 +259,18 @@ func TestReportChecksBeforeItReadsOrWrites(t *testing.T) {
 			"the period can't end after now: --to is 2026-11-13T09:00:01Z and it is 2026-11-13T09:00:00Z"},
 		"ends after now, in another zone": {reportFlags{name: "v1", dir: fresh, to: "2026-11-13T11:30:00+02:00"},
 			"the period can't end after now: --to is 2026-11-13T09:30:00Z"},
+		// #290: a split is a time and a name, inside the Tasks compared.
+		"a split with no name": {reportFlags{name: "v1", dir: fresh, splitAt: reportFixtureFrom},
+			"--split-at and --split-name go together"},
+		"a name with no split": {reportFlags{name: "v1", dir: fresh, splitName: "Standard go-service v2"},
+			"--split-at and --split-name go together"},
+		"a split that's no time": {reportFlags{name: "v1", dir: fresh, splitAt: "monday", splitName: "v2"},
+			`--split-at "monday" is no time`},
+		"a split at the end": {reportFlags{name: "v1", dir: fresh, from: reportFixtureFrom, to: reportFixtureTo,
+			splitAt: reportFixtureTo, splitName: "v2"}, "--split-at 2026-11-05T12:00:00Z is outside the Tasks compared"},
+		// With no report before in the folder, the Tasks compared begin with the first Task.
+		"a split after the end": {reportFlags{name: "v1", dir: fresh, to: reportFixtureFrom,
+			splitAt: reportFixtureTo, splitName: "v2"}, "which finished after the first Task, up to 2026-10-06T12:00:00Z"},
 		"a file for a directory": {reportFlags{name: "v1", dir: file}, file + " is no directory"},
 		"a directory in a file": {reportFlags{name: "v1", dir: filepath.Join(file, "results", "deep")},
 			"can't hold a report"},
@@ -260,6 +295,108 @@ func TestReportChecksBeforeItReadsOrWrites(t *testing.T) {
 		if len(entries) != 1 {
 			t.Errorf("%s: something was written under %s: %v", name, root, entries)
 		}
+	}
+}
+
+// #290: the period before is the report in the folder that ends where this
+// one begins; with none there it is every Task before, a first report has
+// none, and two that end there are an error before the cluster is read.
+func TestReportFindsTheReportBefore(t *testing.T) {
+	for name, c := range map[string]struct {
+		from    string
+		reports [][3]string // name, from, to
+		other   map[string]string
+		// want is the comparison's before, or "none"; err an error it says.
+		want, err string
+	}{
+		"the report before": {from: reportFixtureFrom,
+			reports: [][3]string{{"earlier", reportFixtureEarlier, reportFixtureFrom},
+				{"older", "2026-08-01T00:00:00Z", reportFixtureEarlier}},
+			other: map[string]string{"notes.json": `{"to": "` + reportFixtureFrom + `"}`, "broken.json": "{",
+				"earlier.md": "a page"},
+			want: "earlier 2026-09-06T12:00:00Z 2026-10-06T12:00:00Z 5"},
+		"one from the first Task": {from: reportFixtureFrom,
+			reports: [][3]string{{"v0.1.0", "", reportFixtureFrom}},
+			want:    "v0.1.0  2026-10-06T12:00:00Z 6"},
+		"none in the folder": {from: reportFixtureFrom,
+			reports: [][3]string{{"older", "2026-08-01T00:00:00Z", reportFixtureEarlier}},
+			want:    "  2026-10-06T12:00:00Z 6"},
+		"a first report": {want: "none"},
+		"the report itself": {from: reportFixtureFrom, reports: [][3]string{{"report", "", reportFixtureFrom}},
+			want: "  2026-10-06T12:00:00Z 6"},
+		"two that end there": {from: reportFixtureFrom,
+			reports: [][3]string{{"a", reportFixtureEarlier, reportFixtureFrom}, {"b", "", reportFixtureFrom}},
+			err:     "has 2 reports that end at --from 2026-10-06T12:00:00Z (a.json, b.json)"},
+	} {
+		dir := t.TempDir()
+		for _, r := range c.reports {
+			writeReportBefore(t, dir, r[0], r[1], r[2])
+		}
+		for file, content := range c.other {
+			if err := os.WriteFile(filepath.Join(dir, file), []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cluster := newCluster(t, fixtureTasks(t))
+		f := reportFlags{name: "report", dir: dir, from: c.from, to: reportFixtureTo}
+		err := report(context.Background(), f, cluster.open, time.Now(), &bytes.Buffer{})
+		if c.err != "" {
+			if err == nil || !strings.Contains(err.Error(), c.err) || cluster.opened != 0 {
+				t.Errorf("%s: error %v, cluster opened %d times: want %q before it is opened", name, err,
+					cluster.opened, c.err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		_, document := written(t, dir, "report")
+		var r model.Report
+		if err := json.Unmarshal(document, &r); err != nil {
+			t.Fatal(err)
+		}
+		got := "none"
+		if b := r.Comparison; b != nil {
+			got = fmt.Sprintf("%s %s %s %d", b.Before.Name, b.Before.From, b.Before.To, b.Before.Merged)
+		}
+		if got != c.want {
+			t.Errorf("%s: the period before is %q, want %q", name, got, c.want)
+		}
+	}
+}
+
+// #290, #259: split at a named point, the command compares the Tasks before
+// it with the ones that began work after it, over this period and the one
+// before, and says so.
+func TestReportSplitsAtANamedPoint(t *testing.T) {
+	dir := t.TempDir()
+	writeReportBefore(t, dir, "earlier", reportFixtureEarlier, reportFixtureFrom)
+	var stdout bytes.Buffer
+	f := reportFlags{name: "report", dir: dir, from: reportFixtureFrom, to: reportFixtureTo,
+		splitAt: "2026-10-25T00:00:00+02:00", splitName: " Standard go-service v2.1.0 "}
+	if err := report(context.Background(), f, newCluster(t, fixtureTasks(t)).open, time.Now(), &stdout); err != nil {
+		t.Fatal(err)
+	}
+	page, document := written(t, dir, "report")
+	var r model.Report
+	if err := json.Unmarshal(document, &r); err != nil {
+		t.Fatal(err)
+	}
+	c := r.Comparison
+	if c == nil || c.Split != "Standard go-service v2.1.0" || c.Before.From != reportFixtureEarlier ||
+		c.Before.To != "2026-10-24T22:00:00Z" || c.After.To != reportFixtureTo {
+		t.Fatalf("the comparison is %+v, want split at 2026-10-24T22:00:00Z over both periods", c)
+	}
+	// The fixture's merged Tasks up to the split, in the period before and this one, and the rest.
+	if c.Before.Merged+c.After.Merged+c.LeftOut != 5+r.Merged || c.Before.Merged <= 5 || c.After.Merged == 0 {
+		t.Errorf("%d before, %d after and %d on neither side, want the %d merged Tasks of both periods",
+			c.Before.Merged, c.After.Merged, c.LeftOut, 5+r.Merged)
+	}
+	if !strings.Contains(string(page), "Before and after Standard go-service v2.1.0, at 2026-10-24 22:00 UTC") {
+		t.Errorf("the page doesn't say where it splits:\n%s", page)
+	}
+	if !strings.Contains(stdout.String(), "compared before and after Standard go-service v2.1.0") {
+		t.Errorf("it said %q", stdout.String())
 	}
 }
 
@@ -521,9 +658,9 @@ func TestReportReadsATaskAsTheSeriesDo(t *testing.T) {
 				done.Reason, want)
 		}
 	}
-	if reasons["Merged"] != 16 || reasons["Scored"] != 10 || reasons[model.ReasonNothingToDo] != 1 ||
+	if reasons["Merged"] != 20 || reasons["Scored"] != 10 || reasons[model.ReasonNothingToDo] != 1 ||
 		reasons["PlanAccepted"] != 1 || reasons["Triaged"] != 1 || reasons[model.ReasonDoneByStandardChange] != 1 {
-		t.Errorf("the fixture's merged Tasks ended done as %v, want 16 Merged, 10 Scored, 1 PlanAccepted, "+
+		t.Errorf("the fixture's merged Tasks ended done as %v, want 20 Merged, 10 Scored, 1 PlanAccepted, "+
 			"1 Triaged, 1 DoneByStandardChange and 1 NothingToDo (#204)", reasons)
 	}
 }

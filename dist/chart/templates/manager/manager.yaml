@@ -128,17 +128,13 @@ spec:
         {{- end }}
         {{- /* An unreleased chart (appVersion dev) names the release it follows. */}}
         {{- $ciTag := ternary .Chart.Version .Chart.AppVersion (eq .Chart.AppVersion "dev") }}
-        {{- with .Values.ciImages.go }}
-        {{- if .repository }}
+        {{- with include "manager.ciImage" (dict "toolchain" "go" "image" .Values.ciImages.go "tag" $ciTag) }}
         # A scaffolded GitHub check runs in it when THEOS_CI_IMAGE_GO is empty.
-        - --ci-image-go={{ .repository }}:{{ .tag | default $ciTag }}
+        - --ci-image-go={{ . }}
         {{- end }}
-        {{- end }}
-        {{- with .Values.ciImages.base }}
-        {{- if .repository }}
+        {{- with include "manager.ciImage" (dict "toolchain" "base" "image" .Values.ciImages.base "tag" $ciTag) }}
         # A scaffolded GitHub check runs in it when THEOS_CI_IMAGE_BASE is empty.
-        - --ci-image-base={{ .repository }}:{{ .tag | default $ciTag }}
-        {{- end }}
+        - --ci-image-base={{ . }}
         {{- end }}
         # How often a Task whose run is outside the cluster reads its issue's
         # markers when no delivery of the Git host wakes it
@@ -253,3 +249,47 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
 {{- end }}
+
+{{- /*
+manager.ciImage is the image a ciImages entry names (#286): repository:tag,
+repository@digest or repository:tag@digest, the tag defaulting to the
+release's when neither is set; "" for an empty repository. What the
+operator would refuse at startup fails here, at helm install or upgrade,
+instead of as a crash loop: a tag or digest without a repository, a tag
+that moves, a malformed tag or digest. A tag may still end in
+@sha256:<digest>, as before the digest field.
+*/}}
+{{- define "manager.ciImage" -}}
+{{- $at := printf "ciImages.%s" .toolchain -}}
+{{- $repository := .image.repository | default "" | toString -}}
+{{- $tag := .image.tag | default "" | toString -}}
+{{- $digest := .image.digest | default "" | toString -}}
+{{- if contains "@" $tag -}}
+{{- if $digest -}}
+{{- fail (printf "%s: the tag %q ends in a digest and %s.digest is set too; name the digest once, in %s.digest" $at $tag $at $at) -}}
+{{- end -}}
+{{- $digest = regexReplaceAll "^[^@]*@" $tag "" -}}
+{{- $tag = regexReplaceAll "@.*$" $tag "" -}}
+{{- end -}}
+{{- if not $repository -}}
+{{- if or $tag $digest -}}
+{{- fail (printf "%s.repository is empty, but its tag or digest is set: name the repository, or leave all three empty for the operator's own image" $at) -}}
+{{- end -}}
+{{- else -}}
+{{- if and $digest (not (regexMatch "^sha256:[0-9a-f]{64}$" $digest)) -}}
+{{- fail (printf "%s.digest %q is not a digest such as sha256:<64 lowercase hex digits>" $at $digest) -}}
+{{- end -}}
+{{- if and $tag (not (regexMatch "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" $tag)) -}}
+{{- fail (printf "%s.tag %q is not an image tag; a digest goes in %s.digest" $at $tag $at) -}}
+{{- end -}}
+{{- if has $tag (list "latest" "stable" "nightly" "edge" "dev" "main" "master") -}}
+{{- fail (printf "%s.tag %s moves, and the operator refuses to start on it: name a release tag or %s.digest" $at $tag $at) -}}
+{{- end -}}
+{{- if not (or $tag $digest) -}}
+{{- $tag = .tag -}}
+{{- end -}}
+{{- $repository -}}
+{{- with $tag }}:{{ . }}{{ end -}}
+{{- with $digest }}@{{ . }}{{ end -}}
+{{- end -}}
+{{- end -}}
