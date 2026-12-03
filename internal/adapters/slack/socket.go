@@ -110,6 +110,12 @@ type feed struct {
 	// may hold what people wrote.
 	log        logr.Logger
 	unreadable int // frames dropped for not parsing, since the Client was made
+	// unreadableLogged is when the last line on an unreadable frame was
+	// logged, and unreadableAt the count it gave; now is the clock, which a
+	// test moves.
+	unreadableLogged time.Time
+	unreadableAt     int
+	now              func() time.Time
 
 	buf    []buffered
 	seq    uint64            // the seq of the newest message buffered
@@ -123,7 +129,8 @@ type feed struct {
 func newFeed() *feed {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &feed{epoch: strings.ToLower(rand.Text()[:10]), ctx: ctx, cancel: cancel,
-		keys: map[string]uint64{}, seen: map[string]bool{}, wake: make(chan struct{}), dial: make(chan struct{}, 1)}
+		keys: map[string]uint64{}, seen: map[string]bool{}, wake: make(chan struct{}), dial: make(chan struct{}, 1),
+		now: time.Now}
 }
 
 // lockDial takes f.dial, or gives ctx's error when ctx ends first.
@@ -557,15 +564,28 @@ func unparsed(err error) bool {
 	return syntax || typed
 }
 
+// unreadableLogEvery is the least time between two lines on unreadable
+// frames, so that a host sending a stream of them does not flood the log
+// (#261).
+const unreadableLogEvery = time.Minute
+
 // dropUnreadable counts and logs a frame that could not be read, which is
 // dropped. The line names no part of it and quotes no decoder error: a frame
-// holds what people wrote, and the decoder's errors quote it (#234).
+// holds what people wrote, and the decoder's errors quote it (#234). The
+// first is logged; after it, at most one line in unreadableLogEvery, with
+// the running count and how many were dropped since the line before (#261).
 func (f *feed) dropUnreadable() {
 	f.mu.Lock()
 	f.unreadable++
-	n, log := f.unreadable, f.log
+	n, log, now := f.unreadable, f.log, f.now()
+	since := n - f.unreadableAt
+	if !f.unreadableLogged.IsZero() && now.Sub(f.unreadableLogged) < unreadableLogEvery {
+		f.mu.Unlock()
+		return
+	}
+	f.unreadableLogged, f.unreadableAt = now, n
 	f.mu.Unlock()
-	log.Info("A frame on the Slack socket could not be read and was dropped", "unreadable", n)
+	log.Info("A frame on the Slack socket could not be read and was dropped", "unreadable", n, "sinceLastLine", since)
 }
 
 // down marks socket gen closed, unless another took its place.
