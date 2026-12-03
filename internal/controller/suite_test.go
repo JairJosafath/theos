@@ -676,6 +676,14 @@ const (
 	githubHostToken = "ghp-suite"
 )
 
+// onGitHubHostFake reports whether cfg is a github provider on the suite's
+// fake GitHub, which the real GitHub adapter talks to (#81); any other github
+// provider, such as a unit test's at github.example, stays on the in-memory
+// fake.
+func onGitHubHostFake(cfg ports.Config) bool {
+	return cfg.Kind == string(c4v1beta1.GitProviderGitHub) && githubHostFake != nil && cfg.URL == githubHostFake.URL()
+}
+
 // fakeGitClient is the GitClient of the fake Git host: each GitProvider sees
 // the host through its own Config.
 type fakeGitClient struct{ *fake.Git }
@@ -684,7 +692,7 @@ func (c fakeGitClient) Provider(cfg ports.Config) (ports.Provider, error) {
 	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
 		return gitlab.Client{}.Provider(cfg)
 	}
-	if cfg.Kind == string(c4v1beta1.GitProviderGitHub) {
+	if onGitHubHostFake(cfg) {
 		return githubdeploy.Client{}.Provider(cfg)
 	}
 	if strings.HasPrefix(cfg.Owner, noEventsOwnerPrefix) {

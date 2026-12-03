@@ -52,7 +52,7 @@ func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
 	if cfg.Kind == string(c4v1beta1.GitProviderGitLab) {
 		return gitlab.Client{}.GitHost(cfg)
 	}
-	if cfg.Kind == string(c4v1beta1.GitProviderGitHub) {
+	if onGitHubHostFake(cfg) {
 		return githubdeploy.Client{}.GitHost(cfg)
 	}
 	return gitFake.For(cfg), nil
