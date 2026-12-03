@@ -510,7 +510,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.11.0) and go-operator-standard (v1.9.0)
+### go-standard (v1.12.0) and go-operator-standard (v1.9.0)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -537,6 +537,16 @@ GitGuardian and gitleaks; it says `nilerr` is silenced, with the reason, only
 where a protocol such as MCP carries a failure in its result. The implementer
 runs `make check-light` before each commit and `make check` before each push
 (`TestGoStandardKeepsFakeSecretsApart279`, #279).
+Since go-standard v1.12.0 its `.golangci.yml` limits size and complexity,
+because agents write long, branched functions and big files unless the lint
+stops them: cyclop (10), gocognit (15), nestif (4), maintidx (20), funlen
+(60 lines, 40 statements, comments ignored; not in tests, whose length is
+their cases), lll (120) and revive's `file-length-limit` (300 lines of code,
+comments and blank lines skipped), `argument-limit` (5) and
+`function-result-limit` (3). The digest's Functions and declarations section
+states them and that a limit is never raised in a task
+(`TestGoStandardLimitsComplexityAndSize262`, #262). go-operator-standard keeps
+kubebuilder's config.
 
 - CI: go-operator-standard: `make test-templates-operator`, as for
   go-kubebuilder. go-standard: its `make check` in `make test-templates`'
@@ -571,7 +581,7 @@ for GitLab CI as well.
 
 ### The AWS Frameworks
 
-aws-lambda-ts (v1.5.1), aws-lambda-go (v1.6.0) and aws-lambda-py (v1.5.1): an
+aws-lambda-ts (v1.5.1), aws-lambda-go (v1.7.0) and aws-lambda-py (v1.5.1): an
 HTTP API on Lambda with a DynamoDB table. aws-ec2-ts (v1.4.1) and
 aws-fargate-ts (v2.2.1): a Node service behind an HTTPS load balancer.
 aws-queue-ts, aws-schedule-ts and aws-event-ts (v1.3.1): an SQS, EventBridge
@@ -582,6 +592,8 @@ name the license the repository is scaffolded with, `UNLICENSED` when it has
 none (#73); so do react-vite v1.0.1, node-cli v1.1.2 and vscode-extension
 v1.1.1. Since aws-lambda-go v1.6.0 its `engines.node` is `>=24`, the
 toolchain image's Node, and its README names golangci-lint 2.14 (#278).
+aws-lambda-go v1.7.0 wraps its lines at 120 characters for aws-standard
+v1.30.0's lint (#262).
 
 - CI: `make test-templates` runs each one's combo's `make check` (combos
   "aws lambda function", "aws lambda function in go", "aws python lambda
@@ -610,7 +622,7 @@ toolchain image's Node, and its README names golangci-lint 2.14 (#278).
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.29.0)
+### aws-standard (v1.30.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -652,7 +664,9 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 Since v1.28.0 `AGENTS.md` for aws-lambda-go has go-standard's Tools section,
 with Node for the CDK app and uv for cfn-lint (#278). Since v1.29.0 its Go
 function's `.golangci.yml` and `docs/style/go.md` are go-standard v1.11.0's,
-with the `*_fakesecrets.go` files and the `nilerr` exception (#279).
+with the `*_fakesecrets.go` files and the `nilerr` exception (#279). Since
+v1.30.0 they are go-standard v1.12.0's, with its size and complexity limits
+(#262).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by

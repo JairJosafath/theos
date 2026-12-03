@@ -464,6 +464,8 @@ byte for byte.
 - **Fake secrets** (since v1.29.0, #279): go-standard v1.11.0's
   `.golangci.yml` and Go digest keep fake secrets in `*_fakesecrets.go` and
   `*_fakesecrets_test.go`, where gosec's G101 alone is off.
+- **Size and complexity** (since v1.30.0, #262): go-standard v1.12.0's
+  limits on functions, lines and files apply to the Go function.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the
