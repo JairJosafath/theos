@@ -29,7 +29,7 @@ issues; a defect the change adds or makes worse still goes to a person.
   it into one whose follow-ups are the holes (marked `hole`) then the
   reviewer's suggestions, and whose summary starts with why. Everything an
   approval does then follows unchanged: the verifier, the Crew's approval
-  rules, `[skip ci]`, the follow-up filing. theos-agent applies it where it
+  rules, `[skip ci]`, the follow-up filing. the agent runner applies it where it
   reports the result, so the controller's readers of the raw sandbox result
   agree; the engine applies it to the facts, which covers the markers
   runtime, and is a no-op on an already-approved result.
