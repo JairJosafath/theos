@@ -54,6 +54,10 @@
   --mark: var(--ok);
 }
 
+.tokens-ended {
+  --mark: var(--text-2);
+}
+
 .tokens-failed {
   --mark: var(--error);
 }
