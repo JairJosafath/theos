@@ -65,6 +65,8 @@ func TestCodexProxyEnv(t *testing.T) {
 		{"no proxy: Codex talks to OpenAI", map[string]string{envCodexAPIKey: "sk-own"}, nil},
 		{"the proxy, no key: a placeholder", map[string]string{EnvModelBaseURL: "http://c4-model-proxy.ns.svc:8080/"},
 			[]string{"OPENAI_BASE_URL=http://c4-model-proxy.ns.svc:8080/upstreams/openai", "CODEX_API_KEY=c4-model-proxy"}},
+		{"the Agent's own upstream", map[string]string{EnvModelBaseURL: "http://p:8080", EnvModelUpstream: "local"},
+			[]string{"OPENAI_BASE_URL=http://p:8080/upstreams/local", "CODEX_API_KEY=c4-model-proxy"}},
 		{"the proxy and a key of the sandbox's own: kept", map[string]string{EnvModelBaseURL: "http://p:8080",
 			envOpenAIAPIKey: "sk-own"}, []string{"OPENAI_BASE_URL=http://p:8080/upstreams/openai"}},
 	} {
@@ -155,6 +157,32 @@ func TestRecordedRuns(t *testing.T) {
 			answer, err = agent.Run(context.Background(), t.TempDir(), "p")
 			if note := model.BlockedNote(answer); err != nil || note == "" {
 				t.Errorf("the recorded Blocked line: answer %q (%v) gave no note", answer, err)
+			}
+		})
+	}
+}
+
+// Claude Code goes to the proxy's Anthropic path the operator sets, unless
+// its Agent names an upstream of its own (#58, step 5).
+func TestClaudeProxyEnv(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		vars map[string]string
+		want []string
+	}{
+		{"no proxy", map[string]string{EnvModelUpstream: "local"}, nil},
+		{"the proxy, no upstream: the operator's ANTHROPIC_BASE_URL", map[string]string{EnvModelBaseURL: "http://p:8080"}, nil},
+		{"the proxy and an upstream", map[string]string{EnvModelBaseURL: "http://p:8080/", EnvModelUpstream: "litellm"},
+			[]string{"ANTHROPIC_BASE_URL=http://p:8080/upstreams/litellm"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := func(name string) string { return tc.vars[name] }
+			if got := claudeProxyEnv(env); !slices.Equal(got, tc.want) {
+				t.Errorf("claudeProxyEnv = %q, want %q", got, tc.want)
+			}
+			agent, ok := AgentFor(Job{Harness: HarnessClaudeCode}, env, "").(ClaudeAgent)
+			if !ok || !slices.Equal(agent.Env, tc.want) {
+				t.Errorf("AgentFor(claude-code).Env = %q, want %q", agent.Env, tc.want)
 			}
 		})
 	}

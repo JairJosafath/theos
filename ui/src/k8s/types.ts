@@ -1018,6 +1018,8 @@ export interface Agent extends K8sObject {
     image?: string
     /** The agent program; the API server defaults it to claude-code. external: the agent runs outside the cluster. */
     harness?: AgentHarness
+    /** The model proxy's upstream the harness calls on the shared key, such as local; empty is the harness's own. */
+    upstream?: string
     /** Set exactly when the harness is external. */
     external?: AgentExternal
     /** Such as claude-sonnet-5-5; empty means the harness's default. */

@@ -268,6 +268,10 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 			corev1.EnvVar{Name: envAnthropicBaseURL, Value: run.modelProxyURL},
 			corev1.EnvVar{Name: envAnthropicAuthToken, Value: modelProxyToken},
 			corev1.EnvVar{Name: agentrunner.EnvModelBaseURL, Value: run.modelProxyURL})
+		if agent.Spec.Upstream != "" {
+			// The proxy's upstream the Agent calls instead of its harness's own.
+			env = append(env, corev1.EnvVar{Name: agentrunner.EnvModelUpstream, Value: agent.Spec.Upstream})
+		}
 	case ref != nil:
 		envFrom = append(envFrom, corev1.EnvFromSource{
 			SecretRef: &corev1.SecretEnvSource{LocalObjectReference: corev1.LocalObjectReference{Name: ref.Name}},

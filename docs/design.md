@@ -596,7 +596,10 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   carries every harness's CLI, pinned. A sandbox on the shared key gets the
   model proxy's URL as `THEOS_MODEL_BASE_URL`, and the harness turns it into
   its CLI's setting: Codex goes to the proxy's `openai` upstream with a
-  placeholder key. Only Claude Code keeps sessions: the others run one
+  placeholder key. An Agent's `upstream` names another of the proxy's
+  upstreams, such as a model served in the cluster (`THEOS_MODEL_UPSTREAM`);
+  only a harness that calls a model may name one, and the operator doesn't
+  check the name against the proxy's. Only Claude Code keeps sessions: the others run one
   session to its end, with no session handoff and no pause between tool
   calls ([plans/harnesses.md](plans/harnesses.md)). A Standard ships `docs/agents/implementer.md` and `reviewer.md`,
   and may ship `verifier.md`, read from the base branch so a change can't

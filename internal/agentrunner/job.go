@@ -99,6 +99,10 @@ const (
 	// sandbox on the shared key, whatever its harness; each harness turns it
 	// into its CLI's own setting (docs/plans/harnesses.md, decision 4).
 	EnvModelBaseURL = "THEOS_MODEL_BASE_URL"
+	// EnvModelUpstream names the proxy's upstream the harness calls instead
+	// of its own (Agent.spec.upstream, decision 4); set only with
+	// EnvModelBaseURL.
+	EnvModelUpstream = "THEOS_MODEL_UPSTREAM"
 	// EnvRelated lists the repositories of related Containers, as
 	// name=url pairs, comma-separated. They are cloned read-only.
 	EnvRelated = "THEOS_RELATED"

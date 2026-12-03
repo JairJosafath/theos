@@ -148,7 +148,8 @@ Each is an issue under #58.
 | 2. Named upstreams | built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`; the chart's `agents.modelProxy.upstreams` (`openai` and `gemini` by default, a bad name or URL fails the render), the same two in `config/model-proxy`, `TestModelProxyNamedUpstreams` in `test/chart`, and "The fence" in the design |
 | 3. The price table | built: `model.Prices`, `ParsePrice` and `RunState.Priced` (`internal/model/prices.go`), the manager's `--model-price`, the chart's `manager.modelPrices` (none by default), `costEstimated` on a Task's run, and the Task page's "estimated from tokens"; tests: `TestParsePrice`, `TestPricesEstimate`, `TestRunStatePriced`, the envtest "works out a run's cost from its tokens…", `TestModelPrices` in `test/chart`, and `describeCost` in the UI |
 | 4. The `codex` harness | built, experimental: `CodexAgent` and its parser in `internal/agentrunner/codex.go`, transcripts in `testdata/harness/codex/` written from the documentation, `codex` in the API's enum, `THEOS_MODEL_BASE_URL` set by the operator for a sandbox on the shared key and turned into `OPENAI_BASE_URL` with a placeholder `CODEX_API_KEY`, `@openai/codex` 0.173.0 in `hack/agent/Dockerfile`, `hack/record-harness.sh` (and its shell test) and `TestRecordedRuns`, the guide's "Codex instead of Claude Code" |
-| 5 to 8 | open |
+| 5. `Agent.spec.upstream` | built: the field (a DNS label; refused with `stand-in` and `external` by CEL), `THEOS_MODEL_UPSTREAM` on a sandbox on the shared key, Codex's and Claude Code's base URL on that upstream, the guide's "A model you host"; tests: `TestCodexProxyEnv`, `TestClaudeProxyEnv`, the envtests of the shared-key sandbox and of the field's rules |
+| 6 to 8 | open |
 
 Found on the way:
 
@@ -179,6 +180,10 @@ Found on the way:
   `hack/record-harness.sh` writes, and skips a harness with none: the
   `Done when` line "a Task run on Codex records its tokens" is held by the
   documentation's stream until a person records one.
+- `Agent.spec.upstream` is passed only to a sandbox on the shared key; an
+  Agent on a Secret of its own calls its vendor directly, as decision 5 has
+  it. Claude Code takes an upstream too, by `ANTHROPIC_BASE_URL` on that
+  upstream, for an Anthropic-compatible server such as LiteLLM.
 - This session was refused the installing of the Codex and OpenCode CLIs,
   which is what decision 11 is written from.
 

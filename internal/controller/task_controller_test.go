@@ -831,6 +831,7 @@ var _ = Describe("Task", func() {
 		readyContainer(ns)
 		agent := newAgent(ns, 1)
 		agent.Spec.CredentialsSecretRef = &c4v1beta1.LocalRef{Name: sharedToken}
+		agent.Spec.Upstream = "local"
 		mustCreate(agent, newTask(ns, "add-crop", "Add crop"))
 		waitsFor := func(message string) {
 			GinkgoHelper()
@@ -883,10 +884,32 @@ var _ = Describe("Task", func() {
 		Expect(env).To(HaveKeyWithValue(envAnthropicAuthToken, modelProxyToken))
 		// Every harness gets the proxy, in a variable of the runner's (#58).
 		Expect(env).To(HaveKeyWithValue(agentrunner.EnvModelBaseURL, testModelProxyURL))
+		// The Agent's own upstream of the proxy (#58).
+		Expect(env).To(HaveKeyWithValue(agentrunner.EnvModelUpstream, "local"))
 	})
 })
 
 var _ = Describe("Agent", func() {
+	It("names a model proxy upstream only for a harness that calls one, by a name the proxy can have (#58)", func() {
+		ns := newProjectNamespace()
+		agent := newAgent(ns, 3)
+		agent.Spec.Harness = c4v1beta1.HarnessCodex
+		agent.Spec.Upstream = "local"
+		mustCreate(agent)
+
+		standIn := newAgent(ns, 3)
+		standIn.Name = "stand-in"
+		standIn.Spec.Harness = c4v1beta1.HarnessStandIn
+		standIn.Spec.Upstream = "local"
+		Expect(k8sClient.Create(ctx, standIn)).To(MatchError(ContainSubstring(
+			"upstream names the model proxy's upstream a harness calls; the stand-in and an external Agent call none")))
+
+		bad := newAgent(ns, 3)
+		bad.Name = "bad"
+		bad.Spec.Upstream = "Open_AI"
+		Expect(k8sClient.Create(ctx, bad)).To(MatchError(ContainSubstring("spec.upstream")))
+	})
+
 	It("limits a session to 130000 tokens unless told, between 20000 and 1000000", func() {
 		ns := newProjectNamespace()
 		agent := newAgent(ns, 3)

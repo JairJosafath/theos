@@ -345,6 +345,50 @@ run is one session to its end: `sessionTokenLimit` does nothing for it (Codex
 compacts its own context), a pause stops it between steps, not between tool
 calls, and a resumed run starts its step again from the checkpoint.
 
+### A model you host
+
+A model served in your cluster, by Ollama, vLLM or LiteLLM, is one more
+upstream of the model proxy. Sandboxes stay off private addresses; the proxy
+reaches the server, where your cluster's policy lets the release namespace
+reach it. Add the upstream to the chart's values, with `auth: none` for a
+server that takes no key (or `key:` naming one more key of the shared
+Secret):
+
+```yaml
+agents:
+  modelProxy:
+    upstreams:
+    - {name: openai, url: https://api.openai.com/v1, auth: bearer, key: OPENAI_API_KEY}
+    - {name: gemini, url: https://generativelanguage.googleapis.com, auth: header:x-goog-api-key, key: GEMINI_API_KEY}
+    - {name: local, url: "http://ollama.models.svc:11434/v1", auth: none}
+manager:
+  modelPrices:
+    qwen3-coder: {input: 0, output: 0}
+```
+
+The list replaces the defaults, so keep `openai` and `gemini` if you use
+them. Then name the upstream in an Agent on the shared Secret:
+
+```yaml
+apiVersion: factory.thopus.io/v1beta1
+kind: Agent
+metadata: {name: local-implementer, namespace: webshop}
+spec:
+  harness: codex          # Codex speaks the Responses API, which Ollama, vLLM and LiteLLM serve
+  model: qwen3-coder
+  upstream: local
+  image: ghcr.io/jairjosafath/theos/agent-go:<the chart's appVersion>
+  credentialsSecretRef: {name: claude-credentials}
+```
+
+A `claude-code` Agent may name an upstream too, for a server that speaks
+Anthropic's API, such as LiteLLM in front of a hosted model. The operator
+doesn't know the proxy's upstreams: a name the proxy lacks fails the run
+with the proxy's `404`. An Agent on a Secret of its own calls its vendor
+directly, and `upstream` does nothing for it. With a price of 0 in
+`manager.modelPrices`, the model's runs count as costing nothing rather
+than as runs without a cost.
+
 ### Without a token
 
 To watch the loop before making the token Secret, name Agent `stand-in` for
