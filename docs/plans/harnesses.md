@@ -149,7 +149,9 @@ Each is an issue under #58.
 | 3. The price table | built: `model.Prices`, `ParsePrice` and `RunState.Priced` (`internal/model/prices.go`), the manager's `--model-price`, the chart's `manager.modelPrices` (none by default), `costEstimated` on a Task's run, and the Task page's "estimated from tokens"; tests: `TestParsePrice`, `TestPricesEstimate`, `TestRunStatePriced`, the envtest "works out a run's cost from its tokens…", `TestModelPrices` in `test/chart`, and `describeCost` in the UI |
 | 4. The `codex` harness | built, experimental: `CodexAgent` and its parser in `internal/agentrunner/codex.go`, transcripts in `testdata/harness/codex/` written from the documentation, `codex` in the API's enum, `THEOS_MODEL_BASE_URL` set by the operator for a sandbox on the shared key and turned into `OPENAI_BASE_URL` with a placeholder `CODEX_API_KEY`, `@openai/codex` 0.173.0 in `hack/agent/Dockerfile`, `hack/record-harness.sh` (and its shell test) and `TestRecordedRuns`, the guide's "Codex instead of Claude Code" |
 | 5. `Agent.spec.upstream` | built: the field (a DNS label; refused with `stand-in` and `external` by CEL), `THEOS_MODEL_UPSTREAM` on a sandbox on the shared key, Codex's and Claude Code's base URL on that upstream, the guide's "A model you host"; tests: `TestCodexProxyEnv`, `TestClaudeProxyEnv`, the envtests of the shared-key sandbox and of the field's rules |
-| 6 to 8 | open |
+| 6. The `opencode` harness | waits for a person's recorded run (decision 11): `hack/record-harness.sh` gets an `opencode` recipe with the parser, from that recording. Nothing of it is built |
+| 7. The `gemini-cli` harness | waits for a recorded run, as step 6 |
+| 8. A Benchmark of two harnesses | built: `config/samples/webshop/benchmark-harnesses.yaml` (Agent `implementer-codex` and Benchmark `implementer-harnesses`, `claude-code` against `codex` with the same reviewer), the comparison's harness and model rows, and the design's "Agents and Tasks" and "The fence" (steps 2, 4 and 5) |
 
 Found on the way:
 
@@ -198,6 +200,15 @@ Found on the way:
 - The guide says how to run an Agent on Codex and on a hosted model, and
   marks what nobody has run.
 
+## Where it ended
+
+Steps 1 to 5 and 8 are built; 6 and 7 wait on what only a person can do,
+a recorded run of each CLI with a key, which decision 11 asks for before a
+parser is written. Of "Done when", every line holds but the one a real
+model shows, "a Task run on Codex records its tokens": the contract test
+and the envtest hold it on the documentation's stream and a stand-in for
+the CLI, and the guide marks Codex experimental until a person records it.
+
 ## Not tested, and who can
 
 Nothing here runs a real model: no agent has a key, and agents touch no
@@ -208,6 +219,12 @@ cluster, the `codex` harness is held by its documentation's examples alone.
   codex`, then commit `internal/agentrunner/testdata/harness/codex/recorded/`;
   `TestRecordedRuns` then holds the parser to it. If it fails, the parser
   follows the recording, not the documentation.
+- A person with an OpenCode or Gemini CLI key: `hack/record-harness.sh`
+  has no recipe for them yet; a recording made by hand with the scenes'
+  prompts (`opencode run --format json`, `gemini -p --output-format
+  stream-json`) is what steps 6 and 7 start from.
+- A person with a cluster: `config/samples/webshop/benchmark-harnesses.yaml`
+  runs the comparison, on a real key, at a cost.
 - A person with a cluster: one Task on a `harness: codex` Agent on the
   shared Secret with `OPENAI_API_KEY` in it, which shows the proxy's
   `openai` upstream, Codex's `OPENAI_BASE_URL` and the run's tokens end to

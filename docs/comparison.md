@@ -45,8 +45,8 @@ current. [README.md](../README.md#the-loop) draws the loop,
 | New software | describe a C4-style model or a Brief in plain words; the operator scaffolds each repository from pinned templates, with CI, a devcontainer and agent guides | starts from a repository that exists |
 | Existing software | `spec.adopt` takes over a repository as it is, with no template: its own check command and CI, `theos-session adopt` to propose the model, and a page that walks it ([adopt.md](adopt.md)). **On the factory's own Git host only, until GitHub is one (#57)** | built for it, on GitHub in place |
 | Keeping repositories to a standard | Standards: a version bump arrives in every Container as a pull request the operator opens and merges | skills shared across repositories |
-| Agent harness | Claude Code, and a scripted stand-in for demos and tests. **Others: not yet (#58)** | Warp Agent, Claude Code, Codex |
-| Models | Claude's. **Others and self-hosted: not yet (#58)** | any, per Warp, open-weight ones included |
+| Agent harness | Claude Code and OpenAI's Codex CLI, picked per Agent on one image, and a scripted stand-in for demos and tests; a Benchmark compares two on the same goals. **Codex is experimental until a real run is recorded; OpenCode and the Gemini CLI: not yet** | Warp Agent, Claude Code, Codex |
+| Models | Claude's and OpenAI's, and a model you host (Ollama, vLLM, LiteLLM) as an upstream of the model proxy; no key enters a sandbox whatever the vendor, and a cost is worked out from tokens where you give a model a price | any, per Warp, open-weight ones included |
 | The fence | no service account token and no model key in the sandbox, egress limited by NetworkPolicy, protected paths the agent's credential can't change, issue text handled as data | isolated cloud sandboxes |
 | Requests come from | Gitea issues, GitHub issues for a Brief, a Matrix room. **Slack, Linear, Jira: not yet (#61)** | GitHub, Linear, Jira, Slack, Teams |
 | Chat | Matrix: a room per kind of work, a thread per decision | Slack and Teams |
