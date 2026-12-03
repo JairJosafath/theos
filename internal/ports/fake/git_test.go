@@ -37,6 +37,28 @@ func TestGitHistoryOfAMissingRepository268(t *testing.T) {
 	}
 }
 
+// #319: History by a credential the host refuses is
+// ports.ErrGitCredentialRefused, as the Git adapter gives for 401 and 403.
+func TestGitHistoryWithARefusedCredential319(t *testing.T) {
+	g := fake.New()
+	cfg := ports.Config{URL: "http://git.example.com", Owner: "apps",
+		Credentials: ports.Credentials{Token: "refused"}}
+	p := g.For(cfg)
+	ctx := context.Background()
+	repo, err := p.EnsureRepository(ctx, "api", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.RefuseCredential("refused")
+	if _, err := p.History(ctx, repo, 2); !errors.Is(err, ports.ErrGitCredentialRefused) {
+		t.Errorf("History() with a refused credential: %v, want %v", err, ports.ErrGitCredentialRefused)
+	}
+	cfg.Credentials.Token = "taken"
+	if _, err := g.For(cfg).History(ctx, repo, 2); err != nil {
+		t.Errorf("History() with another credential: %v", err)
+	}
+}
+
 // The fake reads a plan branch as the planner leaves it: main with its plan/
 // replaced, at the branch's head.
 func TestGitReadsAPlanBranch(t *testing.T) {

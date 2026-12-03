@@ -622,6 +622,7 @@ internal/adapters/git/archive_test.go
 internal/adapters/git/git.go
 internal/adapters/git/git_test.go
 internal/adapters/git/git_update_test.go
+internal/adapters/git/history_http_test.go
 internal/adapters/git/tree.go
 internal/adapters/gitea/client.go
 internal/adapters/gitea/gitea.go
@@ -1369,6 +1370,7 @@ internal/nocluster/plan.go
 internal/nocluster/plan_test.go
 internal/nocluster/planmerge.go
 internal/nocluster/settings.go
+internal/nocluster/status_internal_test.go
 internal/nocluster/update.go
 internal/nocluster/update_test.go
 internal/oci/oci_test.go

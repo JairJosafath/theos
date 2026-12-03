@@ -173,6 +173,20 @@ func readTree(root billy.Filesystem) (scaffold.Tree, error) {
 	return tree, nil
 }
 
+// historyError is err with the host's answers History's callers tell apart
+// put as the ports' errors: HTTP 404 is ports.ErrRepositoryNotFound, and 401
+// and 403 are ports.ErrGitCredentialRefused (#319), which keeps go-git's error
+// and the host's reason in its message.
+func historyError(err error) error {
+	switch {
+	case errors.Is(err, transport.ErrRepositoryNotFound):
+		return ports.ErrRepositoryNotFound
+	case errors.Is(err, transport.ErrAuthenticationRequired), errors.Is(err, transport.ErrAuthorizationFailed):
+		return fmt.Errorf("%w: %w", ports.ErrGitCredentialRefused, err)
+	}
+	return err
+}
+
 // history returns up to limit commits on the default branch, newest first. When
 // the default branch is missing it reads another branch, so history anywhere
 // counts.
@@ -182,11 +196,8 @@ func History(ctx context.Context, repoURL string, creds *ports.Credentials, limi
 	if errors.Is(err, transport.ErrEmptyRemoteRepository) {
 		return nil, nil
 	}
-	if errors.Is(err, transport.ErrRepositoryNotFound) {
-		return nil, fmt.Errorf("list refs of %s: %w", repoURL, ports.ErrRepositoryNotFound)
-	}
 	if err != nil {
-		return nil, fmt.Errorf("list refs of %s: %w", repoURL, err)
+		return nil, fmt.Errorf("list refs of %s: %w", repoURL, historyError(err))
 	}
 	branch, ok := historyBranch(refs)
 	if !ok {
@@ -203,7 +214,7 @@ func History(ctx context.Context, repoURL string, creds *ports.Credentials, limi
 		Tags:          git.NoTags,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("clone %s: %w", repoURL, err)
+		return nil, fmt.Errorf("clone %s: %w", repoURL, historyError(err))
 	}
 	head, err := repo.Head()
 	if err != nil {
