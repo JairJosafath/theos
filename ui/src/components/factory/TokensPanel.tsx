@@ -206,7 +206,7 @@ function RunChart({ agent, pageHref }: { agent: AgentTokens; pageHref: ObjectHre
   )
 }
 
-/** A run's mark: a dot for merged, a cross for failed, a ring for still going; handed off adds a halo. */
+/** A run's mark: a dot for merged or ended with nothing to merge, a cross for failed, a ring for still going; handed off adds a halo. */
 function Mark({ outcome, handedOff, x, y }: { outcome: Outcome; handedOff: boolean; x: number; y: number }) {
   return (
     <g className={`tokens-mark tokens-${outcome}`} transform={`translate(${x.toFixed(1)},${y.toFixed(1)})`}>
