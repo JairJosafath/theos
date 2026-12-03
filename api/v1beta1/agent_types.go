@@ -46,12 +46,13 @@ type AgentSpec struct {
 	// +optional
 	Image string `json:"image,omitempty"`
 
-	// harness is the agent program theos-agent runs: claude-code (Claude Code, headless)
-	// or stand-in (a scripted change, review and plan from the catalog, for tests
-	// and demos). external is an agent the factory does not run, which works as
+	// harness is the agent program theos-agent runs: claude-code (Claude Code, headless),
+	// codex (OpenAI's Codex CLI, headless; experimental: built from its documentation,
+	// no recorded run yet) or stand-in (a scripted change, review and plan from the
+	// catalog, for tests and demos). external is an agent the factory does not run, which works as
 	// its own account on the Git host (docs/plans/external-agents.md); spec.external
 	// says which. It can't change to or from external.
-	// +kubebuilder:validation:Enum=claude-code;stand-in;external
+	// +kubebuilder:validation:Enum=claude-code;stand-in;codex;external
 	// +kubebuilder:default=claude-code
 	// +optional
 	Harness AgentHarness `json:"harness,omitempty"`
@@ -174,6 +175,8 @@ type AgentHarness string
 const (
 	HarnessClaudeCode AgentHarness = "claude-code"
 	HarnessStandIn    AgentHarness = "stand-in"
+	// HarnessCodex is OpenAI's Codex CLI, experimental.
+	HarnessCodex AgentHarness = "codex"
 	// HarnessExternal is an agent the factory does not run: the operator
 	// starts nothing and reads the run from the Git host.
 	HarnessExternal AgentHarness = "external"

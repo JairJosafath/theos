@@ -147,7 +147,8 @@ Each is an issue under #58.
 | 1. The harness table | built: `internal/agentrunner/harness.go`, Claude's code in `claude.go` and the stand-in's in `standin.go`, moved as they were; `TestEveryHarnessMeetsTheContract`, `TestAgentFor`, and `TestTheHarnessEnumIsTheRunnersTable` in `internal/controller` |
 | 2. Named upstreams | built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`; the chart's `agents.modelProxy.upstreams` (`openai` and `gemini` by default, a bad name or URL fails the render), the same two in `config/model-proxy`, `TestModelProxyNamedUpstreams` in `test/chart`, and "The fence" in the design |
 | 3. The price table | built: `model.Prices`, `ParsePrice` and `RunState.Priced` (`internal/model/prices.go`), the manager's `--model-price`, the chart's `manager.modelPrices` (none by default), `costEstimated` on a Task's run, and the Task page's "estimated from tokens"; tests: `TestParsePrice`, `TestPricesEstimate`, `TestRunStatePriced`, the envtest "works out a run's cost from its tokens…", `TestModelPrices` in `test/chart`, and `describeCost` in the UI |
-| 4 to 8 | open |
+| 4. The `codex` harness | built, experimental: `CodexAgent` and its parser in `internal/agentrunner/codex.go`, transcripts in `testdata/harness/codex/` written from the documentation, `codex` in the API's enum, `THEOS_MODEL_BASE_URL` set by the operator for a sandbox on the shared key and turned into `OPENAI_BASE_URL` with a placeholder `CODEX_API_KEY`, `@openai/codex` 0.173.0 in `hack/agent/Dockerfile`, `hack/record-harness.sh` (and its shell test) and `TestRecordedRuns`, the guide's "Codex instead of Claude Code" |
+| 5 to 8 | open |
 
 Found on the way:
 
@@ -167,6 +168,17 @@ Found on the way:
   doesn't say which. A cost estimated from tokens counts toward a Crew's
   `taskBudgetUSD` like a reported one; the Task's own total keeps no mark,
   and its page says how many of its runs were estimated.
+- Codex's `input_tokens` counts the cached input too, as OpenAI's API
+  does; the run's `input` is what wasn't cached and `cacheRead` the rest,
+  so a price applies to each once. A turn's whole input is its prompt, the
+  run's `largestSession`.
+- The `CODEX_API_KEY` placeholder is set only when the sandbox has neither
+  it nor `OPENAI_API_KEY`: an Agent on a Secret of its own and the proxy at
+  once (which the operator doesn't make today) keeps its own key.
+- `TestRecordedRuns` reads `testdata/harness/<name>/recorded/`, which
+  `hack/record-harness.sh` writes, and skips a harness with none: the
+  `Done when` line "a Task run on Codex records its tokens" is held by the
+  documentation's stream until a person records one.
 - This session was refused the installing of the Codex and OpenCode CLIs,
   which is what decision 11 is written from.
 
@@ -186,3 +198,12 @@ Found on the way:
 Nothing here runs a real model: no agent has a key, and agents touch no
 cluster. Until a person runs `hack/record-harness.sh` and one Task on a
 cluster, the `codex` harness is held by its documentation's examples alone.
+
+- A person with an OpenAI key and the Codex CLI: `hack/record-harness.sh
+  codex`, then commit `internal/agentrunner/testdata/harness/codex/recorded/`;
+  `TestRecordedRuns` then holds the parser to it. If it fails, the parser
+  follows the recording, not the documentation.
+- A person with a cluster: one Task on a `harness: codex` Agent on the
+  shared Secret with `OPENAI_API_KEY` in it, which shows the proxy's
+  `openai` upstream, Codex's `OPENAI_BASE_URL` and the run's tokens end to
+  end; and the agent image built with `@openai/codex` 0.173.0.

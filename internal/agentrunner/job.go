@@ -95,6 +95,10 @@ const (
 	// EnvHarness and EnvModel say which agent program runs, with which model.
 	EnvHarness = "THEOS_HARNESS"
 	EnvModel   = "THEOS_MODEL"
+	// EnvModelBaseURL is the model proxy's URL, set by the operator for a
+	// sandbox on the shared key, whatever its harness; each harness turns it
+	// into its CLI's own setting (docs/plans/harnesses.md, decision 4).
+	EnvModelBaseURL = "THEOS_MODEL_BASE_URL"
 	// EnvRelated lists the repositories of related Containers, as
 	// name=url pairs, comma-separated. They are cloned read-only.
 	EnvRelated = "THEOS_RELATED"

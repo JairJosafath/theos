@@ -82,7 +82,8 @@ func TestTheHarnessEnumIsTheRunnersTable(t *testing.T) {
 	}
 	// The constants a controller compares with are harnesses too, and the
 	// operator's own default is the runner's.
-	for _, name := range []c4v1beta1.AgentHarness{c4v1beta1.HarnessClaudeCode, c4v1beta1.HarnessStandIn} {
+	for _, name := range []c4v1beta1.AgentHarness{c4v1beta1.HarnessClaudeCode, c4v1beta1.HarnessStandIn,
+		c4v1beta1.HarnessCodex} {
 		if !slices.Contains(runner, string(name)) {
 			t.Errorf("the API's harness %q is none theos-agent runs (%q)", name, runner)
 		}

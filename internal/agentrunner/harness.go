@@ -27,6 +27,8 @@ import (
 const (
 	HarnessClaudeCode = "claude-code"
 	HarnessStandIn    = "stand-in"
+	// HarnessCodex is OpenAI's Codex CLI, experimental (codex.go).
+	HarnessCodex = "codex"
 )
 
 // What theos-agent reads besides the job, to pick and set up its agent.
@@ -62,7 +64,7 @@ type Harness struct {
 // harnesses is every harness, the default first. A new one is an entry
 // here, a value in Agent.spec.harness's enum, and a case of the contract
 // test (harness_test.go), which fails until all three agree.
-var harnesses = []Harness{claudeCode, standIn}
+var harnesses = []Harness{claudeCode, standIn, codex}
 
 // claudeCode is Claude Code, headless: the job's model, and with its own
 // command a session ID per session, which a checkpoint records and a resume
