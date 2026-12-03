@@ -304,7 +304,8 @@ GitHub issue #142, from the review of step 2. Written 2026-11-13.
   `report.md` are unchanged: 13 merged and 1 ended with no change in the
   period. (#204 then added a Plan, a Triage and a DoneByStandardChange Task
   to it, which `internal/model`'s `MergedChange` counts the same for both
-  readers: the fixture is now 38 Tasks, 14 merged.)
+  readers: the fixture is now 38 Tasks, 14 merged; #290 then added four
+  Tasks before the period: 42.)
 - **Tried.** `EndedWithNoChange` taking any `Succeeded=True` of a Merged
   Task for "no change": with the fixture as it was, `TestReportOfTheFixture`
   passed; with the conditions in, it fails, on both files and on what the
@@ -318,9 +319,72 @@ GitHub issue #142, from the review of step 2. Written 2026-11-13.
   `DoneByStandardChange` (with its Standard change's record, #204) as a
   merged change and one that ended `NothingToDo` as none.
 
+## Cost per merged Task, before and after
+
+GitHub issue #290, after #259. Written 2026-12-03 in a builder session.
+
+- **What was missing.** #259 gives each agent role subagents and says to
+  watch the cost per merged Task before and after. The report had one
+  period's cost and nothing beside it, and a Task doesn't record the
+  Standard's version it ran under.
+- **The period before is the report before.** `ReportPeriod.Before` holds
+  its name and its beginning; it ends where this period begins. The command
+  finds it in `--dir`: the one report there (other than this one) whose
+  `to` is this `--from`, which is the report before when each report takes
+  the one before's `to` as its `--from` (step 2). A file there that is no
+  report is passed over; two that end at `--from` are an error before the
+  cluster is read, since either could be the one. With none, the period
+  before runs from the first Task, and the command says so; a report with
+  no `--from` is a first report and has no comparison (no `comparison` in
+  the JSON, no table on the page). The period before is counted again from
+  the Tasks the cluster holds now, not read from that report's JSON: the
+  split below needs Tasks, not medians, and both sides then read Tasks by
+  one rule. What that costs (a Task deleted since) is said under "What
+  these numbers don't show", only on a report that compares.
+- **A split is a time and a name, not a recorded version.** Recording the
+  Standard's `ref` on each Task would need an API field, the operator to
+  set it, and only Tasks after that change would have it: no "before". A
+  Standard's new version reaches a Container as a pull request the
+  operator merges, at a time a person can read off it. So
+  `--split-at <time> --split-name <what>` splits the Tasks of this period
+  and the one before: those that finished up to the split are before, the
+  ones whose first Implementing step (when the agent took the repository)
+  is after it are after, and one that began before and finished after ran
+  under both and is on neither side, counted as `leftOut`. A Task with no
+  Implementing step begins at its first step, and one with no timeline at
+  its end. The split must lie inside the Tasks compared.
+- **What the JSON holds.** `comparison`: `split` (absent at the release),
+  `before` and `after` (name, from, to, merged), `leftOut`, and `cost` and
+  `costBySize`, each with both sides' `{tasks, medianMilliUSD}` and
+  `changeMilliUSD`, after less before, absent when a side has no median.
+  The page writes it as one table under the cost by size: a cell is
+  `$0.70 over 3`, or "no cost reported", never $0.00; a change carries its
+  sign (`+$0.31`, `-$0.25`), as the UI's `formatCostChange` writes it.
+- **The UI.** It has no report page; "How well it works" is the reader's
+  page of these numbers. Its cost table now starts with an "All" row and
+  sets each row beside the period of the same length before it (7 or 30
+  days), with the change. `factoryMetrics` gives `cost` and `before`, each
+  merged, reported and the median, by size too. The split is the command's
+  alone: the panel has no point to split at.
+- **How the two are held together.** The fixture's report has a period
+  before, `earlier`, the 30 days before; `report.test.ts` gives the panel's
+  rules every Task and compares their period before with `comparison`, the
+  counts, the medians, the changes, and that L before is none. The panel's
+  window is closed at both ends and the report's open at its beginning, so
+  the fixture has no Task on the instant 60 days before the end, and the
+  test says so. `edge-26` is on the period before's last instant: in both.
+- **Tests.** `TestFactoryReportComparesTheCostWithThePeriodBefore` and
+  `TestFactoryReportComparesAtASplit` (`internal/model`, tier 1),
+  `TestReportChange`; `TestReportFindsTheReportBefore`,
+  `TestReportSplitsAtANamedPoint` and the split's checks in
+  `TestReportChecksBeforeItReadsOrWrites` (`cmd/theos-session`); the
+  fixture's report and the command's run on it; `metrics.test.ts`,
+  `MetricsPanel.test.ts` and `report.test.ts` (`make ui-test`).
+
 ## What the fixture holds
 
-`tasks.json` is 38 Tasks; 14 merged in the period. A rule is held on both
+`tasks.json` is 42 Tasks; 14 merged in the period and 5 in the 30 days
+before it (#290). A rule is held on both
 sides only while its Task is there, so both tests name the Tasks they lean
 on and fail when one is gone. The period is called `report`, so the
 directory holds it as a repository holds a release's: `report.md`, and the
@@ -347,6 +411,9 @@ directory holds it as a repository holds a release's: `report.md`, and the
 | A merged change is a pull request of the Task's own that merged, or, ended `DoneByStandardChange`, its Standard change's record (#204) | `std-53` ended `DoneByStandardChange`: its pull request 53 was closed in round 1, its record names Standard change 253, and the report names it by that; `plan-51` and `triage-52` have no pull request and merged nothing |
 | Only a Scorer's newest generation counts | `score-quality-19` is of generation 1 |
 | Text is printed as text | `score-tone-19`'s criterion has a pipe, a tag, backticks and a link |
+
+| The cost is compared with the period before, the same 30 days on both sides (#290) | `old-20`, `edge-26` (on the period before's last instant), `before-61` to `before-63`; `older-64` is before both |
+| A side with no reported cost has no number | `before-63` is the period before's only L, and reported none |
 
 Not held by the fixture, and why: the timeline's 64 steps (the operator
 cuts it, not these rules), a step with no time (the API always writes one),
