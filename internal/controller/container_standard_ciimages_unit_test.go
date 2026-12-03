@@ -404,3 +404,136 @@ func TestStandardAdoptionComparesWithItsCIImages284(t *testing.T) {
 		})
 	}
 }
+
+// TestRecoveredScaffoldRecordsItsCommitsCIImages287 covers #287: a scaffold
+// the operator recovers from an earlier attempt's commit records the CI
+// images the commit names, the ones its Standard's files were rendered with,
+// not the operator's own. Rendered at release A and recovered under release
+// B, the next ref bump edits the line next to the image's and writes the
+// check cleanly with B alone. A commit without the images reads as the
+// legacy ones.
+func TestRecoveredScaffoldRecordsItsCommitsCIImages287(t *testing.T) {
+	ctx := context.Background()
+	templates := ciStandardTemplates(t, map[string][2]string{"R2": {"timeout-minutes: 60", "timeout-minutes: 45"}})
+	for _, tc := range []struct {
+		name     string
+		rendered model.CIImages
+		trailers bool
+	}{
+		{"#287 a recovered scaffold records the images its commit names", imagesA, true},
+		{"#287 a commit without them reads as the legacy images", model.LegacyCIImages(), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newCIUpdate(t, templates, nil)
+			c.status = &c4v1beta1.ContainerStatus{}
+			in := scaffold.Input{Project: "webshop", SoftwareSystem: "webshop-core", Container: "orders-api",
+				Standard: "go-standard", Checks: model.ChecksEveryChange, CIImages: tc.rendered}
+			msg := scaffold.CommitMessage(in, []string{"go-cli@R1", "go-standard@R1"}, nil)
+			if !tc.trailers {
+				var kept []string
+				for line := range strings.SplitSeq(msg, "\n") {
+					if !strings.HasPrefix(line, "Scaffolded-CI-Image-") {
+						kept = append(kept, line)
+					}
+				}
+				msg = strings.Join(kept, "\n")
+			}
+			info, err := scaffold.ParseCommitMessage(msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := &ContainerReconciler{CIImages: imagesB,
+				Client: fake.NewClientBuilder().WithScheme(briefScheme(t)).WithObjects(c.container).
+					WithStatusSubresource(c.container).Build()}
+			if _, err := r.ready(ctx, c.container, c.status, "go-standard",
+				model.ScaffoldedRef(info.ScaffoldedFrom, "go-standard"), info.ScaffoldedFrom, info.Domains,
+				info.Relationships, info.Checks, info.RenderedCIImages(), false, "recovered"); err != nil {
+				t.Fatal(err)
+			}
+			if got := recordedCIImages(c.status.Standard.CIImages); got != tc.rendered {
+				t.Fatalf("the recovered scaffold records %+v, want %+v", got, tc.rendered)
+			}
+
+			c.host.main = c.scaffolded(tc.rendered)
+			c.standard.Spec.Template.Ref = "R2"
+			c.pass(imagesB).plan(ctx, ctx, c.standard)
+			update := c.status.Standard.Update
+			if update == nil || update.Stopped != "" {
+				t.Fatalf("no update opened: %+v, %+v", update, c.status.Conditions)
+			}
+			if !slices.Equal(update.Paths, []string{ciCheckFile}) || len(update.Merged) > 0 || len(update.LeftOut) > 0 {
+				t.Errorf("update writes %q, merged %q, left out %q; want %s written as the Standard's change alone",
+					update.Paths, update.Merged, update.LeftOut, ciCheckFile)
+			}
+			if got := checkImages(c.host.pushed[ciCheckFile].Data); !slices.Equal(got, []string{imagesB.Go}) {
+				t.Errorf("the update's check runs in %q, want only %s", got, imagesB.Go)
+			}
+		})
+	}
+}
+
+// TestKeptStandardFileKeepsItsCIImages287 covers #287 for a file a person
+// keeps: the kept file records the images of the copy kept, and the next
+// update merges it against its ref rendered with them, so the image moves
+// with the update and the repository's change stays. Left out at R1 with
+// images A by the update to R2 under B and kept there, it merges into the
+// update to R3 under C, with C alone.
+func TestKeptStandardFileKeepsItsCIImages287(t *testing.T) {
+	ctx := context.Background()
+	const comment = "# A newer push to a pull request or a branch ends the run of the older one."
+	templates := ciStandardTemplates(t, map[string][2]string{
+		"R2": {comment, "# The Standard's comment at R2."},
+	})
+	// R3 is R2 with the line next to the image's changed too.
+	r3 := maps.Clone(templates["R2"])
+	const check = ".theos/ci/githubActions/.github/workflows/check.yaml.tmpl"
+	r3[check] = scaffold.File{Data: []byte(strings.Replace(string(r3[check].Data), "timeout-minutes: 60",
+		"timeout-minutes: 45", 1))}
+	templates["R3"] = r3
+
+	c := newCIUpdate(t, templates, ciImagesRecord(imagesA))
+	c.host.main = c.scaffolded(imagesA)
+	own := strings.Replace(string(c.host.main[ciCheckFile].Data), comment, "# The repository's comment.", 1)
+	c.host.main[ciCheckFile] = scaffold.File{Data: []byte(own)}
+
+	c.standard.Spec.Template.Ref = "R2"
+	c.pass(imagesB).plan(ctx, ctx, c.standard)
+	s := c.status.Standard
+	if s.Ref != "R2" || len(s.Behind) != 1 || recordedCIImages(s.Behind[0].CIImages) != imagesA {
+		t.Fatalf("after the update to R2 the Standard is at %s, behind %+v; want R2 with %s behind with %+v",
+			s.Ref, s.Behind, ciCheckFile, imagesA)
+	}
+
+	c.container.Annotations = map[string]string{c4v1beta1.AnnotationStandardKeep: "R2"}
+	c.pass(imagesB).answer(ctx, ctx, c.standard)
+	c.container.Annotations = nil
+	if len(s.Behind) > 0 || len(s.Kept) != 1 || s.Kept[0].Ref != "R2" ||
+		recordedCIImages(s.Kept[0].CIImages) != imagesA {
+		t.Fatalf("after the keep, behind %+v, kept %+v; want %s kept at R2 with %+v", s.Behind, s.Kept,
+			ciCheckFile, imagesA)
+	}
+
+	c.standard.Spec.Template.Ref = "R3"
+	c.pass(imagesC).plan(ctx, ctx, c.standard)
+	update := s.Update
+	if update == nil || update.Stopped != "" {
+		t.Fatalf("no update to R3 opened: %+v, %+v", update, c.status.Conditions)
+	}
+	if !slices.Equal(update.Merged, []string{ciCheckFile}) || len(update.LeftOut) > 0 {
+		t.Errorf("update merged %q, left out %q; want %s merged with the repository's change", update.Merged,
+			update.LeftOut, ciCheckFile)
+	}
+	data := c.host.pushed[ciCheckFile].Data
+	if got := checkImages(data); !slices.Equal(got, []string{imagesC.Go}) {
+		t.Errorf("the update's check runs in %q, want only %s", got, imagesC.Go)
+	}
+	if !strings.Contains(string(data), "# The repository's comment.") || !strings.Contains(string(data),
+		"timeout-minutes: 45") {
+		t.Errorf("the update lost the repository's change or the Standard's:\n%s", data)
+	}
+	u := c.pass(imagesC)
+	u.merged(ctx)
+	if len(s.Kept) > 0 || len(s.Behind) > 0 {
+		t.Errorf("after the merge, kept %+v, behind %+v; want neither", s.Kept, s.Behind)
+	}
+}

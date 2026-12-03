@@ -66,6 +66,16 @@ The median is $1.01, over the merged Tasks whose agents reported a cost: 12 of 1
 
 2 merged Tasks had no size read and are in no row above.
 
+Against the period before (earlier): the Tasks that finished after 2026-09-06 12:00 UTC, up to 2026-10-06 12:00 UTC. Each median is over the merged Tasks whose agents reported a cost; the change is this period's less that one's.
+
+| Merged Tasks | The period before | This period | Change |
+| --- | ---: | ---: | ---: |
+| All: 5 merged before, 14 in this period | $0.70 over 4 | $1.01 over 12 | +$0.31 |
+| S (under 100) | $0.70 over 3 | $0.45 over 6 | -$0.25 |
+| M (100 to 499) | $1.50 over 1 | $2.50 over 3 | +$1.00 |
+| L (500 to 999) | no cost reported | $9.00 over 1 | – |
+| XL (1000 or more) | no cost reported | $20.00 over 1 | – |
+
 | Harness and model | Merged | No commit by a person | Reported a cost | Median cost | Median time to merge |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | claude-code · sonnet | 6 | 5 of 5 | 5 | $0.80 | 23m |
@@ -107,3 +117,4 @@ The median is $1.01, over the merged Tasks whose agents reported a cost: 12 of 1
 - What the failures cost. Cost is the median of the merged Tasks whose agents reported one. A failed Task's runs cost money too, and are in no number here.
 - What is no longer recorded. The numbers come from the Tasks the cluster held when the report was made: a Task deleted before that is not counted, and a Task keeps the newest 64 steps of its timeline, so the times of a longer one are cut short.
 - Other projects. This is one factory building one codebase, with its own Standards, Agents and issues. It says how that went, not how another project would go.
+- What the period before has lost since. The side before is counted again from the Tasks the cluster held when this report was made, so it differs from that period's own report where a Task was deleted in between. Neither side holds a failed Task's cost.

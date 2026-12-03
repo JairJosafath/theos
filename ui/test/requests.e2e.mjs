@@ -4,7 +4,8 @@
 // releases list with the number added behind a test of the resourceVersion,
 // the settings set an entry's requests, and a refused write shows the API
 // server's message. The page follows the watch: the operator's next status
-// shows without a reload.
+// shows without a reload. A request source's item (#272) is accepted and
+// declined through the same server, its label holding `&`.
 //
 // Needs a build and Chromium:  npm run test:e2e
 // THEOS_UI_SHOTS=DIR also saves a picture of the page in DIR (docs/screenshots).
@@ -255,6 +256,135 @@ describe('a Brief’s requests in the browser', () => {
     )
     // Nothing changed.
     assert.equal((await current()).spec.releases[0].requests.mode, 'On')
+  })
+
+  it('raises no page error', () => {
+    assert.deepEqual(errors, [])
+  })
+})
+
+// #272: Accept and Decline on a request source's item, through the UI server
+// to the fake API, which runs the JSON patch tests as the API server does. The
+// source's label holds `&`, which the API server's encoder escapes: nothing of
+// the entry's text goes upstream, so the tests match.
+const SOURCE = {
+  name: 'product',
+  linear: { team: 'ENG', label: 'R&D' },
+  credentialsSecretRef: { name: 'product-linear' },
+}
+const sourceRequest = (key, number, title) => ({
+  source: 'product',
+  key,
+  number,
+  title,
+  url: `https://linear.example/acme/issue/${key}`,
+  stage: 'Waiting',
+  since: '2026-10-09T10:00:00Z',
+})
+const sourceWaiting = (key, number, title) => ({
+  kind: 'Request',
+  name: `product:${key}`,
+  question: `Request product:${key} "${title}" waits for you.`,
+  recommend: `Add ${number} to the accepted requests of request source product to plan it, or to the declined ones.`,
+  since: '2026-10-09T10:00:00Z',
+})
+const feedback = {
+  apiVersion: 'factory.thopus.io/v1beta1',
+  kind: 'Brief',
+  metadata: { name: 'feedback' },
+  spec: { idea: 'A storefront people ask things of.', requestSources: [SOURCE] },
+  status: {
+    phase: 'Planned',
+    requests: [
+      sourceRequest('ENG-412', 412, 'Add a dark mode'),
+      sourceRequest('ENG-418', 418, 'Export the order history'),
+    ],
+    needsYou: [
+      sourceWaiting('ENG-412', 412, 'Add a dark mode'),
+      sourceWaiting('ENG-418', 418, 'Export the order history'),
+    ],
+    needsYouWaiting: 2,
+  },
+}
+
+describe('a request source’s requests in the browser (#272)', () => {
+  let api
+  let ui
+  let browser
+  let page
+  const errors = []
+
+  before(async () => {
+    api = fakeApi(NS)
+    const apiUrl = await listen(api.server)
+    api.add('projects', { metadata: { name: NS }, spec: { displayName: 'Lens' } })
+    api.add('briefs', structuredClone(feedback))
+    ui = createServer({
+      distDir: dist,
+      upstream: resolveUpstream({ K8S_API: apiUrl }),
+      actions: 'service-account',
+      log: () => {},
+    })
+    const base = await listen(ui)
+    browser = await launchChromium()
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
+    page = await context.newPage()
+    page.on('pageerror', (err) => errors.push(err.message))
+    await page.goto(`${base}/?ns=${NS}&kind=Brief&name=feedback`)
+    await page.getByRole('region', { name: 'Brief feedback', exact: true }).waitFor({ timeout: 10000 })
+  })
+
+  after(async () => {
+    await browser?.close()
+    for (const s of [ui, api?.server]) s?.closeAllConnections()
+    await Promise.all([ui, api.server].map((s) => new Promise((r) => s.close(r))))
+  })
+
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const stored = () => api.get('briefs', 'feedback')
+  /** Waits up to 5s for check to hold. */
+  const until = async (check) => {
+    for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 50))
+  }
+
+  /** Clicks, and resolves to the JSON patch the API took for it. */
+  async function patchOf(click) {
+    const count = api.writes.length
+    await click()
+    for (let i = 0; i < 100 && api.writes.length <= count; i++) await new Promise((r) => setTimeout(r, 50))
+    const write = api.writes[count]
+    assert.ok(write, 'the fake API got no write')
+    assert.equal(write.path, `/apis/factory.thopus.io/v1beta1/namespaces/${NS}/briefs/feedback`)
+    return write.body
+  }
+
+  it('accepts an item: its first accepted goes behind a test of the generation, and is stored', async () => {
+    await button('Accept product:ENG-412').waitFor({ timeout: 5000 })
+    const generation = stored().metadata.generation
+    const body = await patchOf(() => button('Accept product:ENG-412').click())
+    assert.deepEqual(body, [
+      { op: 'test', path: '/spec/requestSources/0/name', value: 'product' },
+      { op: 'test', path: '/metadata/generation', value: generation },
+      { op: 'add', path: '/spec/requestSources/0/accepted', value: [412] },
+    ])
+    assert.ok(!JSON.stringify(body).includes('R&D'), 'no free text of the entry goes upstream')
+    await until(() => stored().spec.requestSources[0].accepted)
+    assert.deepEqual(stored().spec.requestSources[0], { ...SOURCE, accepted: [412] })
+    assert.equal(stored().metadata.generation, generation + 1)
+    await page.getByText('Accepted; it waits for a round').first().waitFor({ timeout: 5000 })
+  })
+
+  it('declines another, testing the list it has, and keeps the label with & as it was', async () => {
+    const generation = stored().metadata.generation
+    const body = await patchOf(() => button('Decline product:ENG-418').click())
+    assert.deepEqual(body, [
+      { op: 'test', path: '/spec/requestSources/0/name', value: 'product' },
+      { op: 'test', path: '/spec/requestSources/0/accepted', value: [412] },
+      { op: 'test', path: '/metadata/generation', value: generation },
+      { op: 'add', path: '/spec/requestSources/0/declined', value: [418] },
+    ])
+    await until(() => stored().spec.requestSources[0].declined)
+    assert.deepEqual(stored().spec.requestSources[0], { ...SOURCE, accepted: [412], declined: [418] })
   })
 
   it('raises no page error', () => {

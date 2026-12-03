@@ -40,6 +40,15 @@ spec:
         args:
         - --listen=:8080
         - --upstream={{ $mp.upstream }}
+        {{- range $mp.upstreams }}
+        {{- if not (regexMatch "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$" (toString .name)) }}
+        {{- fail (printf "agents.modelProxy.upstreams: %q is not a name of lower-case letters, digits and dashes" (toString .name)) }}
+        {{- end }}
+        {{- if not (regexMatch "^https?://" (toString .url)) }}
+        {{- fail (printf "agents.modelProxy.upstreams[%s]: url %q is not an http or https URL" .name (toString .url)) }}
+        {{- end }}
+        - --named-upstream={{ .name }}={{ .url }}{{ with .auth }},auth={{ . }}{{ end }}{{ with .key }},key={{ . }}{{ end }}
+        {{- end }}
         - --credentials-dir=/etc/model-proxy/credentials
         # A stop fails /readyz and keeps serving this long before the listener
         # closes, so the Service's endpoints drop the pod first.

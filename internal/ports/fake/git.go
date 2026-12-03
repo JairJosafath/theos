@@ -95,6 +95,8 @@ type state struct {
 	copyImage ImageCopier
 	// logins are the accounts tokens are of, by token (SetLogin).
 	logins map[string]string
+	// refused are the tokens the host refuses (RefuseCredential).
+	refused map[string]bool
 	// accounts are the host's accounts and their grants (accounts.go).
 	accounts *accountStore
 	// commentIDs is the ID of the last comment made.
@@ -315,6 +317,10 @@ func (g *Git) History(ctx context.Context, repo ports.Repository, limit int) ([]
 	g.s.mu.Lock()
 	defer g.s.mu.Unlock()
 	g.s.histories[repo.Owner+"/"+repo.Name]++
+	if g.s.refused[g.cfg.Credentials.Token] {
+		return nil, fmt.Errorf("list refs of %s: %w: authentication required", repo.CloneURL,
+			ports.ErrGitCredentialRefused)
+	}
 	r := g.s.repos[repo.Owner+"/"+repo.Name]
 	if r == nil {
 		return nil, fmt.Errorf("list refs of %s: %w", repo.CloneURL, ports.ErrRepositoryNotFound)
@@ -734,6 +740,18 @@ func (g *Git) SetLogin(token, login string) {
 		g.s.logins = map[string]string{}
 	}
 	g.s.logins[token] = login
+}
+
+// RefuseCredential makes the host refuse token from now on, as a host
+// answers HTTP 401 or 403 to a credential it does not take: History is
+// ports.ErrGitCredentialRefused, as the Git adapter gives (#319).
+func (g *Git) RefuseCredential(token string) {
+	g.s.mu.Lock()
+	defer g.s.mu.Unlock()
+	if g.s.refused == nil {
+		g.s.refused = map[string]bool{}
+	}
+	g.s.refused[token] = true
 }
 
 // Login is the Config's Username, else the account SetLogin made its token

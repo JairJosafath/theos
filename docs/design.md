@@ -625,7 +625,16 @@ HTTPS. Each run has a deadline. The factory's token never enters a sandbox: a
 sandbox on the shared token reaches Claude through the model proxy in the
 release namespace, which adds the token to the agent's requests, and the fence
 lets it reach the proxy alone
-([plans/done/model-proxy.md](plans/done/model-proxy.md)). The token's one
+([plans/done/model-proxy.md](plans/done/model-proxy.md)). Other vendors' keys
+and models the user hosts go the same way: the proxy forwards a path under
+`/upstreams/<name>/` to the upstream of that name (the chart's
+`agents.modelProxy.upstreams`; `openai` and `gemini` by default), adds that
+upstream's own key from the same Secret, drops every credential header the
+sandbox sent, and answers 404 to a name it doesn't have, so no vendor's key
+reaches another vendor. The fence still keeps a sandbox off private
+addresses; a model served in the cluster is reached through the proxy, whose
+egress is the cluster's to allow ([plans/harnesses.md](plans/harnesses.md)).
+The token's one
 place is that Secret in the release namespace; the operator never copies it
 into a project namespace, and deletes the copies an earlier release made. An
 Agent naming a Secret of its own gets that Secret's keys as the sandbox's
@@ -1281,7 +1290,16 @@ be judged by numbers the factory keeps itself.
   read and before a file is written. A person runs it before tagging the
   release and commits both files; `hack/release-notes.sh` links the page
   from the release's notes when the tag's tree has it (`RESULTS` names the
-  directory there).
+  directory there). The median cost per merged Task, over all and by size,
+  stands beside the period before's, each with how many Tasks it is over,
+  and the change (#290): the period before is the report in `--dir` that
+  ends at `--from`, counted again from the Tasks the cluster holds; a first
+  report has none. `--split-at <time> --split-name <what>` compares at a
+  named point instead, such as when a Standard's new version merged: the
+  Tasks that finished up to it against the ones that began work (their
+  first Implementing step) after it, with the ones that ran across it on
+  neither side. The UI's "How well it works" sets its period's cost beside
+  the period of the same length before it, by the same rules.
 - **A Scorer judges finished Tasks.** Plain-words criteria, a judge Agent
   (`judgeRef`), what it selects (kinds, Containers, outcomes; by default
   merged Implement Tasks), a sample picked by a hash of the Scorer and the
@@ -1376,6 +1394,14 @@ release 0.32.0 on `ghcr.io/jairjosafath/theos`, the #263 default; a
 repository rendered by `hack/render` with other images, or whose check a
 person edited, is read the same way, and its check's image then shows as the
 repository's own change, as any edit by hand does.
+The scaffold's commit names its images (`Scaffolded-CI-Image-Go` and
+`Scaffolded-CI-Image-Base` trailers), so a scaffold the operator recovers from
+an earlier attempt's commit records the images it was pushed with, not the
+operator's current ones; a commit without them was scaffolded at 0.32.0 and
+reads as that release's images. A file a person keeps
+(`factory.thopus.io/standard-keep`) records the images of the copy it keeps, and each
+later update merges it against its ref rendered with them, so the next image
+move reaches it like any other file (#287).
 
 An update whose CI fails (`ChecksFailed`) is the Crew's to fix
 ([plans/standard-update-fails.md](plans/standard-update-fails.md), #1447).

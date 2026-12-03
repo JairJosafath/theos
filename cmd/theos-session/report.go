@@ -17,7 +17,9 @@ limitations under the License.
 package main
 
 import (
+	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -25,6 +27,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"k8s.io/apimachinery/pkg/runtime"
@@ -53,9 +56,21 @@ it, so give that report's "to" as --from and no Task is counted twice:
 
   theos-session report --name v0.5.0 --from 2026-10-06T12:00:00Z --to 2026-11-05T12:00:00Z
 
-The name, the period and the directory are checked before the cluster is
-read: a name that is no name, a period that ends after now, or a directory
-that can't be one, writes nothing.
+The cost per merged Task is set beside the period before's (#290): the
+report in --dir whose "to" is this one's --from, which is the report before
+when each takes the one before's "to" as its --from. With no such report
+there, the period before runs from the first Task; a report with no --from
+has none. To judge a change such as a Standard's new version, split at it
+instead, and the Tasks that finished up to it are set beside the ones that
+began work after it:
+
+  theos-session report --name v0.6.0 --from 2026-11-05T12:00:00Z \
+    --split-at 2026-11-20T09:00:00Z --split-name "Standard go-service v2.1.0"
+
+The name, the period, the split and the directory are checked before the
+cluster is read: a name that is no name, a period that ends after now, a
+split outside the two periods, or a directory that can't be one, writes
+nothing.
 
 Flags:
 `
@@ -63,6 +78,7 @@ Flags:
 // reportFlags are what a person says of the report they want.
 type reportFlags struct {
 	name, dir, from, to, namespace string
+	splitAt, splitName             string
 }
 
 // reportMain runs theos-session report with args, and returns its exit code.
@@ -79,6 +95,11 @@ func reportMain(args []string, stdout, stderr io.Writer) int {
 	set.StringVar(&f.namespace, "namespace", "",
 		"List the Tasks and Containers of one project's namespace only (default: of the whole cluster, in one "+
 			"list of each, which needs the right to list both in every namespace)")
+	set.StringVar(&f.splitAt, "split-at", "",
+		"Compare the cost per merged Task at this time, RFC 3339, such as when a Standard's new version merged, "+
+			"instead of at the period before (needs --split-name)")
+	set.StringVar(&f.splitName, "split-name", "",
+		"What --split-at is, as the report names it: \"Standard go-service v2.1.0\"")
 	// --kubeconfig, as run and start have it.
 	config.RegisterFlags(set)
 	set.Usage = func() {
@@ -138,6 +159,12 @@ func report(ctx context.Context, f reportFlags, open func() (client.Reader, erro
 	if err := checkReportDir(dir); err != nil {
 		return err
 	}
+	if period.Before, err = reportBefore(dir, f.name, period.From); err != nil {
+		return err
+	}
+	if period.Split, err = reportSplit(f, period); err != nil {
+		return err
+	}
 	// The document first and the page last: the page is what a release links.
 	files := []reportFile{{path: filepath.FromSlash(documentPath)}, {path: filepath.FromSlash(pagePath)}}
 	if err := checkReportFiles(files); err != nil {
@@ -173,8 +200,11 @@ func report(ctx context.Context, f reportFlags, open func() (client.Reader, erro
 	if err := writeReport(files); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(stdout, "Wrote %s and %s: of %d Tasks read, %d merged, %d failed and %d ended with no change "+
-		"in the period.\n", pagePath, documentPath, len(tasks.Items), r.Merged, r.Failed, r.NoChange)
+	if _, err := fmt.Fprintf(stdout, "Wrote %s and %s: of %d Tasks read, %d merged, %d failed and %d ended with no "+
+		"change in the period.\n", pagePath, documentPath, len(tasks.Items), r.Merged, r.Failed, r.NoChange); err != nil {
+		return err
+	}
+	_, err = io.WriteString(stdout, reportComparisonSaid(period, r.Comparison))
 	return err
 }
 
@@ -265,6 +295,113 @@ func reportPeriod(f reportFlags, now time.Time) (model.ReportPeriod, error) {
 			period.To.UTC().Format(time.RFC3339), period.From.UTC().Format(time.RFC3339))
 	}
 	return period, nil
+}
+
+// reportBefore is the period before one that begins at from (#290): the
+// report in dir, other than the one called name, whose period ends at from.
+// Its beginning is the period before's, and its name names it. With no such
+// report the period before runs from the first Task, and a period from the
+// first Task has none before it. A file in dir that is no report is passed
+// over; two reports that end at from are an error, since either could be the
+// one before.
+func reportBefore(dir, name string, from time.Time) (*model.ReportBefore, error) {
+	if from.IsZero() {
+		return nil, nil
+	}
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return &model.ReportBefore{}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("looking for the report before in %s: %w", dir, err)
+	}
+	var found []string
+	before := &model.ReportBefore{}
+	for _, e := range entries {
+		file := e.Name()
+		if !e.Type().IsRegular() || filepath.Ext(file) != ".json" || file == name+".json" {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, file)) //nolint:gosec // a file of the directory the person named
+		if err != nil {
+			return nil, fmt.Errorf("looking for the report before in %s: %w", dir, err)
+		}
+		var r struct{ Name, From, To string }
+		if json.Unmarshal(raw, &r) != nil || model.CheckReportName(r.Name) != nil {
+			continue
+		}
+		to, err := time.Parse(time.RFC3339, r.To)
+		if err != nil || !to.Equal(from) {
+			continue
+		}
+		var start time.Time
+		if r.From != "" {
+			if start, err = time.Parse(time.RFC3339, r.From); err != nil {
+				continue
+			}
+		}
+		found = append(found, file)
+		before = &model.ReportBefore{Name: r.Name, From: start}
+	}
+	if len(found) > 1 {
+		return nil, fmt.Errorf("%s has %d reports that end at --from %s (%s): either could be the period "+
+			"before, so the cost can't be compared with one", dir, len(found), from.UTC().Format(time.RFC3339),
+			strings.Join(found, ", "))
+	}
+	return before, nil
+}
+
+// reportSplit is the point f asks the comparison to be split at, nil when it
+// asks for none. It must lie inside the Tasks compared: after the period
+// before's beginning (this period's, without one) and before this period's
+// end.
+func reportSplit(f reportFlags, period model.ReportPeriod) (*model.ReportSplit, error) {
+	if f.splitAt == "" && f.splitName == "" {
+		return nil, nil
+	}
+	if f.splitAt == "" || strings.TrimSpace(f.splitName) == "" {
+		return nil, errors.New("--split-at and --split-name go together: the time to split at, and what it is")
+	}
+	at, err := time.Parse(time.RFC3339, f.splitAt)
+	if err != nil {
+		return nil, fmt.Errorf("--split-at %q is no time: write it as 2026-11-05T12:00:00Z", f.splitAt)
+	}
+	start := period.From
+	if period.Before != nil {
+		start = period.Before.From
+	}
+	if !at.Before(period.To) || !start.IsZero() && !at.After(start) {
+		return nil, fmt.Errorf("--split-at %s is outside the Tasks compared, which finished after %s, up to %s",
+			at.UTC().Format(time.RFC3339), cmp.Or(reportStart(start), "the first Task"),
+			period.To.UTC().Format(time.RFC3339))
+	}
+	return &model.ReportSplit{Name: strings.TrimSpace(f.splitName), At: at}, nil
+}
+
+// reportComparisonSaid is what the command says of the comparison it made,
+// so a person sees which Tasks the cost was set beside.
+func reportComparisonSaid(period model.ReportPeriod, c *model.ReportComparison) string {
+	switch {
+	case c == nil:
+		return "A report from the first Task has no period before to compare the cost with.\n"
+	case c.Split != "":
+		return fmt.Sprintf("The cost per merged Task is compared before and after %s: %d merged before, %d after, "+
+			"%d on neither side.\n", c.Split, c.Before.Merged, c.After.Merged, c.LeftOut)
+	case period.Before.Name == "":
+		return "No report in the directory ends at --from, so the cost per merged Task is compared with every " +
+			"Task before the period.\n"
+	}
+	return fmt.Sprintf("The cost per merged Task is compared with %s's period: %d merged then.\n", c.Before.Name,
+		c.Before.Merged)
+}
+
+// reportStart writes a period's beginning, and nothing for a period from the
+// first Task.
+func reportStart(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.UTC().Format(time.RFC3339)
 }
 
 // checkReportDir is the error of a directory no report can be written in,

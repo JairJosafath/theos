@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -412,6 +413,13 @@ func CrewSetup(m *Model, c *c4v1beta1.Crew) model.CrewSetup {
 func status(ctx context.Context, env Env, m *Model, c container, connectorOf map[string]string) error {
 	repo := c.host.Repository(c.obj.Name)
 	h, err := readMain(ctx, c, repo)
+	if errors.Is(err, ports.ErrGitCredentialRefused) {
+		// The adapter's error is left out: it names the clone URL, which may
+		// carry userinfo, and the host's words for 401 and 403 (#319).
+		_, err = fmt.Fprintf(env.Out, "%s: the host refused the credential for %s; "+
+			"check the token and its access to the repository\n", c.obj.Name, withoutUserinfo(repo.WebURL))
+		return err
+	}
 	if err != nil {
 		return err
 	}
@@ -453,6 +461,17 @@ func status(ctx context.Context, env Env, m *Model, c container, connectorOf map
 		}
 	}
 	return nil
+}
+
+// withoutUserinfo is raw with any user name and password taken out, or
+// raw as it is when it is no URL.
+func withoutUserinfo(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.User == nil {
+		return raw
+	}
+	u.User = nil
+	return u.String()
 }
 
 // losses prints the losses that apply to each host the Containers are on.

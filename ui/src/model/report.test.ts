@@ -9,11 +9,12 @@
 
 import { describe, expect, it } from 'vitest'
 import type { Task } from '../k8s/types'
-import { formatCost } from './brief'
+import { formatCost, formatCostChange } from './brief'
 import { factoryStats, median, STAGES, taskSegments, time, timeByStage } from './factory'
 import { factoryMetrics, mergedChange } from './metrics'
 import { scorerRates } from './scores'
 import moneyJSON from './testdata/report/money.json?raw'
+import reportMD from './testdata/report/report.md?raw'
 import reportJSON from './testdata/report/report.json?raw'
 import tasksJSON from './testdata/report/tasks.json?raw'
 
@@ -31,6 +32,18 @@ interface Time {
   label: string
   tasks: number
   medianSeconds?: number
+}
+interface Side {
+  name?: string
+  from?: string
+  to: string
+  merged: number
+}
+interface CostChange {
+  size?: string
+  before: Cost
+  after: Cost
+  changeMilliUSD?: number
 }
 interface Verdicts {
   config?: string
@@ -53,6 +66,7 @@ interface Report {
   cost: Cost
   costBySize: { size: string; merged: number; cost: Cost }[]
   withoutSize: number
+  comparison?: { split?: string; before: Side; after: Side; cost: CostChange; costBySize: CostChange[] }
   byConfig: { key: string; merged: number; noPersonCommit: Share; cost: Cost; toMergeSeconds?: number }[]
   scorers: {
     namespace: string
@@ -218,9 +232,55 @@ describe("The report's numbers are the UI's (#66)", () => {
     expect(named('checkout-18').status?.costMilliUSD).toBe(0)
     expect(m.all.costMilliUSD).toBe(report.cost.medianMilliUSD)
     expect(m.bySize).toEqual(
-      report.costBySize.map((s) => ({ size: s.size, tasks: s.merged, costMilliUSD: s.cost.medianMilliUSD })),
+      report.costBySize.map((s) => ({
+        size: s.size,
+        tasks: s.merged,
+        reported: s.cost.tasks,
+        costMilliUSD: s.cost.medianMilliUSD,
+      })),
     )
     expect(m.withoutSize).toBe(report.withoutSize)
+  })
+
+  it('sets the cost beside the same period before, with the same counts and changes (#290)', () => {
+    const c = report.comparison
+    if (!c) throw new Error('the fixture’s report has no comparison')
+    // The period before is the 30 days the panel sets beside its own, ending where the report begins.
+    expect([c.before.from, c.before.to, c.after.from, c.after.to]).toEqual([
+      new Date(FROM - 30 * DAY).toISOString().replace('.000', ''),
+      report.from,
+      report.from,
+      report.to,
+    ])
+    // The panel's window is closed at both ends; no Task finished on the instant the report's leaves out.
+    expect(every.filter((t) => finished(t) === FROM - 30 * DAY)).toEqual([])
+    // edge-26 finished on the report's first instant: the period before's last, and the panel's too.
+    const before = factoryMetrics(every, NOW, 30).before
+    const cost = (p: { reported: number; costMilliUSD?: number }) => ({
+      tasks: p.reported,
+      medianMilliUSD: p.costMilliUSD,
+    })
+    expect([c.before.merged, c.after.merged]).toEqual([before.merged, m.cost.merged])
+    expect([c.cost.before, c.cost.after]).toEqual([cost(before), cost(m.cost)])
+    expect(c.costBySize.map((s) => [s.size, s.before, s.after])).toEqual(
+      m.cost.bySize.map((s, i) => [s.size, cost(before.bySize[i]), cost(s)]),
+    )
+    // The same change, and no number where a side has none: L before reported no cost.
+    for (const s of [c.cost, ...c.costBySize]) {
+      expect(s.changeMilliUSD).toBe(
+        s.before.medianMilliUSD === undefined || s.after.medianMilliUSD === undefined
+          ? undefined
+          : s.after.medianMilliUSD - s.before.medianMilliUSD,
+      )
+    }
+    expect(c.costBySize.find((s) => s.size === 'L')?.before).toEqual({ tasks: 0 })
+    expect(before.bySize.find((s) => s.size === 'L')).toMatchObject({ tasks: 1, reported: 0 })
+    // The page writes each change as the panel does.
+    for (const s of [c.cost, ...c.costBySize]) {
+      expect(reportMD).toContain(` | ${formatCostChange(s.after.medianMilliUSD, s.before.medianMilliUSD)} |\n`)
+    }
+    expect(formatCostChange(1012.5, 700)).toBe('+$0.31')
+    expect(formatCostChange(450, 700)).toBe('-$0.25')
   })
 
   it('compares the same configurations, in the same order', () => {

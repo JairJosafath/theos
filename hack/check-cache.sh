@@ -93,7 +93,7 @@ tier_paths() {
     # count too, go.sum the rest.
     validate-yaml)
       printf '%s\n' config dist api templates test/e2e/testdata test/crds test/invalid \
-        hack/validate-yaml.sh 'hack/chart-*.sh' hack/k8s-openapi.sh hack/seed/job.yaml hack/session/pod.yaml \
+        hack/validate-yaml.sh hack/check-sample-pins.sh 'hack/chart-*.sh' hack/k8s-openapi.sh hack/seed/job.yaml hack/session/pod.yaml \
         Makefile 'hack/*.mk' hack/check-cache.sh go.mod go.sum
       local mod
       mod=$(go list -m -f '{{.Dir}}') || return 1

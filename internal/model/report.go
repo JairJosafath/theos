@@ -80,6 +80,32 @@ type ReportPeriod struct {
 	// Name is what the period is called, a release's tag.
 	Name     string
 	From, To time.Time
+	// Before is the period before this one, the release before's, whose cost
+	// per merged Task the report sets beside this period's (#290); nil for a
+	// first report, which has nothing to compare with.
+	Before *ReportBefore
+	// Split, when set, compares at a named point instead of at the release
+	// before: a Standard's new version, say (#259, #290).
+	Split *ReportSplit
+}
+
+// ReportBefore is the period before a report's: the Tasks that finished after
+// From, up to and including the report's own From. A zero From is from the
+// first Task.
+type ReportBefore struct {
+	// Name is the report before's, a release's tag; empty when no report of
+	// that period was found.
+	Name string
+	From time.Time
+}
+
+// ReportSplit is a named point the comparison is split at, such as when a
+// Standard's new version merged. The Tasks that finished up to At are before
+// it; the ones that began work after At are after it. A Task that began
+// before At and finished after it ran under both, and is in neither.
+type ReportSplit struct {
+	Name string
+	At   time.Time
 }
 
 // holds reports whether a Task that finished at t is the period's.
@@ -125,6 +151,9 @@ type Report struct {
 	Cost        ReportCost       `json:"cost"`
 	CostBySize  []ReportSizeCost `json:"costBySize"`
 	WithoutSize int              `json:"withoutSize"`
+	// Comparison sets the cost per merged Task beside the period before's, or
+	// beside the Tasks before a named point; absent for a first report.
+	Comparison *ReportComparison `json:"comparison,omitempty"`
 	// ByConfig groups the merged Tasks by the harness and model that
 	// implemented them, ByAgent by the Agent; the most merged first and the
 	// ones that recorded none last.
@@ -188,6 +217,45 @@ type ReportCost struct {
 	// Tasks is how many reported a cost: the median's whole.
 	Tasks          int      `json:"tasks"`
 	MedianMilliUSD *float64 `json:"medianMilliUSD,omitempty"`
+}
+
+// ReportComparison is the cost per merged Task on two sides (#290): the
+// period before and this one, or the Tasks before and after a named point
+// (Split).
+type ReportComparison struct {
+	// Split names the point the Tasks are split at; absent when the two sides
+	// are the period before and this one.
+	Split  string     `json:"split,omitempty"`
+	Before ReportSide `json:"before"`
+	After  ReportSide `json:"after"`
+	// LeftOut counts the merged Tasks that began before the split and
+	// finished after it: they ran under both, so they are on neither side.
+	LeftOut int `json:"leftOut,omitempty"`
+	// Cost is over every merged Task of each side, CostBySize within each
+	// size.
+	Cost       ReportCostChange   `json:"cost"`
+	CostBySize []ReportCostChange `json:"costBySize"`
+}
+
+// ReportSide is one side of a comparison: its time, RFC 3339 in UTC, and how
+// many Tasks merged in it. From is absent for a side from the first Task.
+type ReportSide struct {
+	// Name is the period's, a release's tag; absent when not known.
+	Name   string `json:"name,omitempty"`
+	From   string `json:"from,omitempty"`
+	To     string `json:"to"`
+	Merged int    `json:"merged"`
+}
+
+// ReportCostChange is the median cost of a merged Task on both sides of a
+// comparison, each with how many Tasks it is over, and After's less Before's.
+type ReportCostChange struct {
+	Size   string     `json:"size,omitempty"`
+	Before ReportCost `json:"before"`
+	After  ReportCost `json:"after"`
+	// ChangeMilliUSD is absent when either side has no cost: no number is
+	// not zero.
+	ChangeMilliUSD *float64 `json:"changeMilliUSD,omitempty"`
 }
 
 // ReportSizeCost is the merged Tasks of one size and what they cost.
@@ -357,7 +425,7 @@ func FactoryReport(period ReportPeriod, tasks []ReportTask) Report {
 			if !measures {
 				r.NoChange++
 			}
-		case MergedChange(t.TaskMetricFacts):
+		case reportMerged(t):
 			merged = append(merged, t)
 		case t.Phase == TaskFailed && !measures:
 			r.Failed++
@@ -393,12 +461,7 @@ func FactoryReport(period ReportPeriod, tasks []ReportTask) Report {
 	r.LeadTimes, r.StageTimes = reportTimes(merged)
 
 	for _, size := range reportSizes {
-		var sized []ReportTask
-		for _, t := range merged {
-			if t.Size != nil && ChangeSize(t.Size.Additions, t.Size.Deletions) == size {
-				sized = append(sized, t)
-			}
-		}
+		sized := reportSized(merged, size)
 		r.CostBySize = append(r.CostBySize, ReportSizeCost{Size: size, Merged: len(sized), Cost: reportCost(sized)})
 	}
 	for _, t := range merged {
@@ -414,7 +477,123 @@ func FactoryReport(period ReportPeriod, tasks []ReportTask) Report {
 		return cmp.Or(reportImplementer(t).Agent, ReportNotRecorded)
 	})
 	r.Scorers = reportScorers(period, tasks)
+	r.Comparison = reportComparison(period, tasks, merged)
+	if r.Comparison != nil {
+		r.NotShown = append(slices.Clone(r.NotShown), reportComparisonNotShown)
+	}
 	return r
+}
+
+// reportComparisonNotShown is what a comparison's numbers leave out, said on
+// every report that has one.
+const reportComparisonNotShown = "What the period before has lost since. The side before is counted again from " +
+	"the Tasks the cluster held when this report was made, so it differs from that period's own report where a " +
+	"Task was deleted in between. Neither side holds a failed Task's cost."
+
+// reportMerged reports whether a Task merged a change (MergedChange), which
+// the report counts as merged.
+func reportMerged(t ReportTask) bool {
+	return MergedChange(t.TaskMetricFacts)
+}
+
+// reportSized is the merged Tasks whose change was of size; a Task whose
+// size wasn't read is of none.
+func reportSized(merged []ReportTask, size string) []ReportTask {
+	var sized []ReportTask
+	for _, t := range merged {
+		if t.Size != nil && ChangeSize(t.Size.Additions, t.Size.Deletions) == size {
+			sized = append(sized, t)
+		}
+	}
+	return sized
+}
+
+// reportComparison is the cost per merged Task on two sides (#290), nil when
+// the period has nothing to be compared with. Without a split the sides are
+// the period before (period.Before) and this one; merged is this one's
+// merged Tasks. With a split they are the Tasks that finished after the
+// period before's beginning (this period's, without one) up to the split,
+// and the ones that began work after it and finished up to this period's end.
+func reportComparison(period ReportPeriod, tasks []ReportTask, merged []ReportTask) *ReportComparison {
+	side := func(name string, from, to time.Time, n int) ReportSide {
+		s := ReportSide{Name: name, To: to.UTC().Format(time.RFC3339), Merged: n}
+		if !from.IsZero() {
+			s.From = from.UTC().Format(time.RFC3339)
+		}
+		return s
+	}
+	mergedIn := func(p ReportPeriod) []ReportTask {
+		var out []ReportTask
+		for _, t := range tasks {
+			if p.holds(t.Completed) && reportMerged(t) {
+				out = append(out, t)
+			}
+		}
+		return out
+	}
+	var before, after []ReportTask
+	c := &ReportComparison{}
+	switch {
+	case period.Split != nil:
+		start := period.From
+		if period.Before != nil {
+			start = period.Before.From
+		}
+		at := period.Split.At
+		for _, t := range mergedIn(ReportPeriod{From: start, To: period.To}) {
+			switch {
+			case !t.Completed.After(at):
+				before = append(before, t)
+			case reportBegan(t).After(at):
+				after = append(after, t)
+			default:
+				c.LeftOut++
+			}
+		}
+		c.Split = period.Split.Name
+		c.Before = side("", start, at, len(before))
+		c.After = side("", at, period.To, len(after))
+	case period.Before != nil:
+		before = mergedIn(ReportPeriod{From: period.Before.From, To: period.From})
+		after = merged
+		c.Before = side(period.Before.Name, period.Before.From, period.From, len(before))
+		c.After = side(period.Name, period.From, period.To, len(after))
+	default:
+		return nil
+	}
+	c.Cost = reportCostChange("", before, after)
+	for _, size := range reportSizes {
+		c.CostBySize = append(c.CostBySize, reportCostChange(size, reportSized(before, size), reportSized(after, size)))
+	}
+	return c
+}
+
+// reportCostChange is the median cost of before's Tasks and after's, and the
+// difference when both have one.
+func reportCostChange(size string, before, after []ReportTask) ReportCostChange {
+	c := ReportCostChange{Size: size, Before: reportCost(before), After: reportCost(after)}
+	if b, a := c.Before.MedianMilliUSD, c.After.MedianMilliUSD; b != nil && a != nil {
+		d := *a - *b
+		c.ChangeMilliUSD = &d
+	}
+	return c
+}
+
+// reportBegan is when a Task began work: its first Implementing step, when
+// the agent took the repository as it was. A Task whose timeline has none
+// began at its first step, and one with no timeline when it finished.
+func reportBegan(t ReportTask) time.Time {
+	for _, step := range t.History {
+		if step.Phase == TaskImplementing && !step.At.IsZero() {
+			return step.At
+		}
+	}
+	for _, step := range t.History {
+		if !step.At.IsZero() {
+			return step.At
+		}
+	}
+	return t.Completed
 }
 
 // reportFailedReason is why a failed Task says it failed: the reason of its

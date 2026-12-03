@@ -358,8 +358,8 @@ func (u *standardUpdate) plan(ctx, gitCtx context.Context, standard *c4v1beta1.S
 
 	// Each file a past update left out is merged against the render its copy
 	// was last brought to: its ref, with the CI images its copy was rendered
-	// with (#284).
-	behind := behindFiles(s)
+	// with (#284), and so is each file a person kept (#287).
+	behind := mergedFiles(s)
 	// They render with the checks the files are at.
 	type rendered struct {
 		ref    string
@@ -722,7 +722,9 @@ func (u *standardUpdate) answer(ctx, gitCtx context.Context, standard *c4v1beta1
 		return true
 	}
 	for _, b := range behind {
-		kept := c4v1beta1.StandardFile{Path: b.Path, Ref: s.Ref}
+		// #287: the copy kept is still the one rendered with the file's
+		// images, which the next update merges it against.
+		kept := c4v1beta1.StandardFile{Path: b.Path, Ref: s.Ref, CIImages: b.CIImages}
 		if i := slices.IndexFunc(s.Kept, func(k c4v1beta1.StandardFile) bool { return k.Path == b.Path }); i >= 0 {
 			s.Kept[i] = kept
 		} else {
@@ -870,6 +872,23 @@ func behindFiles(s *c4v1beta1.ContainerStandardStatus) []c4v1beta1.StandardFile 
 		}
 	}
 	return behind
+}
+
+// mergedFiles are the files an update merges against another render than
+// the one of the ref the Standard's files are at: those behind
+// (behindFiles), and each kept file that records the CI images of the copy
+// kept (#287), merged against its ref's render with them. A kept file
+// recorded before it kept its images is merged against the Standard's ref.
+func mergedFiles(s *c4v1beta1.ContainerStandardStatus) []c4v1beta1.StandardFile {
+	merged := behindFiles(s)
+	for _, k := range s.Kept {
+		if k.CIImages != nil && !slices.ContainsFunc(merged, func(b c4v1beta1.StandardFile) bool {
+			return b.Path == k.Path
+		}) {
+			merged = append(merged, c4v1beta1.StandardFile{Path: k.Path, Ref: k.Ref, CIImages: k.CIImages})
+		}
+	}
+	return merged
 }
 
 // nextBehind are the files behind once an update from ref from leaves out
@@ -1026,7 +1045,7 @@ func (u *standardUpdate) merged(ctx context.Context) {
 	for _, b := range update.Behind {
 		changes[b.Path] = b.Change
 	}
-	behind := nextBehind(behindFiles(s), s.Ref, scaffoldedCIImages(u.status), update.LeftOut, update.PullRequestURL,
+	behind := nextBehind(mergedFiles(s), s.Ref, scaffoldedCIImages(u.status), update.LeftOut, update.PullRequestURL,
 		changes)
 	// The update's images replace the record (#284); an update planned before
 	// they were kept rendered with the ones an unset record reads as.

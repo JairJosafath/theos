@@ -145,7 +145,7 @@ Each is an issue under #58.
 | Step | State |
 | --- | --- |
 | 1. The harness table | built: `internal/agentrunner/harness.go`, Claude's code in `claude.go` and the stand-in's in `standin.go`, moved as they were; `TestEveryHarnessMeetsTheContract`, `TestAgentFor`, and `TestTheHarnessEnumIsTheRunnersTable` in `internal/controller` |
-| 2. Named upstreams | the proxy's part is built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`. Open: the chart's `agents.modelProxy.upstreams`, its test in `test/chart`, and "The fence" in the design |
+| 2. Named upstreams | built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`; the chart's `agents.modelProxy.upstreams` (`openai` and `gemini` by default, a bad name or URL fails the render), the same two in `config/model-proxy`, `TestModelProxyNamedUpstreams` in `test/chart`, and "The fence" in the design |
 | 3 to 8 | open |
 
 Found on the way:
@@ -155,6 +155,12 @@ Found on the way:
   and `Api-Key`. It dropped the first two before.
 - A request for an upstream's root, `/upstreams/local`, reaches the
   upstream as `/v1/`, with the slash Go's reverse proxy adds.
+- The chart's default upstreams are `openai` (bearer, key `OPENAI_API_KEY`)
+  and `gemini` (header `x-goog-api-key`, key `GEMINI_API_KEY`), the two the
+  harnesses of decision 4 name, so a Codex Agent works on the shared Secret
+  once that key is in it; without the key those paths answer 503 and the
+  Anthropic path is unchanged. The chart checks each entry's name and URL
+  the way the proxy does, so a typo fails `helm install`, not the pod.
 - This session was refused the installing of the Codex and OpenCode CLIs,
   which is what decision 11 is written from.
 
