@@ -8,14 +8,18 @@
 import type { Agent, Task, TaskAgentRun, TokenUsage } from '../k8s/types'
 import { formatTokens } from './brief'
 import { plural } from './describe'
-import { findAgent, median, taskHeadline, taskKey } from './factory'
+import { findAgent, median, mergedChange, taskHeadline, taskKey } from './factory'
 import { compareText } from './order'
 
-/** How a run's Task ended: merged, failed, or not yet. */
-export type Outcome = 'merged' | 'failed' | 'active'
+/**
+ * How a run's Task ended: merged a change, ended without one (a Plan, Triage or NothingToDo Task
+ * reaches Merged having merged nothing, #235), failed, or not yet.
+ */
+export type Outcome = 'merged' | 'ended' | 'failed' | 'active'
 
 export const OUTCOMES: { key: Outcome; label: string }[] = [
   { key: 'merged', label: 'Merged' },
+  { key: 'ended', label: 'Ended, nothing to merge' },
   { key: 'failed', label: 'Failed' },
   { key: 'active', label: 'Still going' },
 ]
@@ -83,9 +87,11 @@ export interface AgentTokens {
   byOutcome: OutcomeRow[]
 }
 
+/** A Task's outcome; what merged is factory.ts's mergedChange, the rule the factory's figures count by. */
 export function outcomeOf(task: Task): Outcome {
   const phase = task.status?.phase
-  return phase === 'Merged' ? 'merged' : phase === 'Failed' ? 'failed' : 'active'
+  if (phase === 'Merged') return mergedChange(task) ? 'merged' : 'ended'
+  return phase === 'Failed' ? 'failed' : 'active'
 }
 
 /** A recorded run's role; one that didn't say is its Task's own: implement, or plan for a Plan Task. */
@@ -249,6 +255,7 @@ export function describeHandoffs(sizes: number[]): string {
 
 const OUTCOME_TEXT: Record<Outcome, (rounds: number) => string> = {
   merged: (n) => `the Task merged after ${plural(n, 'round')}`,
+  ended: (n) => `the Task ended after ${plural(n, 'round')} with no change to land`,
   failed: (n) => `the Task failed after ${plural(n, 'round')}`,
   active: (n) => `the Task is still going, in round ${n}`,
 }
