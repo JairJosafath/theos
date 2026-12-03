@@ -17,6 +17,7 @@
 # only (#1105); and so does a job on pull requests whose runs-on would let a
 # fork's pull request run on a self-hosted runner, or a workflow on
 # pull_request_target (#49).
+# Tests leaving out hack/ without taking its Go packages back in fails (#281).
 # Run: hack/check-workflows_test.sh
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -272,6 +273,18 @@ check "the edit takes the fixtures in before the exclusion, on pushes and pull r
 out=$("$CHECK" "$T/r/wf" 2>&1)
 check "Tests taking the fixtures in before leaving ui/ out fails (#66)" "$?" 1
 check "Tests taking the fixtures in before leaving ui/ out says so" "$(grep -c "test.yml: leaves out ui/\*\* without taking" <<<"$out")" 1
+
+# #281: Tests left out all of hack/, so a change to a Go package under it
+# (hack/render, hack/runner-fence, ...) ran none of its tests on GitHub.
+real test '/^      - hack\/\*\*\/\*\.go$/d'
+out=$("$CHECK" "$T/r/wf" 2>&1)
+check "Tests without the Go packages under hack/ fails (#281)" "$?" 1
+check "Tests without the Go packages under hack/ says so" "$(grep -c "test.yml: leaves out hack/\*\* without taking hack/\*\*/\*.go back in after it" <<<"$out")" 1
+
+# A later pattern wins: taken back in before the exclusion, they are left out.
+real test "/^      - hack\/\*\*\/\*\.go$/d; s|^      - '!hack/\*\*'$|      - hack/**/*.go\n&|"
+out=$("$CHECK" "$T/r/wf" 2>&1)
+check "Tests taking hack/**/*.go in before leaving hack/ out fails (#281)" "$?" 1
 
 real ui '/^  cancel-in-progress:/d'
 out=$("$CHECK" "$T/r/wf" 2>&1)
