@@ -156,6 +156,11 @@ session can reach: a setting, an account, a tag. Each is one step.
    visibility: the chart and the thirteen images under
    `ghcr.io/jairjosafath/thopus`). Until then nobody but the owner can
    install a release, and `hack/quickstart.sh` says so and stops.
+   A package that existed before *Release* first pushed to it
+   must also give this repository *Write* in its
+   *Manage Actions access*, or *Release* is denied it: v0.32.0 was, on
+   `operator` and `gitea-runner-base`. *Release* names each such package and
+   its settings page ([testenv.md](../dev/testenv.md#the-ghcr-packages)).
 3. **Settings, now it is public:** private vulnerability reporting on;
    Discussions on, for questions; Actions' "Require approval for all outside
    collaborators"; the main ruleset's required checks as

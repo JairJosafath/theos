@@ -629,6 +629,58 @@ kubectl. What it leaves to a node, the Job's pod running, was checked by hand
 on Kind in #329; `gh workflow run verify-release.yml -f tag=vX.Y.Z -f
 from=v0.2.0` runs the whole upgrade again.
 
+#### The GHCR packages
+
+*Release* pushes each image to `ghcr.io/<owner>/<repository>/<name>` and the
+chart to `.../charts/thopus` with the workflow's `GITHUB_TOKEN`. That token
+may create a package, but it may not write to a package that already exists
+under the owner and hasn't given this repository Actions access: the layers
+go up, then GHCR denies the manifest, and the push fails with `error from
+registry: denied`. That is what stopped v0.32.0 twice, once on `operator` and
+once on `gitea-runner-base`: both packages existed before this repository
+pushed to them and weren't connected to
+it. No workflow can grant itself that access, and *Release* holds no
+long-lived token, so the fix is the owner's, once per package.
+
+**What the error says.** `hack/push-release.sh` pushes every image and the
+chart whatever the registry denies, then fails the step with one `::error::`
+per denied package, naming the package and its settings page,
+`https://github.com/users/<owner>/packages/container/<repository>%2F<name>/settings`
+(`orgs/` for an organization). On that page: *Manage Actions access* → *Add
+repository* → this repository, role *Write*. Then re-run the failed jobs: the
+packages that pushed push again to the same digest. A push that failed
+another way (the network, a timeout) gets its own `::error::` without a
+settings page.
+
+**First release, or a new image.** A package *Release* creates is connected
+to this repository and writable by it, so nothing is to be done for an image
+no one has pushed yet. What makes a package that isn't is a push from
+elsewhere: a person's `docker push` with their own token, or another
+repository's. Every Dockerfile *Release* builds therefore labels its image
+`org.opencontainers.image.source` with the repository
+(`ARG IMAGE_SOURCE`, defaulting to `https://github.com/JairJosafath/thopus`;
+*Release* passes its own repository, so a fork's images name the fork, and
+checks each image's label before it pushes), and GHCR connects a new package
+to the repository its label names, whoever pushes it first. The chart's
+first `sources` entry is its label: `helm push` writes it as the same
+annotation, and *Release* sets it to its own repository before packaging.
+`hack/check-image-source.sh` (in `make check`) fails on a Dockerfile
+*Release* builds that lacks the label. A package that already exists and
+isn't connected stays that way until the owner adds the repository in its
+settings as above; checking each package's *Manage Actions access* before
+the first release of a new image avoids the failed run.
+
+**Why there is no preflight.** A check before the hour-long build would have
+to tell, for each package, whether this run's token may write to it, and
+leave nothing behind. GHCR's token endpoint doesn't tell: it granted this
+run's token push to `gitea-runner-base`, and the blob uploads went through,
+before the manifest was denied. Only a manifest `PUT` asks the question that
+fails, and one that succeeds leaves a version in the package; a `PUT` of a
+manifest whose blobs don't exist might be refused for either reason, in an
+order GHCR doesn't document, so its answer couldn't be trusted without a
+package to try it on. So *Release* finds every denied package in one run
+instead, at the push.
+
 ## Devices
 
 The device's limits (memory, workers, `HEAVY_JOBS`, disk, CPU) and the

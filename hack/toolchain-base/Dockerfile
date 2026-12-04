@@ -20,3 +20,10 @@ RUN apt-get -o Acquire::Retries=5 update \
 
 COPY --from=uv /uv /uvx /usr/local/bin/
 RUN uv --version
+
+# The repository the image comes from. GHCR connects a new package to the
+# repository this names, whoever pushes it first, a person included, rather
+# than leaving it unconnected under the owner (docs/dev/testenv.md, "The GHCR
+# packages"). Release passes its own repository, so a fork's names the fork.
+ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
+LABEL org.opencontainers.image.source=$IMAGE_SOURCE

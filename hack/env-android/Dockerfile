@@ -57,3 +57,10 @@ RUN retry() { for i in 1 2 3 4 5; do "$@" && return; [ "$i" = 5 ] || sleep $((i 
 
 COPY --chmod=755 emulator.sh /usr/local/bin/android-emulator
 WORKDIR /work
+
+# The repository the image comes from. GHCR connects a new package to the
+# repository this names, whoever pushes it first, a person included, rather
+# than leaving it unconnected under the owner (docs/dev/testenv.md, "The GHCR
+# packages"). Release passes its own repository, so a fork's names the fork.
+ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
+LABEL org.opencontainers.image.source=$IMAGE_SOURCE

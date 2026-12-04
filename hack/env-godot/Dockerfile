@@ -43,3 +43,10 @@ RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/godot.zip \
 # among them, only into a container that asks for them.
 ENV NVIDIA_DRIVER_CAPABILITIES=graphics,compute,utility
 WORKDIR /work
+
+# The repository the image comes from. GHCR connects a new package to the
+# repository this names, whoever pushes it first, a person included, rather
+# than leaving it unconnected under the owner (docs/dev/testenv.md, "The GHCR
+# packages"). Release passes its own repository, so a fork's names the fork.
+ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
+LABEL org.opencontainers.image.source=$IMAGE_SOURCE
