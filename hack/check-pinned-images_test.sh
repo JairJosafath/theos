@@ -12,12 +12,14 @@ CHECK=$ROOT/hack/check-pinned-images.sh
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
 
-# Every Dockerfile .github/workflows/release.yml builds, and the Session
-# client's; add one when Release builds it.
+# Every Dockerfile .github/workflows/release.yml builds, the Session
+# client's and the self-hosted GitHub runner's (Scorecard alert 37); add one
+# when Release builds it.
 pinned="Dockerfile ui/Dockerfile hack/seed/Dockerfile hack/session/Dockerfile
   hack/toolchain-base/Dockerfile hack/toolchain-go/Dockerfile
   hack/agent/Dockerfile hack/runner/Dockerfile hack/runner/Dockerfile.image
-  hack/env-browser/Dockerfile hack/env-android/Dockerfile hack/env-godot/Dockerfile"
+  hack/env-browser/Dockerfile hack/env-android/Dockerfile hack/env-godot/Dockerfile
+  hack/gh-runner/Dockerfile"
 for f in $pinned; do
   "$CHECK" "$ROOT/$f"
   check "$f's base images are pinned" "$?" 0

@@ -1,0 +1,9 @@
+{
+  "name": "thopus-agent-harnesses",
+  "private": true,
+  "description": "Every harness's CLI the agent image holds, pinned with package-lock.json so npm ci checks each package's integrity (hack/agent/Dockerfile).",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.286",
+    "@openai/codex": "0.173.0"
+  }
+}
