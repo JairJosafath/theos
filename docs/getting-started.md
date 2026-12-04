@@ -835,8 +835,10 @@ provider serves. In the Kind test rig that is the Gitea in the
 cluster, which the node can't resolve by its Service name, so `make cluster`
 maps it for containerd (`hack/kind.sh registry-hosts`) to the Service's fixed
 ClusterIP, over plain HTTP. That is the test rig's shortcut: a real
-cluster pulls from a registry with a real name and TLS (#121), and the
-organization is public, so the pull and the clone need no credential.
+cluster pulls from a registry with a real name and TLS, which the chart's
+Gitea gets from `gitea.externalURL` ([Gitea outside the
+cluster](#gitea-outside-the-cluster)), and the organization is public, so the
+pull and the clone need no credential.
 
 ## Release a Brief's app
 
@@ -1018,6 +1020,15 @@ kubectl -n cel-lens get brief cel-lens -o jsonpath='{.status.conditions[?(@.type
 | `TrackerError` | GitHub answered something the factory doesn't expect; the message says what. It reads again on the next ten minutes. |
 
 Releases still publish while requests can't be read.
+
+### Take requests from Linear or Jira
+
+A Brief can also take requests from a Linear team or a Jira Cloud project,
+in `spec.requestSources`: an open item that carries a label you choose is a
+request, `Ask` by default, and the factory answers on the item and closes
+it. Each page says how to make the account and its token, the scopes it
+needs and what the factory writes: [Linear](requests-linear.md) and
+[Jira](requests-jira.md).
 
 ## Start small: let the factory merge only what you are sure of
 
@@ -1423,8 +1434,11 @@ one job.
 
 The machines reach Gitea from the internet, so the GitProvider's
 `ci.giteaActions.publicURL` gives Gitea's public address, `https://` on port
-443, the one port their fence lets out; the chart's in-cluster Gitea has
-none, so remote CI is off until you set it:
+443, the one port their fence lets out. The chart sets it on its Gitea's
+GitProviders from `gitea.externalURL` when that is such an address
+([Gitea outside the cluster](#gitea-outside-the-cluster)); without one the
+chart's in-cluster Gitea has none, so remote CI is off until you set it, on
+the chart or on a GitProvider of your own:
 
 ```bash
 kubectl -n webshop patch gitprovider gitea --type merge \
@@ -1634,10 +1648,78 @@ who can exec into it or read its token as short as for the operator. Reads
 stay the ServiceAccount's, the same for everyone who reaches the page. A
 restart of the UI, or the ID token's expiry, signs everyone out.
 
+## Gitea outside the cluster
+
+The chart's Gitea answers at `http://gitea.gitea.svc.cluster.local:3000`, a
+name only the cluster's pods resolve: people reach it by port-forward, and
+the cluster's nodes, which resolve names with their own DNS, can't pull an
+image from its registry. One setting gives it an address outside the
+cluster (#121):
+
+```yaml
+gitea:
+  externalURL: https://git.example.com
+  ingress:
+    enabled: true
+    className: nginx                  # empty: the cluster's default class
+    tlsSecretName: gitea-tls          # yours or cert-manager's
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"   # image layers are large
+```
+
+Without an Ingress, `gitea.service.type: LoadBalancer` (or `NodePort`, with
+`gitea.service.nodePort`) serves Gitea on port 3000 over plain HTTP; put
+your own proxy with TLS in front, and give its address as `externalURL`.
+
+What the address changes:
+
+- **Gitea's `ROOT_URL` and `DOMAIN`.** The links Gitea makes (issues, pull
+  requests, clone URLs, the registry's sign-in) use it. The operator, the
+  seed and the agents keep talking to Gitea at its in-cluster URL, the
+  GitProviders' `url`.
+- **The UI.** It links repositories, issues and pull requests at the
+  address, and drops the port-forward note.
+- **Remote CI.** With an `https://` address on port 443, the chart's
+  GitProviders get it as `ci.giteaActions.publicURL`, so a remote test
+  environment runs CI jobs ([Run CI jobs on it](#run-ci-jobs-on-it)).
+- **Deploys to this cluster.** An Application names a Container's image by
+  the registry the operator pushed it to, the in-cluster name. Give the
+  `argoCD` DeployTarget the address's host as `imageRegistry` and the
+  operator copies each release's image there (the same Gitea and
+  repository, under its public name) and names that copy, which every node
+  pulls over TLS:
+
+  ```yaml
+  argoCD:
+    destination: {namespace: webshop-apps}
+    imageRegistry: git.example.com
+  ```
+
+  The copy signs in with the target's Secret's `registryUsername` and
+  `registryPassword`, a Gitea user with write access to the organization's
+  packages (`credentialsSecretRef`). An address on plain HTTP needs
+  `imageRegistryInsecure: true` and each node's container runtime told to
+  pull from it without TLS; the Kind rig's `hack/kind.sh registry-hosts`
+  shows how for containerd.
+
+Gitea gives the address to every CI job, which fetches the repository from
+it, and its registry sends the operator there to sign in before a push, so
+the address must reach Gitea from the cluster's pods as well as from
+outside. A CI job's fence lets it out to DNS, Gitea's pod and HTTPS on 443
+at public addresses only: an Ingress whose address is private (an internal
+load balancer) leaves in-cluster CI unable to fetch. Check a CI run after
+the upgrade. Unset, nothing changes: Gitea, the UI and CI keep the
+in-cluster address, as on the quickstart's Kind cluster.
+
 ## Next
 
 - A repository you already have: [adopt.md](adopt.md) puts a Crew on it as
   it is, with its own check command and CI.
+- The project's Chat on Slack instead of Matrix: [chat-slack.md](chat-slack.md)
+  makes the Slack app and gives each token its scopes; requests from Linear
+  or Jira: [requests-linear.md](requests-linear.md),
+  [requests-jira.md](requests-jira.md).
 - Alerts from the Alertmanager or Sentry that watch your apps:
   [alerts.md](alerts.md) files them as bugs in the Containers' repositories.
 - Your own project: add it to `gitea.projects` and `helm upgrade` with the

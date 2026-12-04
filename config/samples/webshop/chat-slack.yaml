@@ -1,13 +1,13 @@
-# The webshop's Chat on Slack instead of Matrix (docs/plans/requests-and-chat.md,
+# The webshop's Chat on Slack instead of Matrix (docs/plans/done/requests-and-chat.md,
 # decisions 1 to 3): the six rooms of docs/plans/done/chat-matrix.md as
 # private channels named <aliasPrefix>-<purpose> (webshop-updates,
 # webshop-general, ...), and the people below, by their Slack member ID.
 # A Slack Chat names no homeserver and no space (the workspace is the Space),
 # lists no Matrix people and keeps each room's name; host can't change once
 # the Chat exists.
-# This operator runs no Slack adapter yet: it reports such a Chat Ready=False,
-# reason HostNotSupported, reads no Secret and makes no channel, and
-# thopus-chat does nothing for it.
+# Needs Secret slack-bot with the keys botToken and appToken, the Slack app's
+# bot token and its app-level token, which you create yourself:
+# docs/chat-slack.md says how to make the app and each token's scopes.
 # A namespace has one Chat: apply this one instead of chat.yaml, on its own,
 # with kubectl apply -n webshop -f config/samples/webshop/chat-slack.yaml
 apiVersion: factory.thopus.io/v1beta1

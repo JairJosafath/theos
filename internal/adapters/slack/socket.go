@@ -36,7 +36,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// Sync on a socket (docs/plans/requests-and-chat.md, decisions 7 and 8).
+// Sync on a socket (docs/plans/done/requests-and-chat.md, decisions 7 and 8).
 //
 // Slack pushes each event once to one of the app's open sockets and wants
 // it acknowledged; it may send one again. The adapter buffers people's

@@ -1,6 +1,6 @@
 // A Brief's requests: the GitHub issues of its releases repositories and the
 // items of its request sources it takes as input to planning
-// (docs/plans/done/brief-requests.md, docs/plans/requests-and-chat.md). For
+// (docs/plans/done/brief-requests.md, docs/plans/done/requests-and-chat.md). For
 // display, how far each got; for the Brief page's buttons, the releases list
 // that accepts or declines an issue, the request source entry that does so for
 // an item, and what sets a releases entry's requests. The CRD judges every value.

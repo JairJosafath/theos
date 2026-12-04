@@ -1,0 +1,75 @@
+name: macOS
+
+# ./dev on macOS (#54): GitHub's hosted macOS runner sets the project
+# environment up from nothing with ./dev setup --lite, started from Apple's
+# bash 3.2 as a fresh Mac would, then runs the shell tests of hack/ (make
+# test-hack) and the Go tests of the business rules in that environment, and
+# ends with ./dev setup --full, which downloads Kind, kubectl and Helm too
+# (the runner has no Docker, so it only warns of it). It runs on pull requests
+# and pushes to main that change ./dev or the project environment, and every
+# Monday, so a change to hack/ that only GNU or Linux accepts shows up within
+# the week. The devices are Linux, so this one job runs on GitHub's hosted
+# runner whatever vars.RUNS_ON says (hack/check-workflows.sh). What a person
+# checks on a real Mac is #366.
+on:
+  push:
+    branches: [main]
+    paths:
+      - dev
+      - hack/dev/**
+      - .github/workflows/macos.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - dev
+      - hack/dev/**
+      - .github/workflows/macos.yml
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+# One group per branch or pull request: on main a running one finishes, so
+# main keeps getting a verdict; on a pull request a new push cancels the run
+# in progress (hack/check-workflows.sh, docs/dev/testenv.md).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  macos:
+    permissions:
+      contents: read
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Apple's /bin/bash is 3.2: ./dev starts there and runs again under
+      # Homebrew's bash, as on a Mac where nobody set anything up.
+      - name: ./dev setup --lite
+        run: /bin/bash ./dev setup --lite
+
+      - name: The project environment has the GNU userland first
+        run: |
+          ./dev run bash -c 'set -e
+            echo "bash $BASH_VERSION"; uname -sm
+            for t in sed grep find xargs tar awk make date readlink sort; do
+              printf "%-8s %s\n" "$t" "$("$t" --version 2>&1 | sed -n 1p)"
+              "$t" --version 2>&1 | grep -q GNU || { echo "$t is not GNU" >&2; exit 1; }
+            done
+            command -v flock'
+
+      - name: Shell tests (make test-hack)
+        run: ./dev run make test-hack
+
+      - name: Go tests of the business rules
+        run: ./dev run go test ./internal/model/... ./internal/scaffold/...
+
+      - name: ./dev setup --full
+        run: ./dev setup --full
