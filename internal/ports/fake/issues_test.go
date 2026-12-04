@@ -85,7 +85,7 @@ func TestPullRequestReviews(t *testing.T) {
 	repo := ports.Repository{Owner: "tools", Name: "cel-lens"}
 	ctx := context.Background()
 	agent := git.For(ports.Config{Credentials: ports.Credentials{Username: "tools-cel-lens-agent"}})
-	operator := git.For(ports.Config{Credentials: ports.Credentials{Username: "theos"}})
+	operator := git.For(ports.Config{Credentials: ports.Credentials{Username: "thopus"}})
 	git.PushBranchHead(repo.Owner, repo.Name, "task/x", "sha-1")
 	pr, err := agent.OpenPullRequest(ctx, repo, "task/x", ports.DefaultBranch, "Spec: x", "")
 	if err != nil {
@@ -98,7 +98,7 @@ func TestPullRequestReviews(t *testing.T) {
 		Commit: "sha-1", Body: "Agreed."})
 	got, err := operator.PullRequestReviews(ctx, repo, pr.Number)
 	want := []ports.PullReview{
-		{User: "theos", State: ports.ReviewApprove, Commit: "sha-1", Body: "Fine."},
+		{User: "thopus", State: ports.ReviewApprove, Commit: "sha-1", Body: "Fine."},
 		{User: "ada", State: ports.ReviewApprove, Commit: "sha-1", Body: "Agreed."},
 	}
 	if err != nil || !slices.Equal(got, want) {

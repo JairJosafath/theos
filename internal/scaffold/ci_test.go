@@ -43,7 +43,7 @@ func giteaActions(t *testing.T) model.CI {
 var otherCI = model.CI{Name: "otherCI", CheckContexts: []string{"check"}, ProtectedPaths: []string{".other-ci.yml"}}
 
 // todaysLayout moves a layer's Gitea Actions files back to the root, where
-// they were before templates kept them under .theos/ci/giteaActions/, and
+// they were before templates kept them under .thopus/ci/giteaActions/, and
 // leaves out the files of the CI systems templates had none for then.
 func todaysLayout(layer Layer) Layer {
 	files := Tree{}
@@ -156,7 +156,7 @@ func TestTemplatesRefuseACISystemTheyDontSupport(t *testing.T) {
 }
 
 // TestTemplatesKeepingCIFiles names the templates that keep CI files, so one
-// that writes a CI system's files outside .theos/ci/ can't go unnoticed.
+// that writes a CI system's files outside .thopus/ci/ can't go unnoticed.
 func TestTemplatesKeepingCIFiles(t *testing.T) {
 	want := []string{"aws-standard", "factory-self", "gitea-release", "go-operator-standard", "go-standard", "hello-html",
 		"hello-standard", "k8s-manifests", "python-standard", "ts-standard"}
@@ -213,8 +213,8 @@ func TestRenderLayerCI(t *testing.T) {
 		{name: "a file beside the CI folders names no CI system", ci: otherCI,
 			files: tree("main.go", "package main", ciDir+"README.md", "about"), want: tree("main.go", "package main")},
 		{name: "CI files can't write the template's own folder", ci: gitea,
-			files:   tree(ciDir+"giteaActions/.theos/x", "y"),
-			wantErr: "std: .theos/ci/giteaActions/.theos/x: CI files can't write .theos/"},
+			files:   tree(ciDir+"giteaActions/.thopus/x", "y"),
+			wantErr: "std: .thopus/ci/giteaActions/.thopus/x: CI files can't write .thopus/"},
 		{name: "#296 no layer writes GitLab CI's entry file, the scaffold's", ci: model.CI{Name: model.CIGitLabCI,
 			ProtectedPaths: []string{".gitlab/", ".gitlab-ci.yml"}, Entry: ".gitlab-ci.yml"},
 			files:   tree(ciDir+"gitlabCI/.gitlab-ci.yml", "check:"),

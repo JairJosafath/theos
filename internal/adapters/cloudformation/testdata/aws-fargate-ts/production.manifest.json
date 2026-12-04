@@ -16,9 +16,9 @@
         "templateFile": "production.checkout.template.json",
         "terminationProtection": true,
         "tags": {
-          "theos:container": "checkout",
-          "theos:project": "webshop",
-          "theos:system": "shop"
+          "thopus:container": "checkout",
+          "thopus:project": "webshop",
+          "thopus:system": "shop"
         },
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",

@@ -55,7 +55,7 @@ func TestStoryObjectWritesOnlyThePlannedOperations(t *testing.T) {
 }
 
 // #293: a plan's object of each kind, made into the API's and read back as
-// a plan's, is the object it was: theos plan and the Brief round write and
+// a plan's, is the object it was: thopus plan and the Brief round write and
 // read the story through these two functions.
 func TestStoryObjectsReadBackStoryObject293(t *testing.T) {
 	objects := []model.PlanObject{

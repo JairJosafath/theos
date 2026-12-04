@@ -9,7 +9,7 @@ spec:
   group: factory.thopus.io
   names:
     categories:
-    - theos
+    - thopus
     kind: AlertSource
     listKind: AlertSourceList
     plural: alertsources

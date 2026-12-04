@@ -325,7 +325,7 @@ var _ = Describe("Crew release cadence", func() {
 			g.Expect(crew.Status.LastCut).To(BeNil())
 		}).Should(Succeed())
 		Expect(slices.ContainsFunc(gitFake.AllMilestones(ns, "orders-api"), func(m ports.Milestone) bool {
-			return strings.Contains(m.Description, "theos-crew:")
+			return strings.Contains(m.Description, "thopus-crew:")
 		})).To(BeFalse(), "nothing is marked cut")
 	})
 })

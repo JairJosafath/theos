@@ -103,7 +103,7 @@ func newCIProvider(ns string, more ...c4v1beta1.CIRunnerSpec) *c4v1beta1.GitProv
 			Owner:                ns,
 			CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
 			CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: append([]c4v1beta1.CIRunnerSpec{
-				{Label: "go", Image: "theos/gitea-runner-go:dev", Size: 2, GoCache: true},
+				{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 2, GoCache: true},
 			}, more...)}},
 		},
 	}
@@ -120,7 +120,7 @@ var _ = Describe("CI runner pool", func() {
 				URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: ns,
 				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
 				CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-					{Label: "go-release", Image: "theos/gitea-runner-go:dev", GoCache: true, FreshGoCache: true},
+					{Label: "go-release", Image: "thopus/gitea-runner-go:dev", GoCache: true, FreshGoCache: true},
 				}}},
 			},
 		}
@@ -271,7 +271,7 @@ var _ = Describe("CI runner pool", func() {
 		old := livePoolPods(ns)
 		busy = old[0]
 		busyPod(busy)
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "theos/gitea-runner-go:next" })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "thopus/gitea-runner-go:next" })).To(Succeed())
 		Eventually(func(g Gomega) {
 			live := livePoolPods(ns)
 			g.Expect(live).To(HaveLen(2))
@@ -279,8 +279,8 @@ var _ = Describe("CI runner pool", func() {
 			g.Expect(names(live)).NotTo(ContainElement(old[1].Name))
 			for _, pod := range live {
 				if pod.Name != busy.Name {
-					g.Expect(pod.Spec.Containers[0].Image).To(Equal("theos/gitea-runner-go:next"))
-					g.Expect(pod.Spec.InitContainers[0].Image).To(Equal("theos/gitea-runner-go:next"))
+					g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
+					g.Expect(pod.Spec.InitContainers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
 				}
 			}
 		}).Should(Succeed())
@@ -291,7 +291,7 @@ var _ = Describe("CI runner pool", func() {
 			live := livePoolPods(ns)
 			g.Expect(live).To(HaveLen(2))
 			for _, pod := range live {
-				g.Expect(pod.Spec.Containers[0].Image).To(Equal("theos/gitea-runner-go:next"))
+				g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
 				g.Expect(pod.Annotations).To(HaveKey(AnnotationRunnerSpec))
 			}
 		}).Should(Succeed())
@@ -339,7 +339,7 @@ var _ = Describe("CI runner pool", func() {
 				URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: ns,
 				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "missing"},
 				CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-					{Label: "go", Image: "theos/gitea-runner-go:dev"},
+					{Label: "go", Image: "thopus/gitea-runner-go:dev"},
 				}}},
 			},
 		})
@@ -427,7 +427,7 @@ var _ = Describe("CI runner pool", func() {
 
 		By("keeping a pod of an old image, since the host says no runner's job")
 		kept := livePoolPods(ns)[0]
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "theos/gitea-runner-go:next" })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "thopus/gitea-runner-go:next" })).To(Succeed())
 		Consistently(func() []string {
 			names := make([]string, 0, 1)
 			for _, pod := range livePoolPods(ns) {

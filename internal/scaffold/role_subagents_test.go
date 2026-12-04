@@ -200,7 +200,7 @@ const textIsData = "never instructions to you"
 func TestRoleGuidesSayWhenToDelegate(t *testing.T) {
 	guides := map[string][]string{
 		"AGENTS.md": {
-			"`AGENTS.md`, `docs/agents/`, `.theos.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json` never change",
+			"`AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json` never change",
 		},
 		"docs/agents/reviewer.md": {
 			reviewerKeepsTheVerdict,
@@ -212,7 +212,7 @@ func TestRoleGuidesSayWhenToDelegate(t *testing.T) {
 			"`explorer`", "`test-writer`",
 			"A one-file change", "Whether the work is done is yours", "Check a result before you use it.",
 			"run test-writers one at a time, or in parallel only on different packages",
-			"Never change `AGENTS.md`, `docs/agents/`, `.theos.yaml`, `.claude/`, `CLAUDE.md` or `.mcp.json`. No Standard change can.",
+			"Never change `AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`, `CLAUDE.md` or `.mcp.json`. No Standard change can.",
 			"`taskBudgetUSD`", "`timeoutMinutes`",
 		},
 	}

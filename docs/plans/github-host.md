@@ -7,7 +7,7 @@ plan fills a second time.
 
 ## Goal
 
-A `GitProvider` with `provider: github` makes theos work where most people's
+A `GitProvider` with `provider: github` makes thopus work where most people's
 code already is: Containers are scaffolded as repositories of the user's
 organization on github.com (or a GitHub Enterprise Server), a Crew takes a
 labelled issue there to a merged pull request, CI is GitHub Actions, and
@@ -30,7 +30,7 @@ and the chart's Gitea becomes optional.
   `matrix/matrixtest` are fakes of a remote API served over HTTP in tests.
 - `model.HostCI("github")` is an error; `model.CI` has one row,
   `giteaActions`, and each Standard keeps its CI files under
-  `.theos/ci/giteaActions/`.
+  `.thopus/ci/giteaActions/`.
 - `TestHostNeutral` (`internal/ports/hostneutral_test.go`) counts every
   mention of Gitea outside its adapter against an allowlist.
 
@@ -78,7 +78,7 @@ and the chart's Gitea becomes optional.
 5. **GitHub Actions is a second row of `model.CI`,** `githubActions`:
    workflows under `.github/workflows/`, the check context of its job, and
    `.github/` among the paths no agent may change. Each Standard gets a
-   `.theos/ci/githubActions/` beside `giteaActions/`; the scaffold already
+   `.thopus/ci/githubActions/` beside `giteaActions/`; the scaffold already
    writes the files of the Container's CI system. The two differ in runner
    labels and little else, and a test renders both for every Standard.
 6. **The controllers learn nothing about GitHub.** `cmd/main.go` picks the
@@ -214,10 +214,10 @@ The GitHost contract passes whole against the fake, with nothing in
 `Cannot`. Getting there settled these:
 
 - **A branch rule is a ruleset and a check the adapter makes.** The ruleset
-  `theos: <branch> (rule <digest>)` fences the branch: the rules `update`,
+  `thopus: <branch> (rule <digest>)` fences the branch: the rules `update`,
   `deletion` and `non_fast_forward`, bypassed by the repository's admin role
   alone, `pull_request` mode (a merge, never a push) unless the rule says
-  `OperatorPushes`, then `always`. Tags get `theos: tags <pattern>` with
+  `OperatorPushes`, then `always`. Tags get `thopus: tags <pattern>` with
   `creation`, `update` and `deletion`. So nobody but the operator merges
   into the branch or pushes to it.
 - **The checks and the protected paths are checked by `MergePullRequest`,**
@@ -327,7 +327,7 @@ organization is where those three show.
 - An agent's token has no `actions` permission: it can't run a job again.
 - **Six Standards render for both systems:** aws-standard,
   go-operator-standard, go-standard, hello-standard, python-standard and
-  ts-standard keep `.theos/ci/githubActions/` beside `giteaActions/`, with
+  ts-standard keep `.thopus/ci/githubActions/` beside `giteaActions/`, with
   the same `make check` and the same issue and pull request templates
   (`TestStandardsRenderForEveryCISystem`). Their tags moved a minor
   version; what they render for Gitea Actions is byte for byte what it
@@ -435,7 +435,7 @@ by its own, and nothing of PyPI is in `Cannot`.
   there, and a `spec.packages.npm.scope` that is another fails the
   provider with the reason, before anything is scaffolded under a name
   that could never be published. A registry that is not GitHub's takes any
-  scope, and defaults to `@theos` as on every host.
+  scope, and defaults to `@thopus` as on every host.
 - **Images** go through `internal/oci`: push the release's `*.oci.tar`,
   resolve a tag, copy by digest. GitHub links an image to a repository by
   the image's own `org.opencontainers.image.source` label and has no call
@@ -490,7 +490,7 @@ by its own, and nothing of PyPI is in `Cannot`.
   registry or an index the GitProvider names gets the token the
   GitProvider names for it, or none.
 - **Left to step 8, and why.** A Framework's `go.mod` says
-  `theos.local/<project>/<container>` today, which `PublishGoModule`
+  `thopus.local/<project>/<container>` today, which `PublishGoModule`
   reports `Invalid` on GitHub: the path must be the repository's, a
   scaffold value as the npm scope is. `DecideModule` must take a module
   its host serves as published, where it asks a public proxy today. An
@@ -702,5 +702,5 @@ refuses over REST, which the fake answers 405 and 422.
 
 Step 9 is closed: a person with an organization on GitHub and a cluster
 follows the guide and gets a merged pull request from an issue, and
-[docs/comparison.md](../comparison.md) says "GitHub" in theos's Git host row
+[docs/comparison.md](../comparison.md) says "GitHub" in thopus's Git host row
 without "not yet".

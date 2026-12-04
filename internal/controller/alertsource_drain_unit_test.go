@@ -61,7 +61,7 @@ func newAlertDrainUnit(t *testing.T) *alertDrainUnit {
 			&c4v1beta1.Container{ObjectMeta: objectMeta("shop", "orders-api"),
 				Spec: c4v1beta1.ContainerSpec{GitProviderRef: c4v1beta1.LocalRef{Name: "git"}}},
 			&corev1.Secret{ObjectMeta: objectMeta("shop", "git-credentials"),
-				Data: map[string][]byte{"username": []byte("theos"), "token": []byte("t")}},
+				Data: map[string][]byte{"username": []byte("thopus"), "token": []byte("t")}},
 			&c4v1beta1.GitProvider{ObjectMeta: objectMeta("shop", "git"), Spec: c4v1beta1.GitProviderSpec{
 				Provider: c4v1beta1.GitProviderKind("github"), URL: "https://github.example", Owner: "shop",
 				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "git-credentials"}}}).

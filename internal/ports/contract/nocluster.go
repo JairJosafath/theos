@@ -26,7 +26,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// NoClusterHost is what theos without a cluster reaches on a Git host
+// NoClusterHost is what thopus without a cluster reaches on a Git host
 // (docs/plans/no-cluster.md): its repositories, its issues, and their
 // comments as the host stamped them.
 type NoClusterHost interface {
@@ -50,7 +50,7 @@ type NoClusterEnv struct {
 }
 
 // The subtests of the GitHost, Issues and IssueComments suites that
-// NoCluster runs: what the theos binary and the lead runtime call. Left out:
+// NoCluster runs: what the thopus binary and the lead runtime call. Left out:
 // pushing the default branch, tags, updating a pull request, a merge past
 // the rule, releases and the source at a tag (GitHost), and milestones
 // (Issues). AgentAccess, CI, the Registry and Events are not asked of a
@@ -82,7 +82,7 @@ var (
 // claimers is how many sessions create one claim's branch at once.
 const claimers = 4
 
-// NoCluster states what theos without a cluster relies on of a Git host
+// NoCluster states what thopus without a cluster relies on of a Git host
 // (docs/plans/no-cluster.md, "What no-cluster needs of a host"; #269): of
 // GitHost, repositories and the first commit, files, branches, the branch
 // rule, the credential's own login, pull requests with their files, merges

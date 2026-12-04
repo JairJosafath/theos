@@ -8,7 +8,7 @@
 # For a human: agents never lease, build or deploy to a Kind cluster.
 set -euo pipefail
 
-# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else theos.
+# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else thopus.
 CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 NODE="${CLUSTER}-control-plane"
 KUBECTL=(kubectl --context "kind-${CLUSTER}" --request-timeout=10s)

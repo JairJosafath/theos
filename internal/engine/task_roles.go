@@ -81,7 +81,7 @@ func (t *taskTick) specRefusal(ctx context.Context) (string, error) {
 // waitingPull reads the pull request of a Task that waits for a person:
 // merged or closed on the host, moved past the reviewed commit, behind main
 // or in conflict with it, and what people said of the reviewed commit:
-// every reviewer but theos's own accounts (TaskInput.Ours).
+// every reviewer but thopus's own accounts (TaskInput.Ours).
 func (t *taskTick) waitingPull(ctx context.Context, facts *model.TaskFacts) error {
 	commit := t.rec.Progress.Commit
 	pr, err := t.host.GetPullRequest(ctx, t.in.Repo, t.rec.PullRequest)

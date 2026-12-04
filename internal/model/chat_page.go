@@ -71,5 +71,5 @@ func chatPageLink(kind, pageURL string) []ChatLink {
 	if pageURL == "" {
 		return nil
 	}
-	return []ChatLink{{Text: kind + " in theos", URL: pageURL}}
+	return []ChatLink{{Text: kind + " in thopus", URL: pageURL}}
 }

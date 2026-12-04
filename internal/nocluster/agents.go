@@ -99,7 +99,7 @@ func AgentFiles(m *Model, name string) ([]harness.File, error) {
 	h, ok := Harnesses[cmpOr(name, model.HarnessClaudeCode)]
 	if !ok {
 		names := slices.Sorted(maps.Keys(Harnesses))
-		return nil, fmt.Errorf("no harness %q: theos writes the lead's files for %s", name, strings.Join(names, ", "))
+		return nil, fmt.Errorf("no harness %q: thopus writes the lead's files for %s", name, strings.Join(names, ", "))
 	}
 	return h.Render(LeadProject(m))
 }

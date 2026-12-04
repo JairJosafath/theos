@@ -48,7 +48,7 @@ import (
 )
 
 // FieldManager is the field manager Ship applies the Application with.
-const FieldManager = "theos"
+const FieldManager = "thopus"
 
 // Finalizer is Argo CD's resources finalizer: a person deleting the
 // Application removes the app it runs.

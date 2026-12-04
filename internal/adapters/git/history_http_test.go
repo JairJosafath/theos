@@ -69,7 +69,7 @@ func TestHistoryOverHTTP319(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	creds := &ports.Credentials{Username: "theos", Token: "a-token"}
+	creds := &ports.Credentials{Username: "thopus", Token: "a-token"}
 	for _, tc := range []struct {
 		name    string
 		path    string

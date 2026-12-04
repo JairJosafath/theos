@@ -2,20 +2,20 @@
 
 Parent issues: #45 (the launch) and #46 (the comparison). Written 2026-11-09
 in a session the owner ran, with their words for it: "Create issues to improve
-theos, we are moving towards opensourcing it. Keep in mind that we want to
+thopus, we are moving towards opensourcing it. Keep in mind that we want to
 compete with warp.dev that also has software factories."
 
 ## Goal
 
 Two outcomes, in this order:
 
-1. **The repository can go public.** A person who has never seen theos gets
+1. **The repository can go public.** A person who has never seen thopus gets
    from the public README to a running factory, and from a fork to a merged
    pull request, with nothing but what the repository says. Nothing in the
    tree or its history is the owner's alone, and nothing a stranger's pull
    request runs can reach the owner's machines.
-2. **theos is the open choice against Warp.** Where Warp's factory is ahead
-   the gap has an issue and closes; where theos leads, the README says so
+2. **thopus is the open choice against Warp.** Where Warp's factory is ahead
+   the gap has an issue and closes; where thopus leads, the README says so
    with evidence.
 
 ## Where we stand (2026-11-09, main at 0d49b3a)
@@ -37,7 +37,7 @@ on #46 and in [docs/comparison.md](../comparison.md). In short:
 ## Decisions, and why
 
 1. **The licence is Apache-2.0** (#47 has the reasons: it is what
-   Kubernetes and the projects theos plugs into use, it carries a patent
+   Kubernetes and the projects thopus plugs into use, it carries a patent
    grant, and companies run it without a legal review that AGPL would
    need). The owner handed the choice to the session that wrote this plan
    on 2026-11-09 ("no decisions for me, you do everything"). Contributions
@@ -64,19 +64,19 @@ on #46 and in [docs/comparison.md](../comparison.md). In short:
    newcomer reads first** (#55): README, CONTRIBUTING and the issue forms
    say "install" or "user".
 6. **GitHub as a Git host comes first among the features** (#57). It is the
-   gap that decides whether a team can try theos at all, and it makes the
+   gap that decides whether a team can try thopus at all, and it makes the
    host ports the first with two real adapters. Harnesses (#58) are second:
    an open factory that runs one vendor's agent is not open where it counts.
 7. **The comparison is a page in the repository, with sources and a date**
    (#65), rechecked at each minor release. It claims nothing about Warp that
    Warp's own pages don't say.
-8. **theos does not become a hosted product to match Warp's first-run
+8. **thopus does not become a hosted product to match Warp's first-run
    time.** It closes that gap with a one-command local run on the stand-in
    harness (#53) and with GitHub in place (#57), and keeps "everything runs
    on your cluster" as the difference.
    Reversed by the owner on 2026-12-01
    ([open-and-hosted.md](open-and-hosted.md)): the owner sells a hosted
-   theos. theos stays open, and running everything on a cluster of your own
+   thopus. thopus stays open, and running everything on a cluster of your own
    stays free and whole. The one-command local run stays the way the
    first-run gap closes.
 
@@ -179,4 +179,4 @@ session can reach: a setting, an account, a tag. Each is one step.
 Every step's issue is closed or decided against with the reason on it, the
 repository is public under an OSI licence with a release a stranger
 installed from README's first screen, and [docs/comparison.md](../comparison.md)
-has no "not yet" in theos's column for something Warp ships.
+has no "not yet" in thopus's column for something Warp ships.

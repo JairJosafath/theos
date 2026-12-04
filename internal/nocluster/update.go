@@ -30,7 +30,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
-// UpdateOptions are theos update's flags.
+// UpdateOptions are thopus update's flags.
 type UpdateOptions struct {
 	// Container is the one Container to update; "" updates each.
 	Container string
@@ -79,7 +79,7 @@ func Update(ctx context.Context, env Env, m *Model, opts UpdateOptions) error {
 	return nil
 }
 
-// standardUpdate is one Container's Standard update as theos update works it.
+// standardUpdate is one Container's Standard update as thopus update works it.
 type standardUpdate struct {
 	env      Env
 	m        *Model
@@ -250,7 +250,7 @@ func (u *standardUpdate) fetch(ctx context.Context, tmpl c4v1beta1.TemplateSourc
 }
 
 // license is the license the repository carries, as the operator reads it:
-// the id its .theos.yaml on main records, with the holder and the year as a
+// the id its .thopus.yaml on main records, with the holder and the year as a
 // scaffold resolves them; none when it records no id.
 func (u *standardUpdate) license(ctx context.Context) (scaffold.License, error) {
 	files, _, err := u.c.host.ReadFiles(ctx, u.repo, ports.DefaultBranch, []string{scaffold.IdentityPath})

@@ -51,7 +51,7 @@ type Config struct {
 	Credentials Credentials
 	// Packages is where the owner's npm and PyPI packages are published and
 	// installed from, the GitProvider's spec.packages. A field left "" takes
-	// its default: the scope @theos, and the host's own registries.
+	// its default: the scope @thopus, and the host's own registries.
 	Packages Packages
 	// Secret is what the provider's Secret holds beside the user and the
 	// token, by key. An adapter reads the keys its host needs, such as the
@@ -61,7 +61,7 @@ type Config struct {
 
 // DefaultNpmScope is the npm scope the factory's packages share when the
 // GitProvider names none.
-const DefaultNpmScope = "@theos"
+const DefaultNpmScope = "@thopus"
 
 // Packages names the registries of the owner's npm and PyPI packages. Any
 // registry that takes npm publish's PUT document, and any index that takes
@@ -105,7 +105,7 @@ type Repository struct {
 	ImageRegistry string
 	// NpmScope is the scope the owner's npm packages are named under, and
 	// NpmRegistry the registry they are published to and installed from, with
-	// a trailing slash: the GitProvider's settings, else "@theos" and the
+	// a trailing slash: the GitProvider's settings, else "@thopus" and the
 	// host's own registry.
 	NpmScope    string
 	NpmRegistry string

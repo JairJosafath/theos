@@ -441,7 +441,7 @@ Push the branch `plan/<round>` with these files:
 
 15. **File no issue that no change may make.** The paths `brief.md`'s *What
     no issue can change* section names (`AGENTS.md`, `docs/agents/` and
-    `.theos.yaml`) are the agents' rules and the platform's settings: no
+    `.thopus.yaml`) are the agents' rules and the platform's settings: no
     pull request may change them, so an issue that asks to could only end
     blocked. No issue asks to change them, and none names them in its title
     or acceptance criteria; the factory keeps them as they are, so a
@@ -748,15 +748,15 @@ uses: [cel-lens-core]
 ```
 
 The CLI's issue is readied once `cel-lens-core`'s release, say `v0.1.0`, has
-published `theos.local/<project>/cel-lens-core`, and its body then says:
+published `thopus.local/<project>/cel-lens-core`, and its body then says:
 
 ```
-Uses theos.local/<project>/cel-lens-core v0.1.0: go get it at that version.
+Uses thopus.local/<project>/cel-lens-core v0.1.0: go get it at that version.
 ```
 
 Were the engine a TypeScript `node-cli` with `gitea-release`, its release
 would publish the npm package `<scope>/cel-lens-core` (`<scope>` is the Git
-host's npm scope, `@theos` by default), and the line would read:
+host's npm scope, `@thopus` by default), and the line would read:
 
 ```
 Uses npm package <scope>/cel-lens-core 0.1.0: npm install --save-exact <scope>/cel-lens-core@0.1.0.
@@ -767,7 +767,7 @@ the PyPI package `cel-lens-core` to the Git host's index (`<index>`), and the
 line would read:
 
 ```
-Uses PyPI package cel-lens-core 0.1.0 from the theos index <index>: uv add cel-lens-core==0.1.0, pinned to that index as AGENTS.md says.
+Uses PyPI package cel-lens-core 0.1.0 from the thopus index <index>: uv add cel-lens-core==0.1.0, pinned to that index as AGENTS.md says.
 ```
 
 `plan/releases.yaml`, releasing the web shop, which the example's issue is

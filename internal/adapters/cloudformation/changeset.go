@@ -171,7 +171,7 @@ func changeSetInput(t ports.Target, stack model.CDKStack, env model.CDKEnv, st *
 	}
 	in := &cfn.CreateChangeSetInput{StackName: aws.String(stack.StackName), ChangeSetName: aws.String(name),
 		ChangeSetType: typ, TemplateURL: aws.String(env.TemplateURL(bucket, key)), Capabilities: capabilities,
-		Description: aws.String(fmt.Sprintf("theos ships %s %s", s.App, s.Version))}
+		Description: aws.String(fmt.Sprintf("thopus ships %s %s", s.App, s.Version))}
 	if stack.ExecutionRoleArn != "" {
 		in.RoleARN = aws.String(env.Substitute(stack.ExecutionRoleArn))
 	}

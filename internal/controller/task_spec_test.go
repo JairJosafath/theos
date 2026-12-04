@@ -51,7 +51,7 @@ func specCrew(ns string, approval c4v1beta1.SpecApproval) *c4v1beta1.Crew {
 	readyContainer(ns)
 	crewAgents(ns, 3)
 	mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "writer"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: 3}})
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: 3}})
 	crew := newCrew(ns)
 	crew.Spec.SpecWriter = &c4v1beta1.LocalRef{Name: "writer"}
 	crew.Spec.SpecApproval = approval

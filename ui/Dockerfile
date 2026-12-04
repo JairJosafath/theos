@@ -5,7 +5,7 @@
 # scaffolded devcontainers fetch from the chart's default sessionBinaryURL
 # (#1151, #1175). Build context is the
 # repository root (the Go module); ui/Dockerfile.dockerignore trims it:
-#   docker build -f ui/Dockerfile -t theos/ui:dev .
+#   docker build -f ui/Dockerfile -t thopus/ui:dev .
 
 # Pinned by version and digest, so a tag that moves can't change what a release
 # builds (#912). Bump both together, from docker buildx imagetools inspect.

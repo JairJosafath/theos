@@ -20,7 +20,7 @@ edited() {
 	rm -rf "$T/chart"
 	cp -r "$ROOT/dist/chart" "$T/chart"
 	sed -i "$1" "$T/chart/$MANIFEST"
-	"$HELM" template theos "$T/chart" --namespace thopus-system \
+	"$HELM" template thopus "$T/chart" --namespace thopus-system \
 		--set 'gitea.projects={apps},global.imagePullSecrets[0].name=ghcr' >"$T/rendered.yaml"
 }
 run() { "$HACK/chart-manager.sh" "$T/rendered.yaml" >"$T/out" 2>&1; }

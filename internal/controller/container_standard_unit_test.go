@@ -100,7 +100,7 @@ func TestScaffoldInput(t *testing.T) {
 			Recovery: model.OperationsRecovery{RPO: "15m", RTO: model.DefaultRTO},
 			Alerts:   model.OperationsAlerts{Email: "ops@example.com"},
 		},
-		NpmScope: "@theos",
+		NpmScope: "@thopus",
 	}
 	// An empty scope (a provider that sets none) is the default (#1231).
 	got := modelfacts.ScaffoldInput(container, ci, []string{"postgres"}, []string{"webshop"}, model.ChecksBeforeRelease, model.CIImages{},

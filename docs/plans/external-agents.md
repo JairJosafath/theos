@@ -292,7 +292,7 @@ the pull request's description; and the UI's mark on the spot and its runs.
 | Checkpoints, resume and pause | a run that dies leaves its commits on the branch for the next claim; a pause offers nothing new and stops no run under way | `NoCheckpoint` |
 | Recorded cost and tokens, and the Crew's budget | each run counts in `runsWithoutCost`; the budget does not see it | `CostUnreported` |
 | A credential the factory mints and narrows: it pushes code and reads packages, can write no issue, and on GitHub is refused a push that changes a workflow | the account's own token, with the scopes and the life its holder gives it. With write access the account does on that one repository what the host lets a writer do: push every branch but `main`, and label, edit, assign and close issues and pull requests, so the labels that queue work and the text a reviewer judges against are within its reach. On GitHub nothing refuses its push of a changed workflow; *The CI fence* is what holds there, as on Gitea. The factory takes the access away; it cannot narrow or end the token | `OwnCredential` |
-| A work order that only the operator can give: the sandbox's prompt | a comment on the issue, told from a look-alike only by its author. `theos` checks the author against the operator's login (the GitProvider's status has it, step 2); an agent that reads the issue without `theos` must do so itself, and nothing makes it | `OfferIsAComment` |
+| A work order that only the operator can give: the sandbox's prompt | a comment on the issue, told from a look-alike only by its author. `thopus` checks the author against the operator's login (the GitProvider's status has it, step 2); an agent that reads the issue without `thopus` must do so itself, and nothing makes it | `OfferIsAComment` |
 
 Also not given: the model's context and the related repositories' clones,
 a test environment, and the check run before the push. CI still runs the
@@ -316,7 +316,7 @@ Each is a new issue; "tier" is AGENTS.md's. No step needs Kind or e2e.
 | 3. The markers of an offered run | `internal/model`: a `RunState` from an issue's comments, the branch's head, the two accounts, the lease and a time; and the offer's text, from `internal/method`'s work order | #266, #267 | tier 1: a table row for each sentence of decision 3, a marker from any other account changing nothing, a comment that quotes a marker after other text counting as none, and the `ended` that came too early; the offer holds every part decision 3 names and the loss line, fences the round's feedback as issue text is fenced, and holds nothing of the model's context |
 | 4. The operator offers, waits and ends a run | the controller's outside path for an implementer and a spec writer; the preparation (12); access given, recorded in the Container's `status.outsideAccounts` and removed, with the Container's finalizer (7, 13); `FactoryAccount` and the pull request's line (8); the run's record (11); the condition and the two last lines; `--external-recheck` | 1, 2, 3 | tier 4, on the fake host with a test posting the agent's markers: a Task from offer to merge with no Sandbox made; the first Task of a Container, its implementer outside, gets its pull request opened as the Container's bot; a silent run offered twice more, then a failed round; `done` for a commit that is not the head waits; an outside account's approval leaves a spec waiting for a person; access removed when the Crew stops naming the Agent, when the Agent is deleted, when its account changes, when the Crew is deleted and when the Container is; a Container deleted while the host fails the removal is held and then let go after the timeout, and one whose GitProvider is gone goes at once, each with an `OutsideAccessLeft` Event that names the account; an account that already writes the repository refused, and each other refused account of decision 7; a hand-made Task with no Crew naming its Agent stops |
 | 5. Who registers | the admission policy of decision 9, in `config/policy` and the chart | 1 | tier 4: a ServiceAccount's write refused, a person's taken, a `delegateOf` naming someone else refused; the operator's write of an ownerReference on an external Agent taken; a writer named `system:admin` taken; tier 2: `make validate-yaml` and the chart's test render it |
-| 6. `theos` answers an offer | `next`, `claim`, `heartbeat`, `done`, `release` and their MCP tools, for an account that works a Crew's repository (decision 14) | #268, #267, 3; the tools with #294 | tier 1, on the ports' fake, with the operator's login set: `next` lists an unclaimed offer that names the account; a `status/ready` issue is neither listed nor claimed, and no branch is made; a claim on the operator's offer posts one marker; an offer from any other account is refused and posts nothing; `done` names the pushed head |
+| 6. `thopus` answers an offer | `next`, `claim`, `heartbeat`, `done`, `release` and their MCP tools, for an account that works a Crew's repository (decision 14) | #268, #267, 3; the tools with #294 | tier 1, on the ports' fake, with the operator's login set: `next` lists an unclaimed offer that names the account; a `status/ready` issue is neither listed nor claimed, and no branch is made; a claim on the operator's offer posts one marker; an offer from any other account is refused and posts nothing; `done` names the pushed head |
 | 7. A triager outside | a Triage Task's run from a `done` that carries the decision | 4 | tier 1: the decision parsed by the parser the runner uses, moved to `internal/model`; tier 4: an outside triage applied, and a malformed one refused as today |
 | 8. The UI shows an outside spot | the mark and the words on the Crew's spot, the Agent and each run | 4 | `make ui-test` |
 | 9. The guide and the design | `docs/external-agents.md`: registering, the account, reaching the host, the loss table; design.md's sections follow what main does | 4, 5, 6 | `make doc-links`. A person's walk of one Task with a local Claude Code, on a cluster of theirs, is asked of the owner and no step waits for it |
@@ -442,7 +442,7 @@ plan left open, and why:
   attempts, reruns). A turn offered again after an `ended` is then a run
   of its own, read back not started until its offer counts, as a new
   Sandbox is; without it the next tick would read the ended run again and
-  count a second rerun. `theos` (#310) reads the line as before: the key is
+  count a second rerun. `thopus` (#310) reads the line as before: the key is
   one more word.
 - **The gate, before the tick.** A Task with an outside spot goes on only
   when a Crew of its Container names the Agent in that spot (else
@@ -566,7 +566,7 @@ Choices the plan left open, and why:
   operator will.
 - **Which repositories.** The client reads the project repository's
   model files, as no-cluster's does, and looks at the Containers its Crews
-  name: the outside agent's person keeps the model (`theos import` writes
+  name: the outside agent's person keeps the model (`thopus import` writes
   it from a cluster). On each it reads only the `status/in-progress`
   issues, which the operator labels the Tasks it started; a
   `status/ready` issue is never read, listed or claimed.
@@ -720,20 +720,20 @@ main. Choices the plan left open, and why:
   registered before its account exists is refused `AccountNotFound` and
   offered nothing.
 - **A third token scope, `read:user`.** The plan named `repository` and
-  `issue`, both to write. `theos` also reads which account its token is of
+  `issue`, both to write. `thopus` also reads which account its token is of
   (`GET /api/v1/user`, the Gitea adapter's `Login`), and the Gitea
   contract test's collaborator token, in `make test-gitea`, holds
   `write:repository`, `write:issue` and `read:user`; the guide names the
   three and says where they come from. The walk (#371) checks they are
   enough.
-- **The agent's model is a copy, with the forwarded address.** `theos`
+- **The agent's model is a copy, with the forwarded address.** `thopus`
   reads the Crews and Containers from model files, and sends the token
   only to the host it is for (`THOPUS_GIT_HOST`), refusing a GitProvider
   on another. On the chart's Gitea the GitProvider's `url` is the
   in-cluster one, so the guide has the person import the namespace with
-  `theos import` and set the copy's `url` to the forwarded address.
+  `thopus import` and set the copy's `url` to the forwarded address.
   Nothing applies the copy to the cluster. Not changed in code: a setting
-  that told `theos` the address the agent reaches the host by would be a
+  that told `thopus` the address the agent reaches the host by would be a
   second name for one host, and #121 gives the chart's Gitea an address
   of its own.
 - **The guide says of a host only what the code and its tests do.** No

@@ -24,7 +24,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/model"
 )
 
-// A Standard's update, as the operator's Container reconciler and theos
+// A Standard's update, as the operator's Container reconciler and thopus
 // update both plan it (#295): the Standard rendered at the version the
 // repository's files are at and at the one they go to, then PlanUpdate
 // against main. One function for both, so the two can't drift.

@@ -88,7 +88,7 @@ const (
 	AlertHeaderSentrySignature = "Sentry-Hook-Signature"
 	// AlertHeaderSignature carries a generic sender's "sha256=<hex
 	// HMAC-SHA256 of the body>".
-	AlertHeaderSignature = "X-Theos-Signature"
+	AlertHeaderSignature = "X-Thopus-Signature"
 )
 
 // AlertDeliveryAuthentic says whether a delivery to an AlertSource of type

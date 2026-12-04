@@ -478,7 +478,7 @@ export function containerNextStep(container: Container): NextStep | undefined {
         }
       case 'IdentityMismatch':
         return {
-          text: 'Make main’s .theos.yaml name this project and container, then retry.',
+          text: 'Make main’s .thopus.yaml name this project and container, then retry.',
           command,
           link: repo,
         }

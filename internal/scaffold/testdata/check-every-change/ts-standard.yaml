@@ -76,7 +76,7 @@ jobs:
           login=${PYPI_TOKEN:+__token__}
           login=${login:-$ACTOR}
           umask 077
-          printf '%s:registry=%s\n//%s:_authToken=%s\n' "${NPM_SCOPE:-@theos}" "$registry" "${registry#*://}" "${NPM_TOKEN:-$TOKEN}" > "$HOME/.npmrc"
+          printf '%s:registry=%s\n//%s:_authToken=%s\n' "${NPM_SCOPE:-@thopus}" "$registry" "${registry#*://}" "${NPM_TOKEN:-$TOKEN}" > "$HOME/.npmrc"
           printf 'machine %s\nlogin %s\npassword %s\n' "$host" "$login" "${PYPI_TOKEN:-$TOKEN}" > "$HOME/.netrc"
       - name: make check
         if: steps.changes.outputs.code == 'true'

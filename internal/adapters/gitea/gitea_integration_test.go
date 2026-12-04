@@ -60,7 +60,7 @@ func TestGiteaIntegration(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, p := range []string{"pyproject.toml.tmpl", "app/main.py.tmpl", ".theos/devcontainer.json"} {
+		for _, p := range []string{"pyproject.toml.tmpl", "app/main.py.tmpl", ".thopus/devcontainer.json"} {
 			if _, ok := tree[p]; !ok {
 				t.Errorf("template misses %s", p)
 			}
@@ -89,7 +89,7 @@ func TestGiteaIntegration(t *testing.T) {
 			t.Fatalf("History(new) = %v, %v", commits, err)
 		}
 		hash, err := p.PushInitialCommit(ctx, repo, scaffold.Tree{"README.md": {Data: []byte("hi")}},
-			"Scaffold\n\ntheos-Container: webshop/"+name+"\n", testAuthor)
+			"Scaffold\n\nthopus-Container: webshop/"+name+"\n", testAuthor)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -901,7 +901,7 @@ func TestGiteaGoModuleIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	modPath := "theos.local/webshop/" + name
+	modPath := "thopus.local/webshop/" + name
 	commit, err := p.PushInitialCommit(ctx, repo, scaffold.Tree{
 		"go.mod":           {Data: []byte("module " + modPath + "\n\ngo 1.24\n")},
 		"greet/greet.go":   {Data: []byte("package greet\n\nfunc Hello() string { return \"hello\" }\n")},
@@ -932,7 +932,7 @@ func TestGiteaGoModuleIntegration(t *testing.T) {
 	cmd := exec.CommandContext(ctx, "go", "mod", "download", "-json", modPath+"@v0.1.0")
 	cmd.Dir = home
 	cmd.Env = append(os.Environ(), "GOPROXY="+strings.TrimSuffix(base, "/")+"/api/packages/webshop/go",
-		"GONOSUMDB=theos.local", "GOFLAGS=-modcacherw", "GOMODCACHE="+modCache, "NETRC="+netrc,
+		"GONOSUMDB=thopus.local", "GOFLAGS=-modcacherw", "GOMODCACHE="+modCache, "NETRC="+netrc,
 		"GOWORK=off", "GO111MODULE=on", "GOTOOLCHAIN=local")
 	out, err := cmd.CombinedOutput()
 	if err != nil {

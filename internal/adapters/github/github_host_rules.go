@@ -114,12 +114,12 @@ const digestLength = 32
 // branchRulesetName is the name of the ruleset that fences branch for the
 // rule of digest.
 func branchRulesetName(branch, digest string) string {
-	return "theos: " + branch + " (rule " + digest + ")"
+	return "thopus: " + branch + " (rule " + digest + ")"
 }
 
 // ruleDigest returns the digest in name when name is the ruleset of branch.
 func ruleDigest(name, branch string) (string, bool) {
-	digest, found := strings.CutPrefix(name, "theos: "+branch+" (rule ")
+	digest, found := strings.CutPrefix(name, "thopus: "+branch+" (rule ")
 	digest, closed := strings.CutSuffix(digest, ")")
 	if !found || !closed || len(digest) != digestLength || strings.Trim(digest, "0123456789abcdef") != "" {
 		return "", false
@@ -280,7 +280,7 @@ func branchRuleset(branch string, rule ports.BranchRule) ruleset {
 // make, move and delete the tags matching pattern.
 func tagRuleset(pattern string) ruleset {
 	return ruleset{
-		Name: "theos: tags " + pattern, Target: targetTag, Enforcement: enforced,
+		Name: "thopus: tags " + pattern, Target: targetTag, Enforcement: enforced,
 		Conditions:   rulesetConditions{RefName: refNames{Include: []string{"refs/tags/" + pattern}, Exclude: []string{}}},
 		BypassActors: []bypassActor{{ActorID: adminRole, ActorType: "RepositoryRole", BypassMode: bypassAlways}},
 		Rules:        []rulesetRule{{Type: "creation"}, {Type: "update"}, {Type: "deletion"}},

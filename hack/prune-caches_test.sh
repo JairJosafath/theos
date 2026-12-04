@@ -40,11 +40,11 @@ prune() { rm -f "$T/log" "$T/stdin"; touch "$T/log"; env STUB_VOLUME=1 STUB_IMAG
 called() { grep -c -- "$1" "$T/log"; }
 
 out=$(prune)
-check "runner cache: one throwaway container" "$(called '^run --rm -i --entrypoint bash -v theos-gh-runner-cache:/cache ')" 1
-check "runner cache: over go-build and golangci-lint" "$(called 'theos/gh-runner:dev -s -- /cache/go-build /cache/golangci-lint$')" 1
+check "runner cache: one throwaway container" "$(called '^run --rm -i --entrypoint bash -v thopus-gh-runner-cache:/cache ')" 1
+check "runner cache: over go-build and golangci-lint" "$(called 'thopus/gh-runner:dev -s -- /cache/go-build /cache/golangci-lint$')" 1
 check "runner cache: the default limit" "$(called '-e THOPUS_GOCACHE_MAX_GB=4 ')" 1
 check "runner cache: trim-go-cache.sh on stdin" "$(cmp -s "$T/stdin" "$HERE/trim-go-cache.sh" && echo same)" same
-check "runner cache: logs what it dropped, naming the volume" "$(echo "$out" | grep -c '^trim-go-cache: theos-gh-runner-cache/go-build was 9 MB')" 1
+check "runner cache: logs what it dropped, naming the volume" "$(echo "$out" | grep -c '^trim-go-cache: thopus-gh-runner-cache/go-build was 9 MB')" 1
 check "build cache: pruned with the until filter, 72h by default" "$(called '^builder prune -f --filter until=72h$')" 1
 check "build cache: logs what it reclaimed" "$(echo "$out" | grep -c '^prune-caches: docker build cache unused for 72h: reclaimed 1.5GB$')" 1
 check "build cache: capped at 10 GB by default, after the until prune (#1636)" "$(called '^builder prune -f --max-used-space=10GB$')" 1

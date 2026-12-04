@@ -52,7 +52,7 @@ func slackChat(t *testing.T, h *portsfake.ChatHost, namespace, token, appToken s
 	defer maker.Close()
 	for _, p := range model.ChatPurposes {
 		room, err := maker.EnsureRoom(context.Background(), ports.ChatRoomSpec{
-			Alias: model.ChatRoomAlias("theos-"+namespace, p)})
+			Alias: model.ChatRoomAlias("thopus-"+namespace, p)})
 		if err != nil {
 			t.Fatal(err)
 		}

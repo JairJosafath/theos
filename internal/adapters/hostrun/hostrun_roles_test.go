@@ -226,7 +226,7 @@ func TestTriageSentBackByAPerson337(t *testing.T) {
 // #337: a spec round is approved by a person and then implemented. The
 // Crew's spec writer writes docs/specs/1.md on the Spec Task's branch; its
 // pull request passes CI and the reviewer, then waits for a person; a
-// person's approving review (another account than theos's) lets it merge,
+// person's approving review (another account than thopus's) lets it merge,
 // which a person does; the spec's criteria go into the issue, now ready,
 // and the Crew's next tick builds it to a merge.
 func TestSpecApprovedThenImplemented337(t *testing.T) {
@@ -250,7 +250,7 @@ func TestSpecApprovedThenImplemented337(t *testing.T) {
 
 	expect(t, w.tick(in), model.ActionStartImplement, model.TaskImplementing)
 	for _, want := range []string{"the spec writer's turn", "Write the spec in docs/specs/1.md, and nothing else",
-		"subagent `theos-writer`"} {
+		"subagent `thopus-writer`"} {
 		if offer := w.lastComment(1); !strings.Contains(offer, want) {
 			t.Errorf("the spec writer's offer lacks %q:\n%s", want, offer)
 		}
@@ -275,10 +275,10 @@ func TestSpecApprovedThenImplemented337(t *testing.T) {
 	if waiting.Step.Reason != model.ReasonAwaitingApproval {
 		t.Fatalf("step %+v, want a wait for a person's approval", waiting.Step)
 	}
-	// theos's own account's approval is no person's.
+	// thopus's own account's approval is no person's.
 	g.AddReview("acme", container, pull, fake.Review{Event: ports.ReviewApprove, Commit: commit, User: w.login})
 	if again := w.tick(in); again.Step.Reason != model.ReasonAwaitingApproval {
-		t.Fatalf("step %+v after theos's own approval, want still waiting", again.Step)
+		t.Fatalf("step %+v after thopus's own approval, want still waiting", again.Step)
 	}
 	g.AddReview("acme", container, pull, fake.Review{Event: ports.ReviewApprove, Commit: commit, User: "ada"})
 	approved := w.tick(in)

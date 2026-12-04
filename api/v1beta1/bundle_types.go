@@ -53,7 +53,7 @@ type BundleSpec struct {
 }
 
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:scope=Namespaced,categories=theos;c4catalog
+// +kubebuilder:resource:scope=Namespaced,categories=thopus;c4catalog
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Framework",type=string,JSONPath=".spec.frameworkRef.name"
 // +kubebuilder:printcolumn:name="Standard",type=string,JSONPath=".spec.standardRef.name"

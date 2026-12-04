@@ -43,8 +43,8 @@ func marker(t *testing.T, kind, session string) string {
 // #267: the claim table, a row per sentence of the issue (no-cluster.md
 // decision 8, with lead-runtime.md decisions 5 and 10).
 func TestNextClaim267(t *testing.T) {
-	const me, other, stranger = "theos-bot", "theos-bot", "drive-by"
-	offer := "<!-- theos:offer role=implementer round=1 task=web-12 -->\n\nThe work order."
+	const me, other, stranger = "thopus-bot", "thopus-bot", "drive-by"
+	offer := "<!-- thopus:offer role=implementer round=1 task=web-12 -->\n\nThe work order."
 	claim := func(s string) string { return marker(t, MarkerClaim, s) }
 	renew := func(s string) string { return marker(t, MarkerRenew, s) }
 	release := func(s string) string { return marker(t, MarkerRelease, s) }
@@ -134,8 +134,8 @@ func TestNextClaim267(t *testing.T) {
 // #267: a session that posted a claim reads the issue back and works only
 // if the markers name it; the host's stamps decide a race, never a clock.
 func TestClaimReadBack267(t *testing.T) {
-	const me = "theos-bot"
-	offer := "<!-- theos:offer task=web-12 -->"
+	const me = "thopus-bot"
+	offer := "<!-- thopus:offer task=web-12 -->"
 	claim := func(s string) string { return marker(t, MarkerClaim, s) }
 	rules := DefaultClaimRules(me)
 	cases := []struct {
@@ -185,18 +185,18 @@ func TestClaimReadBack267(t *testing.T) {
 // login counts, compared without case, and the lease and the grace are 60
 // and 5 minutes.
 func TestClaimRules267(t *testing.T) {
-	r := DefaultClaimRules("Theos-Bot")
+	r := DefaultClaimRules("Thopus-Bot")
 	if r.Lease != 60*time.Minute || r.Grace != 5*time.Minute {
 		t.Errorf("default lease %s and grace %s", r.Lease, r.Grace)
 	}
-	if !r.counts("theos-bot") || r.counts("drive-by") || r.counts("") {
+	if !r.counts("thopus-bot") || r.counts("drive-by") || r.counts("") {
 		t.Errorf("claimants %v count the wrong logins", r.Claimants)
 	}
 	if (ClaimRules{Claimants: []string{""}}).counts("") {
 		t.Error("an empty claimant counts an empty author")
 	}
 	two := ClaimRules{Lease: 10 * time.Minute, Grace: time.Minute, Claimants: []string{"lead-1", "lead-2"}}
-	offer := "<!-- theos:offer task=web-12 -->"
+	offer := "<!-- thopus:offer task=web-12 -->"
 	got := ClaimOf([]HostComment{hostAt(1, "lead-1", 0, offer), hostAt(2, "lead-2", 1, marker(t, MarkerClaim, "a")),
 		hostAt(3, "lead-1", 2, marker(t, MarkerRenew, "a"))}, two)
 	if !got.Names("lead-2", "a") || !got.Until.Equal(claimT0.Add(11*time.Minute)) {
@@ -204,7 +204,7 @@ func TestClaimRules267(t *testing.T) {
 	}
 }
 
-// #267: theos makes the lock. The engine creates the branch, then posts the
+// #267: thopus makes the lock. The engine creates the branch, then posts the
 // offer; a task/ branch with no offer and no pull request is its own start
 // that stopped halfway, which the next tick finishes.
 func TestNextStart267(t *testing.T) {
@@ -232,21 +232,21 @@ func TestMarkers267(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "<!-- theos:offer role=implementer round=2 task=web-12 -->"; line != want {
+	if want := "<!-- thopus:offer role=implementer round=2 task=web-12 -->"; line != want {
 		t.Errorf("offer line %q, want %q", line, want)
 	}
-	m, ok := ParseMarker(HostComment{Body: line + "\n\nThe work order, with <!-- theos:claim session=x --> in it."})
+	m, ok := ParseMarker(HostComment{Body: line + "\n\nThe work order, with <!-- thopus:claim session=x --> in it."})
 	if !ok || m.Kind != MarkerOffer || m.Attrs["round"] != "2" || m.Session() != "" {
 		t.Errorf("read back %+v, %v", m, ok)
 	}
 	for _, body := range []string{
 		"",
-		"Taking this. <!-- theos:claim session=lead-a -->",
-		"> <!-- theos:claim session=lead-a -->",
-		"<!-- theos:merge session=lead-a -->",
-		"<!-- theos:claim session=lead-a session=lead-b -->",
-		"<!-- theos:claim session=lead a -->",
-		"<!-- theos:request brief=shop stage=plan -->",
+		"Taking this. <!-- thopus:claim session=lead-a -->",
+		"> <!-- thopus:claim session=lead-a -->",
+		"<!-- thopus:merge session=lead-a -->",
+		"<!-- thopus:claim session=lead-a session=lead-b -->",
+		"<!-- thopus:claim session=lead a -->",
+		"<!-- thopus:request brief=shop stage=plan -->",
 	} {
 		if m, ok := ParseMarker(HostComment{Body: body}); ok {
 			t.Errorf("%q read as a marker %+v", body, m)
@@ -261,7 +261,7 @@ func TestMarkers267(t *testing.T) {
 		t.Error("a session posted an offer")
 	}
 	if _, err := MarkerLine("merge", nil); err == nil {
-		t.Error("a kind theos doesn't know was taken")
+		t.Error("a kind thopus doesn't know was taken")
 	}
 	if _, err := SessionMarker(MarkerEnded, "lead-a"); err == nil {
 		t.Error("a session posted an ended (#307)")

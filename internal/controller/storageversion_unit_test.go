@@ -125,7 +125,7 @@ func TestEveryCRDServesV1beta1Alone(t *testing.T) {
 		}
 		if len(crd.Spec.Versions) != 1 || len(served) != 1 || served[0] != hub {
 			t.Errorf("%s: the %s CRD serves %v of %d version(s), want %s alone (#1963); a kind is scaffolded with "+
-				"kubebuilder create api --group theos --version %s",
+				"kubebuilder create api --group thopus --version %s",
 				file, crd.Spec.Names.Kind, served, len(crd.Spec.Versions), hub, hub)
 		}
 	}

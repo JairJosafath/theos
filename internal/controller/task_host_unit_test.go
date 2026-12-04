@@ -120,7 +120,7 @@ func TestTaskHostOpensThePullRequestAsTheAgent336(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	author := ports.Signature{Name: "theos", Email: "theos@example.com", When: time.Now()}
+	author := ports.Signature{Name: "thopus", Email: "thopus@example.com", When: time.Now()}
 	base, err := h.PushInitialCommit(ctx, repo, scaffold.Tree{"README.md": {Data: []byte("hi\n")}}, "Scaffold",
 		author)
 	if err != nil {

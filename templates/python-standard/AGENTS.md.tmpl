@@ -1,7 +1,7 @@
 # Agent guide
 
 This repository is {{ if .DisplayName }}{{ .DisplayName }}{{ else }}{{ .Container }}{{ end }}, the `{{ .Container }}` {{ .Type }} of {{ .SoftwareSystem }}: one Python
-project managed with uv, scaffolded by theos with the `{{ .Standard }}`
+project managed with uv, scaffolded by thopus with the `{{ .Standard }}`
 Standard. Build it to the rules below. What it is for, and what it must never
 do, is in the issue you were given and the system's needs: follow those.
 
@@ -37,10 +37,10 @@ change here.
 4. Make the smallest change that meets every criterion. One concern per commit.
 5. `make check`, then commit with a Conventional Commit message
    (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`).
-6. `AGENTS.md`, `docs/agents/`, `.theos.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json`
+6. `AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json`
    never change: they configure the agents that check a change. Other protected files
    change only through a Standard change (see your role guide), never in a normal pull
-   request. `.devcontainer/`, `.theos.yaml` and `{{ .CI.Dir }}` belong to the platform.
+   request. `.devcontainer/`, `.thopus.yaml` and `{{ .CI.Dir }}` belong to the platform.
    `Makefile`, `ruff.toml`, `mypy.ini`, `.editorconfig`, `AGENTS.md`, `docs/style/`,
    `docs/agents/` and `.claude/agents/` belong to the Standard and change with its
    release. A person changes `CLAUDE.md`, `.mcp.json` and the rest of `.claude/`; no
@@ -66,12 +66,12 @@ change here.
 
   ```toml
   [[tool.uv.index]]
-  name = "theos"
+  name = "thopus"
   url = "<index>"
   explicit = true
 
   [tool.uv.sources]
-  <container> = { index = "theos" }
+  <container> = { index = "thopus" }
   ```
 
   then `uv add <container>==<version>`. The index URL is the one your pod's

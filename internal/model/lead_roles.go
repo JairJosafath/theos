@@ -68,7 +68,7 @@ func HostTriageTask(name string, issue int, phase string) TriageTask {
 	return TriageTask{Name: name, Issue: issue, Final: final, Failed: failed, Answered: final && !failed}
 }
 
-// Ours reports whether user is one of the accounts theos and its sessions
+// Ours reports whether user is one of the accounts thopus and its sessions
 // post as by r: a claimant, or an engine account. Their review of a pull
 // request is no person's (PersonReviews): where they share the person's own
 // account, as by default, the person's approval is their merge.

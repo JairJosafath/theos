@@ -1,15 +1,15 @@
-# theos: Design
+# thopus: Design
 
 The spec: what the factory is and does. How it got here, with each step's date
 and reasons, is [design-history.md](design-history.md); the plans in
 [plans/done/](plans/done/) hold every decision's why. Where this says
 *decided, not built*, the issue named builds it.
 
-[![How theos works today: describe, scaffold once, build from issues, keep current, watch, the fence and where it runs](images/how-it-works.png)](images/how-it-works.svg)
+[![How thopus works today: describe, scaffold once, build from issues, keep current, watch, the fence and where it runs](images/how-it-works.png)](images/how-it-works.svg)
 
 ## Purpose
 
-theos turns an idea into working repositories by first telling its story
+thopus turns an idea into working repositories by first telling its story
 as a C4-inspired model. The model lives in Kubernetes custom resources, a
 kubebuilder operator acts on it, agents build the apps from issues, and a UI
 draws the story on top. It runs on Kubernetes to be a distributed solution
@@ -44,7 +44,7 @@ once ([Why Kubernetes](#why-kubernetes)).
 
 ### Why Kubernetes
 
-theos runs on Kubernetes because agentic work is distributed work: many
+thopus runs on Kubernetes because agentic work is distributed work: many
 agents, each in a sandbox of its own, building at once. The cluster already
 does what that needs.
 
@@ -70,8 +70,8 @@ does what that needs.
 - **It installs from a chart,** on a Kubernetes 1.30 or later cluster
   ([Distribution and issues](#distribution-and-issues)).
 
-A Kind cluster on one machine is how theos is tested ([Test tiers](#test-tiers))
-and the quickest way to try it. It is not what theos is for.
+A Kind cluster on one machine is how thopus is tested ([Test tiers](#test-tiers))
+and the quickest way to try it. It is not what thopus is for.
 
 One install is one cluster and one trust domain. The design claims no
 multi-cluster and no high availability of the Git host the chart brings.
@@ -220,11 +220,11 @@ Domains catalog page, a system's Domains and a Container's `DomainsApplied`.
    serve with `{{ fail "why" }}`: the render stops and the Container is
    `Failed` with that message, as a Connector no Framework file calls does.
    Each CI system's files sit under
-   `.theos/ci/<system>/` and render at the root only for the Container's;
+   `.thopus/ci/<system>/` and render at the root only for the Container's;
    a template with CI files but none for it fails, `UnsupportedCI`.
 5. **Assemble the devcontainer:** the Framework's settings plus a compose
    service per Connector.
-6. **Write `.theos.yaml`** with the project, the container and the
+6. **Write `.thopus.yaml`** with the project, the container and the
    scaffold's refs.
 7. **Write `LICENSE`** when the Container's `spec.license`, else its
    Project's, names one: an SPDX id from the set the operator holds the text
@@ -234,7 +234,7 @@ Domains catalog page, a system's Domains and a Container's `DomainsApplied`.
    SPDX one; where it has a copyright line, the year is the scaffold's and
    the holder the Project's `displayName`, else its name. The factory never
    picks a license: with none set, no file. It is an operator path like
-   `.theos.yaml`, which records the id; a layer writing `LICENSE` is the
+   `.thopus.yaml`, which records the id; a layer writing `LICENSE` is the
    two-layers collision below. A template's manifest that names a license
    names the same id (`{{ .License.ID }}`): the Node templates'
    `package.json` and `package-lock.json` say it, and `UNLICENSED`, npm's
@@ -262,16 +262,16 @@ never seems to move (#237).
 **Adopting a repository.** A Container with `spec.adopt: true` (set at
 creation, immutable) takes over a repository that already has commits and
 is never scaffolded: the operator writes nothing to its main. It checks
-main for two things. `.theos.yaml` carries the identity file's fields,
+main for two things. `.thopus.yaml` carries the identity file's fields,
 naming this project and Container (`scaffoldedFrom` is what another factory
 scaffolded it from, or empty); a missing file or another identity fails
 `IdentityMismatch`, saying what the file holds. And every file the
 Container's Standard renders for it at its ref, with that content. The
 Standard renders its agent guides with the system's Domains, so the check
-tries, in order, the Domains `.theos.yaml`'s `scaffoldedFrom` records (its
+tries, in order, the Domains `.thopus.yaml`'s `scaffoldedFrom` records (its
 entries that name a Domain of the project's catalog), the Domains the
 system names now, and none, and the first that renders main's files wins
-(#42): a repository theos scaffolded with Domains can be adopted by another
+(#42): a repository thopus scaffolded with Domains can be adopted by another
 factory with the same catalog. When both hold, it protects `main` and goes
 `Ready`, recording the Standard at its ref and those Domains in
 `status.scaffoldedDomains`, which `DomainsApplied` and later Standard
@@ -369,7 +369,7 @@ build files at the root (`go.mod`, `Cargo.toml`, `package.json`,
 `pyproject.toml`, `Makefile`) and the workflows the host runs, and what it
 can't tell (the language, the kind of application, a check, a workflow
 that runs on a pull request) is a note in the proposal, never a guess. It
-also prints the `.theos.yaml` to commit to main, which stays the person's
+also prints the `.thopus.yaml` to commit to main, which stays the person's
 to commit: that file is how a repository's owner says the project may work
 there.
 
@@ -420,7 +420,7 @@ with conditions `ReferencesResolved`, `ChoicesValid`, `RepositoryCreated`,
 Project status carries `factory: {operatorVersion, chartVersion}`.
 
 **Sessions.** A devcontainer feature installs a Go client that reads
-`.theos.yaml`, creates a Session on its Container (actor and a one-line
+`.thopus.yaml`, creates a Session on its Container (actor and a one-line
 summary), heartbeats every 30 seconds and deletes it on stop. The operator
 marks one `Stale` after 2 minutes without a heartbeat and counts the Active
 ones. The client's per-namespace ServiceAccount may only write Sessions.
@@ -626,7 +626,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   check (no target, test, lint rule or CI job removed or skipped): the
   implementer stops with a `Blocked:` line instead. The agents' rules
   (`AGENTS.md`, `docs/agents/`), their Claude Code configuration (`.claude/`,
-  `CLAUDE.md`, `.mcp.json`) and `.theos.yaml` stay out of reach: a Brief's
+  `CLAUDE.md`, `.mcp.json`) and `.thopus.yaml` stay out of reach: a Brief's
   plan, the implementer's prompt and a published source leave them out, and
   only a person's commit changes them (the Standard's own release also changes
   `docs/agents/` and `.claude/agents/`).
@@ -1114,7 +1114,7 @@ A milestone titled `vMAJOR.MINOR.PATCH` with a due date is a release.
   the next patch title after the last release; its open issues move, each
   with a comment, to the next open release that can still take work, one
   the Crew makes when there is none (the next minor, due at the next cut,
-  marked `<!-- theos-crew: <crew>/carry <title> -->`). Then it goes out
+  marked `<!-- thopus-crew: <crew>/carry <title> -->`). Then it goes out
   as above: prepare, full check, tag. With no merged work in any open
   release a cut cuts nothing; a release with none of its own ahead of one
   with some is carried on and closed untagged. A merged issue labelled
@@ -1225,9 +1225,9 @@ The operator moves bytes with credentials it holds; it builds nothing.
 - **A Go module.** A tagged repository with a root `go.mod` is published to
   the Git host's Go registry (`status.lastRelease.goModule`).
   `ModulePublished` turns True once `go get <path>@<version>` finds it: a
-  `theos.local/` path through the registry, any other through the public
+  `thopus.local/` path through the registry, any other through the public
   proxy (`--go-proxy`), else `NotFetchable` or `ProxyUnavailable`. Agent pods
-  and the Go Standard's CI fetch `theos.local/...` from the registry.
+  and the Go Standard's CI fetch `thopus.local/...` from the registry.
 - **npm and PyPI packages** (#1087): the release's npm tarballs, wheels and
   sdists, published once to the npm registry and the PyPI index
   `GitProvider.spec.packages` names, by default the Git host's own, by the
@@ -1238,7 +1238,7 @@ The operator moves bytes with credentials it holds; it builds nothing.
   condition `PackagesPublished` turns True at `Published` or `NoPackage`; an
   upload is a Normal Event `PackagePublished`, an invalid file a Warning
   `InvalidPackage`, once per release. npm packages are named
-  `<scope>/<container>`; the scope is a setting there too, `@theos` by
+  `<scope>/<container>`; the scope is a setting there too, `@thopus` by
   default, and a tarball outside it is left alone and named in the message
   with the scope it lacks. The factory claims no name on
   npmjs.org or any public registry (#1234): by default nothing leaves the
@@ -1711,7 +1711,7 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   `triage`, `specs`, `reviews`, `alerts`), private, invite only and
   unencrypted, invites the `people`, and writes the IDs and `Ready` into
   status. It finds them again by the IDs in status, then by alias
-  (`#<aliasPrefix>-<purpose>:<server>`, `theos-<namespace>` unless set,
+  (`#<aliasPrefix>-<purpose>:<server>`, `thopus-<namespace>` unless set,
   immutable), so a restart makes nothing twice; an alias another account
   holds is never taken over (`AliasTaken`). A second Chat in the namespace
   is `Duplicate` and does nothing.
@@ -1934,7 +1934,7 @@ code or writes rollouts ([plans/done/deploy.md](plans/done/deploy.md)).
   the operator files one issue in the Container's repository: `Deploy
   <version> to <target> is <state>`, labelled `kind/bug` and
   `status/proposed`, with the entry's message, when the operator saw it, and
-  the marker `<!-- theos-monitor: <target> <version> <state> -->`. The entry
+  the marker `<!-- thopus-monitor: <target> <version> <state> -->`. The entry
   records it in `status.deploys[].issue` (`number`, `version`, `state`, `url`),
   kept through a recovery, so the same state of the same version files once;
   after a lost status the marker on the repository's open bugs stops a
@@ -2012,7 +2012,7 @@ code or writes rollouts ([plans/done/deploy.md](plans/done/deploy.md)).
   already scaffolded. The
   values compared are the GitProvider's token, the Container's agent Git
   token, its namespace's Agents' token Secrets (their keys naming a token, key, secret, password or credential) and the target's own Secret.
-  A line marked `theos:allow-secret` is skipped, and the message says
+  A line marked `thopus:allow-secret` is skipped, and the message says
   how many when nothing else is found; release files and images are not
   scanned. The image
   goes by digest to `ghcr.io/<owner>/<repository>/<name>` (the repository
@@ -2103,25 +2103,25 @@ Code, #331, [plans/lead-runtime.md](plans/lead-runtime.md));
 [no-cluster.md](no-cluster.md) is the guide. A person's walk of one Task
 in Claude Code is #297.
 
-theos has two **runtimes**, named by who drives. In the `operator` runtime
-theos's reconcilers start the agents on a cluster. In the `lead` runtime an
-agent session drives and calls theos, wherever the session runs: a laptop,
+thopus has two **runtimes**, named by who drives. In the `operator` runtime
+thopus's reconcilers start the agents on a cluster. In the `lead` runtime an
+agent session drives and calls thopus, wherever the session runs: a laptop,
 a desktop app or a Claude Code cloud session. Which agent tool does a role's
 work is the Agent's **harness**, on either runtime. Without a cluster there
-is no operator, no sandbox and no chart: a binary, `theos`, runs the same
+is no operator, no sandbox and no chart: a binary, `thopus`, runs the same
 rules (`internal/model`, `internal/scaffold`) against the same Git host
 ports, from a terminal or as an MCP server, and the person's own agent
 sessions do the work.
 
 - **One engine.** `internal/engine` reads the facts through ports, calls
   the decision functions (`NextCrewStep`, `NextTaskStep`) and carries out
-  the step through ports. The operator calls it on each reconcile, `theos`
+  the step through ports. The operator calls it on each reconcile, `thopus`
   on each command. The two runtimes differ only in their adapters: a Task
   is a Task object with a Sandbox for the operator, and a branch with its
   issue's markers for the lead runtime.
 
 - **One model, in the CRDs' types.** In the project's repository
-  (`theos-<project>` unless set), `model/model.yaml` is the story and
+  (`thopus-<project>` unless set), `model/model.yaml` is the story and
   `model/setup.yaml` the GitProvider, the catalog entries, the Bundles,
   and the Crews and their Agents:
   all whole `factory.thopus.io/v1beta1` manifests, given the CRDs' defaults
@@ -2135,7 +2135,7 @@ sessions do the work.
   today.
 - **The same repositories.** `thopus scaffold` renders a Container's
   repository through the function the operator calls, once, with the same
-  `.theos.yaml` and the same first commit: what an operator with the same
+  `.thopus.yaml` and the same first commit: what an operator with the same
   settings scaffolds. The settings are the operator's scaffold flags (the
   Session client's feature, the CI images), kept in `model/settings.yaml`
   with the flags' defaults. A Container repository holds nothing that says
@@ -2155,14 +2155,14 @@ sessions do the work.
   reviewer, routes, `parallel` and `paused`, and an Agent's `model` and
   `maxRounds`. `thopus status` names every other field it was given, with
   its reason word.
-- **The Git host coordinates.** theos starts a Task by creating its
+- **The Git host coordinates.** thopus starts a Task by creating its
   branch, the operator's `task/<container>-<issue>`, which the host lets
   one caller do, and by posting an `offer` marker; a session claims the
   offer. Marker comments that are never edited carry the lease, read by
   the times the host stamped on them: a claim that ran out is offered again
   on its branch. `status/in-progress` shows the Task to people and to a
   Crew. Markers count only from the accounts the project names. A `task/`
-  branch with no offer is theos's own start that stopped halfway, and the
+  branch with no offer is thopus's own start that stopped halfway, and the
   next command posts the offer. Sessions in any tool work one repository
   at once this way, and all state is on the host, so a cloud session that
   goes away loses only what it didn't push.
@@ -2200,13 +2200,13 @@ without, each under the reason word `thopus status` prints:
 | `ReviewNotEnforced` | no host is asked for a review: `thopus merge` wants a verdict from another session, and a session's name is its own word |
 | `ChecksByMerge`, `ProtectedPathsByMerge` | on GitHub the host holds neither: `thopus merge` does, or the eye of the person who merges in the host's pages |
 | `NoSandbox`, `NoScheduler`, `HarnessNotBuilt` | a Crew's or an Agent's field the lead runtime doesn't honour, named field by field ([plans/lead-runtime.md](plans/lead-runtime.md), decision 6) |
-| `RulesNotValidated` | the CRDs' create-time rules are checked here; the admission policy, the rules that compare an update with the object before it and the GitProvider provider enum (the host is checked by theos itself) run only once the model reaches a cluster |
+| `RulesNotValidated` | the CRDs' create-time rules are checked here; the admission policy, the rules that compare an update with the object before it and the GitProvider provider enum (the host is checked by thopus itself) run only once the model reaches a cluster |
 
 A Crew's schedules, releases and budget, Briefs' rounds, deploys, test
 environments, chat and the UI need the cluster.
 
 **Between the two.** A project made without a cluster is adopted by a
-cluster as any repository is ([adopt.md](adopt.md)): `theos export` prints
+cluster as any repository is ([adopt.md](adopt.md)): `thopus export` prints
 the model with `adopt: true` and a Crew that holds every change for a
 person. On a Gitea or Forgejo the cluster reaches, the issues stay, and
 the repositories need no commit where the cluster renders with the same
@@ -2250,7 +2250,7 @@ the first offer, waits for the checks, runs the reviewer and merges.
 - **The operator schedules, the agent answers.** The work order is a
   counted marker: its first line names the Task, the round, the role, the
   Agent, the account, the lease and the grace, and the text after it
-  mentions the account. `theos`, told the operator's login
+  mentions the account. `thopus`, told the operator's login
   (`THOPUS_OPERATOR`, which the GitProvider's `status.operatorLogin`
   holds), lists and claims only an issue whose last offer from that login
   names the credential's account, with a claim on the branch as it is: it
@@ -2304,7 +2304,7 @@ the first offer, waits for the checks, runs the reviewer and merges.
   `issue`. An agent anywhere else needs a Gitea the user runs at an
   address it reaches, or GitHub once a GitProvider can name it (#81). The
   agent's copy of the model names the host at the address the agent
-  reaches it by, as `theos` sends the token to that host alone.
+  reaches it by, as `thopus` sends the token to that host alone.
 
 What the spot is without, in the words the Crew's status, each work order
 and each pull request carry: `NoFence` (no NetworkPolicy, tokenless pod or
@@ -2315,7 +2315,7 @@ a Crew's `taskBudgetUSD` does not see it), `OwnCredential` (the token is
 its holder's: with write access the account can label, edit and close
 issues and pull requests and push every branch but `main`, and the
 factory can only take the access away) and `OfferIsAComment` (a work
-order is told from a look-alike only by its author, which `theos` checks
+order is told from a look-alike only by its author, which `thopus` checks
 against the operator's login). What still holds is the Git host's part of
 *The fence*: `main` takes no push, only the operator merges, and no
 change to a protected path or with a red required check merges.
@@ -2366,15 +2366,14 @@ does it lists the pull request under *Changed*, marked Breaking, by its title,
 so the title of such a pull request names the old and the new reason.
 
 **Across versions** ([plans/done/api-versions.md](plans/done/api-versions.md), #1082).
-`v1alpha1` was dropped before theos's first release without the 90 days
+`v1alpha1` was dropped before the first release without the 90 days
 below ([plans/done/drop-v1alpha1.md](plans/done/drop-v1alpha1.md), #1963):
-`theos.factory.io` was a new group, installed fresh with no upgrade path from
-c4factory ([plans/done/theos-rename.md](plans/done/theos-rename.md)), and no
-release ever served `theos.factory.io/v1alpha1` (c4factory's v0.30.0
+the group was a new one then, installed fresh with no upgrade path from
+c4factory, and no release ever served its `v1alpha1` (c4factory's v0.30.0
 deprecated `c4.factory.io/v1alpha1`, another group), so no install stores an
-object at it and the promise covered no theos user. The group became
-`factory.thopus.io` the same way, a new group with no upgrade path from
-`theos.factory.io` ([plans/rename-thopus.md](plans/rename-thopus.md),
+object at it and the promise covered no user. The group became
+`factory.thopus.io` the same way, a new group with no upgrade path from the
+one before it ([plans/rename-thopus.md](plans/rename-thopus.md),
 decision 2), and the compatibility baseline moved with it. The next version comes
 beside `v1beta1` under these rules:
 
@@ -2407,7 +2406,7 @@ beside `v1beta1` under these rules:
 version of the CRDs with the last release's, in `test/compat/baseline/`
 (`hack/release.sh` copies them), a default's value included, and refuses a
 version the baseline served that is missing, unless `test/compat/dropped.txt`
-names it with the release notes' line. Until theos's first release the
+names it with the release notes' line. Until thopus's first release the
 baseline is c4factory's v0.30.0, renamed, so `dropped.txt` names `v1alpha1`.
 CEL rules, a default added to a field that had none, and what the operator
 reads into an unset field are left to review.
@@ -2442,7 +2441,7 @@ The Kind environment, the `config/samples/webshop/` story and the e2e fixture
   it writes may run the store, as postgres's StatefulSet, dynamodb's table or rds's cluster,
   but the operator creates none); monitoring the apps itself, beyond what a
   deploy target's tool reports and the alerts the tools that watch them
-  deliver (**Alerts**, [alerts.md](alerts.md)): theos scrapes no app and
+  deliver (**Alerts**, [alerts.md](alerts.md)): thopus scrapes no app and
   holds no alert rules.
 - **Shared files between layers.** A Connector often needs a line in a file
   the Framework owns, so the Framework gets the Connector list and wires the

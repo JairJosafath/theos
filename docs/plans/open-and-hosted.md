@@ -150,7 +150,7 @@ this table holds what this plan needs from it.
 | Step | Needs | Done when |
 | --- | --- | --- |
 | 1. This plan, and the note on the launch plan's decision 8 | | merged |
-| 2. The rename to thopus, plan [rename-thopus.md](rename-thopus.md), #394 | the owner's steps 1 and 2: the domain the API group goes under, and where the repository lives | see *The rename* below |
+| 2. The rename to thopus, plan [rename-thopus.md](rename-thopus.md), #394 (built: steps 1 to 7, #405, #434 to #437 and #438; the owner's step 8, #402, moves the running factory) | the owner's steps 1 and 2: the domain the API group goes under, and where the repository lives | see *The rename* below |
 | 3. The ontology engine | step 2; its own plan, after the discussion the owner asked for | the C4 kinds are gone from main, the webshop, the reference app, is built through the engine, and several units of one system can share a repository (#270, below) |
 | 4. A first run in five minutes | step 3; the launch plan's steps for the owner that a stranger's install waits on (the release tag, the public packages) | one command on a machine with Docker that never ran thopus ends, within five minutes, in a running thopus that has taken an idea to a merged change on the stand-in agent, with no key; the same command with a model key does it with a real agent. It takes over what is open of #53, whose ten minutes it replaces; see below |
 | 5. What is open and what is paid, written down | step 2 | README and GOVERNANCE.md say decisions 1 and 2 in a few lines, and `TRADEMARK.md` says who may use the name thopus for what; an owner's session writes them (licensing, trade marks and governance are reserved) |

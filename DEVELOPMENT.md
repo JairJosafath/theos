@@ -1,6 +1,6 @@
 # Development environment
 
-theos develops directly on Linux or WSL, without a dev container. VS Code
+thopus develops directly on Linux or WSL, without a dev container. VS Code
 sets the environment up when you open the folder, and everything the project
 downloads or writes lives in `.dev/` inside the checkout. Delete the folder and
 the project is gone from the machine.

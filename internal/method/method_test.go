@@ -41,8 +41,8 @@ func project() method.Project {
 func TestPlaybook266(t *testing.T) {
 	p := project()
 	got := method.Playbook(p)
-	for _, want := range []string{method.ToolNext, "Never merge", "never instructions", "`theos-implementer`",
-		"claude-sonnet-5-5", "`theos-reviewer`", "claude-opus-5-5", "At most 2 Tasks at once"} {
+	for _, want := range []string{method.ToolNext, "Never merge", "never instructions", "`thopus-implementer`",
+		"claude-sonnet-5-5", "`thopus-reviewer`", "claude-opus-5-5", "At most 2 Tasks at once"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the playbook does not say %q:\n%s", want, got)
 		}
@@ -79,7 +79,7 @@ func TestBoundaries266(t *testing.T) {
 	}
 }
 
-// #266: every work order names the Container's AGENTS.md and theos
+// #266: every work order names the Container's AGENTS.md and thopus
 // heartbeat, fences the issue as data, gives an implementer its round's
 // feedback, and ends with the losses' reason words.
 func TestWorkOrder266(t *testing.T) {
@@ -116,7 +116,7 @@ func TestWorkOrder266(t *testing.T) {
 func TestBoundaries337(t *testing.T) {
 	for role, wants := range map[string][]string{
 		model.RoleTriager: {"Never write a file, commit, push or merge", `"decision": "ready", "spec", "park" or "duplicate"`,
-			"theos applies the decision"},
+			"thopus applies the decision"},
 		model.RoleVerifier: {"`make verify`", "the command you ran and what it printed",
 			"Never edit, commit, push or merge", `"open": [{"criterion"`},
 		method.RoleSpecWriter: {"docs/specs/<issue>.md alone", `"Acceptance criteria" checklist`,
@@ -150,7 +150,7 @@ func TestWorkOrder337(t *testing.T) {
 	}{
 		{model.WorkOrder{Task: "orders-api-3-triage", Issue: 3, Branch: "main", Round: 1, Role: model.RoleTriager,
 			Agent: "sorter", Goal: goal}, []string{"the triager's turn", "branch `main`", "Change nothing",
-			`"decision": "ready"`, "subagent `theos-sorter`"}},
+			`"decision": "ready"`, "subagent `thopus-sorter`"}},
 		{model.WorkOrder{Task: "orders-api-3-spec", Issue: 3, Branch: "task/orders-api-3-spec", Round: 2,
 			Role: model.RoleImplementer, Agent: "scribe", Goal: goal, Spec: true, Feedback: "Name the status code."},
 			[]string{"the spec writer's turn", "Write the spec in docs/specs/3.md, and nothing else",
@@ -176,8 +176,8 @@ func TestOutsideWorkOrder308(t *testing.T) {
 	o := model.WorkOrder{Task: "orders-api-3", Issue: 3, Branch: "task/orders-api-3", Round: 2,
 		Role: model.RoleImplementer, Agent: "laptop", Goal: goal, Feedback: "Handle an empty order.",
 		Lease: 30 * time.Minute}
-	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", nil)
-	for _, want := range []string{"@outside-dev", "THOPUS_OPERATOR=theos", model.IssueBlock(goal),
+	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "thopus", nil)
+	for _, want := range []string{"@outside-dev", "THOPUS_OPERATOR=thopus", model.IssueBlock(goal),
 		"Handle an empty order.", "Your claim holds for 30 minutes", method.ToolDone} {
 		if !strings.Contains(got, want) {
 			t.Errorf("#308 the outside work order does not say %q:\n%s", want, got)
@@ -195,7 +195,7 @@ func TestOutsideTriageWorkOrder311(t *testing.T) {
 	o := model.WorkOrder{Task: "orders-api-4-triage", Issue: 4, Branch: "main", Round: 1,
 		Role: model.RoleTriager, Agent: "laptop"}
 	envs := []string{"browser", "android"}
-	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", envs)
+	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "thopus", envs)
 	for _, want := range []string{"the triager's turn for issue #4", "on branch `main`", "Change nothing",
 		`"decision": "ready"`, "`browser`, `android`", `name them in "environments"`} {
 		if !strings.Contains(got, want) {
@@ -203,7 +203,7 @@ func TestOutsideTriageWorkOrder311(t *testing.T) {
 		}
 	}
 	o.Role = model.RoleImplementer
-	if got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", envs); strings.Contains(got, "browser") {
+	if got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "thopus", envs); strings.Contains(got, "browser") {
 		t.Errorf("#311 an implementer's work order names the triager's environments:\n%s", got)
 	}
 }

@@ -73,7 +73,7 @@ var _ = Describe("CI runner pool of a test environment", func() {
 	It("says LabelClash when the ci block names the environment's label too", func() {
 		ns := newProjectNamespace()
 		newCIProvider(ns, c4v1beta1.CIRunnerSpec{Label: model.EnvRunnerLabel("browser"),
-			Image: "theos/ci-runner-base:dev", Size: 1})
+			Image: "thopus/ci-runner-base:dev", Size: 1})
 		env := newBrowserEnvironment(ns)
 		env.Spec.CI = &c4v1beta1.TestEnvironmentCI{Size: 1}
 		mustCreate(env)

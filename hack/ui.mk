@@ -7,7 +7,7 @@ KUBECTL ?= kubectl
 KIND_CLUSTER ?= thopus
 CONTAINER_TOOL ?= docker
 NPM ?= npm
-UI_IMG ?= theos/ui:dev
+UI_IMG ?= thopus/ui:dev
 # Local port for ui-forward and ui-serve, and for the kubectl proxy behind ui-dev and ui-serve.
 UI_PORT ?= 8080
 UI_PROXY_PORT ?= 8001

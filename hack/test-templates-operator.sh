@@ -58,7 +58,7 @@ repo="$T/backup-operator"
 	-display-name "Backup Operator" Framework=go-kubebuilder Standard=go-operator-standard Compute=small Deployment=gitea-release)
 cd "$repo"
 
-git() { command git -c user.name="test-templates-operator" -c user.email="test@theos.local" \
+git() { command git -c user.name="test-templates-operator" -c user.email="test@thopus.local" \
 	-c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"; }
 git init -q -b main
 git add -A

@@ -589,7 +589,7 @@ func (g *gitlabProject) request(ctx context.Context, method, path string, body i
 		return nil, &ports.ReleaseError{Reason: ReasonGitLabError, Message: "gitlab: " + err.Error()}
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "theos")
+	req.Header.Set("User-Agent", "thopus")
 	req.Header.Set("PRIVATE-TOKEN", g.token)
 	return req, nil
 }

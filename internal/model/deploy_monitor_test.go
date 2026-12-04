@@ -76,7 +76,7 @@ func TestDeployMonitorIssue(t *testing.T) {
 		t.Fatalf("title = %q", title)
 	}
 	for _, want := range []string{"3 of 3 pods crash-loop", "2026-11-04T10:00:00Z",
-		"<!-- theos-monitor: prod 1.2.0 Degraded -->"} {
+		"<!-- thopus-monitor: prod 1.2.0 Degraded -->"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body lacks %q:\n%s", want, body)
 		}

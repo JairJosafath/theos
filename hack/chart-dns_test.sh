@@ -24,7 +24,7 @@ render() {
 		[ $# -gt 0 ] || echo "  []"
 		for e; do printf '  - "%s"\n' "$e"; done
 	} >"$T/values.yaml"
-	"$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	"$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set 'gitea.projects={apps}' -f "$T/values.yaml" >"$T/out" 2>&1
 }
 # accepts ENTRY...: the render passes.

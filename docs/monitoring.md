@@ -77,7 +77,7 @@ helm upgrade thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --reuse-valu
 ```
 
 - **`prometheus.dashboard.enabled`** makes a ConfigMap with the Grafana
-  dashboard *theos: how well the factory works*, labelled
+  dashboard *thopus: how well the factory works*, labelled
   `grafana_dashboard: "1"` so Grafana's dashboard sidecar loads it
   (`prometheus.dashboard.labels` and `.namespace` say otherwise). It shows
   the share merged with no person's code, cost per merged Task, what waits

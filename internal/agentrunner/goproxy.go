@@ -25,8 +25,8 @@ import (
 )
 
 // FactoryModules is the prefix of the module path the Go templates give an
-// app (theos.local/<project>/<container>). No public proxy knows it.
-const FactoryModules = "theos.local"
+// app (thopus.local/<project>/<container>). No public proxy knows it.
+const FactoryModules = "thopus.local"
 
 // GoProxyAddr is where thopus-agent serves GoProxy in the sandbox, and GoProxyURL
 // the GOPROXY the operator sets for it: the go command asks it first and,
@@ -46,7 +46,7 @@ const PublicGoProxy = "https://proxy.golang.org"
 // GOPROXY=<registry>,<public>, a module the registry lacks (a 404) is asked of
 // the public proxy next, which would learn the project's and Container's names.
 // Here a factory module the registry lacks is a 404, the go command goes on to
-// direct, and theos.local resolves nowhere.
+// direct, and thopus.local resolves nowhere.
 type GoProxy struct {
 	// Registry is the owner's Go package registry; Public the public proxy.
 	Registry, Public *url.URL

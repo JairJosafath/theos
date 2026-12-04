@@ -9,7 +9,7 @@ kind: Kustomization
 namespace: gitea
 labels:
   - pairs:
-      app.kubernetes.io/part-of: theos-testenv
+      app.kubernetes.io/part-of: thopus-testenv
     includeTemplates: true
 resources:
   - namespace.yaml

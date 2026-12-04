@@ -135,7 +135,7 @@ check "a chart that can't be pulled ends the script" "$?" 1
 check "nothing was made" "$(grep -vc '^docker info$\|^helm .* show chart ' "$T/log")" 0
 check "it shows helm's words" "$(grep -c 'DENIED: requested access to the resource is denied' "$T/out")" 1
 check "and says the two reasons and what to do" \
-  "$(grep -c "^quickstart: can't pull the chart of theos $chart_version from ghcr.io/jairjosafath/thopus, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
+  "$(grep -c "^quickstart: can't pull the chart of thopus $chart_version from ghcr.io/jairjosafath/thopus, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
 rm -f "$T/nochart"
 
 env THOPUS_PROJECT=shop THOPUS_UI_PORT=9090 THOPUS_VERSION=9.9.9 PATH="$T/fakes:$PATH" THOPUS_HOME="$T/home" "$QUICK" >"$T/out" 2>&1

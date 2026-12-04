@@ -39,7 +39,7 @@ import (
 )
 
 // ServerName is the fake homeserver's name: user IDs are @name:ServerName.
-const ServerName = "theos.test"
+const ServerName = "thopus.test"
 
 // The keys and values the fake reads and writes more than once.
 const (

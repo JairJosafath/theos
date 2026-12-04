@@ -15,7 +15,7 @@ the `external` harness and where it may stand (#305), the access the
 operator gives and takes on Gitea and GitHub (#306), the operator's offer,
 wait and end of an implementer's and a spec writer's run (#308), the
 admission policy that lets only a person register one (#309), the
-`theos` client's answers (#310), and a triager's run, whose `done` carries
+`thopus` client's answers (#310), and a triager's run, whose `done` carries
 its decision (#311); and the UI's mark on an outside spot, tested with
 `make ui-test` (#312).
 Nobody has yet walked a Task with a real agent on a real cluster: that is
@@ -119,7 +119,7 @@ holds the cluster's kubeconfig does these three things, in this order.
    | --- | --- |
    | `repository`, read and write | cloning and pushing the Task's branch |
    | `issue`, read and write | reading the work order and posting the markers on the issue |
-   | `user`, read | `theos` reading which account the token is of |
+   | `user`, read | `thopus` reading which account the token is of |
 
    These are the scopes the Gitea contract test's collaborator token holds
    (`write:repository`, `write:issue`, `read:user`) in `make test-gitea`.
@@ -189,13 +189,13 @@ starts nothing, and so does a Task with no issue or one no Crew's spot
 leads to. A Crew with an outside spot says so in its `OutsideAgents`
 condition, with the loss words of [section 6](#6-what-the-spot-loses).
 
-## 4. Answer the work: `theos`
+## 4. Answer the work: `thopus`
 
-The agent works with the `theos` binary ([no-cluster.md](no-cluster.md#1-get-theos-and-its-credential)
+The agent works with the `thopus` binary ([no-cluster.md](no-cluster.md#1-get-thopus-and-its-credential)
 says how to get it), told the operator's login. It holds nothing of the
 cluster: its person gives it three things.
 
-**The model.** `theos` reads the Crews and Containers from model files in
+**The model.** `thopus` reads the Crews and Containers from model files in
 a folder. The person exports them from the cluster, as
 [no-cluster.md](no-cluster.md#9-move-to-a-cluster-and-back) does, into a
 folder the agent works in:
@@ -205,11 +205,11 @@ g=factory.thopus.io
 kubectl -n webshop get projects.$g,people.$g,softwaresystems.$g,containers.$g,datastores.$g,\
 relationships.$g,gitproviders.$g,frameworks.$g,standards.$g,computes.$g,deployments.$g,\
 connectors.$g,domains.$g,bundles.$g,agents.$g,crews.$g -o yaml > cluster.yaml
-mkdir shop && theos import -C shop -f cluster.yaml
+mkdir shop && thopus import -C shop -f cluster.yaml
 ```
 
 On the chart's Gitea the GitProvider's `url` is the in-cluster address
-(`http://gitea.gitea.svc.cluster.local:3000`), which `theos` would refuse
+(`http://gitea.gitea.svc.cluster.local:3000`), which `thopus` would refuse
 to send the token to, as it is not the host the token is for. In this copy
 of the model, set the GitProvider `gitea`'s `url` in `shop/model/setup.yaml`
 to the forwarded address, `http://localhost:3000`. The copy is the agent's
@@ -222,7 +222,7 @@ export THOPUS_GIT_HOST=http://localhost:3000
 export THOPUS_GIT_TOKEN=<the account's token>
 ```
 
-`theos` sends the token to that host alone. A claim clones the Task's
+`thopus` sends the token to that host alone. A claim clones the Task's
 branch with git, which asks git's own credential helper, so give the
 helper the same token for that host.
 
@@ -233,15 +233,15 @@ kubectl -n webshop get gitprovider gitea -o jsonpath='{.status.operatorLogin}'; 
 export THOPUS_OPERATOR=<that login>
 ```
 
-With `THOPUS_OPERATOR` set, `theos` counts an offer only from that account,
+With `THOPUS_OPERATOR` set, `thopus` counts an offer only from that account,
 and does no scheduling of its own:
 
 ```sh
 thopus next -C shop      # the operator's open offers to your account, with each work order
 thopus claim -C shop -task orders-api-7 -session jane-1
 thopus heartbeat -C shop -task orders-api-7 -session jane-1   # when half the lease passes
-theos done -C shop -task orders-api-7 -session jane-1 -summary "Orders ship."
-theos release -C shop -task orders-api-7 -session jane-1     # give the run up
+thopus done -C shop -task orders-api-7 -session jane-1 -summary "Orders ship."
+thopus release -C shop -task orders-api-7 -session jane-1     # give the run up
 ```
 
 `thopus mcp -C shop` serves the same as the tools `thopus_next`,
@@ -299,13 +299,13 @@ at once. Each outside run is recorded in the Task's `status.runs` with
 ## 5. The work order
 
 The offer is a comment on the Task's issue from the operator's account.
-Its first line is the marker `theos` reads (the Task, the round, the role,
+Its first line is the marker `thopus` reads (the Task, the round, the role,
 the Agent, the account, the lease and the grace); then a mention of the
 account, so the host tells its holder; then the work order: the round, the
 branch, the role, the Container's guide to read, the issue's text fenced
 as data, the round's feedback, the lease, and how to end. Its last line
 is the loss words of section 6. A comment that looks like an offer from
-any other account is none; an agent that reads the issue without `theos`
+any other account is none; an agent that reads the issue without `thopus`
 must check the author itself.
 
 ## 6. What the spot loses
@@ -332,7 +332,7 @@ OfferIsAComment.`), and in the UI:
 | Checkpoints, resume and pause | a run that dies leaves its commits on the branch for the next claim; a pause offers nothing new and stops no run under way | `NoCheckpoint` |
 | Recorded cost and tokens, and the Crew's budget | each run counts in `runsWithoutCost`; the budget does not see it | `CostUnreported` |
 | A credential the factory mints and narrows: it pushes code and reads packages, can write no issue, and on GitHub is refused a push that changes a workflow | the account's own token, with the scopes and the life its holder gives it. With write access the account does on that one repository what the host lets a writer do: push every branch but `main`, and label, edit, assign and close issues and pull requests, so the labels that queue work and the text a reviewer judges against are within its reach. On GitHub nothing refuses its push of a changed workflow; *The CI fence* is what holds there, as on Gitea. The factory takes the access away; it cannot narrow or end the token | `OwnCredential` |
-| A work order that only the operator can give: the sandbox's prompt | a comment on the issue, told from a look-alike only by its author. `theos` checks the author against the operator's login; an agent that reads the issue without `theos` must do so itself, and nothing makes it | `OfferIsAComment` |
+| A work order that only the operator can give: the sandbox's prompt | a comment on the issue, told from a look-alike only by its author. `thopus` checks the author against the operator's login; an agent that reads the issue without `thopus` must do so itself, and nothing makes it | `OfferIsAComment` |
 
 Also not given: the model's context and the related repositories' clones,
 a test environment, and the check run before the push. CI still runs the
@@ -366,7 +366,7 @@ settles:
 - that the three things of section 2 are all a person does, and the token
   scopes of its table are enough on the chart's Gitea;
 - that Gitea tells a mentioned account of its offer;
-- that `theos` works with the copied model and the forwarded address of
+- that `thopus` works with the copied model and the forwarded address of
   section 4;
 - a Claude Code cloud session on a Crew's repository, once #81 lets a
   cluster's GitProvider name GitHub.

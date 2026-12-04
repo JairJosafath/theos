@@ -49,7 +49,7 @@ func triagingCrew(ns string) *c4v1beta1.Crew {
 	readyContainer(ns)
 	crewAgents(ns, 2)
 	mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "triager"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-haiku-5-5"}})
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-haiku-5-5"}})
 	crew := newCrew(ns)
 	crew.Spec.Triager = &c4v1beta1.LocalRef{Name: "triager"}
 	return crew

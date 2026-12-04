@@ -1,7 +1,7 @@
 # Harness authoring
 
 A harness is an agent tool that plays the lead runtime's roles: Claude Code
-today, Codex as the worked example, and any other. The content is theos's
+today, Codex as the worked example, and any other. The content is thopus's
 (`internal/method`: the lead's playbook, each role's boundaries, the work
 order); the format is the harness's. Adding one touches no engine code.
 [plans/lead-runtime.md](plans/lead-runtime.md), decision 7, says why.
@@ -75,7 +75,7 @@ its boundaries out, fails the suite.
 `internal/harness/claudecode`:
 
 - `CLAUDE.md`, one line importing `AGENTS.md`, the playbook;
-- `.claude/agents/theos-<agent>.md`: YAML frontmatter with `name`,
+- `.claude/agents/thopus-<agent>.md`: YAML frontmatter with `name`,
   `description`, the Agent's `model` and the role's `tools`, then the
   role's boundaries. The reviewer has `Read, Grep, Glob, Bash` and
   `mcp__thopus__*`, with no `Agent`, `Edit` or `Write`;
@@ -90,7 +90,7 @@ It has `RoleGrants`: Claude Code enforces a subagent's `tools`.
 
 - `AGENTS.md`, the playbook: Codex reads `AGENTS.md` from the project root
   down to its working directory;
-- `.codex/agents/theos-<agent>.toml`, a custom agent: `name`,
+- `.codex/agents/thopus-<agent>.toml`, a custom agent: `name`,
   `description`, `model`, and the role's boundaries as
   `developer_instructions`;
 - `.codex/config.toml`: `[mcp_servers.thopus]` with `command = "thopus"` and

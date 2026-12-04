@@ -60,7 +60,7 @@ case $url in
 	if [ "$(jq -r .mac <<<"$body")" != "$want" ]; then echo '{"errcode":"M_FORBIDDEN"}'; exit 0; fi
 	if [ -e "$FAKE/users/$user" ]; then echo '{"errcode":"M_USER_IN_USE"}'; exit 0; fi
 	mkdir -p "$FAKE/users" && printf '%s' "$pass" >"$FAKE/users/$user"
-	echo "{\"user_id\":\"@$user:theos.internal\"}" ;;
+	echo "{\"user_id\":\"@$user:thopus.internal\"}" ;;
 */_matrix/client/v3/login)
 	body=$(cat)
 	user=$(jq -r .identifier.user <<<"$body")
@@ -81,8 +81,8 @@ touch "$T/up"
 # run: the script against the fakes; its output in $T/out, its exit code printed.
 run() {
 	rm -f "$T/creates"
-	HOMESERVER=http://thopus-matrix.thopus-system.svc:8008 SERVER_NAME=theos.internal SHARED_SECRET=$SHARED \
-		WAIT=${WAIT:-3} BOT=theos BOT_SECRET=thopus-matrix-bot TOKEN_SECRET=matrix-bot NAMESPACES="apps shop" \
+	HOMESERVER=http://thopus-matrix.thopus-system.svc:8008 SERVER_NAME=thopus.internal SHARED_SECRET=$SHARED \
+		WAIT=${WAIT:-3} BOT=thopus BOT_SECRET=thopus-matrix-bot TOKEN_SECRET=matrix-bot NAMESPACES="apps shop" \
 		ACCOUNTS="ada" ACCOUNT_PREFIX=thopus-matrix-account- bash "$SCRIPT" >"$T/out" 2>&1
 	echo $?
 }
@@ -96,15 +96,15 @@ leaked() {
 check "first run: succeeds" "$(run)" 0
 check "first run: makes the bot's password, the tokens and ada's Secret" "$(sort "$T/creates" | tr '\n' ' ')" \
 	"create apps/matrix-bot create shop/matrix-bot create thopus-system/thopus-matrix-account-ada create thopus-system/thopus-matrix-bot "
-check "first run: the bot's account has the kept password" "$(cat "$T/users/theos")" \
+check "first run: the bot's account has the kept password" "$(cat "$T/users/thopus")" \
 	"$(secret thopus-system thopus-matrix-bot password)"
 check "first run: one login, its token in both namespaces" \
 	"$(secret apps matrix-bot accessToken) $(secret shop matrix-bot accessToken)" "${TOKEN_PREFIX}1 ${TOKEN_PREFIX}1"
-check "first run: ada's Secret names her" "$(secret thopus-system thopus-matrix-account-ada userID)" "@ada:theos.internal"
+check "first run: ada's Secret names her" "$(secret thopus-system thopus-matrix-account-ada userID)" "@ada:thopus.internal"
 check "first run: ada's account has her Secret's password" "$(cat "$T/users/ada")" \
 	"$(secret thopus-system thopus-matrix-account-ada password)"
 check "first run: no password or token in argv" \
-	"$(leaked "$(cat "$T/users/theos")" "$(cat "$T/users/ada")" "${TOKEN_PREFIX}1")" 0
+	"$(leaked "$(cat "$T/users/thopus")" "$(cat "$T/users/ada")" "${TOKEN_PREFIX}1")" 0
 check "first run: the shared secret in no kubectl or curl argv" "$(grep -cF -- "$SHARED" "$T/argv")" 0
 
 check "second run: succeeds" "$(run)" 0

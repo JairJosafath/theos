@@ -128,7 +128,7 @@ var _ = Describe("Plan Task run", func() {
 		brief := newBrief(ns, "cel-lens")
 		brief.Spec.Agents.Planner.Name = "absent"
 		mustCreate(brief, &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "planner"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", MaxRounds: rounds}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", MaxRounds: rounds}})
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "brief-cel-lens-git"), &corev1.Secret{})).To(Succeed())
 		}).Should(Succeed())
@@ -229,16 +229,16 @@ var _ = Describe("Plan Task run", func() {
 		By("resuming it with the planner's new image once the pod is gone")
 		var agent c4v1beta1.Agent
 		Expect(k8sClient.Get(ctx, key(ns, "planner"), &agent)).To(Succeed())
-		Expect(patch(&agent, func() { agent.Spec.Image = "theos/agent-go:new" })).To(Succeed())
+		Expect(patch(&agent, func() { agent.Spec.Image = "thopus/agent-go:new" })).To(Succeed())
 		// #214, for the planner: the Agent and the pod reach the operator's
 		// cache through separate informers, in no set order. The pod deleted
 		// at once woke the Task before its cache had the new Agent, and the
-		// run resumed with theos/agent-go:dev on CI: wait for the operator to
+		// run resumed with thopus/agent-go:dev on CI: wait for the operator to
 		// see the new image first.
 		Eventually(func(g Gomega) {
 			var cached c4v1beta1.Agent
 			g.Expect(managerClient.Get(ctx, key(ns, "planner"), &cached)).To(Succeed())
-			g.Expect(cached.Spec.Image).To(Equal("theos/agent-go:new"))
+			g.Expect(cached.Spec.Image).To(Equal("thopus/agent-go:new"))
 		}).Should(Succeed())
 		Expect(k8sClient.Delete(ctx, &corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: name}},
 			client.GracePeriodSeconds(0))).To(Succeed())
@@ -247,7 +247,7 @@ var _ = Describe("Plan Task run", func() {
 			mode, _, _ := unstructured.NestedString(sandbox.Object, "spec", "operatingMode")
 			g.Expect(mode).To(Equal(operatingModeRunning))
 			pod := sandboxPodSpec(g, sandbox)
-			g.Expect(pod.Containers[0].Image).To(Equal("theos/agent-go:new"), "the current Agent's image")
+			g.Expect(pod.Containers[0].Image).To(Equal("thopus/agent-go:new"), "the current Agent's image")
 			g.Expect(pod.Containers[0].Env).To(ContainElements(
 				corev1.EnvVar{Name: "THOPUS_ROLE", Value: "plan"},
 				corev1.EnvVar{Name: "THOPUS_ROUND", Value: "3"},

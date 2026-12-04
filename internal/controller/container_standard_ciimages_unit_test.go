@@ -110,7 +110,7 @@ func ciStandardTemplates(t *testing.T, edits map[string][2]string) ciTemplates {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const check = ".theos/ci/githubActions/.github/workflows/check.yaml.tmpl"
+	const check = ".thopus/ci/githubActions/.github/workflows/check.yaml.tmpl"
 	templates := ciTemplates{"R1": r1}
 	for ref, edit := range edits {
 		data := string(r1[check].Data)
@@ -486,7 +486,7 @@ func TestKeptStandardFileKeepsItsCIImages287(t *testing.T) {
 	})
 	// R3 is R2 with the line next to the image's changed too.
 	r3 := maps.Clone(templates["R2"])
-	const check = ".theos/ci/githubActions/.github/workflows/check.yaml.tmpl"
+	const check = ".thopus/ci/githubActions/.github/workflows/check.yaml.tmpl"
 	r3[check] = scaffold.File{Data: []byte(strings.Replace(string(r3[check].Data), "timeout-minutes: 60",
 		"timeout-minutes: 45", 1))}
 	templates["R3"] = r3

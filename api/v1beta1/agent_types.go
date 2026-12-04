@@ -196,7 +196,7 @@ const (
 )
 
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:scope=Namespaced,categories=theos;c4catalog
+// +kubebuilder:resource:scope=Namespaced,categories=thopus;c4catalog
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Display Name",type=string,JSONPath=".spec.displayName"
 // +kubebuilder:printcolumn:name="Harness",type=string,JSONPath=".spec.harness"

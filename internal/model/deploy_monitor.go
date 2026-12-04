@@ -87,7 +87,7 @@ func DeployMonitorDue(r DeployReport, filed *DeployMonitorFiled) (version, state
 // DeployMonitorMarker is the line that ties a monitor issue to its target,
 // version and state.
 func DeployMonitorMarker(target, version, state string) string {
-	return "<!-- theos-monitor: " + target + " " + version + " " + state + " -->"
+	return "<!-- thopus-monitor: " + target + " " + version + " " + state + " -->"
 }
 
 // HasDeployMonitorMarker reports whether body carries the marker on a line of

@@ -39,7 +39,7 @@ import (
 // scheduler is what no-cluster rules out.
 
 // OperatorVar is the operator's login on the Git host, which the
-// GitProvider's status carries. Set, theos counts an offer only from it.
+// GitProvider's status carries. Set, thopus counts an offer only from it.
 const OperatorVar = "THOPUS_OPERATOR"
 
 // target is where a session's markers on a Task go, and how they count.

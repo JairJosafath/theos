@@ -205,14 +205,14 @@ func TestNextScheduleStep(t *testing.T) {
 
 func TestScheduleIssue(t *testing.T) {
 	s := Schedule{Name: "dependencies", Cron: "0 6 * * 1", TimeZone: "Europe/Amsterdam",
-		Goal: "  Update the dependencies. <!-- theos-schedule: other -->\n"}
+		Goal: "  Update the dependencies. <!-- thopus-schedule: other -->\n"}
 	title, body := ScheduleIssue(s, time.Date(2026, 11, 9, 5, 0, 0, 0, time.UTC))
 	if title != "dependencies, 2026-11-09" {
 		t.Errorf("title %q", title)
 	}
 	for _, want := range []string{
 		"The Crew's schedule `dependencies` (`0 6 * * 1`, Europe/Amsterdam) came due at 2026-11-09 06:00.",
-		"## Goal\n\nUpdate the dependencies. &lt;!-- theos-schedule: other -->\n\n",
+		"## Goal\n\nUpdate the dependencies. &lt;!-- thopus-schedule: other -->\n\n",
 		"## Acceptance criteria\n\n- [ ] The goal is met",
 		"- [ ] `make check` passes",
 	} {

@@ -24,18 +24,18 @@ jobs:
       contents: read
     name: Run on Ubuntu
     # On self-hosted runners (make gh-runner) only runner 1 of a device carries
-    # theos-kind, so a device makes one Kind cluster at a time.
-    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && fromJSON('["self-hosted", "theos-kind"]') || vars.RUNS_ON || 'ubuntu-latest' }}
+    # thopus-kind, so a device makes one Kind cluster at a time.
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && fromJSON('["self-hosted", "thopus-kind"]') || vars.RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 30
     # A cluster and image tags of its own: on a self-hosted runner (make
     # gh-runner) it shares the device's Docker with the Kind pool and its :dev
     # images.
     env:
-      IMG: theos/operator:chart-test
-      UI_IMG: theos/ui:chart-test
-      SEED_IMG: theos/seed:chart-test
-      RUNNER_IMG: theos/gitea-runner-base:chart-test
-      RUNNER_IMAGE_IMG: theos/gitea-runner-image:chart-test
+      IMG: thopus/operator:chart-test
+      UI_IMG: thopus/ui:chart-test
+      SEED_IMG: thopus/seed:chart-test
+      RUNNER_IMG: thopus/gitea-runner-base:chart-test
+      RUNNER_IMAGE_IMG: thopus/gitea-runner-image:chart-test
       KIND_CLUSTER_NAME: chart-test
       AGENT_SANDBOX: https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.4/sandbox.yaml
     steps:
@@ -74,8 +74,8 @@ jobs:
           docker build -t "$IMG" .
           docker build -t "$UI_IMG" -f ui/Dockerfile .
           docker build -t "$SEED_IMG" -f hack/seed/Dockerfile .
-          docker build -t theos/base:chart-test hack/toolchain-base
-          docker build -t "$RUNNER_IMG" --build-arg BASE=theos/base:chart-test -f hack/runner/Dockerfile .
+          docker build -t thopus/base:chart-test hack/toolchain-base
+          docker build -t "$RUNNER_IMG" --build-arg BASE=thopus/base:chart-test -f hack/runner/Dockerfile .
           docker build -t "$RUNNER_IMAGE_IMG" -f hack/runner/Dockerfile.image .
           # The chart doesn't run the agent, but Release builds it; its Go stage
           # fails here, not at a tag, when its ignore file drops a file thopus-agent needs.

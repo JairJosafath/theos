@@ -28,7 +28,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// TokenVar is the environment variable theos reads a Git host's token from
+// TokenVar is the environment variable thopus reads a Git host's token from
 // before it asks git credential fill (decision 9).
 const TokenVar = "THOPUS_GIT_TOKEN" //nolint:gosec // the variable's name
 
@@ -38,7 +38,7 @@ type Runner interface {
 	Run(ctx context.Context, stdin, name string, args ...string) ([]byte, error)
 }
 
-// Credential is the credential theos reaches the GitProvider url hostURL
+// Credential is the credential thopus reaches the GitProvider url hostURL
 // with, where b, the one place the credential is for (CredentialHost),
 // lets it go (Bound.Check): THOPUS_GIT_TOKEN from getenv, else what git
 // credential fill gives for b's host. A url the credential may not go to

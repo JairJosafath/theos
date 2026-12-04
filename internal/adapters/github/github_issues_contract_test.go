@@ -38,7 +38,7 @@ func TestIssueTrackerContract(t *testing.T) {
 			return contract.TrackerHost{
 				Tracker: tracker,
 				// The token's account, as the fake names who wrote a comment.
-				Account:     "theos-bot",
+				Account:     "thopus-bot",
 				Refused:     f.with(t, fakeGitHubRepo, rand.Text(), ""),
 				LacksIssues: f.with(t, fakeGitHubRepo, rand.Text(), lacksIssues),
 				Elsewhere:   f.with(t, "acme/nowhere", f.token, ""),
@@ -153,9 +153,9 @@ func (f *fakeGitHubIssues) shown(t *testing.T, number int) contract.TrackedIssue
 		out.Reason = ports.CloseReason(i.StateReason)
 	}
 	for _, c := range f.comments[number] {
-		// The fake's token is theos-bot's, whatever the letters' case.
+		// The fake's token is thopus-bot's, whatever the letters' case.
 		out.Comments = append(out.Comments,
-			contract.TrackedComment{Body: c.Body, Own: strings.EqualFold(c.User.Login, "theos-bot")})
+			contract.TrackedComment{Body: c.Body, Own: strings.EqualFold(c.User.Login, "thopus-bot")})
 	}
 	return out
 }

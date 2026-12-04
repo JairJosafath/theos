@@ -36,7 +36,7 @@ type StandardSpec struct {
 	// protectedPaths are the Standard's files that agents must not change, such as
 	// the check contract and lint configuration: a file path, or a directory ending
 	// in "/". The Git host refuses to merge pull requests that change them, next to
-	// the paths the platform always protects (.gitea/, .devcontainer/, .theos.yaml).
+	// the paths the platform always protects (.gitea/, .devcontainer/, .thopus.yaml).
 	// +kubebuilder:validation:MaxItems=64
 	// +kubebuilder:validation:items:Pattern=`^[^/*?\[\]][^*?\[\]]*$`
 	// +listType=set
@@ -81,7 +81,7 @@ type StandardSpec struct {
 }
 
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:scope=Namespaced,categories=theos;c4catalog
+// +kubebuilder:resource:scope=Namespaced,categories=thopus;c4catalog
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Display Name",type=string,JSONPath=".spec.displayName"
 // +kubebuilder:printcolumn:name="Frameworks",type=string,JSONPath=".spec.supportedFrameworks"

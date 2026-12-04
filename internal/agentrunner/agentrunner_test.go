@@ -625,7 +625,7 @@ func TestRunImplementFailures(t *testing.T) {
 		url := bareRepo(t, map[string]string{".gitea/workflows/check.yaml": "on: push\n"})
 		job := testJob(t, url, RoleImplement, 1)
 		// The operator sends the platform's paths for the Container's CI system.
-		job.ProtectedPaths = []string{".theos.yaml", ".devcontainer/", ".gitea/"}
+		job.ProtectedPaths = []string{".thopus.yaml", ".devcontainer/", ".gitea/"}
 		got := Run(ctx, job, editAgent{path: ".gitea/workflows/check.yaml"}, t.TempDir())
 		if !strings.Contains(got.Error, ".gitea/workflows/check.yaml, which the platform and the Standard protect") {
 			t.Errorf("Error = %q", got.Error)
@@ -1742,7 +1742,7 @@ func TestStandardChangePrompts(t *testing.T) {
 		{"implement issue", ImplementPrompt(issue, Workspace{}), []string{"Standard change:",
 			"The protected change merges first, so it must work on main without the rest of your work",
 			"may rely on it", "use a hook", "npm run dist --if-present", "each with a test that proves it",
-			"where it is met and tested", "AGENTS.md, docs/agents/, .theos.yaml, .claude/, CLAUDE.md and .mcp.json",
+			"where it is met and tested", "AGENTS.md, docs/agents/, .thopus.yaml, .claude/, CLAUDE.md and .mcp.json",
 			"even if your role guide or AGENTS.md says to stop"}, []string{"must run on main alone"}},
 		{"implement goal", ImplementPrompt(goal, Workspace{}), []string{"do not change", "tests for it"},
 			[]string{"Standard change:"}},
@@ -1962,7 +1962,7 @@ func TestRunImplementSendBackCarriesTheIssue(t *testing.T) {
 	}
 }
 
-// #25 (theos): each fix attempt is a fresh session too; its prompt carries the
+// #25 (thopus): each fix attempt is a fresh session too; its prompt carries the
 // round's prompt, the issue and its rules, ahead of the failure, whether the
 // check fails on the branch alone or on the base too.
 func TestRunImplementFixPromptCarriesTheIssue(t *testing.T) {

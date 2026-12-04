@@ -105,7 +105,7 @@ func Export(ctx context.Context, env Env, fsys fs.FS, w io.Writer) error {
 // by Container, whether its repository has commits.
 func exportStream(m *Model, story, setup []document, scaffolded map[string]bool) ([]byte, []string, error) {
 	var out bytes.Buffer
-	fmt.Fprintf(&out, "# Project %s, exported by theos export from %s and %s for a cluster.\n"+
+	fmt.Fprintf(&out, "# Project %s, exported by thopus export from %s and %s for a cluster.\n"+
 		"# Apply it into the namespace %s once its GitProvider's Secret exists.\n", m.Project, ModelFile, SetupFile,
 		m.Project)
 	var notes []string

@@ -1,7 +1,7 @@
 # thopus-session devcontainer feature
 
 Installs `thopus-session`, the thopus Session client, and runs `thopus-session start` on
-every start of the devcontainer. The client reads the repository's `.theos.yaml`,
+every start of the devcontainer. The client reads the repository's `.thopus.yaml`,
 registers a Session on its Container, and sends a heartbeat every 30 seconds.
 
 Stopping a container only signals its first process, so the `app` service in the

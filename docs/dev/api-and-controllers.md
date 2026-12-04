@@ -7,7 +7,7 @@ How to add or change a kind, a reconciler or a log line. The rules in
 
 ### Create API (a new kind in this project)
 ```bash
-kubebuilder create api --group theos --version v1beta1 --kind <Kind> --resource --controller
+kubebuilder create api --group thopus --version v1beta1 --kind <Kind> --resource --controller
 ```
 
 Catalog kinds (Framework, Standard, Compute, Deployment, Connector, Domain, Agent) have
@@ -25,7 +25,7 @@ kubebuilder create api --group core --version v1 --kind Pod \
 v1 has no webhooks by design: CEL rules and a ValidatingAdmissionPolicy cover
 validation, and the operator checks compatibility after creation. If one is added
 later, create all types together with
-`kubebuilder create webhook --group theos --version v1beta1 --kind <Kind> --defaulting --programmatic-validation`.
+`kubebuilder create webhook --group thopus --version v1beta1 --kind <Kind> --defaulting --programmatic-validation`.
 
 ## API design
 
@@ -33,7 +33,7 @@ Every kind is served at `v1beta1` alone, its types in `api/v1beta1`, the
 storage version (`+kubebuilder:storageversion` sits on them;
 `TestEveryCRDStoresTheHub` and `TestEveryCRDServesV1beta1Alone` in
 `internal/controller` hold every generated CRD to that). `v1alpha1` was
-dropped before theos's first release, which no install stored
+dropped before thopus's first release, which no install stored
 ([design.md](../design.md#compatibility), #1963). A new kind is created at
 `v1beta1` (`--version v1beta1`: kubebuilder's default is `v1alpha1`) and
 joins `WebhookCRDs` in `internal/controller/webhook_cert.go` and the RBAC

@@ -136,7 +136,7 @@ func TestGoStandardsNameOneSetOfToolVersions278(t *testing.T) {
 				t.Errorf("docs/style/SOURCES.md does not name golangci-lint v%s", want["golangci-lint"])
 			}
 
-			dc, err := os.ReadFile(templatesDir + "/" + c.framework + "/.theos/devcontainer.json")
+			dc, err := os.ReadFile(templatesDir + "/" + c.framework + "/.thopus/devcontainer.json")
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -31,7 +31,7 @@ import (
 )
 
 // TestRenderIdentityFlags264 checks that -project and -system reach the
-// rendered .theos.yaml, and that without them it names webshop and shop, as
+// rendered .thopus.yaml, and that without them it names webshop and shop, as
 // make test-templates expects (#264).
 func TestRenderIdentityFlags264(t *testing.T) {
 	cases := []struct {

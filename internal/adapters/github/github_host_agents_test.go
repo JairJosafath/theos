@@ -55,7 +55,7 @@ var agentsKey = sync.OnceValue(func() *rsa.PrivateKey {
 // installed on account, and returns the provider's Secret that names it and
 // the App's id.
 func agentsSecret(gh *githubtest.Server, account string, permissions map[string]string) (map[string][]byte, int64) {
-	id, _ := gh.AddApp("theos-agents", account, &agentsKey().PublicKey, permissions)
+	id, _ := gh.AddApp("thopus-agents", account, &agentsKey().PublicKey, permissions)
 	return map[string][]byte{
 		model.GitHubSecretAppID: []byte(strconv.FormatInt(id, 10)),
 		model.GitHubSecretPrivateKey: pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY",
@@ -168,8 +168,8 @@ func TestAgentAccessStateOnGitHub(t *testing.T) {
 			false, ReasonNeedsGitHubApp, "it lacks privateKey"},
 		{"an App's key without its id", with(func(s map[string][]byte) { delete(s, model.GitHubSecretAppID) }),
 			false, ReasonNeedsGitHubApp, "it lacks appId"},
-		{"an id that is no number", with(func(s map[string][]byte) { s[model.GitHubSecretAppID] = []byte("theos") }),
-			false, ReasonGitHubAppInvalid, `appId "theos" is not a number`},
+		{"an id that is no number", with(func(s map[string][]byte) { s[model.GitHubSecretAppID] = []byte("thopus") }),
+			false, ReasonGitHubAppInvalid, `appId "thopus" is not a number`},
 		{"a key that is no key", with(func(s map[string][]byte) { s[model.GitHubSecretPrivateKey] = []byte("no key") }),
 			false, ReasonGitHubAppInvalid, "privateKey: no PEM block"},
 		{"an installation that is no number", with(func(s map[string][]byte) {

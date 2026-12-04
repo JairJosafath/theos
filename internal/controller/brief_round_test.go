@@ -43,7 +43,7 @@ func briefAgents(ns string, rounds int32) {
 	GinkgoHelper()
 	for _, name := range []string{"planner", "implementer", "reviewer"} {
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, name),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", MaxRounds: rounds}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", MaxRounds: rounds}})
 	}
 }
 
@@ -568,7 +568,7 @@ spec:
 		createFactory(ns)
 		for _, name := range []string{"planner", "implementer", "reviewer"} {
 			mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, name), Spec: c4v1beta1.AgentSpec{
-				Image: "theos/agent-go:dev", MaxRounds: 3,
+				Image: "thopus/agent-go:dev", MaxRounds: 3,
 				CredentialsSecretRef: &c4v1beta1.LocalRef{Name: "claude-credentials"}}})
 		}
 		mustCreate(newBrief(ns, "cel-lens"))
@@ -618,7 +618,7 @@ spec:
 		createFactory(shared)
 		for _, name := range []string{"planner", "implementer", "reviewer"} {
 			mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(shared, name), Spec: c4v1beta1.AgentSpec{
-				Image: "theos/agent-go:dev", MaxRounds: 3,
+				Image: "thopus/agent-go:dev", MaxRounds: 3,
 				CredentialsSecretRef: &c4v1beta1.LocalRef{Name: sharedToken}}})
 		}
 		mustCreate(newBrief(shared, "cel-lens"))
@@ -685,7 +685,7 @@ spec:
 		By("naming a catalog entry the plan needs that went since it was checked")
 		Expect(k8sClient.Delete(ctx, &c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres")})).To(Succeed())
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "late-implementer"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev"}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev"}})
 		Eventually(func(g Gomega) {
 			g.Expect(condition(getBrief(g, ns).Status.Conditions, c4v1beta1.ConditionNeedsInput)).
 				To(HaveField("Message", HavePrefix("The plan of round 1 needs Connector postgres, missing")))
@@ -695,7 +695,7 @@ spec:
 
 		By("resuming the round once it is there")
 		mustCreate(&c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres"),
-			Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.3.0", c4v1beta1.ContainerTypeService)}})
+			Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.4.0", c4v1beta1.ContainerTypeService)}})
 		Eventually(func(g Gomega) {
 			b := getBrief(g, ns)
 			g.Expect(b.Status.Phase).To(Equal(c4v1beta1.BriefPlanned))
@@ -773,7 +773,7 @@ spec:
 		By("a person making a Container of the planned name meanwhile")
 		mustCreate(newContainer(ns, "linter", "cel-lens", c4v1beta1.ContainerTypeWorker))
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "late-implementer"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev"}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev"}})
 		Eventually(func(g Gomega) {
 			b := getBrief(g, ns)
 			g.Expect(b.Status.Phase).To(Equal(c4v1beta1.BriefFailed))

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the Markdown a reader of the public repository follows (#55, #56):
 # no link goes to github.com/JairJosafath/c4factory, the private repository
-# theos's history comes from (a number from there is plain text, c4factory
+# thopus's history comes from (a number from there is plain text, c4factory
 # #1094), and every relative link names a file or directory that exists.
 # Prints each bad link as FILE:LINE: why, and exits 1.
 # History is left alone: docs/design-history.md and docs/screenshots/ say what

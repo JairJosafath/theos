@@ -69,5 +69,5 @@ func NoClusterLosses(host string, ownerCredential bool) []NoClusterLoss {
 			NoClusterLoss{LossProtectedPathsByMerge, "the host does not hold the protected paths at a merge in its pages"})
 	}
 	return append(losses, NoClusterLoss{LossRulesNotValidated,
-		"the CRDs' create-time rules are checked here; the admission policy, the rules that compare an update with the object before it and the GitProvider provider enum (the host is checked by theos itself) run only when the model reaches a cluster"})
+		"the CRDs' create-time rules are checked here; the admission policy, the rules that compare an update with the object before it and the GitProvider provider enum (the host is checked by thopus itself) run only when the model reaches a cluster"})
 }

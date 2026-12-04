@@ -29,7 +29,7 @@ import (
 )
 
 // A plan's objects there and back (docs/plans/no-cluster.md, decision 4;
-// #293): the Brief reconciler and theos plan read a project's story objects
+// #293): the Brief reconciler and thopus plan read a project's story objects
 // as model.PlanObjects with StoryObjects, and turn a plan's object into the
 // API's with StoryObject and CopyStoryText, so a plan applied without a
 // cluster changes what the operator's round would.

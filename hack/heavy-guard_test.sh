@@ -34,7 +34,7 @@ EOF
 cat >"$T/bin/docker" <<'EOF'
 #!/bin/sh
 echo docker >>"$CALLED"
-[ "$1 $2" = "stats --no-stream" ] && [ "$5" = theos-control-plane ] && echo '4.4GiB / 14.7GiB'
+[ "$1 $2" = "stats --no-stream" ] && [ "$5" = thopus-control-plane ] && echo '4.4GiB / 14.7GiB'
 EOF
 chmod +x "$T"/spy/* "$T"/bin/*
 PATH=$T/bin:$PATH
@@ -95,7 +95,7 @@ case $reason in *"claude (3) 3.1 GiB, golangci-lint 2.4 GiB, node 0.4 GiB, tmux 
 check "reason: names the top processes" $r yes
 case $reason in *sleep*) r=yes ;; *) r=no ;; esac
 check "reason: only the top five" $r no
-case $reason in *"Kind node theos-control-plane uses 4.4GiB"*) r=yes ;; *) r=no ;; esac
+case $reason in *"Kind node thopus-control-plane uses 4.4GiB"*) r=yes ;; *) r=no ;; esac
 check "reason: names the Kind node" $r yes
 KIND_CLUSTER=other hook "make check"
 case $(jq -r .hookSpecificOutput.permissionDecisionReason "$T/out") in *"Kind node"*) r=yes ;; *) r=no ;; esac

@@ -72,9 +72,18 @@ var _ = Describe("Task allowedProtectedPaths", func() {
 			t.Spec.Issue = 2
 			t.Spec.AllowedProtectedPaths = []string{"Makefile", never}
 			Expect(k8sClient.Create(ctx, t)).To(MatchError(ContainSubstring(
-				"allowedProtectedPaths may not include AGENTS.md, docs/agents/, .theos.yaml, .claude/, CLAUDE.md or .mcp.json")),
+				"allowedProtectedPaths may not include AGENTS.md, docs/agents/, .thopus.yaml, .claude/, CLAUDE.md or .mcp.json")),
 				never)
 		}
+	})
+
+	It("refuses the identity file .thopus.yaml (#400)", func() {
+		ns := newProjectNamespace()
+		t := newTask(ns, "identity", "")
+		t.Spec.Issue = 2
+		t.Spec.AllowedProtectedPaths = []string{"Makefile", ".thopus.yaml"}
+		Expect(k8sClient.Create(ctx, t)).To(MatchError(ContainSubstring(
+			"allowedProtectedPaths may not include AGENTS.md, docs/agents/, .thopus.yaml, .claude/, CLAUDE.md or .mcp.json")))
 	})
 })
 

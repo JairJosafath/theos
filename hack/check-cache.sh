@@ -30,11 +30,11 @@
 # that never ran make check too. The cache then answers a tier the change does
 # touch, when those inputs already passed here.
 #
-#   CHECK_CACHE_DIR  where passes live (default $XDG_CACHE_HOME/theos/checks, which ./dev puts in .dev/cache)
+#   CHECK_CACHE_DIR  where passes live (default $XDG_CACHE_HOME/thopus/checks, which ./dev puts in .dev/cache)
 #   FORCE            non-empty: lookup always misses
 set -uo pipefail
 
-DIR=${CHECK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/theos/checks}
+DIR=${CHECK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/thopus/checks}
 
 # with_index CMD...: runs CMD with GIT_INDEX_FILE set to a copy of the index,
 # for CMD to git add the working state to: git add only rehashes what changed.

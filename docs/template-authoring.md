@@ -48,17 +48,17 @@ pushes the result as one commit and never scaffolds it again. Only a
 Standard follows a later bump of its `ref`, through a pull request the
 operator opens.
 
-- Every file is copied to the same path, except `.theos/`, which is input for
+- Every file is copied to the same path, except `.thopus/`, which is input for
   the factory and never copied.
 - A file ending in `.tmpl` is rendered with Go `text/template` and loses the
   suffix. A missing key is an error, and a file that renders to whitespace
   only is left out, so `{{ if ... }}` can drop a file.
 - **Each path belongs to exactly one layer.** Two layers writing the same path
   fail the Container, and the message names the path. `.devcontainer/` and
-  `.theos.yaml` are the operator's.
-- `.theos/README.md` documents the template for people and is not copied.
-  `.theos/devcontainer.json` is merged into the Container's devcontainer,
-  `.theos/compose.yaml` adds services to it, and `.theos/ci/<system>/`
+  `.thopus.yaml` are the operator's.
+- `.thopus/README.md` documents the template for people and is not copied.
+  `.thopus/devcontainer.json` is merged into the Container's devcontainer,
+  `.thopus/compose.yaml` adds services to it, and `.thopus/ci/<system>/`
   renders at the repository's root for that CI system only (`giteaActions`
   today).
 
@@ -81,10 +81,10 @@ serve:
 | Kind | Holds | Start from |
 | --- | --- | --- |
 | Framework | the application: its code, its build, its README | `templates/hello`, then `python-fastapi` or `go-cli` |
-| Standard | the rules: `make check` (the target CI and agents run), lint config, `AGENTS.md` and the role guides, the CI workflow under `.theos/ci/` | `templates/hello-standard`, then `python-standard` |
+| Standard | the rules: `make check` (the target CI and agents run), lint config, `AGENTS.md` and the role guides, the CI workflow under `.thopus/ci/` | `templates/hello-standard`, then `python-standard` |
 | Compute | sizing and runtime settings | `templates/small` |
 | Deployment | what a release ships and how | `templates/k8s-manifests`, `templates/gitea-release` |
-| Connector | what a DataStore needs in the app: config, a dev service in `.theos/compose.yaml`, maybe its manifests | `templates/postgres` |
+| Connector | what a DataStore needs in the app: config, a dev service in `.thopus/compose.yaml`, maybe its manifests | `templates/postgres` |
 | Domain | what the system is about, in Markdown | `templates/webshop-domain` |
 
 A few kinds carry more than the template:
@@ -131,7 +131,7 @@ a stack; a Domain has no stack.
 `hack/render` renders layers from a folder the way the operator does, so you
 can run what comes out. It reads each layer from `<folder>/<name>`; a folder
 of links mixes your templates with the seeded ones. A Domain's folder is
-named `<name>-domain`. From a theos checkout:
+named `<name>-domain`. From a thopus checkout:
 
 ```bash
 mkdir -p ~/catalog
@@ -143,7 +143,7 @@ cd /tmp/app && make check
 ```
 
 `go run ./hack/render -h` lists the rest of its flags (`-project` and
-`-system`, which `.theos.yaml` names and which default to `webshop` and
+`-system`, which `.thopus.yaml` names and which default to `webshop` and
 `shop`, `-container`, `-npm-scope`, `-ci`, the operations ones). A layer
 conflict, a template error or a Domain's non-Markdown file fails the render
 with the message the Container would show. For a Framework or a Standard,

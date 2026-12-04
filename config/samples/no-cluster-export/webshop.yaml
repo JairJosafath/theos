@@ -1,9 +1,9 @@
-# What theos export prints for the webshop worked with no cluster
+# What thopus export prints for the webshop worked with no cluster
 # (docs/no-cluster.md, "Move to a cluster and back"): the samples' webshop
 # story, catalog and Crew, every Container scaffolded but payments-worker.
 # TestExportSample295 writes it (go test ./internal/nocluster -run
 # TestExportSample295 -update) and make validate-yaml checks it.
-# Project webshop, exported by theos export from model/model.yaml and model/setup.yaml for a cluster.
+# Project webshop, exported by thopus export from model/model.yaml and model/setup.yaml for a cluster.
 # Apply it into the namespace webshop once its GitProvider's Secret exists.
 ---
 # One Project per namespace, named after it.
@@ -351,15 +351,15 @@ spec:
       # publicURL: https://git.example.com
       runners:
         - label: base
-          image: theos/gitea-runner-base:dev
+          image: thopus/gitea-runner-base:dev
           size: 1
         - label: go
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           size: 1
           goCache: true
         # gitea-release's release job: a Go cache of the pod's own (#1141).
         - label: go-release
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           size: 1
           freshGoCache: true
 ---
@@ -374,7 +374,7 @@ spec:
   supportedTypes: [service]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-fastapi
-    ref: v1.6.0
+    ref: v1.7.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Framework
@@ -387,7 +387,7 @@ spec:
   supportedTypes: [static-site]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/react-vite
-    ref: v1.0.1
+    ref: v1.1.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Framework
@@ -400,7 +400,7 @@ spec:
   supportedTypes: [cli, worker, job]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-cli
-    ref: v1.2.0
+    ref: v1.3.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Standard
@@ -417,7 +417,7 @@ spec:
   checksBeforeRelease: true
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/ts-standard
-    ref: v1.12.1
+    ref: v1.13.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Standard
@@ -433,7 +433,7 @@ spec:
   checksBeforeRelease: true
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-standard
-    ref: v1.12.1
+    ref: v1.13.0
   # Upkeep the Standard proposes to the Crews of its Containers (docs/design.md,
   # "Schedules"). Nothing here runs: a Crew takes a proposal by adding it to
   # its own spec.schedules, and may change the time and the words there.
@@ -454,7 +454,7 @@ spec:
   supportedTypes: [service, worker, job, static-site, operator]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/small
-    ref: v1.1.0
+    ref: v1.2.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Deployment
@@ -467,7 +467,7 @@ spec:
   supportedTypes: [service, worker, job, static-site]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/k8s-manifests
-    ref: v1.11.0
+    ref: v1.12.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Connector
@@ -480,7 +480,7 @@ spec:
   supportedTypes: [service, worker, job]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/postgres
-    ref: v1.3.0
+    ref: v1.4.0
 ---
 # What the webshop is about: carts, stock and payments, their common mistakes
 # and the choices to make. A SoftwareSystem names it in spec.domainRefs.
@@ -494,7 +494,7 @@ spec:
   description: Carts, stock, orders and payments; the practices, the common mistakes and the choices to make in each.
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/webshop-domain
-    ref: v1.0.0
+    ref: v1.1.0
 ---
 # A Bundle names the catalog entries a team picked together, from factory.yaml:
 # a Container may name it instead of the four (docs/plans/done/catalog-bundles.md).
@@ -517,7 +517,7 @@ spec:
     name: k8s-manifests
 ---
 # The webshop's Crew and its Agents as a project's model/setup.yaml holds
-# them for the lead runtime, a Claude Code session that drives theos
+# them for the lead runtime, a Claude Code session that drives thopus
 # (docs/plans/lead-runtime.md, decision 6). Not in this sample's
 # kustomization: on a cluster the chart makes each project's Agents. The
 # same objects move to a cluster unchanged; there the operator honours every

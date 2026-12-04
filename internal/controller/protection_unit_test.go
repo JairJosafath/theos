@@ -30,7 +30,7 @@ import (
 	portsfake "github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
-// #268: the operator and the theos binary protect main with one rule. What
+// #268: the operator and the thopus binary protect main with one rule. What
 // protectRepository puts on main is what modelfacts.Protection returns for
 // the same objects, so the two cannot drift.
 func TestProtectRepositoryPutsModelfactsRule(t *testing.T) {

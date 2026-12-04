@@ -16,9 +16,9 @@
         "templateFile": "development.price-fn-development.template.json",
         "terminationProtection": false,
         "tags": {
-          "theos:container": "price-fn",
-          "theos:project": "webshop",
-          "theos:system": "shop"
+          "thopus:container": "price-fn",
+          "thopus:project": "webshop",
+          "thopus:system": "shop"
         },
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",

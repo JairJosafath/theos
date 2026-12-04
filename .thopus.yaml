@@ -1,0 +1,8 @@
+# thopus's identity file. Container thopus adopted this repository
+# (spec.adopt): nothing was scaffolded, so scaffoldedFrom is empty.
+# The Session client reads it to find this repository's Container.
+project: factory
+softwareSystem: thopus
+container: thopus
+type: operator
+scaffoldedFrom: []

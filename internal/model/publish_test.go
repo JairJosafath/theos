@@ -24,7 +24,7 @@ import (
 )
 
 func TestNextPublishStep(t *testing.T) {
-	const marker = "<!-- theos: cel-lens/extension v0.2.0 -->"
+	const marker = "<!-- thopus: cel-lens/extension v0.2.0 -->"
 	const url = "https://github.com/JairJosafath/cel-lens/releases/tag/v0.2.0"
 	// name is the release's name: the app, then the Crew's tag, no prefix.
 	const name = "CEL Lens for VS Code v0.2.0"
@@ -205,11 +205,11 @@ func TestNextPublishStep(t *testing.T) {
 			want:  PublishStep{Action: PublishFail, Reason: PublishTagTaken}},
 		{name: "a marked release of another tag doesn't count",
 			facts: read(PublishFacts{GitHub: onGitHub(TargetRelease{ID: 4, TagName: "v0.1.0",
-				Body: "<!-- theos: cel-lens/extension v0.1.0 -->"})}),
+				Body: "<!-- thopus: cel-lens/extension v0.1.0 -->"})}),
 			want: PublishStep{Action: PublishCreateDraft, Tag: "v0.2.0", Name: name, Body: "- Lens the CEL (#3)\n\n" + marker + "\n"}},
 		{name: "another Container's marked release of the tag is taken",
 			facts: read(PublishFacts{GitHub: onGitHub(TargetRelease{ID: 4, TagName: "v0.2.0",
-				Body: "<!-- theos: cel-lens/cli v0.2.0 -->"})}),
+				Body: "<!-- thopus: cel-lens/cli v0.2.0 -->"})}),
 			want: PublishStep{Action: PublishFail, Reason: PublishTagTaken}},
 
 		{name: "notes nobody wrote need the merged issues",
@@ -229,7 +229,7 @@ func TestNextPublishStep(t *testing.T) {
 		{name: "the prefix goes before the tag, in the marker too",
 			facts: read(PublishFacts{TagPrefix: "cli-"}),
 			want: PublishStep{Action: PublishCreateDraft, Tag: "cli-v0.2.0", Name: name,
-				Body: "- Lens the CEL (#3)\n\n<!-- theos: cel-lens/extension cli-v0.2.0 -->\n"}},
+				Body: "- Lens the CEL (#3)\n\n<!-- thopus: cel-lens/extension cli-v0.2.0 -->\n"}},
 
 		{name: "retry: a draft without assets gets the first",
 			facts: read(PublishFacts{GitHub: onGitHub(draft())}),
@@ -428,7 +428,7 @@ func TestPublishMarkerAndTag(t *testing.T) {
 	if got := ReleaseTag("", "v0.2.0"); got != "v0.2.0" {
 		t.Errorf("ReleaseTag = %q", got)
 	}
-	if got := PublishMarker("cel-lens", "extension", "v0.2.0"); got != "<!-- theos: cel-lens/extension v0.2.0 -->" {
+	if got := PublishMarker("cel-lens", "extension", "v0.2.0"); got != "<!-- thopus: cel-lens/extension v0.2.0 -->" {
 		t.Errorf("PublishMarker = %q", got)
 	}
 }

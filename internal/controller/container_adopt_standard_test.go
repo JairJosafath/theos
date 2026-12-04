@@ -315,7 +315,7 @@ var _ = Describe("Container adoption with a Standard the repository doesn't hold
 		adoption := openedAdoption(ns)
 		crewAgents(ns, 3)
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "triager"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-haiku-5-5"}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-haiku-5-5"}})
 		n := gitFake.AddIssue(ns, "orders-api", "Export orders", "As CSV.", []string{model.LabelProposed})
 
 		// A Triage Task has no Pending step of its own to wait in: it goes
@@ -348,7 +348,7 @@ var _ = Describe("Container adoption with a Standard the repository doesn't hold
 		adoption := openedAdoption(ns)
 		crewAgents(ns, 3)
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "triager"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-haiku-5-5"}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-haiku-5-5"}})
 		ready := gitFake.AddIssue(ns, "orders-api", "Validate orders", clearIssue, []string{model.LabelReady})
 		proposed := gitFake.AddIssue(ns, "orders-api", "Export orders", "As CSV.", []string{model.LabelProposed})
 		crew := newCrew(ns)

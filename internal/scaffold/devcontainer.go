@@ -134,7 +134,7 @@ const appCommand = `    # Keeps the container up. When the devcontainer stops, i
 
 func appCompose(image string) string {
 	var b strings.Builder
-	b.WriteString("# Written by theos. The application's devcontainer; each\n")
+	b.WriteString("# Written by thopus. The application's devcontainer; each\n")
 	b.WriteString("# compose.<connector>.yaml next to this file adds a service it talks to.\n")
 	b.WriteString("services:\n")
 	b.WriteString("  app:\n")

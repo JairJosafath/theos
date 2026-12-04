@@ -28,7 +28,7 @@ import (
 const (
 	testProject = "SHOP"
 	testLabel   = "factory"
-	testAccount = "theos-bot"
+	testAccount = "thopus-bot"
 )
 
 // tracker is an IssueTracker of project with testLabel on s, as the account

@@ -61,7 +61,7 @@ check "file: says so" "$(cat "$T/out")" "Stored Secret apps/claude-credentials"
 check "file: the token, on stdin" "$(cat "$T/applied")" "token: $fake_token"
 # The two ends of the pipe start in either order.
 check "file: kubectl calls" "$(LC_ALL=C sort "$T/calls")" "--context kind-test -n apps create secret generic claude-credentials --from-file=CLAUDE_CODE_OAUTH_TOKEN=/dev/stdin --dry-run=client -o yaml
---context kind-test apply --server-side --field-manager=theos-testenv -f -"
+--context kind-test apply --server-side --field-manager=thopus-testenv -f -"
 check "file: token not in argv or output" "$(leaked)" 0
 chmod 400 "$file"
 run

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ./dev: the theos development environment, kept inside this folder.
+# ./dev: the thopus development environment, kept inside this folder.
 #
 #   ./dev setup            download every tool into .dev/ (safe to run again)
 #   ./dev setup --lite     the same, without Kind, kubectl, Helm and Docker

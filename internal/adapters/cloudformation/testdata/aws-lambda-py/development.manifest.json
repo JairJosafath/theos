@@ -16,9 +16,9 @@
         "templateFile": "development.tax-fn-development.template.json",
         "terminationProtection": false,
         "tags": {
-          "theos:container": "tax-fn",
-          "theos:project": "webshop",
-          "theos:system": "shop"
+          "thopus:container": "tax-fn",
+          "thopus:project": "webshop",
+          "thopus:system": "shop"
         },
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",

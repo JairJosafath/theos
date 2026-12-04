@@ -39,7 +39,7 @@ func newEventsProvider(ns, owner string) *c4v1beta1.GitProvider {
 	GinkgoHelper()
 	mustCreate(&corev1.Secret{
 		ObjectMeta: objectMeta(ns, "git-credentials"),
-		StringData: map[string]string{"username": "theos-admin", "token": rand.Text()},
+		StringData: map[string]string{"username": "thopus-admin", "token": rand.Text()},
 	})
 	gp := &c4v1beta1.GitProvider{
 		ObjectMeta: objectMeta(ns, "git"),
@@ -181,7 +181,7 @@ var _ = Describe("GitProvider events", func() {
 		Eventually(func(g Gomega) {
 			var got c4v1beta1.GitProvider
 			g.Expect(k8sClient.Get(ctx, key(ns, gp.Name), &got)).To(Succeed())
-			g.Expect(got.Status.OperatorLogin).To(Equal("theos-admin"))
+			g.Expect(got.Status.OperatorLogin).To(Equal("thopus-admin"))
 		}).Should(Succeed())
 
 		By("keeping the last login, and coming back, while the credentials can't be read")
@@ -191,6 +191,6 @@ var _ = Describe("GitProvider events", func() {
 		Expect(reconcileEvents(gp, "").RequeueAfter).To(Equal(defaultEventsEnsure))
 		var got c4v1beta1.GitProvider
 		Expect(k8sClient.Get(ctx, key(ns, gp.Name), &got)).To(Succeed())
-		Expect(got.Status.OperatorLogin).To(Equal("theos-admin"))
+		Expect(got.Status.OperatorLogin).To(Equal("thopus-admin"))
 	})
 })

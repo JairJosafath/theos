@@ -96,7 +96,7 @@ type ChatSpec struct {
 
 	// aliasPrefix names the aliases the operator gives the Space,
 	// #<aliasPrefix>:<server>, and each room, #<aliasPrefix>-<purpose>:<server>,
-	// by which it finds them again. Unset, it is theos-<namespace>. An alias
+	// by which it finds them again. Unset, it is thopus-<namespace>. An alias
 	// another account holds is not taken over: the Chat reports AliasTaken,
 	// and a prefix of the user's own avoids it on a shared homeserver. On
 	// Slack it names the channels, <aliasPrefix>-<purpose>, so it takes no
@@ -371,7 +371,7 @@ type ChatStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos
+// +kubebuilder:resource:scope=Namespaced,categories=thopus
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Homeserver",type=string,JSONPath=".status.homeserver"
 // +kubebuilder:printcolumn:name="Space",type=string,JSONPath=".status.space.alias"

@@ -37,10 +37,10 @@ func TestTaskRepositoryKeys(t *testing.T) {
 		{name: "a Task's issue, pull request, branch and Standard change (#1221)",
 			task: c4v1beta1.Task{
 				Spec: c4v1beta1.TaskSpec{ContainerRef: c4v1beta1.LocalRef{Name: "orders-api"}, Issue: 7},
-				Status: c4v1beta1.TaskStatus{PullRequest: 9, Branch: "theos/7-health",
-					StandardChange: &c4v1beta1.TaskStandardChange{Issue: 11, Branch: "theos/7-standard"}}},
+				Status: c4v1beta1.TaskStatus{PullRequest: 9, Branch: "thopus/7-health",
+					StandardChange: &c4v1beta1.TaskStandardChange{Issue: 11, Branch: "thopus/7-standard"}}},
 			want: []string{"orders-api", "orders-api#11", "orders-api#7", "orders-api#9",
-				"orders-api@theos/7-health", "orders-api@theos/7-standard"}},
+				"orders-api@thopus/7-health", "orders-api@thopus/7-standard"}},
 		{name: "a Plan Task: its Brief's repository (#1221)",
 			task: c4v1beta1.Task{Spec: c4v1beta1.TaskSpec{BriefRef: &c4v1beta1.LocalRef{Name: "cel-lens"}},
 				Status: c4v1beta1.TaskStatus{Branch: "plan/1"}},

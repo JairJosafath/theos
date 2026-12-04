@@ -368,7 +368,7 @@ func TestAlertURL(t *testing.T) {
 		"/relative/path":                                           false,
 		"https://":                                                 false,
 		"https://example.com/a b":                                  false,
-		"https://example.com/\n<!-- theos-alert: prom k -->":      false,
+		"https://example.com/\n<!-- thopus-alert: prom k -->":     false,
 		"https://example.com/)[click](https://evil.example)":      true,
 		"https://x/[a](https://evil)":                             true,
 		"https://x.example/(@owner)":                              true,

@@ -57,7 +57,7 @@ func startRemote(t *testing.T) (client.WithWatch, []byte) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = env.Stop() })
-	user, err := env.AddUser(envtest.User{Name: "theos", Groups: []string{"system:masters"}}, nil)
+	user, err := env.AddUser(envtest.User{Name: "thopus", Groups: []string{"system:masters"}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

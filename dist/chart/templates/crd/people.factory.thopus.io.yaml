@@ -14,7 +14,7 @@ spec:
   group: factory.thopus.io
   names:
     categories:
-    - theos
+    - thopus
     kind: Person
     listKind: PersonList
     plural: people

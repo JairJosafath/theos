@@ -42,7 +42,7 @@ var updateSample = flag.Bool("update", false, "write config/samples/no-cluster-e
 var exportSample = filepath.Join("..", "..", "config", "samples", "no-cluster-export", "webshop.yaml")
 
 // exportSampleHeader opens the sample, before the stream Export writes.
-const exportSampleHeader = `# What theos export prints for the webshop worked with no cluster
+const exportSampleHeader = `# What thopus export prints for the webshop worked with no cluster
 # (docs/no-cluster.md, "Move to a cluster and back"): the samples' webshop
 # story, catalog and Crew, every Container scaffolded but payments-worker.
 # TestExportSample295 writes it (go test ./internal/nocluster -run
@@ -81,7 +81,7 @@ func streamObjects(t *testing.T, data []byte) map[string]map[string]any {
 	return out
 }
 
-// #295: theos export puts adopt: true on every Container whose repository
+// #295: thopus export puts adopt: true on every Container whose repository
 // has commits, and on no other; every object in the Project's namespace;
 // every Crew holding every change for a person, and one added for each
 // scaffolded Container no Crew works; the documents' comments kept.
@@ -131,7 +131,7 @@ func TestExportAdopts295(t *testing.T) {
 	}
 }
 
-// #295: the exported project under config/samples/ is what theos
+// #295: the exported project under config/samples/ is what thopus
 // export prints, so make validate-yaml checks the real thing.
 func TestExportSample295(t *testing.T) {
 	w, fsys := exportWorld(t)
@@ -153,7 +153,7 @@ func TestExportSample295(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(stream.Bytes(), want) {
-		t.Errorf("#295 %s is not what theos export prints; run this test with -update", exportSample)
+		t.Errorf("#295 %s is not what thopus export prints; run this test with -update", exportSample)
 	}
 }
 
@@ -200,7 +200,7 @@ func slicesSorted(m map[string]map[string]any) []string {
 	return keys
 }
 
-// #295: theos import reads a project's objects as kubectl get -o yaml
+// #295: thopus import reads a project's objects as kubectl get -o yaml
 // prints them and writes model files that decode to the same model: what
 // a cluster adds is dropped, a Crew's pause too, other kinds are named and
 // left out, and an exported model comes back with its Containers' adopt.

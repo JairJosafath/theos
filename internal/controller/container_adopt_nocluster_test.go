@@ -45,7 +45,7 @@ import (
 )
 
 // suiteHosts gives each GitProvider its view of the suite's fake host, as
-// the theos binary's adapters would.
+// the thopus binary's adapters would.
 type suiteHosts struct{}
 
 func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
@@ -108,11 +108,11 @@ func applyStream(stream []byte) map[string]*unstructured.Unstructured {
 
 // #295 (docs/plans/no-cluster.md, step 7): a project worked without a
 // cluster moves to one unchanged. thopus scaffold renders orders-api on the
-// suite's fake host from the model files, as the operator would; theos
+// suite's fake host from the model files, as the operator would; thopus
 // export gives the Container adopt: true; applied, the operator adopts the
 // repository as it is: Ready on its Standard, nothing pushed, no pull
 // request opened.
-var _ = Describe("Container adoption of a repository theos scaffolded without a cluster", func() {
+var _ = Describe("Container adoption of a repository thopus scaffolded without a cluster", func() {
 	It("adopts it with its Standard, pushing nothing and opening no pull request (#295)", func() {
 		ns := newProjectNamespace()
 		token := rand.Text()
@@ -136,13 +136,13 @@ var _ = Describe("Container adoption of a repository theos scaffolded without a 
 				Spec: c4v1beta1.GitProviderSpec{URL: host.Scheme + "://" + host.Host, Owner: ns,
 					CredentialsSecretRef: c4v1beta1.LocalRef{Name: "host-credentials"}}},
 			&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
-				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.6.0", service)},
+				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.7.0", service)},
 			&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
-				Spec: newCatalogSpec(templatesURL+"small", "v1.1.0", service)},
+				Spec: newCatalogSpec(templatesURL+"small", "v1.2.0", service)},
 			&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.11.0", service)},
+				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.12.0", service)},
 			&c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres"),
-				Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.3.0", service)}},
+				Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.4.0", service)}},
 			newStandard(ns, "python-strict", "python-fastapi"))
 		m, err := nocluster.Decode(story, setup, nil)
 		Expect(err).NotTo(HaveOccurred())

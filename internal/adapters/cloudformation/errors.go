@@ -26,7 +26,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// StackTakenError is a stack whose theos.io/app tag names another app:
+// StackTakenError is a stack whose thopus.io/app tag names another app:
 // the member leaves it alone, and the deploy fails.
 type StackTakenError struct {
 	Stack, App, Owner string

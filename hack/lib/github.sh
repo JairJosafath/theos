@@ -322,8 +322,8 @@ GH_LABELS=(
   'kind/chore|ededed|Upkeep: operations, releases, tooling'
   'kind/docs|0075ca|Documentation'
   'kind/improvement|84b6eb|Make something that works better'
-  'source/dev|bfd4f2|Made while developing theos'
-  'source/user|f9d0c4|Reported from an install of theos; user/<name> names it'
+  'source/dev|bfd4f2|Made while developing thopus'
+  'source/user|f9d0c4|Reported from an install of thopus; user/<name> names it'
   'maintainer/report|5319e7|The pinned Maintainer report; the maintainer rewrites it each sweep'
   'mode/yolo|ff7f0e|Yolo mode: a pull request merges once made, until only the Maintainer report is open'
 )
@@ -1434,7 +1434,7 @@ gh_lease_pool() {
 
 # gh_cluster acquire [--wait DURATION] [--fresh] [--bare] | release | name | holder [NAME] | pool:
 # the cluster pool. name prints the cluster this checkout's make targets use:
-# its lease's, else theos. holder prints the live leases, or NAME's; exit
+# its lease's, else thopus. holder prints the live leases, or NAME's; exit
 # 1 when there is none.
 gh_cluster() {
   local c found= l_name l_issue l_wt l_beat

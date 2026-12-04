@@ -62,7 +62,7 @@ jobs:
 
       # The end-to-end tests drive the built UI in Chromium against a fake API
       # (ui/README.md, Tests); make check leaves them out, as a device may
-      # have no Chromium (theos#31). They launch the headless shell alone.
+      # have no Chromium (thopus#31). They launch the headless shell alone.
       # --with-deps installs its system libraries with sudo: the self-hosted
       # runner's image has neither them nor apt's lists, which
       # scripts/browser.mjs needs to fetch them without root. A self-hosted

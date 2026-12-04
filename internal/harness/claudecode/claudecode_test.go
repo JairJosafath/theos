@@ -83,7 +83,7 @@ func TestRender266(t *testing.T) {
 	for _, f := range files {
 		paths = append(paths, f.Path)
 	}
-	want := []string{"CLAUDE.md", "AGENTS.md", ".claude/agents/theos-implementer.md", ".claude/agents/theos-reviewer.md",
+	want := []string{"CLAUDE.md", "AGENTS.md", ".claude/agents/thopus-implementer.md", ".claude/agents/thopus-reviewer.md",
 		".mcp.json"}
 	if !slices.Equal(paths, want) {
 		t.Fatalf("files %v, want %v", paths, want)
@@ -100,11 +100,11 @@ func TestRender266(t *testing.T) {
 		}
 	}
 	impl := readFrontmatter(t, got[want[2]])
-	if impl.Name != "theos-implementer" || impl.Model != "claude-sonnet-5-5" || !strings.Contains(impl.Description, "Builds.") {
+	if impl.Name != "thopus-implementer" || impl.Model != "claude-sonnet-5-5" || !strings.Contains(impl.Description, "Builds.") {
 		t.Errorf("implementer's frontmatter %+v", impl)
 	}
 	rev := readFrontmatter(t, got[want[3]])
-	if rev.Name != "theos-reviewer" || rev.Model != "claude-opus-5-5" {
+	if rev.Name != "thopus-reviewer" || rev.Model != "claude-opus-5-5" {
 		t.Errorf("reviewer's frontmatter %+v", rev)
 	}
 	tools := func(f frontmatter) []string { return strings.Split(f.Tools, ", ") }
@@ -175,12 +175,12 @@ func TestRoleTools337(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := byPath(t, files)
-	impl := got[".claude/agents/theos-implementer.md"]
+	impl := got[".claude/agents/thopus-implementer.md"]
 	if !strings.Contains(impl, method.Boundaries(model.RoleImplementer)) ||
 		!strings.Contains(impl, method.Boundaries(method.RoleSpecWriter)) || !strings.Contains(impl, "plays 2 roles") {
 		t.Errorf("the implementer who writes specs:\n%s", impl)
 	}
-	if f := readFrontmatter(t, got[".claude/agents/theos-sorter.md"]); f.Tools != "Read, Grep, Glob, mcp__thopus__*" {
+	if f := readFrontmatter(t, got[".claude/agents/thopus-sorter.md"]); f.Tools != "Read, Grep, Glob, mcp__thopus__*" {
 		t.Errorf("the triager's tools = %q", f.Tools)
 	}
 	p.Crews[0].Agents = append(p.Crews[0].Agents, method.Agent{Name: "sorter", Role: model.RoleVerifier})

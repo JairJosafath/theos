@@ -32,7 +32,7 @@ const (
 // by host name: one company runs each, at that one address
 // (docs/plans/no-cluster.md, decision 11). Any other address is a host
 // someone runs themselves, such as a GitHub Enterprise Server, a
-// self-managed GitLab or a Forgejo, whose provider a person names: theos
+// self-managed GitLab or a Forgejo, whose provider a person names: thopus
 // never guesses it from the name.
 var addressHosts = map[string]string{
 	"github.com": ProviderGitHub,
@@ -61,7 +61,7 @@ func CheckAddressProvider(hostname, provider string) error {
 			named, provider, named)
 	}
 	if !slices.Contains(Hosts(), named) {
-		return fmt.Errorf("%s is %s's address, and theos does not work on %s yet; the providers it knows are %s",
+		return fmt.Errorf("%s is %s's address, and thopus does not work on %s yet; the providers it knows are %s",
 			hostname, named, named, joinAnd(Hosts()))
 	}
 	return nil

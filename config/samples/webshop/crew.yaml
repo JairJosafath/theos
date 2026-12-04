@@ -1,5 +1,5 @@
 # The webshop's Crew and its Agents as a project's model/setup.yaml holds
-# them for the lead runtime, a Claude Code session that drives theos
+# them for the lead runtime, a Claude Code session that drives thopus
 # (docs/plans/lead-runtime.md, decision 6). Not in this sample's
 # kustomization: on a cluster the chart makes each project's Agents. The
 # same objects move to a cluster unchanged; there the operator honours every

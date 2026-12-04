@@ -92,11 +92,11 @@ func TestBuildSandboxGoCache(t *testing.T) {
 		cache string
 	}{
 		{name: "none by default"},
-		{name: "the node's shared cache when set", cache: "/var/cache/theos/go/sandbox"},
+		{name: "the node's shared cache when set", cache: "/var/cache/thopus/go/sandbox"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			agent := &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "claude")}
-			agent.Spec.Image = "theos/agent-go:dev"
+			agent.Spec.Image = "thopus/agent-go:dev"
 			agent.Spec.Env = []corev1.EnvVar{{Name: "GOCACHE", Value: "/agent/own"}}
 			run := sandboxRun{
 				task:      &c4v1beta1.Task{ObjectMeta: objectMeta("apps", "add-crop")},
@@ -600,18 +600,18 @@ func TestBuildSandboxGoProxy(t *testing.T) {
 		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
 			{Name: "THOPUS_GO_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
-			{Name: "GONOSUMDB", Value: "theos.local"},
+			{Name: "GONOSUMDB", Value: "thopus.local"},
 		}},
 		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
 			{Name: "THOPUS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
-			{Name: "GONOSUMDB", Value: "theos.local"},
+			{Name: "GONOSUMDB", Value: "thopus.local"},
 		}},
 		{name: "the Agent's own", url: "https://git.example.com", own: []corev1.EnvVar{{Name: "GOPROXY", Value: "off"}},
 			want: []corev1.EnvVar{
 				{Name: "THOPUS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
 				{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
-				{Name: "GONOSUMDB", Value: "theos.local"},
+				{Name: "GONOSUMDB", Value: "thopus.local"},
 				{Name: "GOPROXY", Value: "off"},
 			}},
 	} {
@@ -663,7 +663,7 @@ func TestBuildSandboxGoModules(t *testing.T) {
 	loopback := []corev1.EnvVar{
 		{Name: "THOPUS_GO_REGISTRY", Value: registry},
 		{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
-		{Name: "GONOSUMDB", Value: "theos.local"},
+		{Name: "GONOSUMDB", Value: "thopus.local"},
 	}
 	for _, tt := range []struct {
 		name               string
@@ -719,12 +719,12 @@ func TestBuildSandboxPackages(t *testing.T) {
 		want                []corev1.EnvVar
 	}{
 		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
-			{Name: "THOPUS_NPM_SCOPE", Value: "@theos"},
+			{Name: "THOPUS_NPM_SCOPE", Value: "@thopus"},
 			{Name: "THOPUS_NPM_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/npm/"},
 			{Name: "THOPUS_PYPI_INDEX", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/pypi/simple"},
 		}},
 		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
-			{Name: "THOPUS_NPM_SCOPE", Value: "@theos"},
+			{Name: "THOPUS_NPM_SCOPE", Value: "@thopus"},
 			{Name: "THOPUS_NPM_REGISTRY", Value: "https://git.example.com/api/packages/apps/npm/"},
 			{Name: "THOPUS_PYPI_INDEX", Value: "https://git.example.com/api/packages/apps/pypi/simple"},
 		}},

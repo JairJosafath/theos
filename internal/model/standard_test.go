@@ -38,8 +38,8 @@ func TestSplitChange(t *testing.T) {
 			ChangeSplit{Task: []string{"src/a.ts"}, Proposal: []string{"Makefile"}}},
 		{"platform directory is eligible", []string{".gitea/workflows/release.yaml"}, std, nil, true,
 			ChangeSplit{Proposal: []string{".gitea/workflows/release.yaml"}}},
-		{"agents' rules and contract refused", []string{"AGENTS.md", "docs/agents/reviewer.md", ".theos.yaml"}, std, nil, true,
-			ChangeSplit{Refused: []string{"AGENTS.md", "docs/agents/reviewer.md", ".theos.yaml"}}},
+		{"agents' rules and contract refused", []string{"AGENTS.md", "docs/agents/reviewer.md", ".thopus.yaml"}, std, nil, true,
+			ChangeSplit{Refused: []string{"AGENTS.md", "docs/agents/reviewer.md", ".thopus.yaml"}}},
 		{"mixed", []string{"Makefile", "AGENTS.md", "src/a.ts"}, std, nil, true,
 			ChangeSplit{Task: []string{"src/a.ts"}, Proposal: []string{"Makefile"}, Refused: []string{"AGENTS.md"}}},
 		{"no issue, no proposal", []string{"Makefile"}, std, nil, false, ChangeSplit{Refused: []string{"Makefile"}}},
@@ -68,7 +68,7 @@ func TestSplitChange(t *testing.T) {
 }
 
 func TestEligibleAllowance(t *testing.T) {
-	got := EligibleAllowance([]string{"Makefile", "AGENTS.md", "docs/agents/x.md", ".theos.yaml", ".gitea/workflows/check.yaml"})
+	got := EligibleAllowance([]string{"Makefile", "AGENTS.md", "docs/agents/x.md", ".thopus.yaml", ".gitea/workflows/check.yaml"})
 	want := []string{"Makefile", ".gitea/workflows/check.yaml"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("EligibleAllowance = %v, want %v", got, want)
@@ -88,7 +88,7 @@ func TestProposalNames(t *testing.T) {
 	if got := ProposalBranch("vscode-extension-4-2"); got != "standard/vscode-extension-4-2" {
 		t.Errorf("ProposalBranch = %q", got)
 	}
-	want := "<!-- theos:standard-change standard/x -->"
+	want := "<!-- thopus:standard-change standard/x -->"
 	if got := ProposalMarker("standard/x"); got != want {
 		t.Errorf("ProposalMarker = %q, want %q", got, want)
 	}
@@ -345,13 +345,13 @@ func TestStandardUpdateBody(t *testing.T) {
 	}
 }
 
-// #295: the pull request theos update opens says who opened it and that a
+// #295: the pull request thopus update opens says who opened it and that a
 // person merges it, and names no command for the files it leaves out.
 func TestPersonStandardUpdateBody295(t *testing.T) {
 	leftOut := LeftOut{Files: []LeftOutFile{{Path: "Makefile", Ref: "v1.0.0"}}}
 	body := PersonStandardUpdateBody("go-standard", StandardVersion{Ref: "v1.0.0"}, StandardVersion{Ref: "v1.1.1"},
 		[]string{"AGENTS.md"}, nil, leftOut)
-	for _, want := range []string{"theos update opened this pull request", "- `AGENTS.md`\n", "### `Makefile`",
+	for _, want := range []string{"thopus update opened this pull request", "- `AGENTS.md`\n", "### `Makefile`",
 		"bring in by hand what you want of them", "A person merges this pull request on the host's pages"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("#295 body lacks %q:\n%s", want, body)

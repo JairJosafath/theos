@@ -36,7 +36,7 @@ import (
 const (
 	titleDarkMode = "Dark mode"
 	titleExport   = "Export to CSV"
-	marker        = "<!-- theos:request stage=planned -->"
+	marker        = "<!-- thopus:request stage=planned -->"
 	answer        = "Planned as: dark mode\n\n" + marker
 	ada           = "Ada Lovelace"
 )
@@ -567,7 +567,7 @@ func TestComments(t *testing.T) {
 	}
 	// The marker is found on a line of its own, wherever the comment's
 	// text is, and a part of it is not the marker.
-	if found, err := s.tr.FindComment(ctx, n, "<!-- theos:request stage=released -->"); err != nil || found != nil {
+	if found, err := s.tr.FindComment(ctx, n, "<!-- thopus:request stage=released -->"); err != nil || found != nil {
 		t.Errorf("FindComment() of another marker = %+v, %v; want none", found, err)
 	}
 }

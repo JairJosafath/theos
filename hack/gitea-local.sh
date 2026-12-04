@@ -88,7 +88,7 @@ write_config() {
   secret_key=$("$GITEA" generate secret SECRET_KEY)
   internal_token=$("$GITEA" generate secret INTERNAL_TOKEN)
   (umask 077 && cat >"$CONFIG" <<EOF
-APP_NAME = theos local Gitea
+APP_NAME = thopus local Gitea
 RUN_MODE = prod
 WORK_PATH = $DIR
 
@@ -160,7 +160,7 @@ create_admin() {
       --random-password --must-change-password=false >/dev/null
   fi
   token=$(g admin user generate-access-token --username "$GITEA_ADMIN" \
-    --token-name "theos-local-$(date +%s)" --scopes "$TOKEN_SCOPES" --raw)
+    --token-name "thopus-local-$(date +%s)" --scopes "$TOKEN_SCOPES" --raw)
   [[ -n $token ]] || die "Gitea returned no access token"
   password=$(head -c 24 /dev/urandom | base64 | tr -d '\n/+=')
   status=$({ printf 'Authorization: token %s\n' "$token"; } |

@@ -37,8 +37,8 @@ import (
 
 // The channels the adapter's tests make.
 const (
-	aliasSpecs  = "theos-shop-specs"
-	aliasAlerts = "theos-shop-alerts"
+	aliasSpecs  = "thopus-shop-specs"
+	aliasAlerts = "thopus-shop-alerts"
 )
 
 // rooms is a workspace with the channels specs and alerts, and ada in both.
@@ -760,7 +760,7 @@ func TestScopeMissing(t *testing.T) {
 		call  func(ctx context.Context, x rooms) error
 	}{
 		{"groups:write", func(ctx context.Context, x rooms) error {
-			_, err := x.c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "theos-shop-general"})
+			_, err := x.c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "thopus-shop-general"})
 			return err
 		}},
 		{"chat:write", func(ctx context.Context, x rooms) error {

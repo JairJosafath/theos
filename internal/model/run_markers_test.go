@@ -25,7 +25,7 @@ import (
 
 const (
 	runHead     = "4f2a9c1d8e7b6a5f4e3d2c1b0a9f8e7d6c5b4a39"
-	runOperator = "theos-operator"
+	runOperator = "thopus-operator"
 	runAgent    = "outside-dev"
 )
 
@@ -246,7 +246,7 @@ func TestRunStrangers307(t *testing.T) {
 	}
 }
 
-// #307: the lead runtime's shared account. theos and the sessions post as
+// #307: the lead runtime's shared account. thopus and the sessions post as
 // one login: an offer or an ended counts by its kind and claimants, a
 // session's marker by its session name.
 func TestRunSharedAccount307(t *testing.T) {
@@ -433,7 +433,7 @@ func TestProgressMarkerChangesNoRun335(t *testing.T) {
 // decision, or the same error, from the same text. Only the account's done
 // counts, and a triage pushes nothing, so its done counts with no branch.
 func TestOutsideTriage311(t *testing.T) {
-	const operator, account = "theos", "outside-dev"
+	const operator, account = "thopus", "outside-dev"
 	offer, err := OutsideTurnMarker("orders-api-4-triage", 1, "orders-api-4-triage-r1-triage", RoleTriager,
 		"laptop", account, time.Hour, 5*time.Minute)
 	if err != nil {

@@ -77,7 +77,7 @@ func protectedPaths(ctx context.Context, c client.Reader, container *c4v1beta1.C
 
 // protection returns the Container's CI system and the rule its default
 // branch is protected with, which modelfacts.Rule builds, as it does for the
-// theos binary (#268). Its ProtectedPaths are the paths agents may not
+// thopus binary (#268). Its ProtectedPaths are the paths agents may not
 // change in the Container.
 func protection(ctx context.Context, c client.Reader,
 	container *c4v1beta1.Container) (model.CI, ports.BranchRule, error) {

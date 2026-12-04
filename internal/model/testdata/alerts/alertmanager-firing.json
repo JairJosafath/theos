@@ -3,7 +3,7 @@
   "groupKey": "{}:{alertname=\"HighErrorRate\"}",
   "truncatedAlerts": 0,
   "status": "firing",
-  "receiver": "theos",
+  "receiver": "thopus",
   "groupLabels": {
     "alertname": "HighErrorRate"
   },

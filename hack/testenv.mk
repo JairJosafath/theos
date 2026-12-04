@@ -3,13 +3,13 @@
 # The in-cluster test environment from docs/design.md: a Kind cluster, Gitea and
 # the seed Job. Included from the Makefile; the fallbacks below let it run alone
 # (make -f Makefile -f hack/testenv.mk ...). Every target works on the Kind
-# cluster $(KIND_CLUSTER): one of the device's pool (theos, thopus-2,
+# cluster $(KIND_CLUSTER): one of the device's pool (thopus, thopus-2,
 # ...), by default the one this checkout leased.
 KIND ?= kind
 KUBECTL ?= kubectl
-KIND_CLUSTER ?= theos
+KIND_CLUSTER ?= thopus
 CONTAINER_TOOL ?= docker
-SEED_IMG ?= theos/seed:dev
+SEED_IMG ?= thopus/seed:dev
 SEED_TIMEOUT ?= 300
 
 # Every kubectl call names the Kind context, so these targets never touch
@@ -17,7 +17,7 @@ SEED_TIMEOUT ?= 300
 TESTENV_KUBECTL = $(KUBECTL) --context kind-$(KIND_CLUSTER)
 
 # Every checkout on the device shares one Docker daemon, so a build tags
-# IMAGE-$(CHECKOUT_TAG) (theos/operator:dev-relay-2-1a2b3c), never the
+# IMAGE-$(CHECKOUT_TAG) (thopus/operator:dev-relay-2-1a2b3c), never the
 # shared IMAGE: another checkout's build can't replace it before the load.
 # hack/kind.sh load puts it into $(KIND_CLUSTER) under IMAGE, the name the
 # manifests use.
@@ -30,10 +30,10 @@ $(CONTAINER_TOOL) build -t $(1)-$(CHECKOUT_TAG) $(2)
 hack/kind.sh load '$(KIND_CLUSTER)' $(1)
 endef
 
-# The local port Gitea is forwarded to: 3000 for theos, 3000+K-1 for
-# theos-K, so each pool cluster's forward has its own.
-GITEA_PORT ?= $(if $(filter theos-%,$(KIND_CLUSTER)),$(shell \
-	expr 2999 + '$(patsubst theos-%,%,$(KIND_CLUSTER))' 2>/dev/null || echo 3000),3000)
+# The local port Gitea is forwarded to: 3000 for thopus, 3000+K-1 for
+# thopus-K, so each pool cluster's forward has its own.
+GITEA_PORT ?= $(if $(filter thopus-%,$(KIND_CLUSTER)),$(shell \
+	expr 2999 + '$(patsubst thopus-%,%,$(KIND_CLUSTER))' 2>/dev/null || echo 3000),3000)
 
 .PHONY: cluster
 cluster: ## Create the Kind cluster (hack/kind.yaml) if it does not exist.
@@ -56,7 +56,7 @@ gitea: ## Install Gitea (config/gitea) with a generated admin password, and wait
 		$(TESTENV_KUBECTL) -n gitea create secret generic gitea-admin \
 			--from-literal=username='$(GITEA_ADMIN)' --from-literal=email='$(GITEA_ADMIN_EMAIL)' \
 			--from-literal=password="$$(head -c 24 /dev/urandom | base64 | tr -d '\n')" && \
-		$(TESTENV_KUBECTL) -n gitea label secret gitea-admin app.kubernetes.io/part-of=theos-testenv && \
+		$(TESTENV_KUBECTL) -n gitea label secret gitea-admin app.kubernetes.io/part-of=thopus-testenv && \
 		if $(TESTENV_KUBECTL) -n gitea get deployment gitea >/dev/null 2>&1; then \
 			echo "Restarting Gitea so its admin takes the new password"; \
 			$(TESTENV_KUBECTL) -n gitea rollout restart deployment/gitea; \
@@ -103,7 +103,7 @@ seed: ## Seed Gitea: orgs, tagged template repos, Secret gitea-credentials.
 	esac
 
 .PHONY: gitea-forward
-gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for theos, 3001 for thopus-2 (Ctrl-C to stop).
+gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for thopus, 3001 for thopus-2 (Ctrl-C to stop).
 	$(TESTENV_KUBECTL) -n gitea port-forward svc/gitea $(GITEA_PORT):3000
 
 .PHONY: cluster-delete
@@ -170,7 +170,7 @@ kind-load: ## Load this checkout's build of the operator image into the Kind clu
 sample: ## Apply the webshop story (config/samples/webshop).
 	$(TESTENV_KUBECTL) apply -k config/samples
 
-SESSION_IMG ?= theos/thopus-session:dev
+SESSION_IMG ?= thopus/thopus-session:dev
 
 .PHONY: session-image
 session-image: ## Build the Session client image and load it into the Kind cluster.
@@ -188,13 +188,13 @@ session-kill: ## Kill the test Session's client abruptly, as a crashed devcontai
 
 ##@ Agents
 
-GO_TOOLCHAIN_IMG ?= theos/go:1.26
-RUNNER_GO_IMG ?= theos/gitea-runner-go:dev
-AGENT_GO_IMG ?= theos/agent-go:dev
-BASE_TOOLCHAIN_IMG ?= theos/base:dev
-RUNNER_BASE_IMG ?= theos/gitea-runner-base:dev
-RUNNER_IMAGE_IMG ?= theos/gitea-runner-image:dev
-AGENT_BASE_IMG ?= theos/agent-base:dev
+GO_TOOLCHAIN_IMG ?= thopus/go:1.26
+RUNNER_GO_IMG ?= thopus/gitea-runner-go:dev
+AGENT_GO_IMG ?= thopus/agent-go:dev
+BASE_TOOLCHAIN_IMG ?= thopus/base:dev
+RUNNER_BASE_IMG ?= thopus/gitea-runner-base:dev
+RUNNER_IMAGE_IMG ?= thopus/gitea-runner-image:dev
+AGENT_BASE_IMG ?= thopus/agent-base:dev
 
 .PHONY: toolchain-go
 toolchain-go: ## Build the Go, Node and uv toolchain (Go and Python Containers, VS Code extensions, kubebuilder operators), with a warm Go build cache.
@@ -229,9 +229,9 @@ runner-image: ## Build the image-building CI runner (label image, rootless Build
 	$(TESTENV_KUBECTL) -n gitea rollout restart deployment/gitea-runner-image
 	$(TESTENV_KUBECTL) -n gitea rollout status deployment/gitea-runner-image --timeout=600s
 
-ENV_BROWSER_IMG ?= theos/env-browser:dev
-ENV_ANDROID_IMG ?= theos/env-android:dev
-ENV_GODOT_IMG ?= theos/env-godot:dev
+ENV_BROWSER_IMG ?= thopus/env-browser:dev
+ENV_ANDROID_IMG ?= thopus/env-android:dev
+ENV_GODOT_IMG ?= thopus/env-godot:dev
 
 .PHONY: env-image-browser
 env-image-browser: ## Build the browser test environment's image (hack/env-browser) and load it into Kind.

@@ -53,7 +53,7 @@ func sortedUnique(names []string) []string {
 // AdoptionDomains are the sets of Domains an adoption renders the Standard
 // with, to try in order (#42): the Domains the identity file's scaffoldedFrom
 // records, its entries isDomain says are a Domain of the catalog; the
-// Domains the system names now; and none, as for a repository theos never
+// Domains the system names now; and none, as for a repository thopus never
 // scaffolded. Each set is sorted and unique, as the scaffold passes them; an
 // empty set or a repeat of an earlier one is left out, and none always ends
 // the list. scaffoldedFrom tells a Domain from a Connector only by its name,

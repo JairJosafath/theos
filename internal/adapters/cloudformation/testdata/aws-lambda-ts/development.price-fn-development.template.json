@@ -26,15 +26,15 @@
     },
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -70,15 +70,15 @@
     },
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -99,15 +99,15 @@
     "RetentionInDays": 30,
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -135,15 +135,15 @@
     },
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -253,15 +253,15 @@
     "Runtime": "nodejs24.x",
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -284,15 +284,15 @@
     "RetentionInDays": 30,
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -309,9 +309,9 @@
     "Name": "Api",
     "ProtocolType": "HTTP",
     "Tags": {
-     "theos:container": "price-fn",
-     "theos:project": "webshop",
-     "theos:system": "shop"
+     "thopus:container": "price-fn",
+     "thopus:project": "webshop",
+     "thopus:system": "shop"
     }
    },
    "Metadata": {
@@ -340,9 +340,9 @@
     },
     "StageName": "$default",
     "Tags": {
-     "theos:container": "price-fn",
-     "theos:project": "webshop",
-     "theos:system": "shop"
+     "thopus:container": "price-fn",
+     "thopus:project": "webshop",
+     "thopus:system": "shop"
     }
    },
    "Metadata": {
@@ -543,15 +543,15 @@
     "PendingWindowInDays": 7,
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -573,15 +573,15 @@
     },
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -997,15 +997,15 @@
     "DashboardName": "price-fn-development",
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ]
@@ -1057,15 +1057,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1115,15 +1115,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1173,15 +1173,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1231,15 +1231,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1295,15 +1295,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1359,15 +1359,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1618,15 +1618,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1682,15 +1682,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -1746,15 +1746,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],
@@ -2005,15 +2005,15 @@
     ],
     "Tags": [
      {
-      "Key": "theos:container",
+      "Key": "thopus:container",
       "Value": "price-fn"
      },
      {
-      "Key": "theos:project",
+      "Key": "thopus:project",
       "Value": "webshop"
      },
      {
-      "Key": "theos:system",
+      "Key": "thopus:system",
       "Value": "shop"
      }
     ],

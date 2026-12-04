@@ -190,8 +190,8 @@ func TestWebshopOrdersAPITree(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := []string{"python-fastapi@v1.6.0", "python-standard@v1.12.1", "small@v1.1.0", "k8s-manifests@v1.11.0",
-		"postgres@v1.3.0", "webshop@v1.0.0"}
+	want := []string{"python-fastapi@v1.7.0", "python-standard@v1.13.0", "small@v1.2.0", "k8s-manifests@v1.12.0",
+		"postgres@v1.4.0", "webshop@v1.1.0"}
 	if !slices.Equal(render.Result.ScaffoldedFrom, want) {
 		t.Errorf("scaffolded from %v, want %v", render.Result.ScaffoldedFrom, want)
 	}
@@ -243,7 +243,7 @@ func TestWebshopOrdersAPIRule(t *testing.T) {
 	if len(ci.ProtectedPaths) != 1 {
 		t.Fatalf("the sample's CI protects %v, want one directory", ci.ProtectedPaths)
 	}
-	want := []string{".devcontainer/", ".editorconfig", ci.ProtectedPaths[0], ".theos.yaml", "AGENTS.md", "Makefile",
+	want := []string{".devcontainer/", ".editorconfig", ci.ProtectedPaths[0], ".thopus.yaml", "AGENTS.md", "Makefile",
 		"docs/agents/", "docs/style/", "mypy.ini", "ruff.toml"}
 	if !slices.Equal(rule.ProtectedPaths, want) {
 		t.Errorf("rule protects %q, want %q", rule.ProtectedPaths, want)
@@ -366,7 +366,7 @@ func TestNoStandardNoRule(t *testing.T) {
 	}
 }
 
-// #268: modelfacts is what the operator and the theos binary both link
+// #268: modelfacts is what the operator and the thopus binary both link
 // (docs/plans/no-cluster.md, decision 4), so it stays the API's types,
 // apimachinery, the business rules and the ports, with nothing of
 // controller-runtime or client-go below it.
@@ -385,7 +385,7 @@ func TestImports(t *testing.T) {
 			p == module+"internal/ports", strings.HasPrefix(p, "k8s.io/apimachinery/"):
 		case strings.HasPrefix(p, module), strings.Contains(p, "k8s.io/"):
 			t.Errorf("internal/modelfacts imports %s: it reads the API's objects into the business rules' values, "+
-				"and the theos binary links it without the operator (docs/architecture.md)", p)
+				"and the thopus binary links it without the operator (docs/architecture.md)", p)
 		}
 	}
 	noClusterDeps(t, ".")

@@ -166,7 +166,7 @@ func (f *failCalls) RoundTrip(r *http.Request) (*http.Response, error) {
 func newSlackWorkspaceChat(t *testing.T, others ...string) *slackWorkspaceChat {
 	t.Helper()
 	ws := slacktest.New(t)
-	_, botToken, appToken := ws.NewApp("theos")
+	_, botToken, appToken := ws.NewApp("thopus")
 	x := &slackWorkspaceChat{ws: ws, ada: ws.NewUser("ada")}
 	people := make([]c4v1beta1.ChatSlackPerson, 0, 1+len(others))
 	people = append(people, c4v1beta1.ChatSlackPerson{SlackID: x.ada, User: "ada"})
@@ -384,7 +384,7 @@ type matrixHomeserverChat struct {
 func newMatrixHomeserverChat(t *testing.T) *matrixHomeserverChat {
 	t.Helper()
 	hs := matrixtest.New(t)
-	_, token := hs.NewUser("theos")
+	_, token := hs.NewUser("thopus")
 	x := &matrixHomeserverChat{hs: hs}
 	x.ada, _ = hs.NewUser("ada")
 	x.bob, _ = hs.NewUser("bob")

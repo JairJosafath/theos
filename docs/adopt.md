@@ -7,7 +7,7 @@ Nothing is scaffolded and nothing in the repository is rewritten.
 It follows [getting started](getting-started.md), steps 1 and 2: a factory
 that runs, a project (`webshop` there) with its GitProvider and Agents, and
 the agents' token. It takes a clone of the repository and Go, to run one
-command from a clone of theos at the release's tag.
+command from a clone of thopus at the release's tag.
 
 What an adopted repository gets, and what it doesn't:
 
@@ -19,14 +19,14 @@ What an adopted repository gets, and what it doesn't:
   nothing is wired from the model's Relationships.
 - A fence that is the same as everywhere: agents work only on a repository
   whose `main` requires its checks, and they can't change the CI workflows,
-  `.theos.yaml` or `.devcontainer/`.
+  `.thopus.yaml` or `.devcontainer/`.
 
 Today the repository lives on the factory's own Git host. Working on GitHub
 in place is [planned](plans/github-host.md).
 
 ## 1. Ask the factory what it sees
 
-In a clone of theos, with the repository's clone at `~/src/invoices`:
+In a clone of thopus, with the repository's clone at `~/src/invoices`:
 
 ```bash
 go run ./cmd/thopus-session adopt --dir ~/src/invoices \
@@ -77,7 +77,7 @@ and without a Makefile, and one it can tell nothing about.
 
 ## 2. Say that the factory may work here
 
-`--write-identity` wrote `.theos.yaml` into the clone:
+`--write-identity` wrote `.thopus.yaml` into the clone:
 
 ```yaml
 project: webshop
@@ -93,7 +93,7 @@ yes, and the operator never writes it for you.
 
 ```bash
 cd ~/src/invoices
-git add .theos.yaml && git commit -m "Let project webshop work here"
+git add .thopus.yaml && git commit -m "Let project webshop work here"
 ```
 
 ## 3. Apply the model, then push the history
@@ -122,7 +122,7 @@ kubectl -n webshop annotate container invoices factory.thopus.io/retry=$(date +%
 ```
 
 It goes `Ready`, "Adopted repository". If it says `IdentityMismatch`,
-`main` has no `.theos.yaml` that names this project and Container; if
+`main` has no `.thopus.yaml` that names this project and Container; if
 `NoDefaultBranch`, the repository's default branch isn't `main`: rename it.
 
 ## 4. Get main protected by your own checks
@@ -137,7 +137,7 @@ kubectl -n webshop get container invoices \
 
 - **"main requires the checks matching ci / test\*, which its head reports"**:
   done. The operator protected `main` with those checks; the workflows,
-  `.theos.yaml` and `.devcontainer/` are out of an agent's reach.
+  `.thopus.yaml` and `.devcontainer/` are out of an agent's reach.
 - **"main's head reports no check matching … ; it reports ci / build (push)
   and …"**: your CI calls its checks something else. Put a pattern for
   each check a change must pass in `spec.checkContexts` and apply the model
@@ -250,7 +250,7 @@ rule, an administrator of the repository.
 
 ## What is and isn't tested
 
-Each step above is held by a test that runs with every change to theos, on
+Each step above is held by a test that runs with every change to thopus, on
 a stand-in Git host: the command and its proposals
 (`cmd/thopus-session/adopt_test.go`, `internal/model/adopt_test.go`, and
 `make validate-yaml` on the proposals); the empty repository, the push and

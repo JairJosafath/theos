@@ -27,7 +27,7 @@ limitations under the License.
 // Framework's files have their placeholders turned into template fields, edits
 // follow (addComputePatch, addDistIgnore and addCrossBuild), the README is the
 // factory's own (readmeFor), and they replace everything in the output folder
-// except its .theos/.
+// except its .thopus/.
 package main
 
 import (
@@ -50,8 +50,8 @@ import (
 const (
 	placeholderProject   = "placeholder-project"
 	placeholderContainer = "placeholder-container"
-	placeholderDomain    = placeholderProject + ".theos.local"
-	placeholderRepo      = "theos.local/" + placeholderProject + "/" + placeholderContainer
+	placeholderDomain    = placeholderProject + ".thopus.local"
+	placeholderRepo      = "thopus.local/" + placeholderProject + "/" + placeholderContainer
 )
 
 // initArgs are the arguments of `kubebuilder init`.
@@ -122,10 +122,10 @@ var replacements = []struct {
 	re  *regexp.Regexp
 	new string
 }{
-	{regexp.MustCompile(regexp.QuoteMeta(placeholderRepo)), "theos.local/{{ .Project }}/{{ .Container }}"},
+	{regexp.MustCompile(regexp.QuoteMeta(placeholderRepo)), "thopus.local/{{ .Project }}/{{ .Container }}"},
 	{
 		regexp.MustCompile(`[0-9a-f]{8}\.` + regexp.QuoteMeta(placeholderDomain)),
-		"{{ .Container }}.{{ .Project }}.theos.local",
+		"{{ .Container }}.{{ .Project }}.thopus.local",
 	},
 	{regexp.MustCompile(placeholderProject), "{{ .Project }}"},
 	{regexp.MustCompile(placeholderContainer), "{{ .Container }}"},
@@ -346,7 +346,7 @@ const readmeTemplate = `# {{ if .DisplayName }}{{ .DisplayName }}{{ else }}{{ .C
 {{ .Description }}
 {{ end }}
 The ` + "`{{ .Container }}`" + ` Kubernetes operator of {{ .SoftwareSystem }}, in project
-{{ .Project }}: a kubebuilder ` + "`go/v4`" + ` project, scaffolded by theos. It
+{{ .Project }}: a kubebuilder ` + "`go/v4`" + ` project, scaffolded by thopus. It
 needs Go GOVERSION or later (` + "`go.mod`" + `'s ` + "`go`" + ` line); the devcontainer has it,
 with kubebuilder, controller-gen, kustomize and the envtest binaries.
 
@@ -365,7 +365,7 @@ controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
 {{- end }}
 ` + "```" + `
 
-The kind's API group is ` + "`<group>.{{ .Project }}.theos.local`" + `. Its types go in
+The kind's API group is ` + "`<group>.{{ .Project }}.thopus.local`" + `. Its types go in
 ` + "`api/v1alpha1/`" + `, its reconciler in ` + "`internal/controller/`" + `; the files under
 ` + "`config/crd/bases/`" + `, ` + "`config/rbac/role.yaml`" + ` and ` + "`zz_generated.*.go`" + ` are
 generated, never edited.
@@ -495,14 +495,14 @@ func frameworkFiles(dir string) (map[string]file, error) {
 	return out, errors.Join(errs...)
 }
 
-// write replaces everything in dir except .theos/ with files.
+// write replaces everything in dir except .thopus/ with files.
 func write(dir string, files map[string]file) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	for _, e := range entries {
-		if e.Name() == ".theos" {
+		if e.Name() == ".thopus" {
 			continue
 		}
 		if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {

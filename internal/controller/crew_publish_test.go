@@ -159,7 +159,7 @@ func publishedTo(ns, repository string, files []fake.ReleaseFile) fakeGitHubRele
 	rel := releases[0]
 	Expect(rel.TagName).To(Equal("v0.1.0"))
 	Expect(rel.Draft).To(BeFalse())
-	Expect(rel.Body).To(Equal(notes + "\n<!-- theos: " + ns + "/orders-api v0.1.0 -->\n"))
+	Expect(rel.Body).To(Equal(notes + "\n<!-- thopus: " + ns + "/orders-api v0.1.0 -->\n"))
 	Expect(rel.assets).To(HaveLen(len(files)))
 	for i, f := range files {
 		Expect(rel.assets[i].Name).To(Equal(f.Name))

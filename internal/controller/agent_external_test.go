@@ -90,13 +90,13 @@ var _ = Describe("An external Agent's rules", func() {
 		}, "spec.external.roles"),
 		Entry("external without the harness", func(a *c4v1beta1.Agent) {
 			a.Spec.Harness = c4v1beta1.HarnessClaudeCode
-			a.Spec.Image = "theos/agent-go:dev"
+			a.Spec.Image = "thopus/agent-go:dev"
 		}, "set external exactly when harness is external"),
 		Entry("the harness without external", func(a *c4v1beta1.Agent) {
 			a.Spec.External = nil
 		}, "set external exactly when harness is external"),
 		Entry("an image beside it", func(a *c4v1beta1.Agent) {
-			a.Spec.Image = "theos/agent-go:dev"
+			a.Spec.Image = "thopus/agent-go:dev"
 		}, "an external Agent has no image, model, credentialsSecretRef, resources or env"),
 		Entry("a model beside it", func(a *c4v1beta1.Agent) {
 			a.Spec.Model = "claude-sonnet-5-5"
@@ -143,7 +143,7 @@ var _ = Describe("An external Agent's rules", func() {
 		Expect(patch(outside, func() {
 			outside.Spec.Harness = c4v1beta1.HarnessClaudeCode
 			outside.Spec.External = nil
-			outside.Spec.Image = "theos/agent-go:dev"
+			outside.Spec.Image = "thopus/agent-go:dev"
 		})).To(MatchError(ContainSubstring("harness can't change to or from external")))
 		Expect(patch(inside, func() {
 			inside.Spec.Harness = c4v1beta1.HarnessExternal
@@ -198,7 +198,7 @@ var _ = Describe("Where an external Agent may stand", func() {
 		ns := newProjectNamespace()
 		readyContainer(ns)
 		mustCreate(externalAgentNamed(ns, "claude", c4v1beta1.ExternalTriager), &c4v1beta1.Agent{
-			ObjectMeta: objectMeta(ns, "reviewer"), Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev"}})
+			ObjectMeta: objectMeta(ns, "reviewer"), Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev"}})
 		mustCreate(newCrew(ns))
 		Eventually(func(g Gomega) {
 			cond := condition(getCrew(g, ns).Status.Conditions, ConditionReady)

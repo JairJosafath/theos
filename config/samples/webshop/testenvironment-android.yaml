@@ -15,7 +15,7 @@
 # Not in kustomization.yaml: it needs an x86_64 node with KVM and the device
 # plugin. Whether the emulator boots there is a person's run on such a node.
 # In the Kind test environment, make env-image-android loads
-# theos/env-android:dev.
+# thopus/env-android:dev.
 apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:

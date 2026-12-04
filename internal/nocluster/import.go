@@ -92,7 +92,7 @@ func Import(data, settings []byte) (Imported, error) {
 		return Imported{}, errors.New("the export holds no Project: export the namespace's projects too " +
 			"(kubectl get projects,...)")
 	}
-	header := "# Imported by theos import from a cluster's namespace " + namespace + ".\n"
+	header := "# Imported by thopus import from a cluster's namespace " + namespace + ".\n"
 	if out.Story, err = importFile(header, byKind, storyKinds); err != nil {
 		return Imported{}, err
 	}

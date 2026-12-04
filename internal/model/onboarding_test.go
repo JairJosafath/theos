@@ -68,11 +68,11 @@ func TestOnboardingIssue(t *testing.T) {
 	}
 
 	for body, want := range map[string]bool{
-		"Text.\n<!-- theos-onboarding -->\n":     true,
-		"Text.\n  <!-- theos-onboarding -->  \n": true,
-		"Text about <!-- theos-onboarding -->.":  false,
-		"<!-- theos-schedule: dependencies -->":  false,
-		"":                                       false,
+		"Text.\n<!-- thopus-onboarding -->\n":     true,
+		"Text.\n  <!-- thopus-onboarding -->  \n": true,
+		"Text about <!-- thopus-onboarding -->.":  false,
+		"<!-- thopus-schedule: dependencies -->":  false,
+		"":                                        false,
 	} {
 		if got := HasOnboardingMarker(body); got != want {
 			t.Errorf("HasOnboardingMarker(%q) = %v, want %v", body, got, want)

@@ -95,7 +95,7 @@ const nameField = "name"
 
 // registeredVersion is the version a runner registered by the operator
 // reports until its daemon declares its own.
-const registeredVersion = "theos"
+const registeredVersion = "thopus"
 
 // runnerFileWarning is what gitea-runner writes at the top of its .runner
 // file.

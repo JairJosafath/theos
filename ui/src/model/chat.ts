@@ -73,7 +73,7 @@ export function chatHost(chat: Chat): ChatHost {
 }
 
 /** The default alias prefix, which the operator takes when the Chat names none (internal/model ChatAliasPrefix). */
-const aliasPrefixOf = (chat: Chat) => chat.spec.aliasPrefix || `theos-${chat.metadata.namespace ?? ''}`
+const aliasPrefixOf = (chat: Chat) => chat.spec.aliasPrefix || `thopus-${chat.metadata.namespace ?? ''}`
 
 export function chatSummary(chat: Chat): ChatSummary {
   const host = chatHost(chat)

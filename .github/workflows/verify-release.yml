@@ -116,8 +116,8 @@ jobs:
       issues: write
     name: ${{ matrix.name }}
     # On self-hosted runners (make gh-runner) only runner 1 of a device carries
-    # theos-kind, so a device makes one Kind cluster at a time.
-    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && fromJSON('["self-hosted", "theos-kind"]') || vars.RUNS_ON || 'ubuntu-latest' }}
+    # thopus-kind, so a device makes one Kind cluster at a time.
+    runs-on: ${{ vars.RUNS_ON == 'self-hosted' && fromJSON('["self-hosted", "thopus-kind"]') || vars.RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -447,7 +447,7 @@ jobs:
             { $KUBECTL -n webshop get brief stand-in-demo -o yaml | tail -40; exit 1; }
           $KUBECTL -n webshop wait brief/stand-in-demo --for=jsonpath='{.status.phase}'=Planned --timeout=15m ||
             { $KUBECTL -n webshop get brief stand-in-demo -o yaml | tail -40; exit 1; }
-          $KUBECTL -n webshop get theos
+          $KUBECTL -n webshop get thopus
           get brief/stand-in-demo '{range .status.choices[*]}- {@}{"\n"}{end}'
           container=$(get brief/stand-in-demo '{.status.created[?(@.kind=="Container")].name}')
           crew=$(get brief/stand-in-demo '{.status.created[?(@.kind=="Crew")].name}')
@@ -524,7 +524,7 @@ jobs:
           out=$1
           mkdir -p "$out"
           # kind namespace name phase Ready
-          $KUBECTL get theos,c4catalog -A -o json | jq -r '.items[] | [.kind, .metadata.namespace, .metadata.name,
+          $KUBECTL get thopus,c4catalog -A -o json | jq -r '.items[] | [.kind, .metadata.namespace, .metadata.name,
             (.status.phase // "-"), ((.status.conditions // []) | map(select(.type == "Ready")) | .[0].status // "-")] | @tsv' |
             sort >"$out/objects.tsv"
           # name hash token-owner: the owner annotation says whose token

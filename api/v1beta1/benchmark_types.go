@@ -219,7 +219,7 @@ const ConditionBenchmarkDone = "Done"
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos
+// +kubebuilder:resource:scope=Namespaced,categories=thopus
 // +kubebuilder:printcolumn:name="Container",type=string,JSONPath=".spec.containerRef.name"
 // +kubebuilder:printcolumn:name="Done",type=string,JSONPath=".status.conditions[?(@.type==\"Done\")].status"
 // +kubebuilder:printcolumn:name="Reason",type=string,JSONPath=".status.conditions[?(@.type==\"Done\")].reason"

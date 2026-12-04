@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package claudecode is Claude Code as a harness of the lead runtime
 // (docs/plans/lead-runtime.md, decision 7): the main session is the lead,
-// each Agent a Crew names is a subagent, and theos's tools come from
+// each Agent a Crew names is a subagent, and thopus's tools come from
 // thopus mcp over stdio.
 package claudecode
 
@@ -132,9 +132,9 @@ func subagent(r harness.Roles) (harness.File, error) {
 	}
 	name := method.SubagentName(a.Name)
 	role := strings.Join(r.Roles, " and ")
-	description := fmt.Sprintf("theos's %s: takes one work order of theos's lead, word for word.", role)
+	description := fmt.Sprintf("thopus's %s: takes one work order of thopus's lead, word for word.", role)
 	if a.Description != "" {
-		description = fmt.Sprintf("theos's %s, Agent %s: %s Takes one work order of theos's lead, word for word.",
+		description = fmt.Sprintf("thopus's %s, Agent %s: %s Takes one work order of thopus's lead, word for word.",
 			role, a.Name, strings.TrimSpace(a.Description))
 	}
 	desc, err := json.Marshal(description) // a YAML double-quoted scalar

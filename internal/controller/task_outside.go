@@ -377,7 +377,7 @@ func (t *taskTurn) waitedOutside(step model.TaskStep) {
 	if offered := run.Markers.Offer.Comment.Created; run.Markers.Unclaimed && !offered.IsZero() &&
 		t.r.now().Sub(offered) >= w.lease() {
 		t.needsYou = fmt.Sprintf("Nobody has claimed the offer to Agent %s (account %s) on issue #%d for %s: "+
-			"start the agent with theos, or name another Agent in the Crew", w.agent.Name, w.account(),
+			"start the agent with thopus, or name another Agent in the Crew", w.agent.Name, w.account(),
 			t.task.Spec.Issue, w.lease())
 	}
 }

@@ -1075,7 +1075,7 @@ func TestGiteaReleaseGuideSeparatesLooseListItems(t *testing.T) {
 }
 
 // TestGoStandardCIKeepsFactoryModulesOffPublicProxies checks go-standard's CI:
-// the factory's theos.local modules come from the owner's package registry
+// the factory's thopus.local modules come from the owner's package registry
 // alone, before make check, and make check never asks a proxy for them. A
 // GOPROXY list of the registry, then the public proxy, would ask the public one
 // for a module the registry lacks: the go command goes on after a 404.
@@ -1100,8 +1100,8 @@ func TestGoStandardCIKeepsFactoryModulesOffPublicProxies(t *testing.T) {
 		t.Fatal(err)
 	}
 	job := workflow.Jobs["check"]
-	if job.Env["GOPRIVATE"] != "theos.local" || strings.Contains(job.Env["GOPROXY"], "/api/packages/") {
-		t.Errorf("job env %v: want GOPRIVATE=theos.local and the public proxy only", job.Env)
+	if job.Env["GOPRIVATE"] != "thopus.local" || strings.Contains(job.Env["GOPROXY"], "/api/packages/") {
+		t.Errorf("job env %v: want GOPRIVATE=thopus.local and the public proxy only", job.Env)
 	}
 	fetched, checked := -1, -1
 	for i, step := range job.Steps {
@@ -1109,8 +1109,8 @@ func TestGoStandardCIKeepsFactoryModulesOffPublicProxies(t *testing.T) {
 			// GOPRIVATE set and empty: the job's would send the paths direct.
 			private, set := step.Env["GOPRIVATE"]
 			if step.Env["GOPROXY"] != registry || !set || private != "" ||
-				step.Env["GONOSUMDB"] != "theos.local" {
-				t.Errorf("step %q env %v: want GOPROXY=%s alone, an empty GOPRIVATE, GONOSUMDB=theos.local",
+				step.Env["GONOSUMDB"] != "thopus.local" {
+				t.Errorf("step %q env %v: want GOPROXY=%s alone, an empty GOPRIVATE, GONOSUMDB=thopus.local",
 					step.Name, step.Env, registry)
 			}
 			if !strings.Contains(step.Run, "go.sum") || !strings.Contains(step.Run, "go mod download") {
@@ -1135,7 +1135,7 @@ func TestGoStandardCIKeepsFactoryModulesOffPublicProxies(t *testing.T) {
 // and ts-standard's `make dist` help name that file, never the unscoped
 // <container>-<version>.tgz (#1695).
 func TestNodeCLINamesItsPackageUnderTheScope(t *testing.T) {
-	for _, scope := range []string{"@theos", "@acme"} {
+	for _, scope := range []string{"@thopus", "@acme"} {
 		t.Run(scope, func(t *testing.T) {
 			in, layers := loadCombo(t, "cli", []side{
 				{model.SideFramework, "node-cli"},
@@ -1220,7 +1220,7 @@ func TestStandardsCIWriteTheRegistryCredentials(t *testing.T) {
 	wantRun := []string{
 		`${NPM_REGISTRY:-$SERVER/api/packages/$OWNER/npm/}`,
 		`${PYPI_INDEX:-$SERVER/api/packages/$OWNER/pypi/simple}`,
-		`${NPM_SCOPE:-@theos}`, `${NPM_TOKEN:-$TOKEN}`, `${PYPI_TOKEN:-$TOKEN}`,
+		`${NPM_SCOPE:-@thopus}`, `${NPM_TOKEN:-$TOKEN}`, `${PYPI_TOKEN:-$TOKEN}`,
 		"umask 077", `:_authToken=`, `> "$HOME/.npmrc"`, `> "$HOME/.netrc"`,
 	}
 	cases := []struct {
@@ -1337,7 +1337,7 @@ func TestStandardsCIWriteTheRegistryCredentials(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			wantNpmrc := "@theos:registry=" + server + "/api/packages/webshop/npm/\n" +
+			wantNpmrc := "@thopus:registry=" + server + "/api/packages/webshop/npm/\n" +
 				"//gitea.gitea.svc.cluster.local:3000/api/packages/webshop/npm/:_authToken=tok\n"
 			if string(npmrc) != wantNpmrc {
 				t.Errorf("~/.npmrc:\n%s\nwant:\n%s", npmrc, wantNpmrc)
@@ -1392,7 +1392,7 @@ func loadCombo(t *testing.T, typ string, sides []side, checks string) (Input, []
 		// the Container has none.
 		Operations: model.ResolveOperations(model.OperationsChoices{}),
 		CI:         giteaActions(t),
-		NpmScope:   "@theos",
+		NpmScope:   "@thopus",
 	}
 	layers := make([]Layer, 0, len(sides))
 	for _, l := range sides {
@@ -1672,7 +1672,7 @@ func domainName(folder string) string { return strings.TrimSuffix(folder, domain
 // against docs/plans/domains.md, decision 7: Markdown only, a README.md whose
 // topic list names every other file, and in each topic file the four
 // headings Practices, Common mistakes, Controversies and Sources. The
-// template's own .theos/ notes are not rendered and are left out. Built
+// template's own .thopus/ notes are not rendered and are left out. Built
 // as the Domain of a Container, every file lands under
 // docs/agents/domain/<name>/ (#1759).
 func TestDomainTemplatesHaveTheShape(t *testing.T) {

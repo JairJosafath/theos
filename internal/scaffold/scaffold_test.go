@@ -51,8 +51,8 @@ func webshopLayers() []Layer {
 		{Side: model.SideFramework, Name: "python-fastapi", Ref: "v1.2.0", Files: tree(
 			"pyproject.toml.tmpl", `name = "{{ .Container }}"{{ if has .Connectors "postgres" }} # psycopg{{ end }}`,
 			"app/main.py", "print('{{ not a template }}')",
-			".theos/devcontainer.json", `{"image": "python:3.12", "features": {"ghcr.io/x/uv:1": {}}, "postCreateCommand": "a && b"}`,
-			".theos/README.md", "about the template",
+			".thopus/devcontainer.json", `{"image": "python:3.12", "features": {"ghcr.io/x/uv:1": {}}, "postCreateCommand": "a && b"}`,
+			".thopus/README.md", "about the template",
 		)},
 		{Side: model.SideCompute, Name: "small", Ref: "v1.0.0", Files: tree(
 			"deploy/k8s/compute.yaml.tmpl", "name: {{ .Container }}",
@@ -62,7 +62,7 @@ func webshopLayers() []Layer {
 			"deploy/k8s/service.yaml.tmpl", `{{ if eq .Type "service" }}kind: Service{{ end }}`,
 		)},
 		{Side: model.SideConnector, Name: "postgres", Ref: "v1.1.0", Files: tree(
-			".theos/compose.yaml.tmpl", "services:\n  postgres:\n    image: postgres:17\n  app:\n    environment:\n      DB: {{ snake .Container }}\n",
+			".thopus/compose.yaml.tmpl", "services:\n  postgres:\n    image: postgres:17\n  app:\n    environment:\n      DB: {{ snake .Container }}\n",
 			"deploy/k8s/connector-postgres.yaml", "kind: ConfigMap",
 		)},
 	}
@@ -78,7 +78,7 @@ func TestBuildRendersLayers(t *testing.T) {
 		".devcontainer/compose.postgres.yaml",
 		".devcontainer/compose.yaml",
 		".devcontainer/devcontainer.json",
-		".theos.yaml",
+		".thopus.yaml",
 		"Dockerfile",
 		"app/main.py",
 		"deploy/k8s/compute.yaml",
@@ -168,10 +168,10 @@ func TestBuildConflicts(t *testing.T) {
 		{
 			name: "a layer writes the identity file",
 			mutate: func(l []Layer) []Layer {
-				l[1].Files[".theos.yaml"] = File{Data: []byte("x")}
+				l[1].Files[".thopus.yaml"] = File{Data: []byte("x")}
 				return l
 			},
-			want: "small and the operator both write .theos.yaml",
+			want: "small and the operator both write .thopus.yaml",
 		},
 	}
 	for _, tt := range tests {
@@ -271,10 +271,10 @@ func TestBuildRejectsBadInput(t *testing.T) {
 			in:   ordersAPI,
 			layers: func() []Layer {
 				l := webshopLayers()
-				l[0].Files[".theos/devcontainer.json"] = File{Data: []byte("null")}
+				l[0].Files[".thopus/devcontainer.json"] = File{Data: []byte("null")}
 				return l
 			},
-			want: "python-fastapi: .theos/devcontainer.json:",
+			want: "python-fastapi: .thopus/devcontainer.json:",
 		},
 	}
 	for _, tt := range tests {

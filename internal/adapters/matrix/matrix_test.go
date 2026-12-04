@@ -33,11 +33,11 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// bot is a Client of a fresh fake homeserver as its bot, @theos.
+// bot is a Client of a fresh fake homeserver as its bot, @thopus.
 func bot(t *testing.T, opts ...Option) (*Client, *matrixtest.Server, string) {
 	t.Helper()
 	hs := matrixtest.New(t)
-	me, token := hs.NewUser("theos")
+	me, token := hs.NewUser("thopus")
 	c, err := New(ports.ChatConfig{Address: hs.URL(), Token: token}, opts...)
 	if err != nil {
 		t.Fatal(err)
@@ -45,18 +45,18 @@ func bot(t *testing.T, opts ...Option) (*Client, *matrixtest.Server, string) {
 	return c, hs, me
 }
 
-// space makes the Space theos-shop and its rooms general and alerts.
+// space makes the Space thopus-shop and its rooms general and alerts.
 func space(t *testing.T, c *Client) (ports.ChatRoom, []ports.ChatRoom) {
 	t.Helper()
 	ctx := context.Background()
-	sp, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "theos-shop", Name: "Shop", Topic: "The shop", Space: true})
+	sp, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "thopus-shop", Name: "Shop", Topic: "The shop", Space: true})
 	if err != nil {
 		t.Fatal(err)
 	}
 	names := []string{"general", "alerts"}
 	rooms := make([]ports.ChatRoom, 0, len(names))
 	for _, name := range names {
-		r, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "theos-shop-" + name, Name: name, Topic: name + "!",
+		r, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "thopus-shop-" + name, Name: name, Topic: name + "!",
 			Parent: sp.ID})
 		if err != nil {
 			t.Fatal(err)
@@ -73,7 +73,7 @@ func TestEnsureRoomMakesSpaceAndRoomsOnce(t *testing.T) {
 	c, hs, me := bot(t)
 	ctx := context.Background()
 	sp, rooms := space(t, c)
-	if !sp.Created || sp.Alias != "#theos-shop:"+matrixtest.ServerName {
+	if !sp.Created || sp.Alias != "#thopus-shop:"+matrixtest.ServerName {
 		t.Errorf("Space = %+v", sp)
 	}
 	got, _ := hs.Room(sp.ID)
@@ -87,7 +87,7 @@ func TestEnsureRoomMakesSpaceAndRoomsOnce(t *testing.T) {
 	for i, name := range []string{"general", "alerts"} {
 		r, _ := hs.Room(rooms[i].ID)
 		if r.Space || r.Name != name || r.Topic != name+"!" || r.JoinRule != "invite" || r.Encrypted ||
-			!reflect.DeepEqual(r.Parents, []string{sp.ID}) || r.Alias != "#theos-shop-"+name+":"+matrixtest.ServerName {
+			!reflect.DeepEqual(r.Parents, []string{sp.ID}) || r.Alias != "#thopus-shop-"+name+":"+matrixtest.ServerName {
 			t.Errorf("room %s = %+v", name, r)
 		}
 		if !rooms[i].Created || rooms[i].Alias != r.Alias {
@@ -100,12 +100,12 @@ func TestEnsureRoomMakesSpaceAndRoomsOnce(t *testing.T) {
 	}
 
 	// Again, by ID and by alias alone: nothing is made or written.
-	again, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{ID: rooms[0].ID, Alias: "theos-shop-general", Name: "general",
+	again, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{ID: rooms[0].ID, Alias: "thopus-shop-general", Name: "general",
 		Parent: sp.ID})
 	if err != nil || again != (ports.ChatRoom{ID: rooms[0].ID, Alias: rooms[0].Alias}) {
 		t.Errorf("EnsureRoom by ID = %+v, %v", again, err)
 	}
-	byAlias, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "theos-shop-alerts", Name: "alerts", Parent: sp.ID})
+	byAlias, err := c.EnsureRoom(ctx, ports.ChatRoomSpec{Alias: "thopus-shop-alerts", Name: "alerts", Parent: sp.ID})
 	if err != nil || byAlias != (ports.ChatRoom{ID: rooms[1].ID, Alias: rooms[1].Alias}) {
 		t.Errorf("EnsureRoom by alias = %+v, %v", byAlias, err)
 	}
@@ -130,11 +130,11 @@ func TestEnsureRoomMakesSpaceAndRoomsOnce(t *testing.T) {
 func TestEnsureRoomAliasTaken(t *testing.T) {
 	c, hs, _ := bot(t)
 	stranger, _ := hs.NewUser("mallory")
-	hs.CreateRoomAs(stranger, "theos-shop-general")
-	_, err := c.EnsureRoom(context.Background(), ports.ChatRoomSpec{Alias: "theos-shop-general", Name: "general"})
+	hs.CreateRoomAs(stranger, "thopus-shop-general")
+	_, err := c.EnsureRoom(context.Background(), ports.ChatRoomSpec{Alias: "thopus-shop-general", Name: "general"})
 	taken, ok := errors.AsType[*ports.ChatAliasTakenError](err)
 	if !errors.Is(err, ports.ErrChatAliasTaken) || !ok ||
-		taken.Alias != "#theos-shop-general:"+matrixtest.ServerName {
+		taken.Alias != "#thopus-shop-general:"+matrixtest.ServerName {
 		t.Errorf("EnsureRoom on a taken alias = %v, want ErrChatAliasTaken naming it", err)
 	}
 
@@ -143,7 +143,7 @@ func TestEnsureRoomAliasTaken(t *testing.T) {
 	sp, _ := space(t, c)
 	me, _ := c.WhoAmI(context.Background())
 	hs.Leave(sp.ID, me)
-	if _, err := c.EnsureRoom(context.Background(), ports.ChatRoomSpec{ID: sp.ID, Alias: "theos-shop", Space: true}); !errors.Is(err, ports.ErrChatAliasTaken) {
+	if _, err := c.EnsureRoom(context.Background(), ports.ChatRoomSpec{ID: sp.ID, Alias: "thopus-shop", Space: true}); !errors.Is(err, ports.ErrChatAliasTaken) {
 		t.Errorf("EnsureRoom of a room the bot left = %v, want ErrChatAliasTaken", err)
 	}
 }

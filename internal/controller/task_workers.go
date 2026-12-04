@@ -32,7 +32,7 @@ import (
 )
 
 // The operator's Workers (docs/plans/lead-runtime.md, decision 3; #336): a
-// turn is a Sandbox, which theos pushes the work to. Offer makes the
+// turn is a Sandbox, which thopus pushes the work to. Offer makes the
 // Sandbox (buildSandbox), Run reads it and its pod (runState) as the
 // reconciler reads its run, and End deletes it once the Task's status that
 // records the run is written (#922). A Sandbox's name is the turn's

@@ -52,8 +52,8 @@ func TestGitEventsURL(t *testing.T) {
 			want: "http://thopus-git-events.thopus-system.svc:8082/git-events/shop/git"},
 		{base: "https://factory.example/", namespace: "shop", name: "git",
 			want: "https://factory.example/git-events/shop/git"},
-		{base: "https://factory.example/theos", namespace: "a", name: "b",
-			want: "https://factory.example/theos/git-events/a/b"},
+		{base: "https://factory.example/thopus", namespace: "a", name: "b",
+			want: "https://factory.example/thopus/git-events/a/b"},
 	}
 	for _, tt := range tests {
 		if got := GitEventsURL(tt.base, tt.namespace, tt.name); got != tt.want {

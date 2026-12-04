@@ -140,7 +140,7 @@ var _ = Describe("Container naming a Bundle", func() {
 		twin := eventuallyContainer(ns, "twin", c4v1beta1.ContainerReady)
 		bundled := eventuallyContainer(ns, "bundled", c4v1beta1.ContainerReady)
 		Expect(bundled.Status.ScaffoldedFrom).To(Equal(twin.Status.ScaffoldedFrom))
-		Expect(bundled.Status.ScaffoldedFrom).To(Equal([]string{"python-fastapi@v1.6.0", "small@v1.1.0", "k8s-manifests@v1.11.0"}))
+		Expect(bundled.Status.ScaffoldedFrom).To(Equal([]string{"python-fastapi@v1.7.0", "small@v1.2.0", "k8s-manifests@v1.12.0"}))
 		want := &c4v1beta1.ContainerBundleStatus{Name: "web-service",
 			Framework: "python-fastapi", Compute: "small", Deployment: "k8s-manifests"}
 		Expect(bundled.Status.Bundle).To(Equal(want))
@@ -211,7 +211,7 @@ var _ = Describe("Container naming a Bundle", func() {
 		ns := newProjectNamespace()
 		in := scaffold.Input{Project: ns, SoftwareSystem: "webshop-core", Container: "orders-api", Bundle: "web-service",
 			Framework: "python-fastapi", Standard: "python-standard", Compute: "small", Deployment: "k8s-manifests"}
-		from := []string{"python-fastapi@v1.6.0", "python-standard@v1.0.0", "small@v1.1.0", "k8s-manifests@v1.11.0"}
+		from := []string{"python-fastapi@v1.7.0", "python-standard@v1.0.0", "small@v1.2.0", "k8s-manifests@v1.12.0"}
 		gitFake.SeedRepo(ns, "orders-api", scaffold.CommitMessage(in, from, nil))
 		pushes := gitFake.PushCount()
 		createFactory(ns)

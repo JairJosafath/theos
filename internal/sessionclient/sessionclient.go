@@ -70,7 +70,7 @@ func (o *Options) FromIdentity(path string) error {
 	return nil
 }
 
-// FindIdentity returns the nearest .theos.yaml in dir or above it.
+// FindIdentity returns the nearest .thopus.yaml in dir or above it.
 func FindIdentity(dir string) (string, error) {
 	start, err := filepath.Abs(dir)
 	if err != nil {
@@ -84,7 +84,7 @@ func FindIdentity(dir string) (string, error) {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", fmt.Errorf("no %s in %s or above; is this a repository theos scaffolded?",
+			return "", fmt.Errorf("no %s in %s or above; is this a repository thopus scaffolded?",
 				scaffold.IdentityPath, start)
 		}
 		dir = parent

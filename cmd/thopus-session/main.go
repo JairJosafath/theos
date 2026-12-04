@@ -67,7 +67,7 @@ type flags struct {
 func main() {
 	var f flags
 	flag.StringVar(&f.identity, "identity", "",
-		"Path to the repository's .theos.yaml (default: the nearest one above the working directory)")
+		"Path to the repository's .thopus.yaml (default: the nearest one above the working directory)")
 	flag.StringVar(&f.actor, "actor", envOr("THOPUS_SESSION_ACTOR", string(c4v1beta1.ActorHuman)),
 		"Who is working: agent or human")
 	flag.StringVar(&f.summary, "summary", os.Getenv("THOPUS_SESSION_SUMMARY"), "One line about the work")

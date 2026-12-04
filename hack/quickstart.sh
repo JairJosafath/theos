@@ -19,7 +19,7 @@
 # Runs on Linux, macOS and WSL with bash 3.2 or later.
 #
 #   THOPUS_VERSION       the release to install (default: the one this script shipped with)
-#   THOPUS_HOME          where its files go (default ~/.theos)
+#   THOPUS_HOME          where its files go (default ~/.thopus)
 #   THOPUS_CLUSTER_NAME  the Kind cluster's name (default thopus-quickstart)
 #   THOPUS_PROJECT       the project's namespace (default webshop)
 #   THOPUS_UI_PORT       the UI's port on localhost (default 8080)
@@ -31,7 +31,7 @@ set -euo pipefail
 
 # The release this script installs. hack/release.sh bumps it with the chart.
 VERSION=${THOPUS_VERSION:-0.32.0}
-THOPUS_HOME=${THOPUS_HOME:-$HOME/.theos}
+THOPUS_HOME=${THOPUS_HOME:-$HOME/.thopus}
 CLUSTER=${THOPUS_CLUSTER_NAME:-thopus-quickstart}
 PROJECT=${THOPUS_PROJECT:-webshop}
 UI_PORT=${THOPUS_UI_PORT:-8080}
@@ -185,7 +185,7 @@ published() {
   fi
   why=$($helm show chart "oci://$REGISTRY/charts/thopus" --version "$VERSION" 2>&1 >/dev/null) && return 0
   printf '%s\n' "$why" | tail -n 3 >&2
-  die "can't pull the chart of theos $VERSION from $REGISTRY, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN, a GitHub user and a token that may read them, log this in"
+  die "can't pull the chart of thopus $VERSION from $REGISTRY, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN, a GitHub user and a token that may read them, log this in"
 }
 
 up() {
@@ -254,7 +254,7 @@ up() {
     sets="$sets,global.imagePullSecrets[0].name=ghcr,manager.imagePullSecrets[0].name=ghcr"
   fi
 
-  say "theos $VERSION: the operator, the UI, Gitea and its runners (a few minutes on a first run)"
+  say "thopus $VERSION: the operator, the UI, Gitea and its runners (a few minutes on a first run)"
   run $helm upgrade --install thopus "oci://$REGISTRY/charts/thopus" --version "$VERSION" \
     -n thopus-system --wait --timeout 15m --set "$sets"
 

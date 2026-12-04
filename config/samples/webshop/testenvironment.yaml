@@ -6,7 +6,7 @@
 # issue is labelled env/browser, or its Standard or Framework lists it, and
 # runs `thopus-env run browser -- <command>` there. A local lease costs
 # nothing; limits cap how many run at once and for how long. In the Kind
-# test environment, make env-image-browser loads theos/env-browser:dev.
+# test environment, make env-image-browser loads thopus/env-browser:dev.
 apiVersion: factory.thopus.io/v1beta1
 kind: TestEnvironment
 metadata:

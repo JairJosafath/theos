@@ -1,14 +1,14 @@
 name: Release
 
-# A pushed vX.Y.Z tag publishes theos, so a user installs it on a cluster without
+# A pushed vX.Y.Z tag publishes thopus, so a user installs it on a cluster without
 # building anything: the operator, UI, seed, toolchain, agent and runner images to
 # ghcr.io/<owner>/<repository>/<name>:X.Y.Z, and the Helm chart, versioned X.Y.Z,
 # to oci://ghcr.io/<owner>/<repository>/charts and to a GitHub release for the tag,
 # with hack/quickstart.sh, which installs that release in one command (#53),
-# the thopus-session binaries, thopus-env's and theos's for Linux and macOS, the Gitea
+# the thopus-session binaries, thopus-env's and thopus's for Linux and macOS, the Gitea
 # runner a remote test environment's CI machine runs, their SHA256SUMS and its keyless cosign
 # signature, SHA256SUMS.sigstore.json, for a chart whose UI is off
-# (#1079, #1175, #1706; theos, the binary a project runs with no cluster, #318); with the UI on, a scaffolded devcontainer downloads its
+# (#1079, #1175, #1706; thopus, the binary a project runs with no cluster, #318); with the UI on, a scaffolded devcontainer downloads its
 # Session client from the UI image, which carries the same files under
 # /downloads/ (#1151).
 # A release is the one place every step of make check runs (#127): every
@@ -178,10 +178,10 @@ jobs:
       # Mac's, darwin's (step 9). So does the Gitea runner one that runs a CI
       # job downloads, testEnvironments.runnerURL (step 8): the version
       # hack/runner/Dockerfile pins, checked against the sums pinned there
-      # before it is attached. theos goes with them too, stamped with the
+      # before it is attached. thopus goes with them too, stamped with the
       # release's version so its init pins this release's catalog: a Claude Code
       # cloud session's setup script downloads it (docs/no-cluster.md, #318).
-      - name: Build the Session client, thopus-env and theos, and fetch the Gitea runner
+      - name: Build the Session client, thopus-env and thopus, and fetch the Gitea runner
         run: |
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o "thopus-session-linux-$arch" ./cmd/thopus-session

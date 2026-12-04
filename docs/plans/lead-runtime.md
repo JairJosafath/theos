@@ -1,4 +1,4 @@
-# theos in a Claude Code session: the lead runtime
+# thopus in a Claude Code session: the lead runtime
 
 GitHub issue #331, written 2026-11-24 in the owner's session. The plan, not
 the build: each step below is an issue.
@@ -19,10 +19,10 @@ way a Crew does on the cluster:
 - the same decision functions (`model.NextCrewStep`, `model.NextTaskStep`);
 - the same branches, markers and labels on the Git host.
 
-The session is the lead. theos says what is next, each role is a Claude
+The session is the lead. thopus says what is next, each role is a Claude
 Code subagent, and a person merges.
 
-[![theos's lead runtime: one model in YAML, one engine, and two runtimes, the operator on a cluster and the lead in a Claude Code session, both on the Git host](../images/lead-runtime.png)](../images/lead-runtime.svg)
+[![thopus's lead runtime: one model in YAML, one engine, and two runtimes, the operator on a cluster and the lead in a Claude Code session, both on the Git host](../images/lead-runtime.png)](../images/lead-runtime.svg)
 
 The board's source is [images/lead-runtime.excalidraw](../images/lead-runtime.excalidraw).
 Its icons are from theSVG (github.com/JairJosafath/thesvg).
@@ -41,7 +41,7 @@ client gets the work tools with no adapter.
   [What this changes](#what-this-changes) lists each change.
 - **It takes up [external-agents.md](external-agents.md)'s markers.** Both
   runtimes use one grammar: `offer`, `claim`, `renew`, `release`, `done`,
-  `blocked`, `nothing`, `ended`. In the lead runtime theos posts the
+  `blocked`, `nothing`, `ended`. In the lead runtime thopus posts the
   `offer` and the `ended`, as the operator does for an outside agent.
 - **A person merges** (`PersonMerges`). By default every session holds the
   person's own credential (`AgentHoldsOwnerCredential`), as no-cluster's
@@ -56,7 +56,7 @@ Code is cited as it is on main at 633ffc0.
 
    | Axis | The question it answers | Values |
    | --- | --- | --- |
-   | Runtime | who drives the loop | `operator`: theos's reconcilers start the agents (Kubernetes); `lead`: an agent session calls theos, wherever it runs |
+   | Runtime | who drives the loop | `operator`: thopus's reconcilers start the agents (Kubernetes); `lead`: an agent session calls thopus, wherever it runs |
    | Harness | which agent tool does a role's work | `Agent.spec.harness`: `claude-code` here; `stand-in` in tests |
 
    A laptop session, a desktop session and a Claude Code cloud session are
@@ -65,7 +65,7 @@ Code is cited as it is on main at 633ffc0.
    "Target" is not used either: `DeployTarget` is a kind.
 
    The runtime is not a field in the manifests. It is whatever reads them:
-   the operator reads the API server, the `theos` binary reads `model/`. So
+   the operator reads the API server, the `thopus` binary reads `model/`. So
    a model moves between runtimes unchanged, and a Container repository
    still holds nothing that says which runtime made it.
 2. **One engine, `internal/engine`, which imports `internal/model` and
@@ -75,7 +75,7 @@ Code is cited as it is on main at 633ffc0.
    - carries out the step through ports.
 
    The operator calls a tick from each reconcile. The lead runtime calls it
-   from each `theos` command (`next`, `claim`, `done`, `status`). Both
+   from each `thopus` command (`next`, `claim`, `done`, `status`). Both
    check the current state and move it one step, so a lead session that
    dies loses nothing: the next command starts from the host.
 
@@ -114,7 +114,7 @@ Code is cited as it is on main at 633ffc0.
    | Port | Operator adapter (`internal/controller`) | Lead adapter (`internal/adapters/hostrun`) |
    | --- | --- | --- |
    | `TaskStore` | Task objects and their status | the branch `task/<container>-<issue>` and its issue's markers |
-   | `Workers.Offer` | make the Sandbox (theos pushes the work) | post an `offer` marker; `thopus next` hands it out (the session pulls the work) |
+   | `Workers.Offer` | make the Sandbox (thopus pushes the work) | post an `offer` marker; `thopus next` hands it out (the session pulls the work) |
    | `Workers.Run` | the Sandbox's pod as a `model.RunState` | the markers as a `model.RunState` (#307) |
    | `Capabilities` | everything | decision 6's table |
 
@@ -133,7 +133,7 @@ Code is cited as it is on main at 633ffc0.
    Why: a Claude Code cloud session's container goes away, and a laptop
    session can be closed. With the state on the host, a new session picks
    up where the last one stopped.
-5. **theos makes the lock, not the session.** The engine's Crew tick
+5. **thopus makes the lock, not the session.** The engine's Crew tick
    starts a Task. Its `TaskStore.Start` creates the branch (`CreateBranch`
    fails on a branch that exists, `internal/ports/githost.go:403-405`),
    labels the issue `status/in-progress` and posts the `offer`. A session
@@ -141,7 +141,7 @@ Code is cited as it is on main at 633ffc0.
    - A `task/` branch with no offer and no pull request is the engine's own
      start that stopped halfway, and the next tick posts the offer.
    - So no-cluster's third case (`LockWithoutClaim`, a lock a person
-     clears) goes. The `task/` prefix is theos's; a person's branch doesn't
+     clears) goes. The `task/` prefix is thopus's; a person's branch doesn't
      use it.
    - Two lead sessions on one Crew are safe: the host lets one branch
      creation through. They may run one Task over `parallel` between a list
@@ -165,7 +165,7 @@ Code is cited as it is on main at 633ffc0.
    agent image there, so the file moves to a cluster unchanged. A table
    test has a row per field of `CrewSpec` and `AgentSpec`, so a field
    added later fails the test until someone decides its row.
-7. **A harness is an interface. The content is theos's; the format is the
+7. **A harness is an interface. The content is thopus's; the format is the
    harness's.**
    - `internal/method` holds the content: the lead playbook, the role
      boundaries and the work order text, as pure renderings (no-cluster
@@ -185,7 +185,7 @@ Code is cited as it is on main at 633ffc0.
      repository:
      - `CLAUDE.md`: one line that imports `AGENTS.md`;
      - `AGENTS.md`: the lead playbook;
-     - `.claude/agents/theos-<agent>.md`: one file for each Agent a Crew
+     - `.claude/agents/thopus-<agent>.md`: one file for each Agent a Crew
        names, with the Agent's `model` and the role's tools. The reviewer
        gets no `Agent`, `Edit` or `Write` tool: its verdict is its own;
      - `.mcp.json`: starts `thopus mcp` over stdio.
@@ -194,7 +194,7 @@ Code is cited as it is on main at 633ffc0.
      drifted.
    - These files go in the project repository. A Container repository's
      `CLAUDE.md`, `.claude/` and `.mcp.json` are its Standard's protected
-     paths, and theos doesn't touch them there.
+     paths, and thopus doesn't touch them there.
    - Three levels, for the other harnesses later (step 14):
      - 0: any MCP client gets the work tools, one role per session, with
        no code;
@@ -207,26 +207,26 @@ Code is cited as it is on main at 633ffc0.
    lead (main session, in the project repository)
      thopus_next  ──► engine: Crew tick, then a Task tick for each Task
                  ◄── open offers, up to parallel, each naming its subagent
-     spawns theos-<implementer> with the work order, in the background for parallel
-       subagent: thopus_claim  (claim marker; theos makes work/<task>, a worktree of the Container)
+     spawns thopus-<implementer> with the work order, in the background for parallel
+       subagent: thopus_claim  (claim marker; thopus makes work/<task>, a worktree of the Container)
                  works, runs the Container's own checks (its AGENTS.md), pushes
                  thopus_done   (done marker: the commit and a summary)
-     thopus_next  ──► engine: run done ⇒ OpenPR (theos opens it) ⇒ StartReview ⇒ offer
-     spawns theos-<reviewer>  ──► thopus_done with its verdict
+     thopus_next  ──► engine: run done ⇒ OpenPR (thopus opens it) ⇒ StartReview ⇒ offer
+     spawns thopus-<reviewer>  ──► thopus_done with its verdict
      thopus_next  ──► changes requested ⇒ round 2 with the feedback
                  ──► approved ⇒ Merge, which here means waiting for a person
    person: thopus merge, or the host's pages ──► next tick: the Task is done, the issue closes
    ```
 
-   theos opens the pull request and decides every transition; the lead
+   thopus opens the pull request and decides every transition; the lead
    only spawns the subagents and passes the work orders through. Any
-   `theos` call renews a claim with under half its lease left, and the work
+   `thopus` call renews a claim with under half its lease left, and the work
    order tells a role to call `thopus_heartbeat` after half an hour without
    one (no-cluster decision 8's lease, unchanged).
-9. **A Claude Code cloud session is the same runtime. theos assumes
+9. **A Claude Code cloud session is the same runtime. thopus assumes
    nothing about the machine.**
    - The credential comes from `THOPUS_GIT_TOKEN`, set as the environment's
-     secret, or else from `git credential fill`. theos never stores it.
+     secret, or else from `git credential fill`. thopus never stores it.
    - The binary comes from the release (#318), or from `go install` at a
      tag in the environment's setup script.
    - The project repository and every Container repository must be added
@@ -236,7 +236,7 @@ Code is cited as it is on main at 633ffc0.
      lease, the engine posts `ended`, and the Task is offered again on its
      branch (`AfterInterruption`, `task.go:320`).
 10. **The engine posts the `offer` and `ended` markers in both runtimes.**
-    In the lead runtime theos and the sessions share one account by
+    In the lead runtime thopus and the sessions share one account by
     default. So a marker counts by its kind and by the `claimants` setting
     (no-cluster decision 8), and the session's name in the marker tells
     the sessions apart. The session's name is its own word
@@ -293,12 +293,12 @@ what it needs. "Tier" is AGENTS.md's.
 | 7. The harness interface and Claude Code's files, `thopus agents` | #266 | 1 | 4 | tier 1: the files for a Crew; the reviewer's tools; every work order names `AGENTS.md` and `thopus heartbeat` |
 | 8. `thopus mcp`: the work tools | #294 | 1 | 6, 7 | tier 1: an in-process client over stdio; no merge tool; issue text fenced, no credential |
 | 9. A person merges, `thopus merge` | #292 | 1 | 5 | tier 1: the merge table; refused away from a terminal |
-| 10. Release the `theos` binary | #318 | 1 | | the release itself; the owner's session (`.github/`) |
+| 10. Release the `thopus` binary | #318 | 1 | | the release itself; the owner's session (`.github/`) |
 | 11. The guide: Claude Code on a laptop and on the web | #297 | 1 | 6 to 10 | `make doc-links`; a person's walk of one Task in each |
 | 12. The operator's Task reconciler on the engine (done) | #336 | 2 | 5 | tier 4 unchanged; `contract.Workers` on the Sandbox adapter |
 | 13. Triager, spec writer and verifier in the lead runtime | #337 | 2 | 6 to 8 | tier 1 on the fake host; tier 4 triage unchanged |
-| — `theos plan` | #293 | 2 | 6 | its issue's |
-| — `theos update`, `export`, `import` | #295 | 2 | 4 | its issue's |
+| — `thopus plan` | #293 | 2 | 6 | its issue's |
+| — `thopus update`, `export`, `import` | #295 | 2 | 4 | its issue's |
 | 14. Harness authoring: `harnesstest`, the guide, Codex | #338 | 3 | 7 | tier 1: the suite on both harnesses |
 
 **Step 1 as built** (`internal/engine/crew.go`, `internal/ports/runtime.go`,
@@ -329,7 +329,7 @@ what it needs. "Tier" is AGENTS.md's.
 
 **Step 2 as built** (`internal/model/claim.go`). Choices the plan left
 open:
-- A marker line is `<!-- theos:<kind> key=value ... -->`, keys sorted,
+- A marker line is `<!-- thopus:<kind> key=value ... -->`, keys sorted,
   each value one word, so it reads back as written; #307's kinds take the
   same form. A session's marker names it as `session=<name>`.
 - A counted `offer` starts the work afresh: a claim before it, or before a
@@ -420,7 +420,7 @@ Choices the plan left open:
   the same round offered again starts afresh, and the round's earlier
   answers count until it is.
 - A request for changes goes on the pull request as a review, or, when
-  the host refuses one (an account's own pull request, as where theos
+  the host refuses one (an account's own pull request, as where thopus
   and the sessions share one), as a comment with the verdict.
 - Every Task envtest spec passes unchanged; the Task tick's tests are
   tier 1 on `fake.Tasks`, `fake.Workers` and the fake host.
@@ -434,7 +434,7 @@ Choices the plan left open:
   issue's comments whole; GitHub pages them, and the adapter reads every
   page.
 - A Task's progress is a `progress` marker the engine posts at each
-  transition, `<!-- theos:progress task=<task> -->`, its `TaskRecord`
+  transition, `<!-- thopus:progress task=<task> -->`, its `TaskRecord`
   a fenced json block read strictly; the last counted one is the Task's.
   Comments are never edited, so a Task's history is on its issue. A
   session can't post one (`SessionMarker` refuses it), and no run reads
@@ -480,13 +480,13 @@ documentation (code.claude.com/docs/en/sub-agents, .../mcp, .../memory):
   can't have both roles' tools.
 - `issueBlock` and its intro moved to `internal/model` (`IssueBlock`,
   `IssueIntro`), which `internal/agentrunner` and `method.WorkOrder` call.
-  The planner's plan format is not in the playbook yet: `theos plan`
+  The planner's plan format is not in the playbook yet: `thopus plan`
   (#293) is the first step that hands one out.
 - The engine renders no text: `TaskInput.OrderText` is the runtime's
   rendering of an offer (`method.WorkOrder`, which #294 passes), and
   `model.WorkOrder.Goal` carries the issue for it to fence.
 - `thopus agents` writes only a file that differs and says of each whether
-  it was written or unchanged; a model with no Crew is refused. `theos
+  it was written or unchanged; a model with no Crew is refused. `thopus
   status` names a file that is missing or changed, when the model has a
   Crew.
 
@@ -512,7 +512,7 @@ Choices the plan left open:
 - A claim posts the claim, reads the issue back and holds the work only
   when the host's order names the session (`model.NextClaim`,
   `model.ClaimOf`). It then clones the Task's branch into `work/<task>`
-  with git, which asks its own credential helper: theos hands git no
+  with git, which asks its own credential helper: thopus hands git no
   credential. `work/` holds a `.gitignore` of `*`, so no clone lands in
   the project's commits. A plain clone, not a worktree: the project
   repository is not the Container's.
@@ -550,16 +550,16 @@ Choices the plan left open:
   merge tool. The next tick sees the merge and ends the Task Merged, its
   issue closed.
 - Not run here: the merge on the fake GitHub and on Gitea. The checks and
-  protected paths are theos's own on every host, and the model's table
+  protected paths are thopus's own on every host, and the model's table
   and the fake host's run test them; GitHub's adapter merge has its own
   tests; Gitea needs a non-root host for `make test-gitea`.
 
-**Steps 10 and 11 as built.** The release workflow builds `theos` for
+**Steps 10 and 11 as built.** The release workflow builds `thopus` for
 Linux and macOS, amd64 and arm64, stamped with the release's version so
 `thopus init` pins that release's catalog, and attaches it with the other
 binaries in `SHA256SUMS` (#318); the README names the download and
 `go install`. [no-cluster.md](../no-cluster.md) is the guide (#297): getting
-theos and its credential, `init`, `scaffold`, `protect`, `agents`, one Task
+thopus and its credential, `init`, `scaffold`, `protect`, `agents`, one Task
 on a laptop and in a cloud session, one lead per project, and each reason
 word `thopus status` prints. A person's walk of one Task in each, with the
 host's pages in `docs/screenshots/`, is still to do: it settles
@@ -1080,7 +1080,7 @@ unchanged. Choices the plan left open:
   for the follow-ups), `Merge` in place of the engine's squash
   (`mergeReviewed`: the approvals as each Agent's account, the gated merge,
   which may wait for CI, `WaitingForChecks`, or refuse, and `planSkip`), and
-  `Merged` after a merge by theos or a person, in place of the engine's
+  `Merged` after a merge by thopus or a person, in place of the engine's
   findings and issue close (the merge commit, `carryChecks`, `recordPull`,
   `specMerged` or `closeIssue` with `mergeFindings`). The engine reads the
   pull request, decides with `model.DecideMerge`, ends the judging run and
@@ -1585,7 +1585,7 @@ roles are built; none is left `RoleNotBuilt`. Choices the plan left open:
   contract's `NoSpecs` is gone). Its issue keeps `status/in-progress` until
   the spec merges, as the lead lists its Tasks by that label; the
   operator's `status/spec-review` is not used. A person's approval is a
-  review by anyone but theos's own accounts (`ClaimRules.Ours`: the
+  review by anyone but thopus's own accounts (`ClaimRules.Ours`: the
   claimants and the engine's), or their merge, which is the only one where
   everything is one account. The agents' approval goes on the pull request
   as a comment: a host refuses an account's review of its own pull
@@ -1601,7 +1601,7 @@ roles are built; none is left `RoleNotBuilt`. Choices the plan left open:
   files them. The by-hand issue is found again by its marker; a tick that
   fails between the follow-ups and its progress may file them twice, as
   the operator's may.
-- **Subagents.** The triager has `Read, Grep, Glob` and theos's tools, no
+- **Subagents.** The triager has `Read, Grep, Glob` and thopus's tools, no
   `Bash`: it writes no file. The verifier adds `Bash`, to run the build,
   and no `Edit` or `Write`. The spec writer has the implementer's tools;
   its role is `method.RoleSpecWriter` (`spec`), as its run is the
@@ -1650,7 +1650,7 @@ says so and stops (AGENTS.md):
 - Other harnesses beyond level 0, until step 14. #58 keeps the operator's
   side of more harnesses.
 - An outside agent filling a Crew spot on a cluster (#260). It uses the
-  same markers and `theos` tools, and #310 becomes those tools with the
+  same markers and `thopus` tools, and #310 becomes those tools with the
   engine running in the operator. Its step 4 (#308) is the first to end a
   run for its claim; a Sandbox it keeps marked `ended-run` past its tick
   is left out of `slotHolders` there.

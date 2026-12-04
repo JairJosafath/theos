@@ -40,7 +40,7 @@ import (
 )
 
 var ordersAPIScaffoldedFrom = []string{
-	"python-fastapi@v1.6.0", "small@v1.1.0", "k8s-manifests@v1.11.0", "postgres@v1.3.0",
+	"python-fastapi@v1.7.0", "small@v1.2.0", "k8s-manifests@v1.12.0", "postgres@v1.4.0",
 }
 
 // createWebshop creates the sample story in ns: webshop-core with orders-api
@@ -242,7 +242,7 @@ var _ = Describe("Container scaffolding", func() {
 		By("pushing the uv project, the manifests and a devcontainer with Postgres")
 		repo := gitFake.Repo(ns, "orders-api")
 		Expect(repo.Commits).To(HaveLen(1))
-		Expect(repo.Commits[0].Message).To(ContainSubstring("theos-Container: " + ns + "/orders-api"))
+		Expect(repo.Commits[0].Message).To(ContainSubstring("thopus-Container: " + ns + "/orders-api"))
 		Expect(repo.Files).To(HaveKey("pyproject.toml"))
 		Expect(string(repo.Files["pyproject.toml"].Data)).To(ContainSubstring(`name = "orders-api"`))
 		Expect(string(repo.Files["pyproject.toml"].Data)).To(ContainSubstring("psycopg"))
@@ -254,7 +254,7 @@ var _ = Describe("Container scaffolding", func() {
 		Expect(repo.Files).To(HaveKey(".devcontainer/compose.yaml"))
 		Expect(repo.Files).To(HaveKey(".devcontainer/compose.postgres.yaml"))
 		for p := range repo.Files {
-			Expect(p).NotTo(HavePrefix(".theos/"), "a template's inputs are never pushed")
+			Expect(p).NotTo(HavePrefix(".thopus/"), "a template's inputs are never pushed")
 		}
 		Expect(repo.Files).NotTo(HaveKey(scaffold.LicensePath), "no license set writes no LICENSE (#1788)")
 
@@ -362,7 +362,7 @@ var _ = Describe("Container scaffolding", func() {
 			newContainer(ns, "orders-api", "webshop-core", c4v1beta1.ContainerTypeService),
 		)
 		container := eventuallyOrdersAPI(ns, c4v1beta1.ContainerReady)
-		Expect(container.Status.ScaffoldedFrom).NotTo(ContainElement("postgres@v1.3.0"))
+		Expect(container.Status.ScaffoldedFrom).NotTo(ContainElement("postgres@v1.4.0"))
 
 		mustCreate(newRelationship(ns, "orders-api-to-orders-db",
 			element(c4v1beta1.ElementContainer, "orders-api"),
@@ -441,7 +441,7 @@ var _ = Describe("Container scaffolding", func() {
 		cond := condition(container.Status.Conditions, c4v1beta1.ConditionScaffolded)
 		Expect(cond).NotTo(BeNil())
 		Expect(cond.Reason).To(Equal(c4v1beta1.ReasonForeignCommits))
-		Expect(cond.Message).To(ContainSubstring("has commits theos didn't make"))
+		Expect(cond.Message).To(ContainSubstring("has commits thopus didn't make"))
 
 		By("not trying again on its own")
 		reads := settledHistoryCount(ns)
@@ -767,7 +767,7 @@ var _ = Describe("Container scaffolding", func() {
 	It("fails a template that has no files for the Git host's CI system, naming the ones it has", func() {
 		ns := newProjectNamespace()
 		gitFake.AddTemplate(templatesURL+"gitlab-compute", "v1.0.0", scaffold.Tree{
-			".theos/ci/gitlabCI/.gitlab-ci.yml": {Data: []byte("check:\n")},
+			".thopus/ci/gitlabCI/.gitlab-ci.yml": {Data: []byte("check:\n")},
 		})
 		createFactory(ns)
 		mustCreate(&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "gitlab-only"),

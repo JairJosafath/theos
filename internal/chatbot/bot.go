@@ -53,7 +53,7 @@ import (
 
 // Bot is thopus-chat: a reconciler of Chats that posts and reads their rooms.
 type Bot struct {
-	// Client reads theos's objects, from the manager's cache in cmd/thopus-chat,
+	// Client reads thopus's objects, from the manager's cache in cmd/thopus-chat,
 	// and writes thopus-chat's ConfigMaps.
 	Client client.Client
 	// APIReader reads live: a Chat's Secret, thopus-chat's ConfigMap, and the

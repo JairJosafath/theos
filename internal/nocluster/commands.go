@@ -138,7 +138,7 @@ func containers(ctx context.Context, env Env, m *Model) ([]container, error) {
 // from the same functions on the same objects, and pushes its first commit
 // with the operator's trailers into a new repository; then it protects main
 // as the operator does. A Container already scaffolded gets nothing pushed,
-// only its rule put again; one whose repository holds commits theos did not
+// only its rule put again; one whose repository holds commits thopus did not
 // make, or that adopts its repository, is the cluster's to take over and
 // fails the command.
 func Scaffold(ctx context.Context, env Env, m *Model) error {
@@ -158,7 +158,7 @@ func Scaffold(ctx context.Context, env Env, m *Model) error {
 	return nil
 }
 
-// mainHistory is main's history as theos reads a Container's scaffold
+// mainHistory is main's history as thopus reads a Container's scaffold
 // from it, with no status to record it: up to historyLimit commits.
 type mainHistory struct {
 	// messages are the commit messages, oldest first.
@@ -173,7 +173,7 @@ type mainHistory struct {
 
 // readMain reads c's repository's main: a repository not made yet reads
 // as an empty one. The scaffold commit is found by its trailers in up to
-// historyLimit commits (scaffold.ScaffoldCommit), as theos update finds
+// historyLimit commits (scaffold.ScaffoldCommit), as thopus update finds
 // it; a Task's merge or an update after it leaves the Container
 // scaffolded (model.ScaffoldedHistory).
 func readMain(ctx context.Context, c container, repo ports.Repository) (mainHistory, error) {
@@ -216,7 +216,7 @@ func scaffoldOne(ctx context.Context, env Env, m *Model, c container, settings m
 		_, err := fmt.Fprintf(env.Out, "%s: scaffolded already at %s; pushed nothing\n", c.obj.Name, repo.WebURL)
 		return err
 	case model.HistoryForeign:
-		return fmt.Errorf("repository %s has commits theos didn't make; it only scaffolds into a new, empty repository",
+		return fmt.Errorf("repository %s has commits thopus didn't make; it only scaffolds into a new, empty repository",
 			repo.WebURL)
 	case model.HistoryAdopt, model.HistoryNothingToAdopt:
 		return errors.New("spec.adopt takes over an existing repository, which an operator does; thopus scaffold " +
@@ -432,7 +432,7 @@ func status(ctx context.Context, env Env, m *Model, c container, connectorOf map
 	case len(h.messages) == 0:
 		_, err = fmt.Fprintf(env.Out, "%s: not scaffolded; thopus scaffold makes %s\n", c.obj.Name, repo.WebURL)
 	default:
-		_, err = fmt.Fprintf(env.Out, "%s: %s has commits theos didn't make\n", c.obj.Name, repo.WebURL)
+		_, err = fmt.Fprintf(env.Out, "%s: %s has commits thopus didn't make\n", c.obj.Name, repo.WebURL)
 	}
 	if err != nil {
 		return err
@@ -475,7 +475,7 @@ func withoutUserinfo(raw string) string {
 }
 
 // losses prints the losses that apply to each host the Containers are on.
-// The sessions hold the credential theos reads, the one that protects main:
+// The sessions hold the credential thopus reads, the one that protects main:
 // no setting names another account's yet.
 func losses(ctx context.Context, env Env, m *Model, cs []container) error {
 	var hosts []string

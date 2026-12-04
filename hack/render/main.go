@@ -100,13 +100,13 @@ func run(name string, args []string, stdout, stderr io.Writer) error {
 	out := flags.String("out", "", "folder to write the repository into (must not exist)")
 	root := flags.String("templates", "templates", "folder with the template repositories")
 	var in scaffold.Input
-	flags.StringVar(&in.Project, "project", "webshop", "Project name, written to .theos.yaml")
-	flags.StringVar(&in.SoftwareSystem, "system", "shop", "Software System name, written to .theos.yaml")
+	flags.StringVar(&in.Project, "project", "webshop", "Project name, written to .thopus.yaml")
+	flags.StringVar(&in.SoftwareSystem, "system", "shop", "Software System name, written to .thopus.yaml")
 	flags.StringVar(&in.Container, "container", "sample-app", "Container name")
 	flags.StringVar(&in.DisplayName, "display-name", "Sample App", "Container display name")
 	flags.StringVar(&in.Type, "type", "cli", "Container type")
 	flags.StringVar(&in.Checks, "checks", "", "when CI runs the full check: EveryChange (the default) or BeforeRelease")
-	flags.StringVar(&in.NpmScope, "npm-scope", "@theos", "the npm scope the Container's package is named under")
+	flags.StringVar(&in.NpmScope, "npm-scope", "@thopus", "the npm scope the Container's package is named under")
 	ci := flags.String("ci", model.CIGiteaActions, "the CI system the repository runs")
 	// The toolchain images a GitHub check falls back to when its Actions
 	// variable is empty (#263): the release's own unless a flag names another.

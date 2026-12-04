@@ -22,7 +22,7 @@ spec:
       type: RuntimeDefault
   initContainers:
     - name: clone
-      image: theos/thopus-session:dev
+      image: thopus/thopus-session:dev
       imagePullPolicy: IfNotPresent
       command: [git, clone, --depth=1, "http://gitea.gitea.svc.cluster.local:3000/webshop/orders-api.git", /work/orders-api]
       volumeMounts:
@@ -32,9 +32,9 @@ spec:
         capabilities: {drop: [ALL]}
   containers:
     - name: client
-      image: theos/thopus-session:dev
+      image: thopus/thopus-session:dev
       imagePullPolicy: IfNotPresent
-      # thopus-session finds .theos.yaml in the working directory.
+      # thopus-session finds .thopus.yaml in the working directory.
       workingDir: /work/orders-api
       args: [run, --actor=agent, "--summary=Adding order validation"]
       resources:

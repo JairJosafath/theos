@@ -35,7 +35,7 @@ import (
 func verifierAgent(ns string) {
 	GinkgoHelper()
 	mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "verifier"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-haiku-5-5", MaxRounds: 3}})
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-haiku-5-5", MaxRounds: 3}})
 }
 
 // A verifierRef's CEL rules (docs/plans/done/sdlc-loop.md, step 4).
@@ -307,7 +307,7 @@ var _ = Describe("Crew verify", func() {
 		readyContainer(ns)
 		crewAgents(ns, 3)
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "browser"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-node:dev", MaxRounds: 3}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-node:dev", MaxRounds: 3}})
 		n := gitFake.AddIssue(ns, "orders-api", "Show orders", clearIssue, []string{model.LabelReady, "kind/ui"})
 		crew := newCrew(ns)
 		crew.Spec.Routes = []c4v1beta1.CrewRoute{{Label: "kind/ui", Verifier: &c4v1beta1.LocalRef{Name: "browser"}}}

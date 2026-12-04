@@ -14,14 +14,14 @@
 #   android-emulator status    exit 0 once Android has booted
 #   android-emulator stop      stop the emulator
 #
-# ANDROID_AVD (theos) names the AVD, ANDROID_EMULATOR_ARGS adds the
+# ANDROID_AVD (thopus) names the AVD, ANDROID_EMULATOR_ARGS adds the
 # emulator's flags, ANDROID_BOOT_TIMEOUT (600) is how many seconds the boot
 # may take, and ANDROID_EMULATOR_LOG (/tmp/android-emulator.log) is its
 # output. ANDROID_KVM, ANDROID_EMULATOR_PID and ANDROID_BOOT_POLL are for the
 # tests (emulator_test.sh).
 set -euo pipefail
 
-avd=${ANDROID_AVD:-theos}
+avd=${ANDROID_AVD:-thopus}
 log=${ANDROID_EMULATOR_LOG:-/tmp/android-emulator.log}
 pidfile=${ANDROID_EMULATOR_PID:-/tmp/android-emulator.pid}
 kvm=${ANDROID_KVM:-/dev/kvm}

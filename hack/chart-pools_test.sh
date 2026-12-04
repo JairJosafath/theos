@@ -25,7 +25,7 @@ provider() {
 		echo "      runners:"
 		for l in "$@"; do
 			echo "      - label: $l"
-			echo "        image: ghcr.io/theos/runner-$l:v1"
+			echo "        image: ghcr.io/thopus/runner-$l:v1"
 		done
 	} >>"$f"
 }

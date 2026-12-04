@@ -21,7 +21,7 @@ import (
 	"testing"
 )
 
-func TestTheosSession(t *testing.T) {
+func TestThopusSession(t *testing.T) {
 	tree, err := ThopusSession()
 	if err != nil {
 		t.Fatal(err)

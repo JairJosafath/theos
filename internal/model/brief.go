@@ -1443,7 +1443,7 @@ func UsesLine(p UsedPackage) string {
 	case EcosystemNpm:
 		return fmt.Sprintf("Uses npm package %s %s: npm install --save-exact %s@%s.", p.Name, p.Version, p.Name, p.Version)
 	case EcosystemPyPI:
-		return fmt.Sprintf("Uses PyPI package %s %s from the theos index %s: uv add %s==%s, pinned to that index "+
+		return fmt.Sprintf("Uses PyPI package %s %s from the thopus index %s: uv add %s==%s, pinned to that index "+
 			"as AGENTS.md says.", p.Name, p.Version, p.Index, p.Name, p.Version)
 	}
 	return fmt.Sprintf("Uses %s %s: go get it at that version.", p.Name, p.Version)

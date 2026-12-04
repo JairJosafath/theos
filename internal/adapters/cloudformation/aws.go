@@ -147,10 +147,10 @@ func targetConfig(t ports.Target) (aws.Config, error) {
 
 var sessionNameUnsafe = regexp.MustCompile(`[^\w+=,.@-]`)
 
-// sessionName is the role session name of target: theos-<namespace>-<name>,
+// sessionName is the role session name of target: thopus-<namespace>-<name>,
 // in STS's characters and length.
 func sessionName(target string) string {
-	n := sessionNameUnsafe.ReplaceAllString("theos-"+strings.ReplaceAll(target, "/", "-"), "-")
+	n := sessionNameUnsafe.ReplaceAllString("thopus-"+strings.ReplaceAll(target, "/", "-"), "-")
 	if len(n) > 64 {
 		n = n[:64]
 	}

@@ -92,7 +92,7 @@ var _ = Describe("The deploy monitor", func() {
 		open := gitFake.OpenIssues(ns, "orders-api")
 		Expect(open).To(HaveLen(1))
 		Expect(open[0].Title).To(Equal("Deploy v0.1.0 to staging is Failed"))
-		Expect(open[0].Body).To(ContainSubstring("<!-- theos-monitor: staging v0.1.0 Failed -->"))
+		Expect(open[0].Body).To(ContainSubstring("<!-- thopus-monitor: staging v0.1.0 Failed -->"))
 		Consistently(func() int { return gitFake.IssueCount(ns, "orders-api") }).Should(Equal(1))
 	})
 

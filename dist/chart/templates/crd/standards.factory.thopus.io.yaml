@@ -14,7 +14,7 @@ spec:
   group: factory.thopus.io
   names:
     categories:
-    - theos
+    - thopus
     - c4catalog
     kind: Standard
     listKind: StandardList
@@ -83,7 +83,7 @@ spec:
                   protectedPaths are the Standard's files that agents must not change, such as
                   the check contract and lint configuration: a file path, or a directory ending
                   in "/". The Git host refuses to merge pull requests that change them, next to
-                  the paths the platform always protects (.gitea/, .devcontainer/, .theos.yaml).
+                  the paths the platform always protects (.gitea/, .devcontainer/, .thopus.yaml).
                 items:
                   pattern: ^[^/*?\[\]][^*?\[\]]*$
                   type: string

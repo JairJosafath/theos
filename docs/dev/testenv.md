@@ -375,11 +375,11 @@ install subtests skip, and say so; the publish still runs (#1702).
 make manifests generate
 
 # 2. Build, load into Kind, deploy
-make deploy            # builds theos/operator:dev-<checkout>, kind-loads it as :dev, applies config/default, restarts
+make deploy            # builds thopus/operator:dev-<checkout>, kind-loads it as :dev, applies config/default, restarts
 
 # 3. Try it (kubectl names the cluster: kind-thopus, or the one you leased)
 make sample            # the webshop story
-kubectl --context kind-thopus get theos -n webshop
+kubectl --context kind-thopus get thopus -n webshop
 
 # 4. Debug
 kubectl --context kind-thopus logs -n thopus-system deployment/thopus-controller-manager -c manager -f
@@ -396,7 +396,7 @@ writes what the plugin would change to `bin/chart/manager.plugin.diff`, outside 
 `bin/yaml/` that `make validate-yaml` parses, to port by hand,
 and `hack/chart-manager.sh` fails `make validate-yaml` when the render lacks them; the *Test Chart* workflow, dispatched by hand, installs it into a
 fresh Kind cluster on GitHub. Don't `helm install` it into the shared
-`theos` cluster: `make deploy` owns the CRDs there.
+`thopus` cluster: `make deploy` owns the CRDs there.
 
 A pushed `vX.Y.Z` tag runs the *Release* workflow. Its first job, *Full
 check*, runs `make check FORCE=1` (every step, on every package, past every
@@ -445,7 +445,7 @@ device is the gate before a merge; it runs
 and its tests) too, so a UI change can't merge with what would turn *UI* red
 (#1006). *UI* then runs `npm run test:e2e` as well, the built UI in Chromium
 against a fake API, which `make check` leaves out as a device may have no
-Chromium (theos#31): run `cd ui && npm run test:e2e` for a change to the UI's
+Chromium (thopus#31): run `cd ui && npm run test:e2e` for a change to the UI's
 pages, its fixture or its server, and for an update of its packages: the
 accessibility rules the pages are held to come with axe-core, so a bump can
 turn *UI* red with no page changed (#109).
@@ -453,7 +453,7 @@ turn *UI* red with no page changed (#109).
 ## Work on the factory: GitHub issues by hand
 
 The relay is retired, and its scripts are gone: the factory works
-its own issues in Gitea, through the Crew `theos`. How that runs is in
+its own issues in Gitea, through the Crew `thopus`. How that runs is in
 [docs/plans/self-hosting.md](../plans/self-hosting.md).
 
 A human who works an issue by hand still finds it on GitHub
@@ -469,7 +469,7 @@ hack/lib/github.sh claims          # who holds which issue, with heartbeat age a
 THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire # a human only: lease a pool cluster; prints its name (waits up to 30m; exit 4 names the holders, exit 5 without the opt-in)
 hack/lib/github.sh cluster acquire --fresh # the same, on a clean cluster: deletes and recreates the one it leased
 hack/lib/github.sh cluster acquire --fresh --bare # the same, with nothing installed: for a release install (getting-started)
-hack/lib/github.sh cluster name    # the cluster make uses in this checkout: its lease's, else theos
+hack/lib/github.sh cluster name    # the cluster make uses in this checkout: its lease's, else thopus
 hack/lib/github.sh cluster release # drop it once verification is done
 hack/lib/github.sh cluster holder  # who holds which cluster
 hack/lib/github.sh cluster pool    # each pool cluster: leased, free or not created yet
@@ -541,7 +541,7 @@ release is published, the maintainer writes the earliest drop date (the
 release's date plus 90 days) into that issue's body. The CRDs' warnings,
 the guide and the chart's README name the rule ("a release 90 or more days
 after vX.Y.Z"), never the date (#1983). No version is deprecated today:
-every kind is served at `v1beta1` alone, `v1alpha1` dropped before theos's
+every kind is served at `v1beta1` alone, `v1alpha1` dropped before thopus's
 first release (#1963).
 
 No agent can pull a release (the GHCR packages are private and no device's

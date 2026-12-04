@@ -338,7 +338,7 @@ func (u *standardUpdate) plan(ctx, gitCtx context.Context, standard *c4v1beta1.S
 		u.renderFailed(ctx, err)
 		return
 	}
-	// #295: the renders and the plan are scaffold's, which theos update calls
+	// #295: the renders and the plan are scaffold's, which thopus update calls
 	// too.
 	renderFailed := func(err error) {
 		v := to

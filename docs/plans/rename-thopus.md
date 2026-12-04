@@ -122,13 +122,13 @@ Every step ends by removing its prefixes from the ratchet's allow-list.
 | Step | Issue | Done when |
 | --- | --- | --- |
 | 1. The ratchet (built) | #395 | `hack/check-names.sh` and `hack/check-names_test.sh`; the allow-list `hack/names-allowlist.txt`; the check runs in `make check` (its own step in `hack/check.sh`, selected when any tracked file changes); the test shows a `theos` outside the list fails, inside passes, and that the match is case-insensitive and whole-word (`theos`, `Theos`, `THEOS_X`, `theos-agent`, `theos.factory.io`, but not `theosophy`) |
-| 2. The API group | #396 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
-| 3. The module, the repository and the images | #397 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
-| 4. Commands, namespace, environment, metrics | #398 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
-| 5. The chart and the UI | #399 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
-| 6. What the scaffold writes | #400 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #400; `make test-templates` passes |
-| 7. The docs and the agents' files | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
-| 8. The owner's install, by a person | #402 | see below |
+| 2. The API group (built, #405) | #396 | `factory.DOMAIN` everywhere the group, its keys and its CRD file names appear: `PROJECT`, `api/v1beta1/groupversion_info.go`, the `+kubebuilder:rbac` markers, every annotation, label and finalizer key in `internal/`, `config/` (the old `config/crd/bases/theos.factory.io_*.yaml` deleted, the kustomizations naming the new ones), `config/samples`, `test/`, `ui/src`, the chart's CRDs and role from `make manifests`, and `docs/design.md`; decision 6's check of `PROJECT` passed; `make check FORCE=1` and `make validate-yaml` pass |
+| 3. The module, the repository and the images (built, #434) | #397 | the owner has renamed or moved the repository to `REPO` on GitHub; `go.mod`, every import (`gofmt`/`goimports` clean), `PROJECT`'s `repo` and `path`, `.golangci.yml`'s import rules, the image and chart references in `.github/workflows`, `dist/chart/values.yaml`, `templates/`, `hack/` and the docs; `make check FORCE=1`, `make test-templates` and `make test-gitea` pass; the pull request says that a release is the next thing to happen (decision 7) |
+| 4. Commands, namespace, environment, metrics (built, #435) | #398 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
+| 5. The chart and the UI (built, #436) | #399 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
+| 6. What the scaffold writes (built, #437) | #400 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #400; `make test-templates` passes |
+| 7. The docs and the agents' files (built, #438) | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
+| 8. The owner's install, by a person (open) | #402 | see below |
 
 ### Step 1, as built (#395)
 
@@ -162,7 +162,7 @@ Choices the plan left open, and why:
 - **Untracked files count**, as in the rest of `make check`, so a new file
   fails before it is committed.
 
-### Step 3, as built (#397)
+### Step 3, as built (#397, pull request #434)
 
 `github.com/JairJosafath/theos` became `github.com/JairJosafath/thopus`
 (`go.mod`, `ui/go.mod`, every import, `PROJECT`'s `repo` and `path`,
@@ -192,7 +192,7 @@ left open, and why:
   registry, so for that one release it finds none there; the group rename
   of step 2 had already made that upgrade impossible.
 
-### Step 4, as built (#398)
+### Step 4, as built (#398, pull request #435)
 
 `cmd/theos`, `theos-agent`, `theos-chat`, `theos-env` and `theos-session`
 moved to `cmd/thopus*` with `git mv`, and every name of a program followed:
@@ -238,7 +238,7 @@ plan left open, and why:
   namespace it is installed into. Prometheus series and alerts start anew
   under `thopus_*` and `Thopus*`.
 
-### Step 5, as built (#399)
+### Step 5, as built (#399, pull request #436)
 
 `PROJECT`'s `projectName` is `thopus` (decision 6's word), so `make chart`
 regenerates the chart as `thopus` with `thopus.*` helpers (`thopus.name`,
@@ -285,22 +285,163 @@ Choices the plan left open, and why:
   moves from namespace `theos-ui` to `thopus-ui`: delete the old namespace
   and its ClusterRoles `theos-ui*`. Each browser picks its theme again.
 
+### Step 6, as built (#400, pull request #437)
+
+The identity file is `.thopus.yaml` (`scaffold.IdentityPath`,
+`model.AgentNeverPaths`, `model.OperatorPaths`, the Task CRD's CEL rule on
+`allowedProtectedPaths`, from `make manifests`), and this repository's own
+moved with `git mv`, naming system and Container `thopus`. Every template
+under `templates/` is clean of the old name, factory-self included: each
+template's inputs moved from `.theos/` to `.thopus/` (`git mv`; the
+renderer's `metaDir`, `hack/template-go-kubebuilder`), and what the
+templates name followed in the code that has to agree with them. The tests
+naming #400 are `TestWritesThopusNames` (`internal/scaffold`) and the
+envtest "refuses the identity file .thopus.yaml (#400)". Every template's
+minor version went up (`templates/versions.txt`, the chart's catalog, the
+samples' pins, the e2e fixture's). Choices the plan left open, and why:
+
+- **project stays `factory` in `.thopus.yaml`.** It names the owner's
+  project namespace, not the program; `softwareSystem` and `container` are
+  `thopus`, so the owner's adopting Container is `thopus` in system `thopus`
+  (step 8 applies it so).
+- **What the scaffold writes says thopus.** The initial commit's trailer is
+  `thopus-Container`, its author `thopus`, and the identity file's and
+  devcontainer's headers and the GitLab entry say thopus.
+- **What the templates name moved with them, in the code too:** Go module
+  paths under `thopus.local/` (`model.FactoryModulePrefix`,
+  `agentrunner.FactoryModules`, GOPRIVATE), the npm scope default `@thopus`
+  (`ports.DefaultNpmScope`, `agentrunner.DefaultNpmScope`, hack/render, the
+  CRD's doc), uv's index `thopus` (`UV_INDEX_THOPUS_*`), the AWS tags
+  `thopus:project`, `thopus:system` and `thopus:container`, the CDK change
+  set prefix `thopus-` (`model.CDKChangeSetName`) and the role session name
+  `thopus-<namespace>-<target>`, GitLab's hidden job `.thopus-check`, and the
+  local image tags `thopus/<image>:<tag>` (`thopus/go:1.26`, which the AWS
+  devcontainers name, and with it every `theos/<image>:dev` the Makefile,
+  hack/, config/ and the chart build or name). Left for step 7, as no
+  template names them: the stack tags `theos.io/*`, the bootstrap change set,
+  the publish trailer `theos-Source`, the cache directories, and prose.
+- **No old names are read (decision 2).** The operator renders only
+  `.thopus/` and reads only `.thopus.yaml` and the `thopus-Container`
+  trailer. A template tag from before this step would have its `.theos/`
+  copied into the repository, so every catalog entry and sample pins the new
+  versions; the old tags stay in Gitea and are not used.
+- **Upgrading a running install** (step 8): an application repository
+  scaffolded before this step has `.theos.yaml` on main and a
+  `theos-Container` trailer in its first commit, which this operator does
+  not recognise: re-applied as it was, its Container fails, as for a
+  repository with commits the operator did not make. Per repository, either
+  (a) delete the repository and let the Container scaffold it anew (for the
+  demo apps), or (b) keep it: `git mv .theos.yaml .thopus.yaml` on main,
+  pushed by a person, and apply the Container with `spec.adopt`, which reads
+  only `.thopus.yaml`; its Standard then follows by pull request as for any
+  adopted repository. The factory's own repository already has
+  `.thopus.yaml` from this step, naming Container `thopus`. Go modules under
+  `theos.local/` in the Gitea registry stay where they are; a repository
+  kept under (b) keeps its module path until a person changes it, and its
+  GOPRIVATE from the new Standard names `thopus.local`, so a person changes
+  the module path with it. The npm packages published as `@theos/<name>`
+  stay; new ones are `@thopus/<name>`. Hand-set Actions variables naming
+  `theos/go:1.26` or `theos/<image>:dev` move to the `thopus/` tags.
+
+### Step 7, as built (#401, pull request #438)
+
+Steps 2 to 7 are built; step 8 is a person's. The step's files (README,
+AGENTS.md, CLAUDE.md, the contributor and governance files, `docs/` but for
+decision 3's history, `.claude/skills/`, the issue forms and the pull request
+template) and every file earlier steps left on the list, code included, say
+thopus: 502 files, made by a script in the session's scratchpad that renames
+the word as the ratchet matches it, case kept (`theos` to `thopus`, `Theos` to
+`Thopus`, `THEOS` to `THOPUS`, a leftover `theos.factory.io` to
+`factory.thopus.io`), skipping decision 3's paths, the ratchet's own three
+files and the generated files, which `make manifests generate` rewrote from
+the markers. `hack/names-allowlist.txt` holds decision 3's six prefixes and
+nothing else. Choices the plan left open, and why:
+
+- **Every name a step before left for this one moved,** with no fallback
+  (decision 2): the CRD category (`kubectl get thopus`), the cache
+  directories (`/var/cache/thopus`, `~/.cache/thopus`), the hosts
+  `thopus.local` and `thopus.internal`, the Gitea user `thopus-bot`, the
+  fixtures' `thopus-shop` and `thopus-webshop`, the subagents
+  (`thopus-implementer`, ...), the marks the operator writes in issues and
+  comments (`<!-- thopus:request ... -->`, `thopus:claim`, `thopus:offer`,
+  `thopus:blocked-by`, ...) and `thopus:allow-secret`, the webhook header
+  `X-Thopus-Signature`, the stack tags `thopus.io/app`, `thopus.io/stacks`,
+  ..., the bootstrap change set `thopus-bootstrap-v`, the publish trailer
+  `thopus-Source`, the test environments' `thopus-ci-runner` and
+  `thopus-ci-job`, the field manager `thopus`, the Linear operation names,
+  and the devices' runners: the labels `thopus` and `thopus-kind`, the
+  runners `thopus-gh-runner-N` and their systemd units
+  (`thopus-gh-runner-keep.*`, `thopus-verifier.*`, the latter two files
+  moved with `git mv`).
+- **What describes the rename says "the old name",** not a word the check
+  would catch outside the list: the `names` target in the Makefile, its
+  comment, and `hack/check-workflows.sh`'s message. The design's paragraph
+  on the dropped `v1alpha1` no longer names the old group nor links the
+  done plan of the rename before this one; `docs/plans/done/drop-v1alpha1.md`
+  still does, as history.
+- **Two pieces of evidence were renamed, their text kept.**
+  `docs/plans/no-cluster.md`, a plan still open, links its step 5 and 7
+  evidence; the files moved from `docs/screenshots/theos-plan-293.txt` and
+  `theos-move-295.txt` to `no-cluster-plan-293.txt` and
+  `no-cluster-move-295.txt` (`git mv`), so the open plan names neither while
+  what they hold stays as it was recorded (decision 3).
+- **An open plan is not history.** Only the prefixes of decision 3 keep the
+  old name; the plans under `docs/plans/` still being worked
+  (`self-hosting.md`, `no-cluster.md`, ...) say thopus throughout, dated
+  entries included, since they describe the project as it is now.
+- **The compatibility baseline** (`test/compat/baseline/`) took the new
+  category and descriptions as the earlier steps' group did: the promise is
+  about the schemas, which did not change.
+
 ### Step 8: what a person does
 
-No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session
-of step 7 writes it out as a checklist on #402, with the exact commands for
-the release that has the rename:
+No agent does this ("Agents Never Touch a Cluster", AGENTS.md). Step 7's
+session wrote this checklist, and put it on #402 too. `vX.Y.Z` is the first
+release tagged after step 7 is merged.
 
-1. Push the release tag, so the images and the chart exist at their new
-   paths; make the new GHCR packages public, as the old ones were.
-2. Back up what the factory holds that is not in Git: the Gitea data and
-   the Secrets. The objects of the old group are not upgraded; the new
-   group's CRDs are new kinds.
-3. Uninstall the old chart and delete the old CRDs, then install the new
-   chart and apply the factory's objects again, from the seed or from a
-   dump of the old objects with the group rewritten.
-4. Rename the Gitea repository and the Kind clusters, or make new ones.
-5. Old GHCR packages: leave them (old tags keep working) or delete them.
+1. **Release.** `hack/release.sh` as for any release, then push the tag
+   `vX.Y.Z`, so Release publishes the images to `ghcr.io/jairjosafath/thopus/...`
+   and the chart to `oci://ghcr.io/jairjosafath/thopus/charts/thopus`. Make
+   each new GHCR package public, as the old ones were.
+2. **Back up** what the factory holds that is not in Git: the Gitea data
+   (its volume, or `gitea dump` in the Gitea pod) and the Secrets
+   (`kubectl get secrets -A -o yaml > secrets.yaml`, kept off any
+   repository). The old group's objects are not upgraded; the new group's
+   CRDs are new kinds.
+3. **Reinstall.** `helm uninstall theos -n theos-system`, delete the old
+   CRDs (`kubectl get crd -o name | grep theos.factory.io | xargs kubectl
+   delete`), then `helm install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus
+   --version X.Y.Z -n thopus-system --create-namespace` with the old values
+   file, its `theos` names changed to `thopus`. Apply the factory's objects
+   again: from the seed (`make seed`), or from a dump of the old objects
+   with `theos.factory.io` rewritten to `factory.thopus.io` and every
+   `theos` key or value to `thopus`.
+4. **Set again what the operator reads under a new name:** every
+   environment variable or Actions variable and secret set by hand as
+   `THEOS_*` (step 4), now `THOPUS_*`; the image tags `thopus/<image>:dev`
+   built again (`make toolchain-go`, `runner-go`, `agent-image-go`, ...) in place of `theos/...`.
+5. **The repositories in Gitea** (step 6): for each application repository
+   scaffolded before the rename, delete it so its Container scaffolds it
+   anew, or `git mv .theos.yaml .thopus.yaml` on main and apply the
+   Container with `spec.adopt`. Open issues the operator filed carry the old
+   marks (`theos:request`, `theos:claim`, ...), which it no longer reads:
+   close them and let it file new ones. The Gitea user the seed makes is
+   `thopus-bot`; make it or rename `theos-bot`.
+6. **The devices.** Register each GitHub runner again with the labels
+   `self-hosted`, `thopus` and `thopus-kind` (`hack/gh-runner/gh-runner.sh up`,
+   which registers a runner again when its labels differ),
+   stop and remove the old `theos-gh-runner-*` containers and the
+   `theos-gh-runner-keep` and `theos-verifier` systemd units, and install
+   the `thopus-*` ones. Until a device has the new labels, Test Chart, Test
+   E2E and Verify Release wait for a runner when `RUNS_ON` is
+   `self-hosted`. Rename the Kind clusters to `thopus`, `thopus-2`, ...
+   (make new ones; Kind cannot rename), and move or delete
+   `/var/cache/theos` and `~/.cache/theos` to the `thopus` paths.
+7. **AWS** (if a project deploys there): stacks the operator made carry the
+   tags `theos.io/*` and change sets `theos-*`, which it no longer
+   recognises; delete them or tag them `thopus.io/*` by hand before the
+   Deployment runs again.
+8. **Old GHCR packages:** leave them (old tags keep working) or delete them.
 
 ## Starting a session
 

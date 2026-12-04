@@ -416,7 +416,7 @@ func (c *fakeCFN) ExecuteChangeSet(_ context.Context, in *cfn.ExecuteChangeSetIn
 	for _, t := range cs.in.Tags {
 		tags[aws.ToString(t.Key)] = aws.ToString(t.Value)
 	}
-	a.executions = append(a.executions, fakeExecution{Stack: name, App: tags["theos.io/app"], Token: token,
+	a.executions = append(a.executions, fakeExecution{Stack: name, App: tags["thopus.io/app"], Token: token,
 		Caller: who})
 	st.prevTags, st.prevParams = st.tags, st.params
 	st.tags, st.params = tags, map[string]string{}

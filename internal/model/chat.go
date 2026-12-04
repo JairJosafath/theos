@@ -56,12 +56,12 @@ func ChatTopic(p ChatPurpose) string { return chatTopics[p] }
 const ChatSpaceTopic = "The factory's rooms for this project. Say help in any room for what it takes."
 
 // ChatAliasPrefix is the prefix of a Chat's aliases: prefix when the Chat
-// names one, else theos-<namespace>.
+// names one, else thopus-<namespace>.
 func ChatAliasPrefix(namespace, prefix string) string {
 	if prefix != "" {
 		return prefix
 	}
-	return "theos-" + namespace
+	return "thopus-" + namespace
 }
 
 // ChatRoomAlias is the alias localpart of the room for purpose p under

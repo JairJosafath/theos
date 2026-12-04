@@ -15,8 +15,8 @@ In a hurry? [hack/quickstart.sh](../hack/quickstart.sh) does section 1 and
 own, and `--down` removes it again. The rest of this guide says what it did
 and goes on from there.
 
-A Kind cluster on one machine is how theos is tested and the quickest way to
-try it; it is not what theos is for. theos runs on Kubernetes because agentic
+A Kind cluster on one machine is how thopus is tested and the quickest way to
+try it; it is not what thopus is for. thopus runs on Kubernetes because agentic
 work is distributed work: an agent's run is a sandboxed pod, and so are a
 project's CI jobs and its local test environments, and the scheduler places
 each on any node with room. [design.md](design.md#why-kubernetes) says why,
@@ -274,7 +274,7 @@ the webshop's Brief; for cel-lens's, write `-n cel-lens` and `cel-lens`:
 ```bash
 kubectl -n webshop wait brief/webshop --for=jsonpath='{.status.phase}'=Planned --timeout=45m
 kubectl -n webshop get brief webshop -o jsonpath='{range .status.choices[*]}- {@}{"\n"}{end}'
-kubectl -n webshop get theos
+kubectl -n webshop get thopus
 ```
 
 Steer it with a follow-up in the card's prompt field, such as "Show the
@@ -402,7 +402,7 @@ Crew picks the issue up. It plans in a minute or so:
 ```bash
 kubectl apply -f config/samples/brief/stand-in.yaml
 kubectl -n webshop wait brief/stand-in-demo --for=jsonpath='{.status.phase}'=Planned --timeout=15m
-kubectl -n webshop get theos
+kubectl -n webshop get thopus
 ```
 
 The stand-in implements and reviews the issue, and once it is merged the
@@ -448,7 +448,7 @@ Apply it and wait for the Container to be scaffolded:
 ```bash
 kubectl apply -k config/samples/first-app
 kubectl -n webshop wait container/orders-cli --for=jsonpath='{.status.phase}'=Ready --timeout=5m
-kubectl -n webshop get theos
+kubectl -n webshop get thopus
 ```
 
 Gitea now holds `webshop/orders-cli`: a Go module, the Standard's `Makefile`,
@@ -617,7 +617,7 @@ releases take Latest.
 **The source.** With `source`, each release also puts the app's source, as of
 its tag, into that folder of the repository: everything the Container's
 repository holds at the tag but the factory's own files (`AGENTS.md`,
-`docs/agents/`, `.theos.yaml`, `.devcontainer/`, `.gitea/`). It is one
+`docs/agents/`, `.thopus.yaml`, `.devcontainer/`, `.gitea/`). It is one
 commit on the default branch that replaces only the folder, so files removed
 from the app disappear from it too, and whatever was in it before (a copy made
 by hand) is replaced on the first publish; every other file stays. It is

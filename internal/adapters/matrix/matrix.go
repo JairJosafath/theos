@@ -549,7 +549,7 @@ func content(msg ports.ChatMessage) map[string]any {
 
 // send posts an event of typ with content in room.
 func (c *Client) send(ctx context.Context, room, typ string, content any) (string, error) {
-	txn := fmt.Sprintf("theos.%s.%d", c.txnPrefix, c.txn.Add(1))
+	txn := fmt.Sprintf("thopus.%s.%d", c.txnPrefix, c.txn.Add(1))
 	var answer struct {
 		EventID string `json:"event_id"`
 	}

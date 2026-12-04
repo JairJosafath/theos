@@ -8,7 +8,7 @@
 # It takes about five minutes, two of them waiting for a Session to turn Stale.
 set -euo pipefail
 
-# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else theos.
+# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else thopus.
 CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 OUT="${OUT:-docs/screenshots}"
 WORK="$(mktemp -d)"
@@ -63,7 +63,7 @@ m1_tags() {
 
 # --- Milestone 2: story model ------------------------------------------------
 
-m2_story() { run kubectl get theos -n webshop; }
+m2_story() { run kubectl get thopus -n webshop; }
 
 m2_ownership() {
     p "kubectl -n webshop get <kind>/<name> -o jsonpath='{.metadata.ownerReferences[0]}'"

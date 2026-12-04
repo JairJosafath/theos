@@ -48,7 +48,7 @@ func onDomainsStandard(c *c4v1beta1.Container) {
 
 // scaffoldedWithDomain is what orders-api's repository holds when another
 // factory scaffolded it on a system naming the Domain webshop: exactly what
-// the scaffold wrote, its .theos.yaml naming project ns and keeping its
+// the scaffold wrote, its .thopus.yaml naming project ns and keeping its
 // scaffoldedFrom, as a repository moved between factories does.
 func scaffoldedWithDomain(ns string) scaffold.Tree {
 	GinkgoHelper()
@@ -89,7 +89,7 @@ func adoptOnDomains(ns string, domains ...string) {
 	})
 }
 
-// #42: a repository theos scaffolded with Domains renders its Standard's
+// #42: a repository thopus scaffolded with Domains renders its Standard's
 // agent guides with them, so adoption checks them rendered with the same
 // Domains, and another factory can adopt it.
 var _ = Describe("Container adoption with Domains", func() {
@@ -114,7 +114,7 @@ var _ = Describe("Container adoption with Domains", func() {
 		}).Should(Succeed())
 	})
 
-	It("finds the Domains in .theos.yaml's scaffoldedFrom when the system names none now (#42)", func() {
+	It("finds the Domains in .thopus.yaml's scaffoldedFrom when the system names none now (#42)", func() {
 		ns := newProjectNamespace()
 		gitFake.SeedRepoFiles(ns, "orders-api", "Import orders-api\n", scaffoldedWithDomain(ns))
 		adoptOnDomains(ns)

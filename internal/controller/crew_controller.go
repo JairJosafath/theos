@@ -89,7 +89,7 @@ type CrewReconciler struct {
 	// copies it through the github member's. cmd/main.go builds them.
 	Deployers ports.Deployers
 	// GoProxy is the Go proxy asked whether go get finds a released module
-	// outside theos.local/; "" asks none.
+	// outside thopus.local/; "" asks none.
 	GoProxy string
 
 	// releaseSaid is, by Crew UID, the reason and message of the last release

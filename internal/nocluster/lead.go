@@ -98,7 +98,7 @@ type lead struct {
 // lead runtime env builds.
 func leads(ctx context.Context, env Env, m *Model) ([]lead, error) {
 	if env.Runtime == nil {
-		return nil, errors.New("this theos has no lead runtime")
+		return nil, errors.New("this thopus has no lead runtime")
 	}
 	if len(m.Crews) == 0 {
 		return nil, fmt.Errorf("%s holds no Crew: the lead hands out a Crew's work, so add one first", SetupFile)

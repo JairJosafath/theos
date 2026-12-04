@@ -1,11 +1,11 @@
-# theos without a cluster
+# thopus without a cluster
 
 GitHub issue #265, written 2026-11-14. The plan, not the build: every step
 below is an issue to file or reshape.
 
 ## Goal
 
-One developer or a small team gets what theos knows (the C4 model, the
+One developer or a small team gets what thopus knows (the C4 model, the
 pinned templates and Standards, the role guides, and the loop from issue to
 branch to pull request to review to merge) inside the agent tool they
 already use, on the Git host their code already lives on, with no cluster,
@@ -29,9 +29,9 @@ cluster made can be worked without one.
   clears (`LockWithoutClaim`, decision 8).
 - **By default the agents hold the person's own credential.** A session can then do on the host what that
   token can: merge any pull request past the checks, the protected paths and the review, change or remove
-  the rule itself, and write to every other repository the token reaches, with no expiry theos sets.
+  the rule itself, and write to every other repository the token reaches, with no expiry thopus sets.
   `thopus status` says so, and a second account's token narrows it (decision 9).
-- Every choice that depends on where a person runs theos is a setting whose
+- Every choice that depends on where a person runs thopus is a setting whose
   default needs no cluster (decision 12).
 
 ## The related issues, and where the plan departs from them
@@ -40,7 +40,7 @@ cluster made can be worked without one.
 | --- | --- | --- |
 | #266 the lead's strategy | step 2; its guide is step 10 | the bundle lives in the project repository, not in each Container's (3, 5) |
 | #267 several sessions | step 3 | the lock is the Task's branch under the operator's name, not an assignment or `task/<issue>-<slug>`; the lease is marker comments never edited, not one edited comment or a push; the label is `status/in-progress`, not `status/claimed` (8) |
-| #268 the CLI and MCP server | step 1; `agents` is step 2, claims step 3, `plan` step 5, `mcp` step 6 | the model is three files under `model/` in a project repository, not `.theos.yaml` (2); ChatGPT is not a listed MCP client (6) |
+| #268 the CLI and MCP server | step 1; `agents` is step 2, claims step 3, `plan` step 5, `mcp` step 6 | the model is three files under `model/` in a project repository, not `.thopus.yaml` (2); ChatGPT is not a listed MCP client (6) |
 | #269 any Git provider | step 8; GitLab without a cluster is step 9 | the credential is `THOPUS_GIT_TOKEN` or `git credential fill`, not each host's CLI (9); GitLab as a cluster's host gets an issue of its own (#299, built), and Bitbucket is not planned (11) |
 | #270 Containers in one repository | out of scope | it changes the model for the cluster too and needs its own plan |
 | #260 an agent outside the cluster | kept | its plan, [external-agents.md](external-agents.md), reuses the markers, lease and work order of steps 2 and 3 |
@@ -54,7 +54,7 @@ Code is cited as it is on main at fa3c409.
 1. **No-cluster mode is a second runtime of the same method, not a second
    product.** The types, templates, labels, branch names, plan format and
    rules in `internal/model` and `internal/scaffold` are the operator's; a
-   `theos` binary runs them where the cluster has reconcilers. Why: two
+   `thopus` binary runs them where the cluster has reconcilers. Why: two
    sets of rules would drift, and a project must be able to move between
    the two.
 2. **The model is the CRDs' manifests in two files, plus one file of
@@ -64,7 +64,7 @@ Code is cited as it is on main at fa3c409.
    `checkCommand`, `checkContexts`, `deploy`). `model/setup.yaml` is what
    a person makes and no plan may write: the GitProvider, the catalog
    entries and the Bundles. `model/settings.yaml` holds what no CRD does
-   (decision 12). Not `.theos.yaml`, as #268 says: that is a repository's
+   (decision 12). Not `.thopus.yaml`, as #268 says: that is a repository's
    identity (`internal/scaffold/identity.go:32`). The manifests are read
    through `api/v1beta1`'s types and get their defaults from the CRD
    schemas, embedded in the binary and applied by the API server's own
@@ -73,7 +73,7 @@ Code is cited as it is on main at fa3c409.
    controller-runtime. They are never read by the plan's parser, which is
    strict on a subset and would refuse those fields
    (`internal/model/brief.go:395-407`, `:516-522`). So
-   a round is never a copy of `model/model.yaml`: `theos plan` renders
+   a round is never a copy of `model/model.yaml`: `thopus plan` renders
    `plan/model.yaml` from it and merges an accepted plan back object by
    object, which keeps what a plan can't write. The decoder applies the CRDs'
    create-time rules (OpenAPI patterns, enums, formats, lengths and
@@ -89,7 +89,7 @@ Code is cited as it is on main at fa3c409.
    (`api/v1beta1/gitprovider_types.go:27`). The enum is the cluster's word
    that it can host there, so this plan does not widen it.
 3. **A project has a project repository, the lead's seat,** named
-   `theos-<project>` unless set. It holds `model/`, the plan rounds and
+   `thopus-<project>` unless set. It holds `model/`, the plan rounds and
    the method bundle. Container repositories hold nothing new: each is
    what an operator with the same settings scaffolds, the settings being
    the four flags it renders with (`cmd/main.go:188-249`), kept in
@@ -138,7 +138,7 @@ Code is cited as it is on main at fa3c409.
      a server URL over "SSE and streaming HTTP" and does not say it reaches localhost, and a
      hosted endpoint is out of scope.
 7. **A runtime without subagents plays one role per session.** `thopus next`
-   hands out one work order for one role; the session does it, says `theos
+   hands out one work order for one role; the session does it, says `thopus
    done` and ends. A review is a fresh session, and `next` never offers a
    session the review of a change it built. The session's name is its own
    word (`THOPUS_SESSION`), so this is the method, not a fence.
@@ -184,11 +184,11 @@ Code is cited as it is on main at fa3c409.
    So a first claimer need not read back: nobody may take its issue before
    its marker shows, nor while its lease runs. The price: a session that
    dies between its branch and its first comment leaves a lock for a
-   person. The lease is 60 minutes, the grace 5; `theos` renews when a
-   call finds under half the lease left, and a role calls `theos
+   person. The lease is 60 minutes, the grace 5; `thopus` renews when a
+   call finds under half the lease left, and a role calls `thopus
    heartbeat` after half an hour without one. One git worktree per claim.
 9. **The agents' credential decides how far the host's rule binds them.**
-   `theos` reads it from `THOPUS_GIT_TOKEN`, else from `git credential
+   `thopus` reads it from `THOPUS_GIT_TOKEN`, else from `git credential
    fill`, and never stores one. By default the sessions run with the
    person's own, the one that ran `thopus protect`: it can merge past the
    rule, so no rule binds them (`AgentHoldsOwnerCredential`). It also reaches what the token reaches beyond this project, and only the runtime's own sandbox keeps it on the machine. The narrower
@@ -211,11 +211,11 @@ Code is cited as it is on main at fa3c409.
     the adapter's merge (`github_host_pulls.go:228-240`). `thopus merge`
     calls that merge, and first refuses a pull request with no approving
     verdict on its head from a session other than its author's; a verdict
-    is a marker, counted under `claimants`. `theos
+    is a marker, counted under `claimants`. `thopus
     mcp` has no merge tool and `thopus merge` refuses away from a terminal:
     a speed bump for an agent, not a fence. Why a person first: where the
     platform can't tell the agent from its owner it enforces no review,
-    and theos's quality rests on what is enforced.
+    and thopus's quality rests on what is enforced.
 
     Step 11 makes `rules` real: `BranchRule` gains required approvals and
     the accounts that may merge, and Gitea's adapter sets them beside the
@@ -226,7 +226,7 @@ Code is cited as it is on main at fa3c409.
       author, and no rule binds the protecting account. So `rules` needs
       the person's account, one that opens and merges pull requests, and
       one that reviews. `model/settings.yaml` names the last two; they are
-      the person's own to make, and theos holds no account for anyone.
+      the person's own to make, and thopus holds no account for anyone.
       With fewer, `rules` is refused, `OneIdentity`.
     - *Not GitHub.* No branch ruleset there holds protected paths
       (`github_host_rules.go:39-42`; GitHub's documentation gives path
@@ -271,7 +271,7 @@ request a session opens ends with a line naming them.
 
 | The cluster gives | Without it | Said as |
 | --- | --- | --- |
-| The fence: a NetworkPolicy, a pod with no ServiceAccount token, a deadline | the runtime's own sandbox and permissions, whatever they are; theos adds none | `NoFence` |
+| The fence: a NetworkPolicy, a pod with no ServiceAccount token, a deadline | the runtime's own sandbox and permissions, whatever they are; thopus adds none | `NoFence` |
 | The model proxy: no model credential in a sandbox | the runtime holds its own subscription or key | `OwnModelCredential` |
 | Checkpoints, resume and pause | a session that dies leaves its commits on the branch; the next claim continues there | `NoCheckpoint` |
 | Recorded cost and tokens, the metrics, Scorers and Benchmarks | nothing is recorded; the record of the work is the host's: the issue, the pull request, its reviews | `CostUnreported` |
@@ -289,17 +289,17 @@ merge past both on either host.
 
 ## One source of truth with the cluster
 
-`theos export` prints the two model files as one stream, with `adopt: true`
+`thopus export` prints the two model files as one stream, with `adopt: true`
 on every Container that has a repository (`adopt` is immutable) and a Crew
 that holds every change for a person, as [adopt.md](../adopt.md)'s model
-does. `theos import` reads a model exported with `kubectl get -o yaml` and
+does. `thopus import` reads a model exported with `kubectl get -o yaml` and
 writes the project repository.
 
 | The move | What the person does | What stays behind |
 | --- | --- | --- |
 | To a cluster, in place on a Gitea or Forgejo it reaches | has the sessions release their claims (a Crew starts `status/ready` issues only); makes the Secret the GitProvider names, with a site administrator's token, and the Agents; applies the stream | nothing: issues, pull requests and reviews stay. The repositories need no commit where the cluster's four flags equal `model/settings.yaml`; where they differ, the Standard arrives as the operator's pull request, as for any adopted repository |
 | To a cluster, onto the chart's own Gitea | follows adopt.md from its step 3 and pushes each history | issues, pull requests, reviews and claims; open issues are filed again or finished first |
-| From a cluster | pauses the Crew, runs `theos import`, then `thopus protect` so the rule names their account, and labels what a Task left `status/in-progress` as `status/ready` | the Crew, the Agents and every status |
+| From a cluster | pauses the Crew, runs `thopus import`, then `thopus protect` so the rule names their account, and labels what a Task left `status/in-progress` as `status/ready` | the Crew, the Agents and every status |
 
 On GitHub in place the move to a cluster waits for #81; on GitLab it is
 built (#299): `provider: gitlab`, and the Container adopts its project. **Not both at once:** a Crew and outside
@@ -320,7 +320,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 | 2. The method bundle and `thopus agents` | #266, reshaped | 1 | tier 1: both sets of files render every role and the playbook; the reviewer's subagent file lists no `Agent` tool and its verdict is never delegated; an implementer never merges; every work order names the Container's `AGENTS.md`; every reason word of the loss table is in the playbook |
 | 3. Claims: `next`, `claim`, `heartbeat`, `release`, `done` | #267, reshaped | 1 | tier 1: `model`'s claim table has a row for each sentence of decision 8's lease and each case of its rule, a refused `claim` posting nothing; on the fake and `githubtest`, of two claims of a free issue one `CreateBranch` goes through, and the comment contract holds; tier 3: the same on Gitea |
 | 4. `review` and `merge` by a person | new: "A person merges without the operator" | 2, 3 | tier 1: `model`'s merge table (no verdict, the author's own session's, one on an older head and one from outside `claimants` are refused; `rules` read `RulesMergeNotBuilt` until #298); `merge` away from a terminal is refused; on the fake and `githubtest`, a pull request merged, one with a red check and one that touches a protected path refused; tier 3 on Gitea |
-| 5. `theos plan` | new: "Plan from an idea without a Brief" | 1 | tier 1: a refused plan files nothing and prints `CheckPlan`'s refusals; an applied one writes `model/model.yaml`, keeps `adopt`, `license`, `checkCommand` and `deploy`, and files its issues in `FilingOrder`; a model that carries those fields still plans; tier 4: the Brief's envtest specs pass on the moved mappings |
+| 5. `thopus plan` | new: "Plan from an idea without a Brief" | 1 | tier 1: a refused plan files nothing and prints `CheckPlan`'s refusals; an applied one writes `model/model.yaml`, keeps `adopt`, `license`, `checkCommand` and `deploy`, and files its issues in `FilingOrder`; a model that carries those fields still plans; tier 4: the Brief's envtest specs pass on the moved mappings |
 | 6. `thopus mcp` | new: "The local tool as an MCP server" | 2 to 5 | tier 1: an in-process client lists and calls every tool on the ports' fake, over stdio and over HTTP on localhost; there is no merge tool; the playbook and a work order come back as tool results; every result fences issue text and none carries the credential |
 | 7. `update`, `export`, `import` | new: "Move a project to a cluster and back" | 1 | tier 1: `update` plans what the operator's update plans for the same trees; `export` puts `adopt: true` on every Container that has a repository; tier 2: an exported Gitea project under `config/samples/` passes `make validate-yaml`; tier 4: envtest adopts a repository the tool scaffolded on the fake host, with no pull request opened, and `thopus scaffold` pushes, for each of the webshop sample's Containers, the tree, first-commit message and rule on main the Container reconciler does on a fake of its own (#317) |
 | 8. Hosts: detection and `contract.NoCluster` | #269, reshaped | 1, 3, 4 | tier 1: the remote's host is read or asked for, never guessed; a `github.com` or `gitlab.com` address under another `provider` is refused; the ports' fake and `githubtest` pass `contract.NoCluster`; no catalog entry `init` writes ends in `UnsupportedCIError`; tier 3: Gitea passes the contract in `make test-gitea` |
@@ -330,10 +330,10 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 
 **Step 5 as built** (`internal/modelfacts/story.go`, `internal/nocluster/plan.go`,
 `planmerge.go`, #293). Choices the plan left open:
-- One command, `theos plan`, whose step is read from `plan/`: with no
+- One command, `thopus plan`, whose step is read from `plan/`: with no
   `plan/model.yaml` it starts a round and writes it from
   `model.RenderWorkspaceModel`; with one it checks and applies the round.
-  `theos plan -new` starts the next round only once the plan is in
+  `thopus plan -new` starts the next round only once the plan is in
   `model/model.yaml` and every issue is filed, and removes the round's
   files (the person's Git history keeps them). A round's files left with
   no `plan/model.yaml` start no round. The round's files are a Brief's, at
@@ -354,8 +354,8 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   (`PlanDiff` empty) before it is written.
 - An issue is filed into its Container's repository once that has a first
   commit; until then it waits, as a Brief's waits for its Container to be
-  Ready, and so does every issue after it. theos plan does not scaffold:
-  `thopus scaffold` does, and the next `theos plan` files the rest. Labels,
+  Ready, and so does every issue after it. thopus plan does not scaffold:
+  `thopus scaffold` does, and the next `thopus plan` files the rest. Labels,
   the body with its "Builds on" lines, the dependencies and readying are
   the Brief's (`modelfacts.PlanIssueLabels`, `model.BriefIssueBodyFor`).
   No milestone is made, and a `uses:` issue is filed with no version in
@@ -368,10 +368,10 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   (`IssueLabels`) and a plan's (`PlanIssueLabels`); the reconcilers'
   names forward to them.
 - Not here: `plan/model.yaml`'s rendering keeps the Brief's 4-space
-  indent; the playbook does not name `theos plan` and `thopus mcp` has no
+  indent; the playbook does not name `thopus plan` and `thopus mcp` has no
   plan tool, so a session is told to run it, as the guide says; the
   designer reads the planner's guide, whose Brief-only files it does not
-  get. Evidence: [theos-plan-293.txt](../screenshots/theos-plan-293.txt).
+  get. Evidence: [no-cluster-plan-293.txt](../screenshots/no-cluster-plan-293.txt).
 
 **Step 7 as built** (`internal/scaffold/standardplan.go`,
 `standardhistory.go`, `internal/nocluster/update.go`, `export.go`,
@@ -381,22 +381,22 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   <standard>@<from>..<to>` (and `Checks: <from>..<to>` when the checks
   change), and its own squash merge keeps that message, but
   `scaffold.ParseCommitMessage` read none of it, and a person's squash on
-  the host's pages writes a message theos doesn't choose. Settled:
+  the host's pages writes a message thopus doesn't choose. Settled:
   `scaffold.StandardAt` reads the version from `main`'s messages, oldest
   first: the scaffold's `Scaffolded-From` and `Checks`, then each
   `Standard-Update` and `Standard-Adoption` for the Standard, on any line,
   a squash list's `* ` left off; a `Standard-Take` moves nothing. The
   trailers are written by one function, `scaffold.UpdateTrailers`, which
-  ends the commit and also the description of the pull request `theos
+  ends the commit and also the description of the pull request `thopus
   update` opens, so a merge commit, a rebase, or a squash that keeps the
   commit's message or the description (Gitea's default) reads back. A
-  squash message a person rewrites does not: `theos update -container C
+  squash message a person rewrites does not: `thopus update -container C
   -from REF` names the ref then. The newest 1000 commits are read.
 - *One function plans both.* The operator's renders and plan moved to
   `scaffold.RenderStandardUpdate` and `StandardRenders.Plan` (with
   `ChecksLeftOut` and `NoLightCheck`) and `.LeftOut`; the reconciler
-  calls them, and `theos update` calls them with what the history
-  records: the scaffold's Connectors and Domains, `.theos.yaml`'s
+  calls them, and `thopus update` calls them with what the history
+  records: the scaffold's Connectors and Domains, `.thopus.yaml`'s
   license, the Framework's paths at its scaffolded ref, the settings' CI
   images on both sides, the model's `operations`. Not tracked without
   status: the files behind; each update plans them from the ref the
@@ -418,16 +418,16 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   labels and the annotations but kubectl's and `factory.thopus.io/`'s.
   Dropped: `status`, a Crew's `paused` and `pauseRuns`. Other kinds are
   named and left out. The files are decoded with the project's
-  `model/settings.yaml` before anything is written, and `theos import`
+  `model/settings.yaml` before anything is written, and `thopus import`
   replaces existing files only with `-force`.
 - Tier 2's sample, `config/samples/no-cluster-export/webshop.yaml`, is
   `TestExportSample295`'s output (`-update` writes it), so
   `make validate-yaml` checks what export prints.
 - Not here: a GitHub sample, which waits for #81. Found on the way and
   left for an issue of its own: `thopus scaffold` and `thopus status` read
-  a repository with more than its first commit as one theos didn't make
+  a repository with more than its first commit as one thopus didn't make
   (they ask `model.ScaffoldHistory`, the operator's rule before its first
-  scaffold), so after a merge the first refuses that Container. Evidence: [theos-move-295.txt](../screenshots/theos-move-295.txt).
+  scaffold), so after a merge the first refuses that Container. Evidence: [no-cluster-move-295.txt](../screenshots/no-cluster-move-295.txt).
 - Fixed since: `thopus scaffold`, `status` and `update` read main's history
   as #295 does (`readMain`: up to 1000 commits) and find the Container's
   scaffold commit by its trailers (`scaffold.ScaffoldCommit`), not by
@@ -437,7 +437,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   records the scaffold. The trailers find the commit, not the log's last
   entry, because a log lists a merged branch's commits after the first
   commit. A repository with more than 1000 commits on main, its scaffold
-  older than all of them, reads as one theos didn't make. `theos lead`,
+  older than all of them, reads as one thopus didn't make. `thopus lead`,
   `plan` and `export` ask only whether main has a commit, which a merge
   doesn't change. Tests: `TestScaffoldAfterAMerge`,
   `TestScaffoldedHistoryAfterAMerge`, `TestScaffoldCommitAfterAMerge`.
@@ -479,14 +479,14 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   the four such entries GitHub Actions' files, with a test that builds
   every combo on every CI system, so the filter could no longer fire on the
   chart's catalog and was dropped rather than cost every `init` a second
-  clone of the theos repository.
+  clone of the thopus repository.
 - Not here: GitLab (#296 without a cluster, #299 for a cluster),
   Bitbucket (decision 11), and the guide's page per host (step 10).
   Evidence: [no-cluster-hosts-269.txt](../screenshots/no-cluster-hosts-269.txt).
 
 **Step 9 as built** (`internal/adapters/gitlab/gitlab_host*.go`,
 `internal/adapters/gitlab/gitlabtest/host*.go`, `internal/model/ci.go`,
-`internal/scaffold/scaffold.go`, the templates' `.theos/ci/gitlabCI/`, #296).
+`internal/scaffold/scaffold.go`, the templates' `.thopus/ci/gitlabCI/`, #296).
 Choices the plan left open:
 - *The adapter* is `gitlab.Client.Host` beside the deploy target's
   GitLab client, and serves GitHost, Issues and IssueComments. The
@@ -496,7 +496,7 @@ Choices the plan left open:
   branches go over Git as on GitHub (`internal/adapters/git`, user `oauth2`
   with the token), the rest through `/api/v4` with the token as a bearer.
   Pull requests are merge requests, numbered by their iid; issues by
-  theirs. `theos` builds it for `provider: gitlab` (`cmd/thopus`, behind the
+  theirs. `thopus` builds it for `provider: gitlab` (`cmd/thopus`, behind the
   same redirect rule as GitHub's, `TestRedirectToAnotherHost268`).
   What no project without a cluster calls answered an error naming #299
   (accounts' access, `CommitTree`, releases and the source at a tag); #299
@@ -522,7 +522,7 @@ Choices the plan left open:
 - *Free tier only.* Two things GitLab sells are done as GitHub's adapter
   does them: an exclusive scoped label is a description ending in
   "(one per issue)", and a dependency is a marker at the end of the
-  issue's description, `<!-- theos:blocked-by group/project#3 -->`, which
+  issue's description, `<!-- thopus:blocked-by group/project#3 -->`, which
   GitLab renders as nothing; the adapter reads the markers off every issue
   it returns, keeps them through `EditIssueBody`, and `CloseIssue` refuses
   an issue one of whose dependencies is open, `ErrOpenDependencies`.
@@ -627,7 +627,7 @@ Choices the plan left open:
   #377 under #361. Evidence: [rules-merge-298.txt](../screenshots/rules-merge-298.txt).
 
 **CI files for the catalog entries that shipped Gitea's alone, as built**
-(#300; `templates/*/.theos/ci/githubActions/`,
+(#300; `templates/*/.thopus/ci/githubActions/`,
 `internal/scaffold/ci_catalog_test.go`). `hello-html` v1.2.0,
 `k8s-manifests` v1.10.0, `gitea-release` v1.10.0 and `factory-self`
 v1.1.0 keep GitHub Actions' files beside Gitea's, and what they render for

@@ -33,6 +33,14 @@ The webshop (`config/samples/webshop`, #1428) uses the rows marked **W**;
 their issues are `priority/2` in the milestone *Reference app: the webshop
 ships*, the others `priority/4`. One gap shared by many rows is one issue.
 
+Every template's version after the rename to thopus (#400) keeps its inputs
+under `.thopus/` and names thopus where it named the old name:
+`.thopus.yaml`, Go module paths under `thopus.local/`, the npm scope `@thopus`,
+uv's index `thopus`, the AWS tags `thopus:project`, `thopus:system` and
+`thopus:container`, and the toolchain image `thopus/go:1.26`. An operator from
+then on reads only `.thopus/`, so it renders only those versions; each
+template's minor version went up for it.
+
 ## Scorecard
 
 | Template | Kind | W | CI | Tests | Lint | README | Deploy | Logging | Auth |
@@ -79,7 +87,7 @@ templates changes.
 
 ## The webshop's templates
 
-### python-fastapi (v1.6.0)
+### python-fastapi (v1.7.0)
 
 A Python service on uv and FastAPI, with `/`, `/healthz` and, with the
 `postgres` Connector, `app/db.py` (a psycopg pool) and a `/readyz` that
@@ -107,7 +115,7 @@ runs `SELECT 1`.
   unless `AUTH_DISABLED=true` (the devcontainer sets it). The tests sign
   tokens with a key they make (#1474).
 
-### python-cli (v1.2.0)
+### python-cli (v1.3.0)
 
 An argparse command-line program on uv that builds a wheel and an sdist; as
 a `worker` (#1468), a long-running `python -m app` that does a round of work,
@@ -133,7 +141,7 @@ it failed.
   stderr with `logging` (`app/worker.py.tmpl`), and so does a job
   (`app/job.py.tmpl`).
 
-### react-vite (v1.0.1)
+### react-vite (v1.1.0)
 
 React 19 and TypeScript, built by Vite into a static site in `dist/`.
 
@@ -153,7 +161,7 @@ React 19 and TypeScript, built by Vite into a static site in `dist/`.
 - Auth: n/a: a public page with no API client; the API it calls
   verifies a bearer JWT (#1474).
 
-### node-cli (v1.1.2)
+### node-cli (v1.2.0)
 
 A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 `npm pack`.
@@ -167,17 +175,17 @@ A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 - README: `README.md.tmpl`: use, install the tarball, develop, `make dist`,
   layout.
 - Deploy: gitea-release in "node cli" attaches
-  `dist/<scope sans @>-<container>-<version>.tgz` (`theos-<container>-<version>.tgz`
+  `dist/<scope sans @>-<container>-<version>.tgz` (`thopus-<container>-<version>.tgz`
   by default, how `npm pack` names a scoped package) to the tag's release, and
   the Crew publishes the tarball to the owner's npm registry (#1229). Since
   v1.1.0 `package.json` names the package `<scope>/<container>`, the scope
-  from the GitProvider's `spec.packages` (`@theos` by default), set at
+  from the GitProvider's `spec.packages` (`@thopus` by default), set at
   scaffold time and never again (#1231); since v1.1.1 the README names the
   scoped tarball, as ts-standard's `make dist` help does since v1.6.1 (#1695).
 - Logging: results to stdout, errors to stderr (`src/cli.ts`), exit 2 on a bad
   command line.
 
-### python-standard (v1.12.1)
+### python-standard (v1.13.0)
 
 The Python rulebook and its `make check`. Since v1.5.0 the check workflow
 writes `~/.npmrc` and `~/.netrc` from the owner's Actions variables and
@@ -195,7 +203,7 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THOPUS_CI_IMAGE_BASE` is empty, instead of failing (#263).
-Since v1.12.1 its `.theos/README.md` says that image is the one the operator
+Since v1.12.1 its `.thopus/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
@@ -204,7 +212,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 - CI: its `make check` in `make test-templates`' combos "fastapi service
   with postgres" and "python cli".
 - Tests: `Makefile.tmpl`, target `test` (pytest, strict markers and config),
-  part of `check`; `.theos/ci/giteaActions/.gitea/workflows/check.yaml.tmpl`
+  part of `check`; `.thopus/ci/giteaActions/.gitea/workflows/check.yaml.tmpl`
   runs `make check`.
 - Lint: `Makefile.tmpl`: `fmt-check` (ruff format), `lint` (ruff, `ruff.toml`),
   `typecheck` (mypy, `mypy.ini`), `package-check` (uv build).
@@ -214,7 +222,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 - README, Deploy, Auth: n/a: a Standard writes rules, not the app; its
   `AGENTS.md` and `docs/` are what it adds.
 
-### ts-standard (v1.12.1)
+### ts-standard (v1.13.0)
 
 The TypeScript rulebook for react-vite, node-cli and vscode-extension. Since
 v1.6.0 the check workflow writes `~/.npmrc` and `~/.netrc` from the owner's
@@ -230,7 +238,7 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
-Since v1.12.1 its `.theos/README.md` says that image is the one the operator
+Since v1.12.1 its `.thopus/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
@@ -246,7 +254,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
   user data); `AGENTS.md.tmpl` (an extension logs to a `LogOutputChannel`).
 - README, Deploy, Auth: n/a: a Standard.
 
-### postgres (v1.3.0)
+### postgres (v1.4.0)
 
 A Connector: on Kubernetes (`deploy/k8s/connector-postgres.yaml`) a
 single-replica Postgres StatefulSet and headless Service `<container>-postgres`
@@ -276,7 +284,7 @@ and a ConfigMap with `DATABASE_URL`; a Postgres in the devcontainer.
   `POSTGRES_PASSWORD`, the app (k8s-manifests' Deployment) as `PGPASSWORD`.
 - Logging: n/a: no code.
 
-### small (v1.1.0)
+### small (v1.2.0)
 
 A Compute: requests and limits for the container `app` as a kustomize patch
 (`deploy/k8s/compute.yaml`; for an operator, `config/manager/compute.yaml`).
@@ -287,7 +295,7 @@ A Compute: requests and limits for the container `app` as a kustomize patch
   backup-operator renders with it and validates them with kubectl-validate.
 - README, Deploy, Logging, Auth: n/a: it sizes a container and ships nothing.
 
-### k8s-manifests (v1.11.0)
+### k8s-manifests (v1.12.0)
 
 A Deployment: a Dockerfile for python-fastapi, python-cli or react-vite, and
 `deploy/k8s/` (kustomization, Deployment, and a Service but for a worker; for
@@ -344,7 +352,7 @@ a job, a Job instead of the Deployment).
   to ship them yourself.
 - Logging, Auth: n/a: it packages the app's.
 
-### gitea-release (v1.11.0)
+### gitea-release (v1.12.0)
 
 A Deployment for cli, extension and operator Containers, and for the AWS
 Frameworks' function, service, static-site, worker and job ones:
@@ -424,7 +432,7 @@ project's container registry first, and an operator's release names it
   operator's image, pushed by the factory.
 - Logging, Auth: n/a: a workflow; it uses the workflow's own token.
 
-### webshop-domain (v1.0.0)
+### webshop-domain (v1.1.0)
 
 The webshop's Domain (catalog entry `webshop`, #1759; step 4 of
 [plans/domains.md](plans/domains.md)): what a webshop is about, for the
@@ -453,7 +461,7 @@ Domain is Markdown the agents read, so most promises don't apply.
 
 ## The other templates
 
-### go-cli (v1.0.0)
+### go-cli (v1.1.0)
 
 A Go command-line program.
 
@@ -468,7 +476,7 @@ A Go command-line program.
 - Deploy: gitea-release in "go cli" attaches the cross-compiled binaries.
 - Logging: errors to stderr (`main.go.tmpl`, `run(os.Stdout, os.Stderr)`).
 
-### go-kubebuilder (v1.3.0)
+### go-kubebuilder (v1.4.0)
 
 A kubebuilder v4 operator, regenerated by `hack/template-go-kubebuilder`.
 
@@ -498,7 +506,7 @@ A kubebuilder v4 operator, regenerated by `hack/template-go-kubebuilder`.
   (`config/rbac/metrics_auth_role*.yaml`,
   `config/default/cert_metrics_manager_patch.yaml`).
 
-### vscode-extension (v1.1.1)
+### vscode-extension (v1.2.0)
 
 A VS Code extension in TypeScript, with a stand-in `vscode` module so its tests
 run in Node.
@@ -514,7 +522,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.12.0) and go-operator-standard (v1.9.1)
+### go-standard (v1.13.0) and go-operator-standard (v1.10.0)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -524,7 +532,7 @@ before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.7.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
-Since v1.9.1 its `.theos/README.md` says that image is the one the operator
+Since v1.9.1 its `.thopus/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.8.0 `.claude/agents/` holds the role subagents (three reviewer
 lenses, an explorer and a test writer), and the role guides say when to
@@ -566,10 +574,10 @@ kubebuilder's config.
   `AGENTS.md.tmpl` (`log.FromContext`, key-value pairs).
 - README, Deploy, Auth: n/a: Standards.
 
-### factory-self (v1.2.0)
+### factory-self (v1.3.0)
 
 The Standard of the factory's own repository, adopted by Container
-`theos` ([self-hosting.md](plans/self-hosting.md), decision 5). Its only
+`thopus` ([self-hosting.md](plans/self-hosting.md), decision 5). Its only
 file for Gitea Actions is a plain `.gitea/workflows/check.yaml`, the same
 bytes in the repository; its `protectedPaths` are the fence agents may not
 change. Since v1.1.0 (#300) it keeps `.github/workflows/check.yaml` for
@@ -587,13 +595,15 @@ for GitLab CI as well.
 
 ### The AWS Frameworks
 
-aws-lambda-ts (v1.5.1), aws-lambda-go (v1.7.0) and aws-lambda-py (v1.5.1): an
-HTTP API on Lambda with a DynamoDB table. aws-ec2-ts (v1.4.1) and
-aws-fargate-ts (v2.2.1): a Node service behind an HTTPS load balancer.
-aws-queue-ts, aws-schedule-ts and aws-event-ts (v1.3.1): an SQS, EventBridge
-Scheduler or EventBridge consumer on Lambda. aws-static-site-ts (v1.0.1): a
+aws-lambda-ts (v1.6.0), aws-lambda-go (v1.8.0) and aws-lambda-py (v1.6.0): an
+HTTP API on Lambda with a DynamoDB table. aws-ec2-ts (v1.5.0) and
+aws-fargate-ts (v2.3.0): a Node service behind an HTTPS load balancer.
+aws-queue-ts, aws-schedule-ts and aws-event-ts (v1.4.0): an SQS, EventBridge
+Scheduler or EventBridge consumer on Lambda. aws-static-site-ts (v1.1.0): a
 site on S3 behind CloudFront and WAF. Each is a CDK app paired with
-aws-standard. Since these versions `package.json` and `package-lock.json`
+aws-standard. Since aws-lambda-ts v1.5.1, aws-lambda-py v1.5.1, aws-ec2-ts
+v1.4.1, aws-fargate-ts v2.2.1, the three consumers' v1.3.1 and
+aws-static-site-ts v1.0.1 `package.json` and `package-lock.json`
 name the license the repository is scaffolded with, `UNLICENSED` when it has
 none (#73); so do react-vite v1.0.1, node-cli v1.1.2 and vscode-extension
 v1.1.1. Since aws-lambda-go v1.6.0 its `engines.node` is `>=24`, the
@@ -628,7 +638,7 @@ v1.30.0's lint (#262).
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.30.0)
+### aws-standard (v1.31.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -664,7 +674,7 @@ and its implementer guide the data rule (`RDS_*`, the Data API or a
 driver with the secret) (#1927).
 Since v1.25.0 the GitHub check runs in the release's pinned toolchain image
 when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
-Since v1.27.1 its `.theos/README.md` says that image is the one the operator
+Since v1.27.1 its `.thopus/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.26.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
@@ -691,7 +701,7 @@ v1.30.0 they are go-standard v1.12.0's, with its size and complexity limits
   and `make dist` only writes the assembly the `cloudFormation` DeployTarget
   ships.
 
-### dynamodb (v1.3.1)
+### dynamodb (v1.4.0)
 
 A Connector: a CDK construct (`infra/connector_dynamodb.ts`) making one
 on-demand, encrypted table for a function Container. Since v1.1.0
@@ -731,7 +741,7 @@ aws-event-ts and aws-schedule-ts (#1741).
 - Auth: `table.grant(fn, ...)` grants the item calls on that table only.
 - README, Logging: n/a: it writes no README and has no runtime code.
 
-### rds (v1.0.1)
+### rds (v1.1.0)
 
 A Connector: a CDK construct (`infra/connector_rds.ts`) making one Aurora
 Serverless v2 PostgreSQL 16 cluster for a function, service, worker or job
@@ -799,7 +809,7 @@ same check for GitLab CI (#296).
 ## GitLab CI (#296)
 
 Since #296 every template that keeps CI files keeps them for GitLab CI too,
-under `.theos/ci/gitlabCI/`: aws-standard v1.27.0, factory-self v1.2.0,
+under `.thopus/ci/gitlabCI/`: aws-standard v1.27.0, factory-self v1.2.0,
 gitea-release v1.11.0, go-standard and go-operator-standard v1.9.0,
 hello-html v1.3.0, hello-standard v1.4.0, k8s-manifests v1.11.0,
 python-standard v1.12.0 and ts-standard v1.12.0

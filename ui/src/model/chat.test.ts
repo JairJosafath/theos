@@ -34,10 +34,10 @@ describe('chatOf', () => {
 
 describe('matrixToHref', () => {
   it('percent-encodes an alias or a room ID', () => {
-    expect(matrixToHref('#theos-webshop-general:theos.internal')).toBe(
-      'https://matrix.to/#/%23theos-webshop-general%3Atheos.internal',
+    expect(matrixToHref('#thopus-webshop-general:thopus.internal')).toBe(
+      'https://matrix.to/#/%23thopus-webshop-general%3Athopus.internal',
     )
-    expect(matrixToHref('!abc:theos.internal')).toBe('https://matrix.to/#/!abc%3Atheos.internal')
+    expect(matrixToHref('!abc:thopus.internal')).toBe('https://matrix.to/#/!abc%3Athopus.internal')
   })
 })
 
@@ -52,9 +52,9 @@ describe('chatSummary', () => {
         },
         status: {
           homeserver: 'https://matrix.example.com',
-          space: { id: '!space:example.com', alias: '#theos-webshop:example.com' },
+          space: { id: '!space:example.com', alias: '#thopus-webshop:example.com' },
           rooms: [
-            { purpose: 'general', id: '!g:example.com', alias: '#theos-webshop-general:example.com' },
+            { purpose: 'general', id: '!g:example.com', alias: '#thopus-webshop-general:example.com' },
             { purpose: 'alerts', id: '!a:example.com' },
           ],
           conditions: [ready('True', 'Ready', 'The Space and its 6 rooms are there')],
@@ -63,12 +63,12 @@ describe('chatSummary', () => {
     )
     expect(s.homeserver).toBe('https://matrix.example.com')
     expect(s.space).toEqual({
-      target: '#theos-webshop:example.com',
-      href: 'https://matrix.to/#/%23theos-webshop%3Aexample.com',
+      target: '#thopus-webshop:example.com',
+      href: 'https://matrix.to/#/%23thopus-webshop%3Aexample.com',
     })
     expect(s.rooms.map((r) => [r.purpose, r.name, r.target])).toEqual([
       ['updates', 'updates', undefined],
-      ['general', 'lobby', '#theos-webshop-general:example.com'],
+      ['general', 'lobby', '#thopus-webshop-general:example.com'],
       ['triage', 'triage', undefined],
       ['specs', 'specs', undefined],
       ['reviews', 'reviews', undefined],
@@ -130,14 +130,14 @@ describe('chatSummary', () => {
   it('#162: a Chat with no host, or host: matrix, is on Matrix and keeps its Space and homeserver', () => {
     const base = chat('webshop', {
       spec: { credentialsSecretRef: { name: 'matrix-bot' }, homeserver: 'https://matrix.example.com' },
-      status: { space: { id: '!s:example.com', alias: '#theos-webshop:example.com' } },
+      status: { space: { id: '!s:example.com', alias: '#thopus-webshop:example.com' } },
     })
     for (const c of [base, { ...base, spec: { ...base.spec, host: 'matrix' as const } }]) {
       const s = chatSummary(c)
       expect(chatHost(c)).toBe('matrix')
       expect(s.host).toBe('matrix')
       expect(s.homeserver).toBe('https://matrix.example.com')
-      expect(s.space?.target).toBe('#theos-webshop:example.com')
+      expect(s.space?.target).toBe('#thopus-webshop:example.com')
       expect(s.people).toEqual([])
     }
   })
@@ -160,7 +160,7 @@ describe('chatSummary', () => {
           homeserver: 'https://slack.com/api',
           space: { id: '!ignored:example.com' },
           rooms: [
-            { purpose: 'general', id: 'C0TESTGEN01', alias: '#theos-webshop-general' },
+            { purpose: 'general', id: 'C0TESTGEN01', alias: '#thopus-webshop-general' },
             { purpose: 'alerts', id: 'C0TESTALE02' },
           ],
           conditions: [ready('True', 'Ready', '')],
@@ -171,11 +171,11 @@ describe('chatSummary', () => {
     expect(s.homeserver).toBeUndefined()
     expect(s.space).toBeUndefined()
     expect(s.rooms.map((r) => [r.purpose, r.name, r.target, r.href])).toEqual([
-      ['updates', '#theos-webshop-updates', undefined, undefined],
-      ['general', '#theos-webshop-general', '#theos-webshop-general', undefined],
-      ['triage', '#theos-webshop-triage', undefined, undefined],
-      ['specs', '#theos-webshop-specs', undefined, undefined],
-      ['reviews', '#theos-webshop-reviews', undefined, undefined],
+      ['updates', '#thopus-webshop-updates', undefined, undefined],
+      ['general', '#thopus-webshop-general', '#thopus-webshop-general', undefined],
+      ['triage', '#thopus-webshop-triage', undefined, undefined],
+      ['specs', '#thopus-webshop-specs', undefined, undefined],
+      ['reviews', '#thopus-webshop-reviews', undefined, undefined],
       // Made, but the operator stored no alias: the ID is all the Chat carries, and is shown as it is.
       ['alerts', 'C0TESTALE02', 'C0TESTALE02', undefined],
     ])

@@ -450,7 +450,7 @@ func (r *BriefReconciler) openIssues(ctx context.Context, providers map[string]i
 }
 
 // storyObjects reads the namespace's story kinds, the ones a plan may write,
-// as modelfacts reads them for theos plan too (#293).
+// as modelfacts reads them for thopus plan too (#293).
 func storyObjects(ctx context.Context, c client.Reader, ns string) ([]model.PlanObject, error) {
 	in := client.InNamespace(ns)
 	var projects c4v1beta1.ProjectList

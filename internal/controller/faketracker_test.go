@@ -34,7 +34,7 @@ import (
 
 // trackerLogin is the factory's account on every fake tracker, which says
 // what the Brief says.
-const trackerLogin = "theos-bot"
+const trackerLogin = "thopus-bot"
 
 // fakeTrackers is the suite's adapter of every tracker (model.TrackerGitHub,
 // model.TrackerLinear and model.TrackerJira): it builds a source's tracker

@@ -191,7 +191,7 @@ func TestIssueTrackerContract(t *testing.T) {
 		New: func(*testing.T) contract.TrackerHost {
 			tr := fake.NewIssueTracker()
 			tr.Project(trackerProject)
-			const account = "theos-bot"
+			const account = "thopus-bot"
 			token := tr.Account(account, fake.TrackerAccess{Issues: true})
 			return contract.TrackerHost{
 				Tracker:     tr.For(trackerProject, token),
@@ -252,7 +252,7 @@ func TestTeamMembersContract(t *testing.T) {
 				return m
 			}
 			return contract.TeamsHost{
-				Members:      members(tr.Account("theos-bot", fake.TrackerAccess{Issues: true, Members: true})),
+				Members:      members(tr.Account("thopus-bot", fake.TrackerAccess{Issues: true, Members: true})),
 				Refused:      members(rand.Text()),
 				LacksMembers: members(tr.Account("issues-only", fake.TrackerAccess{Issues: true})),
 				Team:         "acme/maintainers",
@@ -274,7 +274,7 @@ func TestTeamMembersContract(t *testing.T) {
 func TestTrackerWithoutTeams(t *testing.T) {
 	tr := fake.NewIssueTracker(fake.WithoutTeams())
 	tr.Project(trackerProject)
-	port := tr.For(trackerProject, tr.Account("theos-bot", fake.TrackerAccess{Issues: true, Members: true}))
+	port := tr.For(trackerProject, tr.Account("thopus-bot", fake.TrackerAccess{Issues: true, Members: true}))
 	if _, ok := port.(ports.TeamMembers); ok {
 		t.Error("the port of a tracker without teams is a ports.TeamMembers")
 	}
@@ -295,7 +295,7 @@ func TestIssueTrackersBuildForASource(t *testing.T) {
 	if _, err := tr.File(trackerProject, "ada", "Dark theme", "Please."); err != nil {
 		t.Fatal(err)
 	}
-	token := tr.Account("theos-bot", fake.TrackerAccess{Issues: true})
+	token := tr.Account("thopus-bot", fake.TrackerAccess{Issues: true})
 	trackers := ports.IssueTrackers{"fake": tr}
 	source := ports.TrackerSource{Tracker: "fake", Project: trackerProject}
 
@@ -329,7 +329,7 @@ func TestLaggingListAndIssueOpen(t *testing.T) {
 	ctx := context.Background()
 	tr := fake.NewIssueTracker()
 	tr.Project(trackerProject)
-	port := tr.For(trackerProject, tr.Account("theos-bot", fake.TrackerAccess{Issues: true}))
+	port := tr.For(trackerProject, tr.Account("thopus-bot", fake.TrackerAccess{Issues: true}))
 	reader, ok := port.(ports.IssueReader)
 	if !ok {
 		t.Fatal("the fake tracker's port is no ports.IssueReader")

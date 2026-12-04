@@ -37,7 +37,7 @@ type workspace struct {
 func newWorkspace(t *testing.T, opts ...Option) workspace {
 	t.Helper()
 	ws := slacktest.New(t)
-	bot, botToken, appToken := ws.NewApp("theos")
+	bot, botToken, appToken := ws.NewApp("thopus")
 	return workspace{ws: ws, c: client(t, ws, botToken, appToken, opts...), bot: bot, botToken: botToken,
 		appToken: appToken}
 }

@@ -300,12 +300,12 @@ func PublishMarker(namespace, container, tag string) string {
 
 // ShipMarker is PublishMarker of app, namespace/name, at tag.
 func ShipMarker(app, tag string) string {
-	return fmt.Sprintf("<!-- theos: %s %s -->", app, tag)
+	return fmt.Sprintf("<!-- thopus: %s %s -->", app, tag)
 }
 
 // ShipMarkerPrefix is the start of every ShipMarker of app, whatever its tag.
 func ShipMarkerPrefix(app string) string {
-	return fmt.Sprintf("<!-- theos: %s ", app)
+	return fmt.Sprintf("<!-- thopus: %s ", app)
 }
 
 // ReleaseNotes are the notes the operator writes for a release nobody wrote

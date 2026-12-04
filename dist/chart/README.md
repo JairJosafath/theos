@@ -189,7 +189,7 @@ off):
 
 ```bash
 helm upgrade ... --set chat.enabled=true --set chat.homeserver.enabled=true \
-  --set chat.homeserver.serverName=theos.internal --set 'chat.homeserver.accounts={ada}'
+  --set chat.homeserver.serverName=thopus.internal --set 'chat.homeserver.accounts={ada}'
 ```
 
 Set `serverName` before the first install: every user and room ID carries it,
@@ -232,7 +232,7 @@ metadata:
 spec:
   credentialsSecretRef: {name: matrix-bot}
   people:
-    - matrixID: "@ada:theos.internal"
+    - matrixID: "@ada:thopus.internal"
       user: ada@example.com   # who you are to the cluster: kubectl auth whoami
 ```
 
@@ -358,7 +358,7 @@ as the run's artifact); a failing release gets an issue titled
 | `chat.enabled` | install `thopus-chat` (default off): Deployment `<release>-chat` on the operator image, with its own ServiceAccount and ClusterRole (read thopus's objects, get Secrets, its own ConfigMaps, impersonate users and groups); `chat.interval` and `chat.resources` |
 | `chat.uiURL` | the UI's address `thopus-chat`'s posts link each Task's and Container's page under (`--ui-url`), http(s) with no user, query or fragment; empty, the UI's own: `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>` behind an Ingress, else `http://localhost:<ui.service.port>`, which opens only where the port-forward runs; with `ui.enabled` false, no links. Set an address people's phones reach |
 | `chat.homeserverURL` | the homeserver of a Chat that names none, the operator's `--chat-homeserver`; empty, the in-cluster one with `chat.homeserver.enabled`, else none |
-| `chat.homeserver.enabled` | with `chat.enabled`, the in-cluster homeserver (default off): Tuwunel as StatefulSet and Service `<release>-matrix` on 8008, federation and registration off; `image` (pinned by `digest`), `serverName` (default `theos.internal`), `persistence`, `resources`, `config` (more `TUWUNEL_*` settings), `waitSeconds` |
+| `chat.homeserver.enabled` | with `chat.enabled`, the in-cluster homeserver (default off): Tuwunel as StatefulSet and Service `<release>-matrix` on 8008, federation and registration off; `image` (pinned by `digest`), `serverName` (default `thopus.internal`), `persistence`, `resources`, `config` (more `TUWUNEL_*` settings), `waitSeconds` |
 | `chat.homeserver.bot`, `chat.homeserver.accounts` | the bot's `localpart` (`thopus`) and the Secret its token goes in (`secretName`, `matrix-bot`) in each of `gitea.projects` and `namespaces`; people's accounts by localpart, each with a first password in Secret `<release>-matrix-account-<name>` |
 | `metrics`, `prometheus`, `networkPolicy` | the generated metrics endpoint, ServiceMonitor and NetworkPolicy |
 | `prometheus.dashboard`, `prometheus.rules` | the factory's Grafana dashboard as a ConfigMap, and its alerts as a PrometheusRule ([docs/monitoring.md](../../docs/monitoring.md)) |

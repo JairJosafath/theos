@@ -82,7 +82,7 @@ const (
 	testChartVersion    = "0.9.0"
 	// testCIGoCache is the node root of the CI runner pools' Go caches, and
 	// testRunnerRecordKept how long an ended pool pod stays readable, in tests.
-	testCIGoCache        = "/var/cache/theos/go/ci"
+	testCIGoCache        = "/var/cache/thopus/go/ci"
 	testRunnerRecordKept = 3 * time.Second
 	// testRunnerBackoff is a pool's first wait after a pod failed, in tests.
 	testRunnerBackoff = 500 * time.Millisecond
@@ -431,7 +431,7 @@ var _ = BeforeSuite(func() {
 	DeferCleanup(gitlabFake.Close)
 	gitlabRootFake = gitlabtest.StartTLSUnder("/gitlab")
 	DeferCleanup(gitlabRootFake.Close)
-	gitlabHostDir, err := os.MkdirTemp("", "theos-gitlab-")
+	gitlabHostDir, err := os.MkdirTemp("", "thopus-gitlab-")
 	Expect(err).NotTo(HaveOccurred())
 	DeferCleanup(os.RemoveAll, gitlabHostDir)
 	gitlabHostFake, err = gitlabtest.StartHost(gitlabHostDir, "", gitlabHostLogin, gitlabHostToken)
@@ -442,7 +442,7 @@ var _ = BeforeSuite(func() {
 	if gitlabHostFake != nil {
 		DeferCleanup(gitlabHostFake.Close)
 	}
-	githubHostDir, err := os.MkdirTemp("", "theos-github-")
+	githubHostDir, err := os.MkdirTemp("", "thopus-github-")
 	Expect(err).NotTo(HaveOccurred())
 	DeferCleanup(os.RemoveAll, githubHostDir)
 	githubHostFake, err = githubtest.Start(githubHostDir, githubHostLogin, githubHostToken)

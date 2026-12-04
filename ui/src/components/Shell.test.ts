@@ -40,7 +40,7 @@ const chat: Chat = {
   spec: { credentialsSecretRef: { name: 'matrix-bot' } },
   status: {
     homeserver: 'http://thopus-matrix.thopus-system.svc:8008',
-    rooms: [{ purpose: 'general', id: '!g:theos.internal', alias: '#theos-webshop-general:theos.internal' }],
+    rooms: [{ purpose: 'general', id: '!g:thopus.internal', alias: '#thopus-webshop-general:thopus.internal' }],
     conditions: [{ type: 'Ready', status: 'True', reason: 'Ready', message: 'The Space and its 6 rooms are there' }],
   },
 }
@@ -291,7 +291,7 @@ describe('About', () => {
     const panel = html.querySelector('.about .chat-panel')!
     expect(panel.textContent).toContain('http://thopus-matrix.thopus-system.svc:8008')
     expect(
-      panel.querySelector('a[href="https://matrix.to/#/%23theos-webshop-general%3Atheos.internal"]'),
+      panel.querySelector('a[href="https://matrix.to/#/%23thopus-webshop-general%3Athopus.internal"]'),
     ).not.toBeNull()
     expect(panel.querySelectorAll('button, input')).toHaveLength(0)
   })

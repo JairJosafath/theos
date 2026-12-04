@@ -336,7 +336,7 @@ type AdoptionInput struct {
 
 // AdoptionProposal writes what DetectRepository found as the model a person
 // applies: manifests, the SoftwareSystem, the Container adopting the
-// repository and its Crew, as YAML; and identity, the .theos.yaml to commit
+// repository and its Crew, as YAML; and identity, the .thopus.yaml to commit
 // to the repository's main first, which is how its owner says the project
 // may work there. The finding's notes are comments at the top.
 func AdoptionProposal(in AdoptionInput, f RepoFinding) (manifests, identity string) {

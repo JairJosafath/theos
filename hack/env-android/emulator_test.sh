@@ -53,10 +53,10 @@ check "no KVM starts no emulator" "$([ -e "$T/starts" ] && echo started || echo 
 reset
 out=$(cd "$T" && bash "$SCRIPT" start 2>&1)
 check "start boots" "$?" 0
-check "start waits for Android" "$(has "$out" "Android has booted on theos")" yes
+check "start waits for Android" "$(has "$out" "Android has booted on thopus")" yes
 check "the emulator runs from /, not the run's folder" "$(cat "$T/cwd")" /
 check "the emulator runs the AVD headless" \
-  "$(has "$(cat "$T/args")" "-avd theos -no-window -no-audio -no-boot-anim -no-snapshot")" yes
+  "$(has "$(cat "$T/args")" "-avd thopus -no-window -no-audio -no-boot-anim -no-snapshot")" yes
 check "the emulator outlives the run" "$(kill -0 "$(<"$T/pid")" 2>/dev/null && echo running || echo gone)" running
 bash "$SCRIPT" start >/dev/null 2>&1
 check "a second start boots no second emulator" "$(wc -l <"$T/starts" | tr -d ' ')" 1

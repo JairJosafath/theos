@@ -14,7 +14,7 @@ spec:
   group: factory.thopus.io
   names:
     categories:
-    - theos
+    - thopus
     kind: Chat
     listKind: ChatList
     plural: chats
@@ -69,7 +69,7 @@ spec:
                 description: |-
                   aliasPrefix names the aliases the operator gives the Space,
                   #<aliasPrefix>:<server>, and each room, #<aliasPrefix>-<purpose>:<server>,
-                  by which it finds them again. Unset, it is theos-<namespace>. An alias
+                  by which it finds them again. Unset, it is thopus-<namespace>. An alias
                   another account holds is not taken over: the Chat reports AliasTaken,
                   and a prefix of the user's own avoids it on a shared homeserver. On
                   Slack it names the channels, <aliasPrefix>-<purpose>, so it takes no

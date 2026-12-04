@@ -52,7 +52,7 @@ func workersRun(task *c4v1beta1.Task, status *c4v1beta1.TaskStatus) sandboxBuild
 		return sandboxRun{task: task, status: status, name: name, role: order.Role, goal: order.Goal,
 			container: &c4v1beta1.Container{ObjectMeta: metav1.ObjectMeta{Namespace: task.Namespace, Name: "orders-api"}},
 			agent: &c4v1beta1.Agent{ObjectMeta: metav1.ObjectMeta{Namespace: task.Namespace, Name: order.Agent},
-				Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev"}},
+				Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev"}},
 			repoURL: "https://git.example/apps/orders-api.git", gitSecret: agentGitSecret("orders-api"),
 			maxRounds: 3, checkpointClass: NoCheckpointClass}, nil
 	}

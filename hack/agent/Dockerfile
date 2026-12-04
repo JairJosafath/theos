@@ -6,7 +6,7 @@
 # with it, and a local environment's lease pod copies it in from this image
 # (docs/plans/done/test-environments.md, T4).
 # Build from the repository root: docker build -f hack/agent/Dockerfile .
-ARG BASE=theos/base:dev
+ARG BASE=thopus/base:dev
 FROM golang:1.26.11@sha256:957952ae74dc010608717144399a59a2c6e82ea03d63be1c7ff6577c5a135f93 AS build
 WORKDIR /src
 COPY go.mod go.sum ./

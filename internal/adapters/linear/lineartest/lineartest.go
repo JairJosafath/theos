@@ -489,19 +489,19 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	var data map[string]any
 	var err *gqlError
 	switch req.OperationName {
-	case "TheosOpenIssues":
+	case "ThopusOpenIssues":
 		data, err = s.openIssues(req.Variables, false)
-	case "TheosOpenIssueStamps":
+	case "ThopusOpenIssueStamps":
 		data, err = s.openIssues(req.Variables, true)
-	case "TheosIssue", "TheosIssueOpen":
+	case "ThopusIssue", "ThopusIssueOpen":
 		data, err = s.issueOf(req.Variables, false)
-	case "TheosIssueComments":
+	case "ThopusIssueComments":
 		data, err = s.comments(req.Variables, k)
-	case "TheosCloseTarget":
+	case "ThopusCloseTarget":
 		data, err = s.issueOf(req.Variables, true)
-	case "TheosComment":
+	case "ThopusComment":
 		data, err = s.commentCreate(req.Variables, k)
-	case "TheosMoveIssue":
+	case "ThopusMoveIssue":
 		data, err = s.issueUpdate(req.Variables)
 	default:
 		err = &gqlError{Message: "unknown operation " + req.OperationName,

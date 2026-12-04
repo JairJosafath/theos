@@ -733,7 +733,7 @@ func TestPullRequestReviews(t *testing.T) {
 			"body": "Looks right.", "stale": stale, "dismissed": dismissed}
 	}
 	h.listedReviews = []map[string]any{
-		review("theos", "APPROVED", "abc", false, false),
+		review("thopus", "APPROVED", "abc", false, false),
 		review("ada", "PENDING", "abc", false, false),
 		review("ada", "REQUEST_REVIEW", "", false, false),
 		review("ada", "REQUEST_CHANGES", "old", true, false),
@@ -752,7 +752,7 @@ func TestPullRequestReviews(t *testing.T) {
 		t.Fatalf("PullRequestReviews() = %d reviews, want the %d submitted ones", n, 3+issuePageSize+1)
 	}
 	want := []ports.PullReview{
-		{User: "theos", State: ports.ReviewApprove, Commit: "abc", Body: "Looks right."},
+		{User: "thopus", State: ports.ReviewApprove, Commit: "abc", Body: "Looks right."},
 		{User: "ada", State: ports.ReviewRequestChanges, Commit: "old", Body: "Looks right.", Stale: true},
 		{User: "grace", State: ports.ReviewApprove, Commit: "abc", Body: "Looks right.", Dismissed: true},
 	}

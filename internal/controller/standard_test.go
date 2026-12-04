@@ -132,7 +132,7 @@ var _ = Describe("Container Standard", func() {
 		ns := newProjectNamespace()
 		standard := newStandard(ns, "python-strict", "python-fastapi")
 		agent := &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "claude"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev"}}
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev"}}
 		mustCreate(standard, agent)
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "python-strict"), standard)).To(Succeed())

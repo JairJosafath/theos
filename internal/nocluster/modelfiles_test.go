@@ -258,9 +258,9 @@ func TestDecodeAppliesTheCRDsCreateRules268(t *testing.T) {
 		// The refusal names the field and the rule, never the value.
 		{"#268 a refusal quotes no part of the url", inSetup(providerURL,
 			"url: ftp://webshop:"+password+"@git.example.org\n"), []string{"spec.url", "^https?://"}},
-		{"#268 a template's path has no .. segment", inSetup("  ref: v1.6.0\n", "  ref: v1.6.0\n    path: ../shared\n"),
+		{"#268 a template's path has no .. segment", inSetup("  ref: v1.7.0\n", "  ref: v1.7.0\n    path: ../shared\n"),
 			[]string{"spec.template.path", "path has no . or .. segments"}},
-		{"#268 a template's ref is not empty", inSetup("  ref: v1.6.0\n", "  ref: \"\"\n"),
+		{"#268 a template's ref is not empty", inSetup("  ref: v1.7.0\n", "  ref: \"\"\n"),
 			[]string{"spec.template.ref"}},
 		{"#268 a Container's checks is one the enum lists", inStory("  type: service\n",
 			"  type: service\n  checks: Sometimes\n"), []string{"spec.checks", `supported values: "EveryChange"`}},
@@ -566,7 +566,7 @@ func sampleModels(t *testing.T) []sampleModel {
 	}
 	const thopusURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: thopusURL, ref: tag},
-		nocluster.InitOptions{Project: "shop", Remote: "https://git.example.com/acme/theos-shop.git",
+		nocluster.InitOptions{Project: "shop", Remote: "https://git.example.com/acme/thopus-shop.git",
 			Provider: model.Hosts()[0], ThopusURL: thopusURL, Ref: tag})
 	if err != nil {
 		t.Fatal(err)
@@ -692,7 +692,7 @@ func TestSettings268(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := nocluster.Settings{Repository: "theos-webshop", Lease: "1h0m0s", Grace: "5m0s", Merge: model.MergePerson,
+	want := nocluster.Settings{Repository: "thopus-webshop", Lease: "1h0m0s", Grace: "5m0s", Merge: model.MergePerson,
 		Operator: nocluster.OperatorSettings{SessionFeature: features.SessionFeatureLocal}}
 	if !reflect.DeepEqual(s, want) {
 		t.Errorf("unset settings are %+v, want %+v", s, want)
