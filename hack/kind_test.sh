@@ -51,7 +51,7 @@ check "tag: differs by path" "$([ "$a" != "$b" ] && echo yes)" yes
 check "tag: stable" "$(cd "$T/x/thopus" && checkout_tag)" "$a"
 check "tag: valid docker tag" "$(cd "$T" && mkdir -p 'My Repo' && cd 'My Repo' && checkout_tag | grep -cE '^[a-z0-9_.-]+$')" 1
 
-check "ref: docker hub user" "$(ref thopus/operator:dev)" docker.io/theos/operator:dev
+check "ref: docker hub user" "$(ref thopus/operator:dev)" docker.io/thopus/operator:dev
 check "ref: library" "$(ref busybox:1)" docker.io/library/busybox:1
 check "ref: registry" "$(ref ghcr.io/x/y:1)" ghcr.io/x/y:1
 check "ref: registry port" "$(ref localhost:5000/y:1)" localhost:5000/y:1
@@ -61,8 +61,8 @@ tag=$(checkout_tag)
 load thopus-2 thopus/operator:dev >/dev/null
 check "load: calls" "$(calls)" "kind load docker-image thopus/operator:dev-$tag --name thopus-2
 kind get nodes --name thopus-2
-docker exec thopus-2-control-plane ctr -n k8s.io images tag --force docker.io/theos/operator:dev-$tag docker.io/theos/operator:dev
-docker exec thopus-2-control-plane ctr -n k8s.io images rm docker.io/theos/operator:dev-$tag"
+docker exec thopus-2-control-plane ctr -n k8s.io images tag --force docker.io/thopus/operator:dev-$tag docker.io/thopus/operator:dev
+docker exec thopus-2-control-plane ctr -n k8s.io images rm docker.io/thopus/operator:dev-$tag"
 load gone thopus/operator:dev >/dev/null 2>&1
 check "load: no nodes fails" "$?" 1
 calls >/dev/null

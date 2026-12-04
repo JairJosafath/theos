@@ -3,7 +3,7 @@
 # pinned (#919), and the UI's npm ci step checks the native bindings in the
 # same layer (#912); a base image by tag alone, an ARG default by tag alone or
 # an ARG without a default fails, and a FROM naming an earlier stage or, through
-# an ARG, one of our own theos/ images passes.
+# an ARG, one of our own thopus/ images passes.
 # Run: hack/check-pinned-images_test.sh
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT

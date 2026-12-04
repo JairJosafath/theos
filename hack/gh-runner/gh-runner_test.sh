@@ -32,7 +32,7 @@ case "$1" in
       ls) ls "$S/volumes" ;;
     esac ;;
   ps) for c in "$S"/containers/*; do [ -e "$c" ] || continue; st='Up 1 minute'; [ -e "$S/exited-${c##*/}" ] && st='Exited (0) 2 hours ago'
-      printf '%s\t%s\ttheos/gh-runner:dev\n' "${c##*/}" "$st"; done | if [[ $* == *Status* ]]; then cat; else cut -f1; fi ;;
+      printf '%s\t%s\tthopus/gh-runner:dev\n' "${c##*/}" "$st"; done | if [[ $* == *Status* ]]; then cat; else cut -f1; fi ;;
   inspect)
     c=${*: -1}; [ -e "$S/containers/$c" ] || exit 1
     case "$3" in *rev*) cat "$S/containers/$c" ;; *StartedAt*) echo 2026-10-07T00:00:00Z ;; esac ;;
