@@ -221,7 +221,7 @@ func TestCheck(t *testing.T) {
 		{"the go runner's Go cache claim", func(o *objects) {
 			spec := &runner(o).Spec.Template.Spec
 			spec.Volumes = append(spec.Volumes, corev1.Volume{Name: "go-cache", VolumeSource: corev1.VolumeSource{
-				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: "gitea-runner-go-cache"}}})
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: "runner-go-cache"}}})
 		}, ""},
 		{"Unconfined on another runner's job container", func(o *objects) {
 			runnerContainer(o).SecurityContext = &corev1.SecurityContext{SeccompProfile: unconfinedSeccomp()}

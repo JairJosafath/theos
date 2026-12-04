@@ -189,6 +189,7 @@ var giteaAllowlist = map[string]int{
 	"test/chart/git_events_test.go":                               27,
 	"test/chart/gitprovider_pool_test.go":                         15,
 	"test/chart/gitproviders_test.go":                             3,
+	"test/chart/go_cache_test.go":                                 6, // #120: the chart's go runner and its claim
 	"test/chart/keep_secrets_test.go":                             40,
 	"test/chart/packages_test.go":                                 10,
 	"test/chart/sample_releases_test.go":                          6,

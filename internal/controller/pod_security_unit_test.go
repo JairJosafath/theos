@@ -84,8 +84,8 @@ func plainSandboxPodSpec(t *testing.T, goCache bool) *corev1.PodSpec {
 // The check is the API server's own, k8s.io/pod-security-admission.
 func TestProjectPodsPassPodSecurityBaseline(t *testing.T) {
 	runner := func(label string, goCache, fresh bool) *corev1.PodSpec {
-		return &buildRunnerPod(runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-			runner:  c4v1beta1.CIRunnerSpec{Label: label, Image: "thopus/gitea-runner-go:dev", GoCache: !fresh, FreshGoCache: fresh},
+		return &buildRunnerPod(runnerPodInput{namespace: "shop", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
+			runner:  c4v1beta1.CIRunnerSpec{Label: label, Image: "thopus/runner-go:dev", GoCache: !fresh, FreshGoCache: fresh},
 			goCache: goCache}).Spec
 	}
 	for name, spec := range map[string]*corev1.PodSpec{
