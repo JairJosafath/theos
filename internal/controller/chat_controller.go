@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ import (
 // people, and reports the rooms' IDs and Ready
 // (docs/plans/done/chat-matrix.md). It finds what it made before by the
 // IDs in status, then by alias, so a restart makes nothing twice. It never
-// posts or reads the rooms; theos-chat does.
+// posts or reads the rooms; thopus-chat does.
 type ChatReconciler struct {
 	client.Client
 	Scheme *runtime.Scheme
@@ -135,7 +135,7 @@ func (r *ChatReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 		return ctrl.Result{}, err
 	}
 	// Every key the host's bot takes is there, so Ready names a missing one
-	// before theos-chat, which reads them all, fails on it.
+	// before thopus-chat, which reads them all, fails on it.
 	for _, k := range system.Keys() {
 		if len(secret.Data[k]) == 0 {
 			check.Key = k

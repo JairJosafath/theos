@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -112,9 +112,9 @@ func run(name string, args []string, stdout, stderr io.Writer) error {
 	// variable is empty (#263): the release's own unless a flag names another.
 	images := model.DefaultCIImages()
 	flags.StringVar(&in.CIImages.Go, "ci-image-go", images.Go,
-		"the toolchain image a GitHub check on the go toolchain runs in without THEOS_CI_IMAGE_GO; pinned")
+		"the toolchain image a GitHub check on the go toolchain runs in without THOPUS_CI_IMAGE_GO; pinned")
 	flags.StringVar(&in.CIImages.Base, "ci-image-base", images.Base,
-		"the toolchain image a GitHub check on the base toolchain runs in without THEOS_CI_IMAGE_BASE; pinned")
+		"the toolchain image a GitHub check on the base toolchain runs in without THOPUS_CI_IMAGE_BASE; pinned")
 	// The Container's spec.operations, each left out when empty (-retention-days -1).
 	var ops model.OperationsChoices
 	retention := flags.Int("retention-days", -1, "spec.operations.backups.retentionDays; -1 leaves it out")

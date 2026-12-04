@@ -19,8 +19,8 @@ host's: `giteaActions/` writes `.gitea/`, `githubActions/` writes `.github/`
 (the same `make check`, the same issue and pull request templates). On GitHub
 Actions the job is named `check` (and `check (full)` with checks before a
 release), which is the check main requires; it runs on the runner the
-organization's Actions variable `THEOS_CI_RUNS_ON` names (`ubuntu-latest`
-without one) and in the toolchain image `THEOS_CI_IMAGE_BASE` names, which the operator
+organization's Actions variable `THOPUS_CI_RUNS_ON` names (`ubuntu-latest`
+without one) and in the toolchain image `THOPUS_CI_IMAGE_BASE` names, which the operator
 sets for an organization: GitHub's own runners carry none of the factory's
 toolchain. Since v1.3.0, without the variable the job runs in the toolchain
 image the operator was configured with: the chart's `ciImages.base`

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -169,17 +169,17 @@ var _ = Describe("Plan Task run", func() {
 			g.Expect(task.Status.Branch).To(Equal("plan/2"))
 		}).Should(Succeed())
 		Expect(env).To(ContainElements(
-			map[string]any{"name": "THEOS_ROLE", "value": "plan"},
-			map[string]any{"name": "THEOS_ROUND", "value": "2"},
-			map[string]any{"name": "THEOS_BRANCH", "value": "plan/2"},
-			map[string]any{"name": "THEOS_BRIEF", "value": "cel-lens"},
-			map[string]any{"name": "THEOS_REPO_URL",
+			map[string]any{"name": "THOPUS_ROLE", "value": "plan"},
+			map[string]any{"name": "THOPUS_ROUND", "value": "2"},
+			map[string]any{"name": "THOPUS_BRANCH", "value": "plan/2"},
+			map[string]any{"name": "THOPUS_BRIEF", "value": "cel-lens"},
+			map[string]any{"name": "THOPUS_REPO_URL",
 				"value": "http://gitea.gitea.svc.cluster.local:3000/" + ns + "/brief-cel-lens.git"},
 			HaveKeyWithValue("valueFrom", HaveKeyWithValue("secretKeyRef",
 				HaveKeyWithValue("name", "brief-cel-lens-git"))),
 		))
-		Expect(env).NotTo(ContainElement(HaveKeyWithValue("name", "THEOS_CONTAINER")))
-		Expect(env).NotTo(ContainElement(HaveKeyWithValue("name", "THEOS_GOAL")))
+		Expect(env).NotTo(ContainElement(HaveKeyWithValue("name", "THOPUS_CONTAINER")))
+		Expect(env).NotTo(ContainElement(HaveKeyWithValue("name", "THOPUS_GOAL")))
 
 		By("waiting for the Brief's verdict on the pushed plan")
 		finishSandbox(ns, "cel-lens-plan-2-r1-plan", "cel-lens-plan-2",
@@ -249,9 +249,9 @@ var _ = Describe("Plan Task run", func() {
 			pod := sandboxPodSpec(g, sandbox)
 			g.Expect(pod.Containers[0].Image).To(Equal("theos/agent-go:new"), "the current Agent's image")
 			g.Expect(pod.Containers[0].Env).To(ContainElements(
-				corev1.EnvVar{Name: "THEOS_ROLE", Value: "plan"},
-				corev1.EnvVar{Name: "THEOS_ROUND", Value: "3"},
-				corev1.EnvVar{Name: "THEOS_BRANCH", Value: "plan/3"}))
+				corev1.EnvVar{Name: "THOPUS_ROLE", Value: "plan"},
+				corev1.EnvVar{Name: "THOPUS_ROUND", Value: "3"},
+				corev1.EnvVar{Name: "THOPUS_BRANCH", Value: "plan/3"}))
 			task := getTask(g, ns, "cel-lens-plan-3")
 			g.Expect(task.Status.SandboxPod).To(BeEmpty(), "the Task forgets the old pod")
 			g.Expect(task.Status.Sandbox).To(Equal(name))
@@ -278,8 +278,8 @@ var _ = Describe("Plan Task run", func() {
 			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskImplementing))
 			g.Expect(task.Status.Feedback).To(Equal("The Brief refused the plan:\nContainer/web: type is missing"))
 			g.Expect(sandboxEnv(g, "cel-lens-plan-1-r2-plan")).To(ContainElements(
-				map[string]any{"name": "THEOS_ROUND", "value": "1"},
-				map[string]any{"name": "THEOS_FEEDBACK", "value": task.Status.Feedback},
+				map[string]any{"name": "THOPUS_ROUND", "value": "1"},
+				map[string]any{"name": "THOPUS_FEEDBACK", "value": task.Status.Feedback},
 			), "every try plans the same Brief round")
 		}).Should(Succeed())
 

@@ -21,7 +21,7 @@ touch "$CALLS.ready"
 while :; do sleep 0.1; done
 EOF
 chmod +x "$T/buildkitd"
-export THEOS_BUILDKITD="$T/buildkitd" CALLS="$T/calls"
+export THOPUS_BUILDKITD="$T/buildkitd" CALLS="$T/calls"
 
 mkdir -p "$T/job/tmp" "$T/old/tmp/buildkit/snapshots/9" "$T/old/tmp/other"
 echo layer >"$T/old/tmp/buildkit/snapshots/9/file"

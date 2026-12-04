@@ -156,7 +156,7 @@ function missingError(libs, unknown, failed) {
     if (unknown.length) lines.push(`No known package holds: ${unknown.join(', ')} (see ui/scripts/browser.mjs).`)
   }
   const err = new Error(lines.join('\n'))
-  err.code = 'THEOS_CHROMIUM_LIBS'
+  err.code = 'THOPUS_CHROMIUM_LIBS'
   return err
 }
 
@@ -194,7 +194,7 @@ export async function launchChromiumOrExit(options) {
   try {
     return await launchChromium(options)
   } catch (err) {
-    if (err.code !== 'THEOS_CHROMIUM_LIBS') throw err
+    if (err.code !== 'THOPUS_CHROMIUM_LIBS') throw err
     console.error(err.message)
     process.exit(1)
   }

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -115,7 +115,7 @@ const (
 	textExport   = "Spec: export"
 )
 
-// ChatHost states what the Chat controller and theos-chat rely on of every
+// ChatHost states what the Chat controller and thopus-chat rely on of every
 // ChatHost: WhoAmI is the bot's user ID, and a credential the host doesn't
 // know is ErrChatCredentialRefused; EnsureRoom makes a private room once
 // and finds it again by its ID, then by its alias; a room has the name
@@ -529,7 +529,7 @@ func chatLines(events []ports.ChatEvent) string {
 
 func (s chatSuite) syncs(t *testing.T) {
 	x := s.rooms(t)
-	// theos-chat's first Sync only marks where the rooms stand.
+	// thopus-chat's first Sync only marks where the rooms stand.
 	x.Post(t, x.general, x.ada, "said before the bot read the rooms", "")
 	since := must(x.Host.Sync(s.ctx, "", 0))(t).Next
 	if since == "" {
@@ -575,7 +575,7 @@ func (s chatSuite) syncsEdits(t *testing.T) {
 // anyway fails here, not after ten minutes.
 const chatAtOnce = 30 * time.Second
 
-// syncsIdle is theos-chat's pass over rooms where nobody said anything: it
+// syncsIdle is thopus-chat's pass over rooms where nobody said anything: it
 // syncs with a wait of 0 and goes on with the token that returns.
 func (s chatSuite) syncsIdle(t *testing.T) {
 	x := s.rooms(t)

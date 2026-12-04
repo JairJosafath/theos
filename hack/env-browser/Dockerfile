@@ -3,8 +3,8 @@
 # Playwright's image, with Chromium, Firefox and WebKit and their system
 # libraries, and a virtual display, so a test or picture script that drives a
 # browser, VS Code or another Electron app runs: headless as it is, headed
-# under `xvfb-run -a`. The operator runs theos-env serve in it, copied in
-# from the theos-agent image by the lease pod's init container, so this image
+# under `xvfb-run -a`. The operator runs thopus-env serve in it, copied in
+# from the thopus-agent image by the lease pod's init container, so this image
 # holds nothing of the factory's. Published as theos/env-browser with each
 # release; the chart's browser TestEnvironment names it.
 # Build: docker build -t theos/env-browser:dev hack/env-browser

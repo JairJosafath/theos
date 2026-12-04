@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -258,7 +258,7 @@ func TestModelProxyManagerFlag(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want = managerModelProxyArg + "http://theos-model-proxy.theos-system.svc:8080"
+	want = managerModelProxyArg + "http://thopus-model-proxy.thopus-system.svc:8080"
 	if got := managerArg(t, "config/manager", manifest, managerModelProxyArg); got != want {
 		t.Errorf("config/manager's manager has %q, want %q", got, want)
 	}

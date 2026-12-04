@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Command theos is theos with no cluster (docs/plans/no-cluster.md): it
+// Command thopus is thopus with no cluster (docs/plans/no-cluster.md): it
 // writes a project repository's model files, plans them from an idea,
 // scaffolds each Container's repository as the operator does, protects its
 // main and says what holds and what a cluster would add. It wires the host adapters onto
@@ -52,73 +52,73 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// theosURL is the theos repository, whose chart's catalog init writes and
+// thopusURL is the thopus repository, whose chart's catalog init writes and
 // whose templates the entries name.
-const theosURL = "https://github.com/JairJosafath/thopus"
+const thopusURL = "https://github.com/JairJosafath/thopus"
 
-const usage = `theos works a project with no cluster.
+const usage = `thopus works a project with no cluster.
 
 Usage:
-  theos init [-C dir] -project NAME [-remote URL] [-provider P] [-ref TAG]
-  theos scaffold [-C dir]
-  theos protect [-C dir]
-  theos status [-C dir]
-  theos agents [-C dir] [-harness claude-code|codex]
-  theos plan [-C dir] [-new]
-  theos mcp [-C dir]
-  theos next [-C dir]
-  theos claim|heartbeat|release [-C dir] -task TASK -session NAME
-  theos done [-C dir] -task TASK -session NAME [-commit SHA | -verdict approve|changes] -summary TEXT
-  theos merge [-C dir] -task TASK
-  theos update [-C dir] [-container NAME [-from REF]]
-  theos export [-C dir] > project.yaml
-  theos import [-C dir] [-f FILE] [-force]
+  thopus init [-C dir] -project NAME [-remote URL] [-provider P] [-ref TAG]
+  thopus scaffold [-C dir]
+  thopus protect [-C dir]
+  thopus status [-C dir]
+  thopus agents [-C dir] [-harness claude-code|codex]
+  thopus plan [-C dir] [-new]
+  thopus mcp [-C dir]
+  thopus next [-C dir]
+  thopus claim|heartbeat|release [-C dir] -task TASK -session NAME
+  thopus done [-C dir] -task TASK -session NAME [-commit SHA | -verdict approve|changes] -summary TEXT
+  thopus merge [-C dir] -task TASK
+  thopus update [-C dir] [-container NAME [-from REF]]
+  thopus export [-C dir] > project.yaml
+  thopus import [-C dir] [-f FILE] [-force]
 
-theos agents writes the lead's files into the project repository from
+thopus agents writes the lead's files into the project repository from
 model/: for Claude Code, CLAUDE.md, AGENTS.md, a subagent in
 .claude/agents/ for each Agent a Crew names, and .mcp.json; for Codex,
-AGENTS.md, .codex/agents/ and .codex/config.toml. theos status names one
-that changed since. theos mcp serves the lead runtime's tools
-over stdio, as .mcp.json starts it: theos_next, theos_claim,
-theos_heartbeat, theos_release, theos_done and theos_status. next, claim,
+AGENTS.md, .codex/agents/ and .codex/config.toml. thopus status names one
+that changed since. thopus mcp serves the lead runtime's tools
+over stdio, as .mcp.json starts it: thopus_next, thopus_claim,
+thopus_heartbeat, thopus_release, thopus_done and thopus_status. next, claim,
 heartbeat, release and done are the same on the command line. There is no
-merge tool: a person merges, on the host's pages or with theos merge, which
+merge tool: a person merges, on the host's pages or with thopus merge, which
 runs only at a terminal and merges only a pull request a session other than
 its author's approved on its head, with green checks and no protected path.
 With merge: rules in model/settings.yaml, on a host whose rule holds the
-protected paths, theos protect lets mergeAccount merge once reviewAccount
-approved, a reviewer's approving done approves on the host, and theos merge
+protected paths, thopus protect lets mergeAccount merge once reviewAccount
+approved, a reviewer's approving done approves on the host, and thopus merge
 runs anywhere, as mergeAccount.
 
-theos plan turns an idea into the model and filed issues, with the Brief's
+thopus plan turns an idea into the model and filed issues, with the Brief's
 plan format and checks and no Brief. With no plan/model.yaml it starts a
 round: it writes the story of model/model.yaml there. A session playing the
 designer writes the round in plan/ (choices.md, issues/<nn>-<container>.md,
-summary.md), and theos plan again checks it: a refused plan prints each
+summary.md), and thopus plan again checks it: a refused plan prints each
 reason and writes nothing; an accepted one is merged into model/model.yaml,
 keeping what a plan can't write, and its issues are filed blockers first into
 each Container's repository that has its first commit. plan/filed.yaml
 records them, so a second run files none twice. plan/releases.yaml and
-plan/parallel.yaml are printed, and nothing acts on them. theos plan -new
+plan/parallel.yaml are printed, and nothing acts on them. thopus plan -new
 starts the next round once every issue of this one is filed.
 
-theos update brings each Container's Standard files to its Standard's ref
+thopus update brings each Container's Standard files to its Standard's ref
 in model/setup.yaml, as the operator's update does, and opens the pull
-request a person merges on the host's pages: theos merge merges Tasks only.
+request a person merges on the host's pages: thopus merge merges Tasks only.
 The ref the files are at is read from main's history (the scaffold's
 Scaffolded-From trailer, then each update's Standard-Update); -from names it
-for one Container whose history doesn't. theos export prints the model files
+for one Container whose history doesn't. thopus export prints the model files
 as one stream for kubectl apply, with adopt: true on every Container whose
 repository has commits and every Crew holding each change for a person.
-theos import reads what kubectl get -o yaml prints of a project's namespace
+thopus import reads what kubectl get -o yaml prints of a project's namespace
 (-f, else standard input) and writes model/model.yaml and model/setup.yaml;
 -force replaces the ones there.
 
-The credential is THEOS_GIT_TOKEN, else what git credential fill gives for
-its host; theos never stores or prints it. It is sent only to the host it
-is for: THEOS_GIT_HOST, which THEOS_GIT_TOKEN needs beside it; without the
+The credential is THOPUS_GIT_TOKEN, else what git credential fill gives for
+its host; thopus never stores or prints it. It is sent only to the host it
+is for: THOPUS_GIT_HOST, which THOPUS_GIT_TOKEN needs beside it; without the
 token, git credential fill is asked for the host of the project
-repository's origin remote. It goes over https unless THEOS_GIT_HOST
+repository's origin remote. It goes over https unless THOPUS_GIT_HOST
 (http://host) or the origin remote says http, or the host is the machine
 itself. A GitProvider on another host or scheme, or whose url holds a user,
 is refused before any request; a redirect to another host is not followed;
@@ -126,7 +126,7 @@ templates elsewhere are fetched without the credential, and init's fetch of
 the catalog never carries it.
 
 An agent that fills a Crew's spot from outside the cluster sets
-THEOS_OPERATOR to the operator's login on the Git host, which the
+THOPUS_OPERATOR to the operator's login on the Git host, which the
 GitProvider's status carries. Then next runs no tick: it lists the offers
 that login posted naming the credential's account, on issues the operator
 started, that nothing answered or ended and no live claim holds; claim,
@@ -134,10 +134,10 @@ heartbeat, release and done answer them, with the lease and the grace the
 offer states. An offer from any other account counts for nothing, a
 status/ready issue is the Crew's to start and is never taken, no branch is
 made, and an implementer's done names the head of the Task's branch.
-theos merge merges nothing there: the operator merges.
+thopus merge merges nothing there: the operator merges.
 
 Install a release with:
-  go install github.com/JairJosafath/thopus/cmd/theos@<tag>
+  go install github.com/JairJosafath/thopus/cmd/thopus@<tag>
 `
 
 // deps are what run reaches the world through; main gives the real ones.
@@ -150,7 +150,7 @@ type deps struct {
 	stdout    io.Writer
 	stderr    io.Writer
 	now       func() time.Time
-	// terminal reports whether a person's terminal runs theos: theos merge
+	// terminal reports whether a person's terminal runs thopus: thopus merge
 	// runs nowhere else.
 	terminal func() bool
 }
@@ -171,13 +171,13 @@ func run(ctx context.Context, args []string, d deps) int {
 		return 2
 	}
 	cmd := args[0]
-	flags := flag.NewFlagSet("theos "+cmd, flag.ContinueOnError)
+	flags := flag.NewFlagSet("thopus "+cmd, flag.ContinueOnError)
 	flags.SetOutput(d.stderr)
 	dir := flags.String("C", ".", "the project repository's root")
 	project := flags.String("project", "", "init: the project's name")
 	remote := flags.String("remote", "", "init: the project repository's remote; origin's unless set")
 	provider := flags.String("provider", "", "init: the Git host's provider; asked unless the remote is on github.com")
-	ref := flags.String("ref", releaseTag(), "init: the theos release whose catalog the model pins")
+	ref := flags.String("ref", releaseTag(), "init: the thopus release whose catalog the model pins")
 	harnessName := flags.String("harness", "", "agents: the tool that plays the lead, claude-code (the default) or codex")
 	newRound := flags.Bool("new", false, "plan: start the next round once every issue of the one in plan/ is filed")
 	containerName := flags.String("container", "", "update: the one Container to update")
@@ -185,7 +185,7 @@ func run(ctx context.Context, args []string, d deps) int {
 	importFile := flags.String("f", "-", "import: the file kubectl get -o yaml wrote; - for standard input")
 	force := flags.Bool("force", false, "import: replace model/model.yaml and model/setup.yaml")
 	var lead doneIn
-	flags.StringVar(&lead.Task, "task", "", "claim, heartbeat, release, done, merge: the Task, as theos next names it")
+	flags.StringVar(&lead.Task, "task", "", "claim, heartbeat, release, done, merge: the Task, as thopus next names it")
 	flags.StringVar(&lead.Session, "session", "", "claim, heartbeat, release, done: your session's name")
 	flags.StringVar(&lead.Commit, "commit", "", "done: an implementer's pushed commit")
 	flags.StringVar(&lead.Verdict, "verdict", "", "done: a reviewer's verdict, approve or changes")
@@ -205,7 +205,7 @@ func run(ctx context.Context, args []string, d deps) int {
 	switch cmd {
 	case "init":
 		err = initModel(ctx, d, *dir, nocluster.InitOptions{Project: *project, Remote: *remote, Provider: *provider,
-			TheosURL: theosURL, Ref: *ref})
+			ThopusURL: thopusURL, Ref: *ref})
 	case "mcp":
 		err = serveMCP(ctx, leadEnv(env, d, *dir), d, *dir)
 	case "merge":
@@ -241,18 +241,18 @@ func run(ctx context.Context, args []string, d deps) int {
 			err = nocluster.Status(ctx, env, m)
 		}
 	default:
-		_, _ = fmt.Fprintf(d.stderr, "theos: unknown command %q\n\n%s", cmd, usage)
+		_, _ = fmt.Fprintf(d.stderr, "thopus: unknown command %q\n\n%s", cmd, usage)
 		return 2
 	}
 	if err != nil {
-		_, _ = fmt.Fprintf(d.stderr, "theos %s: %v\n", cmd, err)
+		_, _ = fmt.Fprintf(d.stderr, "thopus %s: %v\n", cmd, err)
 		return 1
 	}
 	return 0
 }
 
-// writeProjectFile writes data at path under dir, a path theos agents or
-// theos plan renders, making its folder.
+// writeProjectFile writes data at path under dir, a path thopus agents or
+// thopus plan renders, making its folder.
 func writeProjectFile(dir, path string, data []byte) error {
 	full := filepath.Join(dir, filepath.FromSlash(path))
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil { //nolint:gosec // the project's own folder
@@ -261,7 +261,7 @@ func writeProjectFile(dir, path string, data []byte) error {
 	return os.WriteFile(full, data, 0o644) //nolint:gosec // files the project repository commits
 }
 
-// projectFiles is the project repository at dir, as theos plan reads and
+// projectFiles is the project repository at dir, as thopus plan reads and
 // writes it.
 func projectFiles(dir string) nocluster.ProjectFiles {
 	return nocluster.ProjectFiles{FS: os.DirFS(dir),
@@ -274,7 +274,7 @@ func projectFiles(dir string) nocluster.ProjectFiles {
 // initModel writes the model files under dir, refusing to replace any.
 func initModel(ctx context.Context, d deps, dir string, opts nocluster.InitOptions) error {
 	if opts.Ref == "" {
-		return errors.New("this build names no release; pass -ref with the theos release's tag")
+		return errors.New("this build names no release; pass -ref with the thopus release's tag")
 	}
 	for _, name := range []string{nocluster.ModelFile, nocluster.SetupFile, nocluster.SettingsFile} {
 		//nolint:gosec // dir is the person's own -C
@@ -322,7 +322,7 @@ func initModel(ctx context.Context, d deps, dir string, opts nocluster.InitOptio
 	return nil
 }
 
-// importModel writes the model files theos import makes of file, - for
+// importModel writes the model files thopus import makes of file, - for
 // standard input, under dir: refusing to replace one unless force, and
 // keeping model/settings.yaml.
 func importModel(d deps, dir, file string, force bool) error {
@@ -367,7 +367,7 @@ func importModel(d deps, dir, file string, force bool) error {
 	return nil
 }
 
-// releaseTag is the theos release this binary is: the version a release
+// releaseTag is the thopus release this binary is: the version a release
 // stamps, else the module's when go install fetched a tag; "" for neither.
 func releaseTag() string {
 	if buildinfo.Version != buildinfo.DevVersion {
@@ -412,7 +412,7 @@ func sameOrigin(req *http.Request, via []*http.Request) error {
 	from, errFrom := nocluster.Host(first.Scheme + "://" + first.Host)
 	to, errTo := nocluster.Host(req.URL.Scheme + "://" + req.URL.Host)
 	if errFrom != nil || errTo != nil || from != to || !strings.EqualFold(first.Scheme, req.URL.Scheme) {
-		return fmt.Errorf("a redirect from %s to %s is not followed: theos sends the credential only to the host "+
+		return fmt.Errorf("a redirect from %s to %s is not followed: thopus sends the credential only to the host "+
 			"it is for", first.Host, req.URL.Host)
 	}
 	return nil
@@ -423,7 +423,7 @@ func sameOrigin(req *http.Request, via []*http.Request) error {
 type execRunner struct{}
 
 func (execRunner) Run(ctx context.Context, stdin, name string, args ...string) ([]byte, error) {
-	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // git, with theos's own arguments
+	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // git, with thopus's own arguments
 	cmd.Stdin = strings.NewReader(stdin)
 	var out bytes.Buffer
 	cmd.Stdout = &out

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 )
 
 // TestChatSystems covers #152 and #159: Matrix is the default, and its row
-// says what the Chat controller and theos-chat assumed of it before the
+// says what the Chat controller and thopus-chat assumed of it before the
 // row: a Space, the token under accessToken and nothing more, HTML. Slack's
 // has no Space, the bot token and the app-level token, and mrkdwn
 // (docs/plans/requests-and-chat.md, decisions 5 and 9).

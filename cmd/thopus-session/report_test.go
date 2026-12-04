@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -537,16 +537,16 @@ func TestReportMain(t *testing.T) {
 		code int
 		want string
 	}{
-		"help":           {[]string{"-h"}, 0, "theos-session report --name <release tag>"},
+		"help":           {[]string{"-h"}, 0, "thopus-session report --name <release tag>"},
 		"its flags":      {[]string{"-h"}, 0, "-kubeconfig"},
 		"an unknown one": {[]string{"--period", "x"}, 2, "flag provided but not defined"},
-		"no name":        {nil, 1, "theos-session report: --name is required"},
-		"a bad name":     {[]string{"--name", "../x"}, 1, `theos-session report: a report can't be called "../x"`},
+		"no name":        {nil, 1, "thopus-session report: --name is required"},
+		"a bad name":     {[]string{"--name", "../x"}, 1, `thopus-session report: a report can't be called "../x"`},
 		"a name with no flag": {[]string{"v0.5.0"}, 2,
-			`theos-session report: "v0.5.0" is not understood: the report takes flags only`},
+			`thopus-session report: "v0.5.0" is not understood: the report takes flags only`},
 		"a word after the flags": {[]string{"--name", "v0.5.0", "--dir", dir, "now"}, 2, `"now" is not understood`},
 		"no cluster": {[]string{"--name", "v0.5.0", "--dir", dir}, 1,
-			"theos-session report: no cluster to read the Tasks of"},
+			"thopus-session report: no cluster to read the Tasks of"},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := reportMain(c.args, &stdout, &stderr); code != c.code || !strings.Contains(stderr.String(), c.want) {

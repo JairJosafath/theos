@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -1207,11 +1207,11 @@ func TestStandardsCIWriteTheRegistryCredentials(t *testing.T) {
 		} `yaml:"jobs"`
 	}
 	wantEnv := map[string]string{
-		"NPM_SCOPE":    "${{ vars.THEOS_NPM_SCOPE }}",
-		"NPM_REGISTRY": "${{ vars.THEOS_NPM_REGISTRY }}",
-		"NPM_TOKEN":    "${{ secrets.THEOS_NPM_TOKEN }}",
-		"PYPI_INDEX":   "${{ vars.THEOS_PYPI_INDEX }}",
-		"PYPI_TOKEN":   "${{ secrets.THEOS_PYPI_TOKEN }}",
+		"NPM_SCOPE":    "${{ vars.THOPUS_NPM_SCOPE }}",
+		"NPM_REGISTRY": "${{ vars.THOPUS_NPM_REGISTRY }}",
+		"NPM_TOKEN":    "${{ secrets.THOPUS_NPM_TOKEN }}",
+		"PYPI_INDEX":   "${{ vars.THOPUS_PYPI_INDEX }}",
+		"PYPI_TOKEN":   "${{ secrets.THOPUS_PYPI_TOKEN }}",
 		"SERVER":       "${{ gitea.server_url }}",
 		"OWNER":        "${{ gitea.repository_owner }}",
 		"ACTOR":        "${{ gitea.actor }}",
@@ -1308,7 +1308,7 @@ func TestStandardsCIWriteTheRegistryCredentials(t *testing.T) {
 	// The step under bash, as the runner runs it (#1696): ~/.netrc names the
 	// index's host without the port, which uv, pip and requests match on;
 	// the login is gitea.actor with the workflow's token and __token__ with
-	// THEOS_PYPI_TOKEN; ~/.npmrc keeps the port, which npm matches on.
+	// THOPUS_PYPI_TOKEN; ~/.npmrc keeps the port, which npm matches on.
 	const server = "http://gitea.gitea.svc.cluster.local:3000"
 	for _, c := range []struct {
 		name      string
@@ -1316,7 +1316,7 @@ func TestStandardsCIWriteTheRegistryCredentials(t *testing.T) {
 		wantNetrc string
 	}{
 		{"the workflow's token", "", "machine gitea.gitea.svc.cluster.local\nlogin runner\npassword tok\n"},
-		{"THEOS_PYPI_TOKEN", "pypi-tok", "machine gitea.gitea.svc.cluster.local\nlogin __token__\npassword pypi-tok\n"},
+		{"THOPUS_PYPI_TOKEN", "pypi-tok", "machine gitea.gitea.svc.cluster.local\nlogin __token__\npassword pypi-tok\n"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			home := t.TempDir()

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ import (
 )
 
 // ChatConfig is how to reach one chat host as the factory's bot. It is
-// comparable: theos-chat keys the hosts it built by it.
+// comparable: thopus-chat keys the hosts it built by it.
 type ChatConfig struct {
 	// Address is the host's address, http(s)://host[:port] with an optional
 	// path.
@@ -106,7 +106,7 @@ type ChatSync struct {
 
 // ChatHost is the chat port (docs/plans/requests-and-chat.md): the operator
 // makes a Chat's rooms with it, and its Space on a host that has Spaces, and
-// theos-chat posts, threads, edits, reacts and reads the rooms. One value
+// thopus-chat posts, threads, edits, reacts and reads the rooms. One value
 // speaks as one bot on one host. What the two rely on of every adapter is
 // the suite contract.ChatHost (internal/ports/contract/chathost.go), which
 // each adapter's tests run.
@@ -144,13 +144,13 @@ type ChatHost interface {
 	// Close lets go of what the value holds open, such as a connection Sync
 	// opened that the host sends each event to one of; it takes no call
 	// after. Whoever built the value closes it when done with it, as
-	// theos-chat does with one a new token replaces. A second Close does
+	// thopus-chat does with one a new token replaces. A second Close does
 	// nothing.
 	Close()
 }
 
 // ChatHosts builds the ChatHost of one host and bot. cmd/main.go and
-// cmd/theos-chat give one per chat host, by the name of its model.ChatSystem.
+// cmd/thopus-chat give one per chat host, by the name of its model.ChatSystem.
 type ChatHosts func(cfg ChatConfig) (ChatHost, error)
 
 // ErrChatCredentialRefused is a token the host doesn't take.

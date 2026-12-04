@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -41,7 +41,7 @@ func clone(t *testing.T, name string, files map[string]string) string {
 	return dir
 }
 
-// #96: theos-session adopt reads a clone and proposes the model that adopts
+// #96: thopus-session adopt reads a clone and proposes the model that adopts
 // it, applying nothing.
 func TestAdopt(t *testing.T) {
 	dir := clone(t, "Invoices", map[string]string{

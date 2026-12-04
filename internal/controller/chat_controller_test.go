@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -369,7 +369,7 @@ var _ = Describe("Chat", func() {
 		cond := chatReady(chat, metav1.ConditionTrue, model.ChatReady)
 		Expect(cond.Message).To(Equal("The 6 rooms are ready on " + chatSlackFake.Address() +
 			", with no Space; 1 person invited"))
-		Expect(chat.Status.Homeserver).To(Equal(chatSlackFake.Address()), "the address theos-chat reaches Slack at")
+		Expect(chat.Status.Homeserver).To(Equal(chatSlackFake.Address()), "the address thopus-chat reaches Slack at")
 		Expect(chat.Status.Bot).To(Equal(bot))
 		Expect(chat.Status.Space).To(BeNil(), "Slack has no Space")
 		Expect(chat.Status.Invited).To(Equal([]string{ada}))

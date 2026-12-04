@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -69,15 +69,15 @@ func TestChartInstallsTheFactoryDashboard(t *testing.T) {
 			} `json:"targets"`
 		} `json:"panels"`
 	}
-	if err := json.Unmarshal([]byte(cm.Data["theos-factory.json"]), &dashboard); err != nil {
-		t.Fatalf("theos-factory.json is not JSON: %v", err)
+	if err := json.Unmarshal([]byte(cm.Data["thopus-factory.json"]), &dashboard); err != nil {
+		t.Fatalf("thopus-factory.json is not JSON: %v", err)
 	}
-	if dashboard.UID != "theos-factory" || len(dashboard.Panels) < 8 {
+	if dashboard.UID != "thopus-factory" || len(dashboard.Panels) < 8 {
 		t.Errorf("dashboard %q with %d panels", dashboard.UID, len(dashboard.Panels))
 	}
 	for _, p := range dashboard.Panels {
-		if len(p.Targets) == 0 || !strings.Contains(p.Targets[0].Expr, "theos_") {
-			t.Errorf("panel %q queries no theos_ series", p.Title)
+		if len(p.Targets) == 0 || !strings.Contains(p.Targets[0].Expr, "thopus_") {
+			t.Errorf("panel %q queries no thopus_ series", p.Title)
 		}
 	}
 }
@@ -119,25 +119,25 @@ func TestChartInstallsTheFactoryAlerts(t *testing.T) {
 	}
 
 	got := alerts("prometheus.rules.dailyBudgetUSD=120", "prometheus.rules.approvalWaits=4h")
-	for _, name := range []string{"TheosDailyCostOverBudget", "TheosTasksFailing", "TheosApprovalWaitsForAPerson",
-		"TheosRunsWithoutCost"} {
+	for _, name := range []string{"ThopusDailyCostOverBudget", "ThopusTasksFailing", "ThopusApprovalWaitsForAPerson",
+		"ThopusRunsWithoutCost"} {
 		if got[name] == nil {
 			t.Errorf("no alert %s", name)
 		}
 	}
-	if expr, _ := got["TheosDailyCostOverBudget"]["expr"].(string); !strings.HasSuffix(expr, "> 120") {
+	if expr, _ := got["ThopusDailyCostOverBudget"]["expr"].(string); !strings.HasSuffix(expr, "> 120") {
 		t.Errorf("the cost alert's expression %q doesn't use the values' budget", expr)
 	}
-	if f, _ := got["TheosApprovalWaitsForAPerson"]["for"].(string); f != "4h" {
+	if f, _ := got["ThopusApprovalWaitsForAPerson"]["for"].(string); f != "4h" {
 		t.Errorf("the approval alert waits %q, want the values' 4h", f)
 	}
-	summary, _ := got["TheosTasksFailing"]["annotations"].(map[string]any)["summary"].(string)
+	summary, _ := got["ThopusTasksFailing"]["annotations"].(map[string]any)["summary"].(string)
 	if !strings.Contains(summary, "{{ $labels.namespace }}") {
 		t.Errorf("the summary %q lost Prometheus's own template", summary)
 	}
 
 	without := alerts("prometheus.rules.dailyBudgetUSD=0")
-	if without["TheosDailyCostOverBudget"] != nil || len(without) != 3 {
+	if without["ThopusDailyCostOverBudget"] != nil || len(without) != 3 {
 		t.Errorf("a budget of 0 leaves the cost alert out and keeps the rest: got %d alerts", len(without))
 	}
 }

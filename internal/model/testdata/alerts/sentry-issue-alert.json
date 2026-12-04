@@ -16,7 +16,7 @@
         ["browser", "Chrome 131.0.0"],
         ["environment", "production"],
         ["level", "error"],
-        ["theos_container", "orders-web"],
+        ["thopus_container", "orders-web"],
         ["url", "https://shop.example.com/checkout"]
       ],
       "_meta": {},

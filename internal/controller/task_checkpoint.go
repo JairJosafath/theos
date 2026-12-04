@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,12 +38,12 @@ import (
 
 // A run continues from a checkpoint (docs/design.md, "A run continues from a
 // checkpoint"). Each sandbox has a small volume of its own, from a
-// volumeClaimTemplates entry, that outlives its pod. Told to stop, theos-agent
+// volumeClaimTemplates entry, that outlives its pod. Told to stop, thopus-agent
 // saves the run there. When the infrastructure interrupts a run, the operator
 // suspends the sandbox (spec.operatingMode Suspended): Agent Sandbox deletes
 // the pod and keeps the volume. Once the pod is gone, the operator writes the
 // current Agent's pod template, with the run's remaining time, and sets the
-// sandbox Running again: the new pod's theos-agent goes on from the checkpoint.
+// sandbox Running again: the new pod's thopus-agent goes on from the checkpoint.
 
 // The checkpoint volume: its claim template's name, where the agent
 // container mounts it, and its size.
@@ -54,7 +54,7 @@ const (
 )
 
 // checkpointGrace is the sandbox pod's terminationGracePeriodSeconds: the
-// time theos-agent, told to stop, has to end its session and save the run.
+// time thopus-agent, told to stop, has to end its session and save the run.
 const checkpointGrace int64 = 60
 
 // Agent Sandbox's spec.operatingMode values.

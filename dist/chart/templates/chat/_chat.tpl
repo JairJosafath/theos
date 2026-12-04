@@ -1,5 +1,5 @@
 {{/*
-Chat (docs/design.md, Chat; docs/plans/done/chat-matrix.md): theos-chat, which
+Chat (docs/design.md, Chat; docs/plans/done/chat-matrix.md): thopus-chat, which
 posts in each Chat's Matrix rooms and runs its people's commands as them, and
 an in-cluster Matrix homeserver. Hand-written, as templates/ui: config/chat is
 not in config/default, so the helm plugin generates none of it.
@@ -45,7 +45,7 @@ needs chat.enabled. "true" or empty.
 {{- $chat := .Values.chat | default dict }}
 {{- if dig "homeserver" "enabled" false $chat }}
 {{- if not $chat.enabled }}
-{{- fail "chat.homeserver.enabled needs chat.enabled: the homeserver serves theos-chat's rooms" }}
+{{- fail "chat.homeserver.enabled needs chat.enabled: the homeserver serves thopus-chat's rooms" }}
 {{- end }}true
 {{- end }}
 {{- end }}
@@ -76,7 +76,7 @@ none. Only with chat.enabled.
 {{- end }}
 
 {{/*
-theos-chat's --ui-url, the UI's address its posts link each object's page
+thopus-chat's --ui-url, the UI's address its posts link each object's page
 under: chat.uiURL, else the UI's own as the default sessionBinaryURL finds it
 (theos.sessionBinaryURL): behind an Ingress (ui.allowedHosts) its first host
 over ui.sessionBinaryScheme, else the port-forward's localhost and the UI's

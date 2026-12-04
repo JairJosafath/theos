@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The theos UI: the built React app plus server.mjs, which serves it and
-# proxies GET requests to the Kubernetes API, and the Session client theos-session
+# proxies GET requests to the Kubernetes API, and the Session client thopus-session
 # for linux amd64 and arm64 with its SHA256SUMS under /downloads/, which
 # scaffolded devcontainers fetch from the chart's default sessionBinaryURL
 # (#1151, #1175). Build context is the
@@ -29,12 +29,12 @@ COPY ui/ .
 # The release this image is; vite.config.ts defines it as __C4_UI_VERSION__.
 # release.yml passes it, a local build stays dev.
 ARG VERSION=dev
-ENV THEOS_UI_VERSION=${VERSION}
+ENV THOPUS_UI_VERSION=${VERSION}
 RUN npm run build
 
 # The Session client, built as release.yml attaches it to the GitHub release:
 # the same flags, one static binary per architecture, and SHA256SUMS over
-# both, which the theos-session feature checks the download against (#1175).
+# both, which the thopus-session feature checks the download against (#1175).
 FROM ${GO_IMAGE} AS session
 WORKDIR /workspace
 COPY go.mod go.sum ./
@@ -47,9 +47,9 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     for arch in amd64 arm64; do \
-      CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o /out/theos-session-linux-$arch ./cmd/theos-session; \
+      CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o /out/thopus-session-linux-$arch ./cmd/thopus-session; \
     done \
-    && cd /out && sha256sum theos-session-linux-amd64 theos-session-linux-arm64 >SHA256SUMS
+    && cd /out && sha256sum thopus-session-linux-amd64 thopus-session-linux-arm64 >SHA256SUMS
 
 FROM ${NODE_IMAGE}
 ENV NODE_ENV=production \

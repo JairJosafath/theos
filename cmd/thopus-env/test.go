@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/model"
 )
 
-// testRunPoll is how often `theos-env test` looks for the operator's answer
+// testRunPoll is how often `thopus-env test` looks for the operator's answer
 // on the lease's branch.
 var testRunPoll = 10 * time.Second
 
@@ -52,7 +52,7 @@ func testMain(args []string, stdout, stderr io.Writer, getenv func(string) strin
 		return exitUsage
 	}
 	name := args[0]
-	flags := flag.NewFlagSet("theos-env test", flag.ContinueOnError)
+	flags := flag.NewFlagSet("thopus-env test", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	t := tester{name: name, stdout: stdout, stderr: stderr, poll: testRunPoll}
 	flags.StringVar(&t.typ, "type", "", "the test package's type: "+strings.Join(model.TestRunTypeNames(), ", "))
@@ -67,11 +67,11 @@ func testMain(args []string, stdout, stderr io.Writer, getenv func(string) strin
 	t.url, t.token = getenv(model.TestEnvVar(name, model.TestEnvURL)), getenv(model.TestEnvVar(name, model.TestEnvToken))
 	report, err := t.run()
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 		return exitFailed
 	}
 	if report.Result == model.TestRunRefused {
-		_, _ = fmt.Fprintf(stderr, "theos-env: the operator ran nothing: %s\n", report.Message)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: the operator ran nothing: %s\n", report.Message)
 		return exitFailed
 	}
 	_, _ = fmt.Fprint(stdout, model.TestRunSummary(report))
@@ -95,7 +95,7 @@ func (t *tester) run() (model.TestRunReport, error) {
 	branch, ok := model.TestRunBranchOf(t.url)
 	if !ok {
 		return model.TestRunReport{}, fmt.Errorf("environment %s runs commands, not test packages: use "+
-			"theos-env run %s -- <command>", t.name, t.name)
+			"thopus-env run %s -- <command>", t.name, t.name)
 	}
 	lease := strings.TrimPrefix(branch, model.TestRunBranchPrefix)
 	app, tests, err := t.files()
@@ -107,7 +107,7 @@ func (t *tester) run() (model.TestRunReport, error) {
 		return model.TestRunReport{}, fmt.Errorf("test asks for a run of the git commit it is called on: %w", err)
 	}
 	if dirty, _ := gitOut("status", "--porcelain", "--untracked-files=no"); dirty != "" {
-		_, _ = fmt.Fprintf(t.stderr, "theos-env: the working tree has changes not committed; the run is of %s\n", head)
+		_, _ = fmt.Fprintf(t.stderr, "thopus-env: the working tree has changes not committed; the run is of %s\n", head)
 	}
 	request := model.NewTestRunRequest(t.token, lease, head, t.typ, filepath.Base(t.app), app,
 		filepath.Base(t.tests), tests)
@@ -118,7 +118,7 @@ func (t *tester) run() (model.TestRunReport, error) {
 	if _, err := gitOut("push", "--force", "--quiet", "origin", commit+":refs/heads/"+branch); err != nil {
 		return model.TestRunReport{}, fmt.Errorf("asking for the run on branch %s: %w", branch, err)
 	}
-	_, _ = fmt.Fprintf(t.stderr, "theos-env: asked %s for a %s run of %s; waiting for the operator's answer on "+
+	_, _ = fmt.Fprintf(t.stderr, "thopus-env: asked %s for a %s run of %s; waiting for the operator's answer on "+
 		"branch %s\n", t.name, t.typ, head[:min(len(head), 12)], branch)
 	answer, err := t.wait(branch, commit)
 	if err != nil {
@@ -158,7 +158,7 @@ func requestCommit(head, name string, request model.TestRunRequest, app, tests [
 	if err != nil {
 		return "", err
 	}
-	index := filepath.Join(os.TempDir(), "theos-env-index-"+rand.Text())
+	index := filepath.Join(os.TempDir(), "thopus-env-index-"+rand.Text())
 	defer func() { _ = os.Remove(index) }()
 	env := []string{"GIT_INDEX_FILE=" + index}
 	for path, content := range map[string][]byte{model.TestRunRequestFile: append(data, '\n'),
@@ -175,15 +175,15 @@ func requestCommit(head, name string, request model.TestRunRequest, app, tests [
 	if err != nil {
 		return "", err
 	}
-	return gitIn(nil, nil, "-c", "user.name=theos-env", "-c", "user.email=theos-env@theos.invalid", "commit-tree",
-		tree, "-p", head, "-m", fmt.Sprintf("theos-env test %s: %s of %s", name, request.Type, head))
+	return gitIn(nil, nil, "-c", "user.name=thopus-env", "-c", "user.email=thopus-env@thopus.invalid", "commit-tree",
+		tree, "-p", head, "-m", fmt.Sprintf("thopus-env test %s: %s of %s", name, request.Type, head))
 }
 
 // wait polls branch until the operator answers request on it, and returns
 // the answer's commit, fetched.
 func (t *tester) wait(branch, request string) (string, error) {
 	deadline := time.Now().Add(t.timeout)
-	local := "refs/theos-env/" + t.name
+	local := "refs/thopus-env/" + t.name
 	for {
 		out, err := gitOut("ls-remote", "origin", "refs/heads/"+branch)
 		if err != nil {
@@ -199,7 +199,7 @@ func (t *tester) wait(branch, request string) (string, error) {
 			}
 			answers, err := gitOut("show", local+":"+model.TestRunAnswerFile)
 			if err != nil || strings.TrimSpace(answers) != request {
-				return "", fmt.Errorf("branch %s has another request now: another theos-env test replaced this one",
+				return "", fmt.Errorf("branch %s has another request now: another thopus-env test replaced this one",
 					branch)
 			}
 			return gitOut("rev-parse", local)

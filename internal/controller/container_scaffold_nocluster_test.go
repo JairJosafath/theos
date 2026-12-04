@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -71,7 +71,7 @@ func joinFiles(files ...[]byte) []byte {
 
 // applySample creates each object of stream in ns but the Project, whose
 // spec it puts on the Project newProjectNamespace made. The Containers come
-// last, once every object they read is there: theos scaffold reads the
+// last, once every object they read is there: thopus scaffold reads the
 // whole model at once, while a Relationship created after its Container
 // may miss the scaffold (AddedAfterScaffold), which is no drift.
 func applySample(ns string, stream []byte) {
@@ -132,14 +132,14 @@ type fakeHosts struct{ git *fake.Git }
 
 func (h fakeHosts) GitHost(cfg ports.Config) (ports.GitHost, error) { return h.git.For(cfg), nil }
 
-// #317 (docs/plans/no-cluster.md, step 7): theos scaffold and the Container
+// #317 (docs/plans/no-cluster.md, step 7): thopus scaffold and the Container
 // reconciler scaffold the same repositories. The webshop sample, applied,
 // is scaffolded by the operator on the suite's fake host; the same files,
 // decoded as model files with the suite operator's flags in
-// model/settings.yaml, are scaffolded by theos scaffold on a second fake.
+// model/settings.yaml, are scaffolded by thopus scaffold on a second fake.
 // Each Container's repository holds the same tree under the same first
 // commit message on both, and main the same rule.
-var _ = Describe("theos scaffold beside the Container reconciler", func() {
+var _ = Describe("thopus scaffold beside the Container reconciler", func() {
 	It("pushes the tree, the first commit and the rule the operator does, on the webshop sample (#317)", func() {
 		ns := newProjectNamespace()
 		token := rand.Text()
@@ -147,7 +147,7 @@ var _ = Describe("theos scaffold beside the Container reconciler", func() {
 		setup := joinFiles(webshopFile(ns, "factory.yaml"), webshopFile(ns, "bundle.yaml"))
 		// The suite's ContainerReconciler runs with --session-feature local
 		// and no --session-binary-url, --ci-image-go or --ci-image-base
-		// (setupReconcilers); theos scaffold reads the same here.
+		// (setupReconcilers); thopus scaffold reads the same here.
 		settings := []byte("operator:\n  sessionFeature: local\n")
 		m, err := nocluster.Decode(story, setup, settings)
 		Expect(err).NotTo(HaveOccurred())
@@ -156,7 +156,7 @@ var _ = Describe("theos scaffold beside the Container reconciler", func() {
 		cli := fake.New()
 		serveSampleTemplates(m.Objects, gitFake, cli)
 
-		By("scaffolding the sample with theos scaffold on a fake of its own")
+		By("scaffolding the sample with thopus scaffold on a fake of its own")
 		provider := m.Objects.GitProviders[0]
 		host, err := url.Parse(provider.Spec.URL)
 		Expect(err).NotTo(HaveOccurred())
@@ -181,7 +181,7 @@ var _ = Describe("theos scaffold beside the Container reconciler", func() {
 		for _, c := range m.Containers {
 			By("comparing " + c.Name)
 			op, tool := gitFake.Repo(ns, c.Name), cli.Repo(ns, c.Name)
-			Expect(tool.Commits).To(HaveLen(1), "theos scaffold pushes one first commit")
+			Expect(tool.Commits).To(HaveLen(1), "thopus scaffold pushes one first commit")
 			Expect(op.Commits).NotTo(BeEmpty())
 			Expect(tool.Commits[0].Message).To(Equal(op.Commits[0].Message),
 				"%s's first commit message differs", c.Name)

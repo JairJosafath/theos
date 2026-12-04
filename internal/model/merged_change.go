@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ package model
 const ReasonDoneByStandardChange = "DoneByStandardChange"
 
 // MergedChange reports whether a Task that ended is a merged change, which
-// the Prometheus series (theos_tasks_merged) and theos-session report both
+// the Prometheus series (thopus_tasks_merged) and thopus-session report both
 // count (#204). Something merged: the Task's own pull request, or, for a Task
 // that ended DoneByStandardChange, the Standard change's own, which its
 // status records. Such a Task's own pull request, if it has one, was closed

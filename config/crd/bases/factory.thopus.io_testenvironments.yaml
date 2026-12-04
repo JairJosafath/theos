@@ -181,7 +181,7 @@ spec:
               ci:
                 description: |-
                   ci runs the project's CI jobs labelled env-<name> on the environment's
-                  tools, so CI checks what the agents ran with theos-env
+                  tools, so CI checks what the agents ran with thopus-env
                   (docs/plans/done/test-environments.md, T8). A local environment keeps a
                   pool of runner pods; a remote one, set to {}, leases a machine for
                   each job that waits, within its limits and budget, which it shares
@@ -217,7 +217,7 @@ spec:
                 description: |-
                   deviceFarm runs test packages, rather than commands, on real phones
                   in AWS Device Farm, in the user's AWS account: a run asks with
-                  `theos-env test <name>`, over its Git host, and the operator, which
+                  `thopus-env test <name>`, over its Git host, and the operator, which
                   alone holds the credential, starts the run and gives the report back
                   (T12). Its runs cost what Device Farm charges per device minute, so it
                   needs limits.budgetUSDPerDay.

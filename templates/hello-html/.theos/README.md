@@ -16,7 +16,7 @@ Standard.
   status context `check / check`, which the protected `main` requires
   (Gitea Actions' check contexts, `model.CI` in `internal/model/ci.go`).
   On GitHub the job `check` runs it in the `base` toolchain image
-  (`THEOS_CI_IMAGE_BASE`, else the factory release's pinned one, #263) and
+  (`THOPUS_CI_IMAGE_BASE`, else the factory release's pinned one, #263) and
   reports the check `check`.
 - **Standard:** none needed; a Standard that also writes `Makefile` or
   `.gitea/workflows/check.yaml` conflicts with it.

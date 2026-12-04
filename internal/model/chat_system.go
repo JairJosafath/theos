@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -26,19 +26,19 @@ import (
 // which keys of the Chat's Secret hold the bot's tokens and which markup a
 // post is written in. Each host is one row in chatSystems, as each CI
 // system is one row in ciSystems (docs/plans/requests-and-chat.md,
-// decision 5); the Chat controller and theos-chat ask the row and assume
+// decision 5); the Chat controller and thopus-chat ask the row and assume
 // nothing of the host.
 type ChatSystem struct {
-	// Name names the host, as cmd/main.go and cmd/theos-chat key its adapter.
+	// Name names the host, as cmd/main.go and cmd/thopus-chat key its adapter.
 	Name string
 	// Spaces says the host groups rooms in a Space: the controller makes the
 	// Chat's Space first and each room in it. On a host without, the rooms
 	// stand alone and status.space stays unset.
 	Spaces bool
 	// TokenKey is the key of the Chat's Secret that holds the bot's token,
-	// which the operator and theos-chat read.
+	// which the operator and thopus-chat read.
 	TokenKey string
-	// AppTokenKey is the key of a second token, which theos-chat alone reads
+	// AppTokenKey is the key of a second token, which thopus-chat alone reads
 	// to open its own connection to the host; "" for a host that needs none.
 	AppTokenKey string
 	// Markup is what the host reads a formatted post in, such as
@@ -65,8 +65,8 @@ const ChatMatrix = "matrix"
 const ChatSlack = "slack"
 
 // The keys of a Slack Chat's Secret (docs/plans/requests-and-chat.md,
-// decision 9): the bot token, which the operator and theos-chat read, and
-// the app-level token, which theos-chat alone reads, to open its socket.
+// decision 9): the bot token, which the operator and thopus-chat read, and
+// the app-level token, which thopus-chat alone reads, to open its socket.
 const (
 	ChatSlackBotTokenKey = "botToken" //nolint:gosec // a key name, not a credential
 	ChatSlackAppTokenKey = "appToken" //nolint:gosec // a key name, not a credential
@@ -93,7 +93,7 @@ var chatSystems = map[string]ChatSystem{
 		People: "spec.people", AddressFlag: "--chat-homeserver"},
 	// Slack has no Space: the workspace is one (decision 5). Its bot token
 	// makes and posts in the channels, its app-level token opens the Socket
-	// Mode connection theos-chat reads them on, and a post is mrkdwn.
+	// Mode connection thopus-chat reads them on, and a post is mrkdwn.
 	ChatSlack: {Name: ChatSlack, TokenKey: ChatSlackBotTokenKey, AppTokenKey: ChatSlackAppTokenKey,
 		Markup: ChatMarkupMrkdwn, People: "spec.slack.people", AddressFlag: "--chat-slack-api-url"},
 }

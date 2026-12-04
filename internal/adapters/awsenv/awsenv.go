@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -19,9 +19,9 @@ limitations under the License.
 // AMI (docs/plans/done/test-environments.md, T5, T9 to T11); a Mac's on a
 // dedicated host the provider keeps across leases (mac.go). The machine gets no
 // instance role and no SSH key, starts in the environment's subnet with a
-// public address under a security group of the operator's own (theos-env's
+// public address under a security group of the operator's own (thopus-env's
 // port in; DNS and public HTTPS out), and has its metadata service turned
-// off before the lease is Ready. Its user data downloads theos-env, serves
+// off before the lease is Ready. Its user data downloads thopus-env, serves
 // it on HTTPS's port with a certificate derived from the lease's token
 // (model.TestEnvCertificate), which the run pins, and shuts the machine
 // down, which terminates it, at the lease's deadline. Machines are tagged
@@ -67,9 +67,9 @@ const (
 	// TagPrice is the on-demand price the lease was taken at, in millionths
 	// of a US dollar an hour.
 	TagPrice = "factory.thopus.io/price-micro-usd-per-hour"
-	// TagKey is the public key theos-env serves with (model.TestEnvKeyPin),
+	// TagKey is the public key thopus-env serves with (model.TestEnvKeyPin),
 	// which the operator checks before it turns the metadata service off.
-	TagKey = "factory.thopus.io/theos-env-key"
+	TagKey = "factory.thopus.io/thopus-env-key"
 )
 
 // minimumBilled is the least EC2 bills a Linux machine for.
@@ -79,14 +79,14 @@ const minimumBilled = time.Minute
 var liveStates = []string{string(types.InstanceStateNamePending), string(types.InstanceStateNameRunning),
 	string(types.InstanceStateNameStopping), string(types.InstanceStateNameStopped)}
 
-// Probe asks theos-env at endpoint whether it answers, as the lease's own:
+// Probe asks thopus-env at endpoint whether it answers, as the lease's own:
 // with the key keyPin names (TagKey).
 type Probe func(ctx context.Context, endpoint, keyPin string) error
 
 // Provider leases EC2 machines with each environment's own credential.
 type Provider struct {
 	clients NewClients
-	// toolsURL is where a machine downloads theos-env, ${os} its system
+	// toolsURL is where a machine downloads thopus-env, ${os} its system
 	// (linux, darwin) and ${arch} its architecture (amd64, arm64), with a
 	// SHA256SUMS next to it.
 	toolsURL string
@@ -108,7 +108,7 @@ var (
 )
 
 // New returns the aws member's provider, on AWS when clients is nil, whose
-// machines download theos-env from toolsURL.
+// machines download thopus-env from toolsURL.
 func New(clients NewClients, toolsURL string) *Provider {
 	if clients == nil {
 		clients = AWSClients
@@ -151,7 +151,7 @@ func (p *Provider) Lease(ctx context.Context, req ports.LeaseRequest) (ports.Lea
 	return p.lease(ctx, req, nil)
 }
 
-// lease is Lease of a machine that serves theos-env, or, with runner, one
+// lease is Lease of a machine that serves thopus-env, or, with runner, one
 // that runs that CI runner (LeaseRunner).
 func (p *Provider) lease(ctx context.Context, req ports.LeaseRequest, runner *ports.JobRunner) (ports.Lease, error) {
 	if !model.LeaseTokenSafe(req.Token) {
@@ -194,7 +194,7 @@ func (p *Provider) lease(ctx context.Context, req ports.LeaseRequest, runner *po
 func (p *Provider) launch(ctx context.Context, s *session, req ports.LeaseRequest,
 	runner *ports.JobRunner) (*types.Instance, error) {
 	if p.toolsURL == "" {
-		return nil, errors.New("no address to download theos-env from: set the operator's --test-environment-tools-url")
+		return nil, errors.New("no address to download thopus-env from: set the operator's --test-environment-tools-url")
 	}
 	if err := s.whoAmI(ctx); err != nil {
 		return nil, err
@@ -228,7 +228,7 @@ func (p *Provider) launch(ctx context.Context, s *session, req ports.LeaseReques
 	return &out.Instances[0], nil
 }
 
-// advance moves a running machine's lease on: once theos-env answers there
+// advance moves a running machine's lease on: once thopus-env answers there
 // with the lease's key, its metadata service is turned off, and the lease is
 // Ready once that applied. Nothing of the agents' runs reaches the machine
 // before, since the run gets the endpoint only when the lease is Ready (T5).
@@ -241,7 +241,7 @@ func (p *Provider) advance(ctx context.Context, s *session, inst *types.Instance
 		return l, nil
 	}
 	if err := p.probe(ctx, endpoint(inst), tag(inst.Tags, TagKey)); err != nil {
-		l.Message = "theos-env doesn't answer on the machine yet: " + err.Error()
+		l.Message = "thopus-env doesn't answer on the machine yet: " + err.Error()
 		return l, nil
 	}
 	out, err := s.clients.EC2.ModifyInstanceMetadataOptions(ctx, &ec2.ModifyInstanceMetadataOptionsInput{
@@ -409,7 +409,7 @@ func (s *session) terminate(ctx context.Context, insts []types.Instance) error {
 	return nil
 }
 
-// endpoint is where theos-env answers on inst.
+// endpoint is where thopus-env answers on inst.
 func endpoint(inst *types.Instance) string {
 	return "https://" + aws.ToString(inst.PublicIpAddress) + ":" + strconv.Itoa(model.TestEnvRemotePort)
 }
@@ -426,7 +426,7 @@ func tag(tags []types.Tag, key string) string {
 
 // leaseOf is what a machine says of its lease, from EC2's account of it
 // alone: Ready once it runs with a public address and its metadata service
-// is off, which the provider turns off only once theos-env answered with
+// is off, which the provider turns off only once thopus-env answered with
 // the lease's key; Failed past its deadline or once it stopped; Ended once
 // it shuts down. Its cost is the price it was launched at for the time it
 // has run.
@@ -456,7 +456,7 @@ func leaseOf(inst *types.Instance, now time.Time) ports.Lease {
 	case aws.ToString(inst.PublicIpAddress) == "":
 		l.Message = "the machine has no public address yet; its subnet must route to the internet"
 	case md == nil || md.HttpEndpoint != types.InstanceMetadataEndpointStateDisabled:
-		l.Message = "waiting for theos-env to answer on the machine"
+		l.Message = "waiting for thopus-env to answer on the machine"
 	case md.State != types.InstanceMetadataOptionsStateApplied:
 		l.Message = "turning the machine's metadata service off"
 	default:
@@ -483,7 +483,7 @@ func reasonOf(inst *types.Instance) string {
 // is Ready, and until then IMDSv2 only, one hop, no tags, no IPv6; shutting
 // down terminates; and tagged with the lease. The metadata service is on at
 // launch because the machine reads its user data from it: launched with it
-// off, the machine never starts theos-env.
+// off, the machine never starts thopus-env.
 func LaunchInput(req ports.LeaseRequest, group string, microUSDPerHour int64, toolsURL string,
 	now time.Time) (*ec2.RunInstancesInput, error) {
 	env := req.Env
@@ -500,7 +500,7 @@ func LaunchInput(req ports.LeaseRequest, group string, microUSDPerHour int64, to
 		return nil, err
 	}
 	tags := []types.Tag{
-		{Key: aws.String("Name"), Value: aws.String("theos-env " + env.Namespace + "/" + env.Name + " " + req.ID)},
+		{Key: aws.String("Name"), Value: aws.String("thopus-env " + env.Namespace + "/" + env.Name + " " + req.ID)},
 		{Key: aws.String(TagLease), Value: aws.String(req.ID)},
 		{Key: aws.String(TagHolder), Value: aws.String(req.Holder)},
 		{Key: aws.String(TagEnvironment), Value: aws.String(env.Namespace + "/" + env.Name)},

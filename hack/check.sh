@@ -67,7 +67,7 @@
 #   CHECK_MAKE        the make that runs the steps (default make)
 #   GENERATED_PATHS   what make manifests and make generate write (the
 #                     Makefile's list), for the note on uncommitted ones
-#   THEOS_GTA         the command that runs gta (default: go run ./hack/gta)
+#   THOPUS_GTA         the command that runs gta (default: go run ./hack/gta)
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
@@ -167,7 +167,7 @@ go_scope() {
     go_why="every package: $all"
   elif ! in_go_tree; then
     go_why="no changed file lies in a Go package"
-  elif ! out=$(printf '%s\n' "${files[@]}" | ${THEOS_GTA:-go run ./hack/gta} 2>"$T/gta.err"); then
+  elif ! out=$(printf '%s\n' "${files[@]}" | ${THOPUS_GTA:-go run ./hack/gta} 2>"$T/gta.err"); then
     go_pkgs=(./...)
     go_why="every package: gta could not select them ($(tail -n 1 "$T/gta.err"))"
   elif [ -z "$out" ]; then

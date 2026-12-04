@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -564,10 +564,10 @@ func sampleModels(t *testing.T) []sampleModel {
 		models = append(models, sampleModel{name: "adopt/proposed/" + filepath.Base(file),
 			story: slices.Concat(billing, read("adopt/proposed/"+filepath.Base(file), true)), setup: setup})
 	}
-	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
-	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: theosURL, ref: tag},
+	const thopusURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
+	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: thopusURL, ref: tag},
 		nocluster.InitOptions{Project: "shop", Remote: "https://git.example.com/acme/theos-shop.git",
-			Provider: model.Hosts()[0], TheosURL: theosURL, Ref: tag})
+			Provider: model.Hosts()[0], ThopusURL: thopusURL, Ref: tag})
 	if err != nil {
 		t.Fatal(err)
 	}

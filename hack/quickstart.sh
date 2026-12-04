@@ -13,32 +13,32 @@
 #   hack/quickstart.sh --dry-run  print the commands instead of running them
 #
 # It touches nothing of yours: the cluster's kubeconfig is its own file
-# (THEOS_HOME/kubeconfig, never ~/.kube/config), and kind, kubectl and helm
+# (THOPUS_HOME/kubeconfig, never ~/.kube/config), and kind, kubectl and helm
 # are used from PATH when they are there, else downloaded once into
-# THEOS_HOME/bin at the versions below and checked against their sha256.
+# THOPUS_HOME/bin at the versions below and checked against their sha256.
 # Runs on Linux, macOS and WSL with bash 3.2 or later.
 #
-#   THEOS_VERSION       the release to install (default: the one this script shipped with)
-#   THEOS_HOME          where its files go (default ~/.theos)
-#   THEOS_CLUSTER_NAME  the Kind cluster's name (default theos-quickstart)
-#   THEOS_PROJECT       the project's namespace (default webshop)
-#   THEOS_UI_PORT       the UI's port on localhost (default 8080)
-#   THEOS_REGISTRY      where the chart and images are (default ghcr.io/jairjosafath/thopus)
+#   THOPUS_VERSION       the release to install (default: the one this script shipped with)
+#   THOPUS_HOME          where its files go (default ~/.theos)
+#   THOPUS_CLUSTER_NAME  the Kind cluster's name (default thopus-quickstart)
+#   THOPUS_PROJECT       the project's namespace (default webshop)
+#   THOPUS_UI_PORT       the UI's port on localhost (default 8080)
+#   THOPUS_REGISTRY      where the chart and images are (default ghcr.io/jairjosafath/thopus)
 #   GHCR_USER, GHCR_TOKEN  a GitHub user and a token with read:packages, only
 #                       while the chart and the images are private: they log
 #                       helm in and become the pull secret, as the guide says
 set -euo pipefail
 
 # The release this script installs. hack/release.sh bumps it with the chart.
-VERSION=${THEOS_VERSION:-0.32.0}
-THEOS_HOME=${THEOS_HOME:-$HOME/.theos}
-CLUSTER=${THEOS_CLUSTER_NAME:-theos-quickstart}
-PROJECT=${THEOS_PROJECT:-webshop}
-UI_PORT=${THEOS_UI_PORT:-8080}
-REGISTRY=${THEOS_REGISTRY:-ghcr.io/jairjosafath/thopus}
-KUBECONFIG_FILE=$THEOS_HOME/kubeconfig
-BIN=$THEOS_HOME/bin
-PID_FILE=$THEOS_HOME/ui-forward.pid
+VERSION=${THOPUS_VERSION:-0.32.0}
+THOPUS_HOME=${THOPUS_HOME:-$HOME/.theos}
+CLUSTER=${THOPUS_CLUSTER_NAME:-thopus-quickstart}
+PROJECT=${THOPUS_PROJECT:-webshop}
+UI_PORT=${THOPUS_UI_PORT:-8080}
+REGISTRY=${THOPUS_REGISTRY:-ghcr.io/jairjosafath/thopus}
+KUBECONFIG_FILE=$THOPUS_HOME/kubeconfig
+BIN=$THOPUS_HOME/bin
+PID_FILE=$THOPUS_HOME/ui-forward.pid
 
 # The tools it downloads when PATH has none, and their sha256 per platform.
 KIND_VERSION=v0.30.0
@@ -185,7 +185,7 @@ published() {
   fi
   why=$($helm show chart "oci://$REGISTRY/charts/theos" --version "$VERSION" 2>&1 >/dev/null) && return 0
   printf '%s\n' "$why" | tail -n 3 >&2
-  die "can't pull the chart of theos $VERSION from $REGISTRY, and nothing was made. Either that release isn't published there (THEOS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN, a GitHub user and a token that may read them, log this in"
+  die "can't pull the chart of theos $VERSION from $REGISTRY, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN, a GitHub user and a token that may read them, log this in"
 }
 
 up() {
@@ -197,7 +197,7 @@ up() {
   kind=$(tool kind) || exit 1
   kubectl=$(tool kubectl) || exit 1
   helm=$(tool helm) || exit 1
-  mkdir -p "$THEOS_HOME"
+  mkdir -p "$THOPUS_HOME"
   kubectl="$kubectl --kubeconfig $KUBECONFIG_FILE"
   helm="$helm --kubeconfig $KUBECONFIG_FILE"
 
@@ -232,7 +232,7 @@ up() {
     -p '[{"op":"replace","path":"/spec/template/spec/containers/0/args/0","value":"--leader-elect=false"}]'
 
   say "The namespaces of the release and of Gitea"
-  for ns in theos-system gitea; do
+  for ns in thopus-system gitea; do
     if [ -n "$DRY" ]; then
       printf '+ %s create namespace %s\n' "$kubectl" "$ns"
     else
@@ -243,7 +243,7 @@ up() {
   sets="gitea.createNamespace=false,gitea.projects={$PROJECT}"
   if [ -n "${GHCR_USER:-}" ] && [ -n "${GHCR_TOKEN:-}" ]; then
     say "The pull secret for the private packages, as $GHCR_USER"
-    for ns in theos-system gitea; do
+    for ns in thopus-system gitea; do
       if [ -n "$DRY" ]; then
         printf '+ %s -n %s create secret docker-registry ghcr\n' "$kubectl" "$ns"
       else
@@ -256,7 +256,7 @@ up() {
 
   say "theos $VERSION: the operator, the UI, Gitea and its runners (a few minutes on a first run)"
   run $helm upgrade --install theos "oci://$REGISTRY/charts/theos" --version "$VERSION" \
-    -n theos-system --wait --timeout 15m --set "$sets"
+    -n thopus-system --wait --timeout 15m --set "$sets"
 
   say "A Brief for the stand-in Agent, which needs no model and no token"
   if [ -n "$DRY" ]; then
@@ -269,7 +269,7 @@ up() {
   say "The UI on http://localhost:$UI_PORT"
   if [ -z "$DRY" ]; then
     stop_forward
-    nohup $kubectl -n theos-system port-forward svc/theos-ui "$UI_PORT:8080" >"$THEOS_HOME/ui-forward.log" 2>&1 &
+    nohup $kubectl -n thopus-system port-forward svc/theos-ui "$UI_PORT:8080" >"$THOPUS_HOME/ui-forward.log" 2>&1 &
     echo $! >"$PID_FILE"
   fi
 
@@ -309,8 +309,8 @@ down() {
   stop_forward
   say "Removing the Kind cluster $CLUSTER"
   run "$kind" delete cluster --name "$CLUSTER"
-  [ -n "$DRY" ] || rm -f "$KUBECONFIG_FILE" "$THEOS_HOME/ui-forward.log"
-  echo "Gone. The downloaded tools stay in $BIN; remove $THEOS_HOME to drop them too."
+  [ -n "$DRY" ] || rm -f "$KUBECONFIG_FILE" "$THOPUS_HOME/ui-forward.log"
+  echo "Gone. The downloaded tools stay in $BIN; remove $THOPUS_HOME to drop them too."
 }
 
 action=up

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -65,7 +65,7 @@ func slackChat(t *testing.T, h *portsfake.ChatHost, namespace, token, appToken s
 	return chat, secret
 }
 
-// TestReplacedHostIsClosed covers #234 (for #159): a ChatHost theos-chat
+// TestReplacedHostIsClosed covers #234 (for #159): a ChatHost thopus-chat
 // built for a token is closed once no Chat uses it, after a token change or
 // the Chat's deletion, so its connection swallows no event; one another
 // Chat still uses stays open.
@@ -132,7 +132,7 @@ func TestReplacedHostIsClosed(t *testing.T) {
 		Name: "chat"}}); err != nil {
 		t.Fatal(err)
 	}
-	wantOpen(1, "a Chat theos-chat never served gone")
+	wantOpen(1, "a Chat thopus-chat never served gone")
 }
 
 // TestSharedHostOutlivesOneChat covers #159: two Chats on one bot token

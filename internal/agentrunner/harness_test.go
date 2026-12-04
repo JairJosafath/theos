@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -197,7 +197,7 @@ func containsRun(s, run []string) bool {
 	return false
 }
 
-// AgentFor picks what theos-agent picked before the table (#58, step 1):
+// AgentFor picks what thopus-agent picked before the table (#58, step 1):
 // nothing a sandbox runs changed.
 func TestAgentFor(t *testing.T) {
 	env := func(vars map[string]string) func(string) string {
@@ -213,22 +213,22 @@ func TestAgentFor(t *testing.T) {
 		self    string
 		want    Agent
 	}{
-		{"Claude Code, guarded by theos-agent itself", HarnessClaudeCode, nil, "/usr/local/bin/theos-agent",
+		{"Claude Code, guarded by thopus-agent itself", HarnessClaudeCode, nil, "/usr/local/bin/thopus-agent",
 			ClaudeAgent{Model: "claude-sonnet-5-5", SessionIDs: true, SessionTokenLimit: 130000,
-				Guard: "/usr/local/bin/theos-agent"}},
-		{"Claude Code when theos-agent can't find itself: unguarded", HarnessClaudeCode, nil, "",
+				Guard: "/usr/local/bin/thopus-agent"}},
+		{"Claude Code when thopus-agent can't find itself: unguarded", HarnessClaudeCode, nil, "",
 			ClaudeAgent{Model: "claude-sonnet-5-5", SessionIDs: true}},
 		{"a command of the user's: one session, no IDs", HarnessClaudeCode,
-			map[string]string{EnvAgentCommand: "my-agent  --flag"}, "/usr/local/bin/theos-agent",
+			map[string]string{EnvAgentCommand: "my-agent  --flag"}, "/usr/local/bin/thopus-agent",
 			ClaudeAgent{Model: "claude-sonnet-5-5", Command: []string{"my-agent", "--flag"}}},
 		{"no harness named: the default", "", nil, "",
 			ClaudeAgent{Model: "claude-sonnet-5-5", SessionIDs: true}},
-		{"the stand-in", HarnessStandIn, nil, "/usr/local/bin/theos-agent", fake},
+		{"the stand-in", HarnessStandIn, nil, "/usr/local/bin/thopus-agent", fake},
 		{"the stand-in's scripted review", HarnessStandIn,
 			map[string]string{EnvAgentFakeChangesFirst: "true", EnvAgentFakeFollowUp: "1"}, "",
 			FakeAgent{Role: RoleReview, Round: 2, Goal: "the goal", Issue: 7, ChangesFirst: true, FollowUp: true}},
-		{"THEOS_AGENT_FAKE on any harness: the stand-in", HarnessClaudeCode,
-			map[string]string{EnvAgentFake: "1"}, "/usr/local/bin/theos-agent", fake},
+		{"THOPUS_AGENT_FAKE on any harness: the stand-in", HarnessClaudeCode,
+			map[string]string{EnvAgentFake: "1"}, "/usr/local/bin/thopus-agent", fake},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -246,7 +246,7 @@ func TestJobFromEnvRefusesAHarnessThatIsNone(t *testing.T) {
 	vars := map[string]string{EnvRole: RoleImplement, EnvRepoURL: "http://git/o/r.git", EnvBranch: "task/1",
 		EnvGoal: "g", EnvHarness: "copilot"}
 	_, err := JobFromEnv(func(name string) string { return vars[name] })
-	want := `THEOS_HARNESS="copilot": want ` + oneOf(Harnesses())
+	want := `THOPUS_HARNESS="copilot": want ` + oneOf(Harnesses())
 	if err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("JobFromEnv() error = %v, want %q", err, want)
 	}

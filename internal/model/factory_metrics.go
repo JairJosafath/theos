@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -30,25 +30,25 @@ import (
 // that reason, not counters.
 const (
 	// MetricTasks counts Tasks by project, Container, kind and phase.
-	MetricTasks = "theos_tasks"
+	MetricTasks = "thopus_tasks"
 	// MetricTasksMerged counts merged Tasks by who wrote the change's code.
-	MetricTasksMerged = "theos_tasks_merged"
+	MetricTasksMerged = "thopus_tasks_merged"
 	// MetricTasksCostUSD sums what the Tasks' agent runs cost.
-	MetricTasksCostUSD = "theos_tasks_cost_usd"
+	MetricTasksCostUSD = "thopus_tasks_cost_usd"
 	// MetricTaskSeconds is how long finished Tasks took, first step to last.
-	MetricTaskSeconds = "theos_task_seconds"
+	MetricTaskSeconds = "thopus_task_seconds"
 	// MetricTaskPhaseSeconds is how long Tasks stayed in each phase.
-	MetricTaskPhaseSeconds = "theos_task_phase_seconds"
+	MetricTaskPhaseSeconds = "thopus_task_phase_seconds"
 	// MetricTaskRounds is how many implement rounds finished Tasks took.
-	MetricTaskRounds = "theos_task_rounds"
+	MetricTaskRounds = "thopus_task_rounds"
 	// MetricAgentRuns counts ended agent runs by Agent, harness, model and role.
-	MetricAgentRuns = "theos_agent_runs"
+	MetricAgentRuns = "thopus_agent_runs"
 	// MetricAgentRunsCostUSD sums what those runs cost.
-	MetricAgentRunsCostUSD = "theos_agent_runs_cost_usd"
+	MetricAgentRunsCostUSD = "thopus_agent_runs_cost_usd"
 	// MetricAgentRunsWithoutCost counts the runs whose agent reported no cost.
-	MetricAgentRunsWithoutCost = "theos_agent_runs_without_cost"
+	MetricAgentRunsWithoutCost = "thopus_agent_runs_without_cost"
 	// MetricAgentRunsTokens sums the tokens those runs used, by type.
-	MetricAgentRunsTokens = "theos_agent_runs_tokens"
+	MetricAgentRunsTokens = "thopus_agent_runs_tokens" //nolint:gosec // a metric's name, not a credential
 )
 
 // Who wrote a merged Task's code, the "code" label of MetricTasksMerged.
@@ -303,7 +303,7 @@ func FactoryMetrics(tasks []TaskMetricFacts) []MetricFamily {
 		{Name: MetricAgentRunsCostUSD, Labels: run,
 			Help: "What those agent runs cost, in US dollars."},
 		{Name: MetricAgentRunsWithoutCost, Labels: run,
-			Help: "Those agent runs whose agent reported no cost; theos_agent_runs_cost_usd leaves them out."},
+			Help: "Those agent runs whose agent reported no cost; thopus_agent_runs_cost_usd leaves them out."},
 		{Name: MetricAgentRunsTokens, Labels: append(slices.Clone(run), "type"),
 			Help: "Tokens those agent runs used, by type: input, output, cache_read or cache_write."},
 	}

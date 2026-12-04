@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -74,9 +74,9 @@ var _ = Describe("Task on an issue an earlier try left a pull request for", func
 		}).Should(Succeed())
 		containers, _, _ := unstructured.NestedSlice(sandbox.Object, "spec", "podTemplate", "spec", "containers")
 		Expect(containers[0].(map[string]any)["env"]).To(ContainElements(
-			map[string]any{"name": "THEOS_BRANCH", "value": "task/orders-api-1"},
-			map[string]any{"name": "THEOS_PULL_REQUEST", "value": "1"},
-			And(HaveKeyWithValue("name", "THEOS_FEEDBACK"), HaveKeyWithValue("value", ContainSubstring("how to try it"))),
+			map[string]any{"name": "THOPUS_BRANCH", "value": "task/orders-api-1"},
+			map[string]any{"name": "THOPUS_PULL_REQUEST", "value": "1"},
+			And(HaveKeyWithValue("name", "THOPUS_FEEDBACK"), HaveKeyWithValue("value", ContainSubstring("how to try it"))),
 		))
 		Expect(gitFake.PullComments(ns, "orders-api", 1)).To(ContainElement(
 			ContainSubstring("Task `orders-api-2` continues this pull request")))

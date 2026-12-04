@@ -81,7 +81,7 @@ check "command line: its token" "$(cat "$T/applied")" "token: $cli_token"
 # By default the token goes to the operator's namespace, which shares it.
 rm -f "$T/calls" "$T/applied"
 make -s -C "$ROOT" claude-secret KUBECTL="$T/kubectl" KIND_CLUSTER=test CLAUDE_TOKEN_FILE="$file" >"$T/out" 2>&1
-check "default: the operator's namespace" "$(cat "$T/out")" "Stored Secret theos-system/claude-credentials"
+check "default: the operator's namespace" "$(cat "$T/out")" "Stored Secret thopus-system/claude-credentials"
 
 # An empty file fails.
 chmod 600 "$file"; : >"$file"

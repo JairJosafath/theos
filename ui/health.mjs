@@ -18,7 +18,7 @@ export const DEFAULT_COMPONENTS = [
     key: 'operator',
     name: 'Operator',
     role: 'Scaffolds Containers and runs Tasks',
-    namespace: 'theos-system',
+    namespace: 'thopus-system',
     selector: 'control-plane=controller-manager',
   },
   {

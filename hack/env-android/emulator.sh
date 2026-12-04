@@ -3,10 +3,10 @@
 # image's AVD once per lease, in the background, and waits until Android has
 # booted, so the runs that follow find a device on adb:
 #
-#   theos-env run android -- android-emulator start
-#   theos-env run android -- ./gradlew connectedDebugAndroidTest
+#   thopus-env run android -- android-emulator start
+#   thopus-env run android -- ./gradlew connectedDebugAndroidTest
 #
-# theos-env keeps what a run started in the background running for the rest
+# thopus-env keeps what a run started in the background running for the rest
 # of the lease, and replaces /work on each run (docs/plans/done/test-environments.md,
 # T4), so the emulator starts from /, its output in a log.
 #

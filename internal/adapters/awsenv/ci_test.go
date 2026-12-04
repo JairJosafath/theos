@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -49,7 +49,7 @@ func ciRequest(env ports.Environment) ports.LeaseRequest {
 }
 
 // A machine that runs a CI job writes the runner's files for root alone,
-// serves theos-env until its metadata service is off, starts the runner
+// serves thopus-env until its metadata service is off, starts the runner
 // only then, and shuts down once it exits; it downloads both checked
 // against SHA256SUMS (step 8).
 func TestRunnerUserData(t *testing.T) {
@@ -61,15 +61,15 @@ func TestRunnerUserData(t *testing.T) {
 	for _, want := range []string{
 		"#!/bin/sh\n", "set -eu\n", "shutdown -h +45 ",
 		"Linux) os=linux ;;\n",
-		"fetch 'https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"'' " +
-			"/usr/local/bin/theos-env\n",
+		"fetch 'https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-'\"$os\"'-'\"$arch\"'' " +
+			"/usr/local/bin/thopus-env\n",
 		"fetch 'https://downloads.example.com/ci/v3.5.0/runner-linux-'\"$arch\"'' /usr/local/bin/theos-ci-runner\n",
 		`"${1%/*}/SHA256SUMS"`, "sha256sum -c -", "umask 077\n",
 		"printf '%s' '" + base64.StdEncoding.EncodeToString(runner.Files[".runner"]) + "' | base64 -d >" +
 			model.RemoteRunnerDir + "/.runner\n",
 		"printf '%s' '" + base64.StdEncoding.EncodeToString(runner.Files["config.yaml"]) + "' | base64 -d >" +
 			model.RemoteRunnerDir + "/config.yaml\n",
-		"THEOS_ENV_TOKEN=" + token + " /usr/local/bin/theos-env serve --listen :443 --work /work --tls &\n",
+		"THOPUS_ENV_TOKEN=" + token + " /usr/local/bin/thopus-env serve --listen :443 --work /work --tls &\n",
 		"http://169.254.169.254/latest/api/token",
 		"cd " + model.RemoteRunnerDir + "\n/usr/local/bin/theos-ci-runner daemon --config " + model.RemoteRunnerDir +
 			"/config.yaml || true\nshutdown -h now\n",
@@ -79,11 +79,11 @@ func TestRunnerUserData(t *testing.T) {
 			t.Errorf("user data lacks %q:\n%s", want, script)
 		}
 	}
-	metadata, serve := strings.Index(script, "169.254.169.254"), strings.Index(script, "theos-env serve")
+	metadata, serve := strings.Index(script, "169.254.169.254"), strings.Index(script, "thopus-env serve")
 	kill, start := strings.Index(script, `kill "$serve"`), strings.Index(script, "/usr/local/bin/theos-ci-runner daemon")
 	if serve < 0 || metadata < serve || kill < metadata || start < kill {
-		t.Errorf("the runner starts at %d, before theos-env (%d) answered and the metadata service (%d) stopped, "+
-			"or theos-env (%d) still serves", start, serve, metadata, kill)
+		t.Errorf("the runner starts at %d, before thopus-env (%d) answered and the metadata service (%d) stopped, "+
+			"or thopus-env (%d) still serves", start, serve, metadata, kill)
 	}
 	if strings.Contains(script, "runner-own-token") {
 		t.Error("the runner's files are written as they are, not as base64 the shell reads as one word")
@@ -153,7 +153,7 @@ func TestRunnerLaunchInputIsFenced(t *testing.T) {
 }
 
 // LeaseRunner leases a machine as Lease does, on the fake EC2: one per ID,
-// Ready once theos-env answered and the metadata service is off, listed
+// Ready once thopus-env answered and the metadata service is off, listed
 // with the runner as its holder, terminated on Return; without a runner
 // address it starts nothing (step 8).
 func TestLeaseRunner(t *testing.T) {
@@ -202,7 +202,7 @@ func TestLeaseRunner(t *testing.T) {
 	w.get(t, env, req.ID)
 	w.aws.applyMetadata(env.UID, req.ID)
 	if l := w.get(t, env, req.ID); l.State != model.LeaseReady {
-		t.Errorf("Get() = %+v, want Ready once theos-env answered and the metadata service is off", l)
+		t.Errorf("Get() = %+v, want Ready once thopus-env answered and the metadata service is off", l)
 	}
 	leases, err := w.p.Leases(context.Background(), env)
 	if err != nil || len(leases) != 1 || leases[0].ID != req.ID || leases[0].Holder != "ci/git/42" {

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ import (
 )
 
 // The machine's fence (T5): its security group, the operator's own, lets
-// in theos-env's port from anywhere, where the lease's token and pinned
+// in thopus-env's port from anywhere, where the lease's token and pinned
 // certificate guard it, and lets out only DNS and HTTPS to public
 // addresses, as the local fence does. Amazon's own DNS resolver is never
 // filtered by a security group.
@@ -50,7 +50,7 @@ type rule struct {
 // anywhere is every IPv4 address, as a rule's peer.
 const anywhere = "ipv4:0.0.0.0/0"
 
-// tcp is the protocol theos-env, HTTPS and DNS over TCP take.
+// tcp is the protocol thopus-env, HTTPS and DNS over TCP take.
 const tcp = "tcp"
 
 // FenceRules are the ingress and egress rules of an environment's security
@@ -67,7 +67,7 @@ func FenceRules() (ingress, egress []rule) {
 
 // groupName is the name of env's security group in its VPC.
 func (s *session) groupName() string {
-	return "theos-env-" + s.env.Namespace + "-" + s.env.Name + "-" + s.env.UID
+	return "thopus-env-" + s.env.Namespace + "-" + s.env.Name + "-" + s.env.UID
 }
 
 // fence returns the environment's security group in its subnet's VPC, made
@@ -93,7 +93,7 @@ func (s *session) fence(ctx context.Context) (string, error) {
 		created, err := s.clients.EC2.CreateSecurityGroup(ctx, &ec2.CreateSecurityGroupInput{
 			GroupName: aws.String(s.groupName()), VpcId: aws.String(vpc),
 			Description: aws.String("theos test environment " + s.env.Namespace + "/" + s.env.Name +
-				": theos-env's port in, DNS and public HTTPS out"),
+				": thopus-env's port in, DNS and public HTTPS out"),
 			TagSpecifications: []types.TagSpecification{{ResourceType: types.ResourceTypeSecurityGroup, Tags: []types.Tag{
 				{Key: aws.String("Name"), Value: aws.String(s.groupName())},
 				{Key: aws.String(TagEnvironment), Value: aws.String(s.env.Namespace + "/" + s.env.Name)},
@@ -272,7 +272,7 @@ func permissions(rules []rule) []types.IpPermission {
 
 // UserData is the script a machine runs at its first boot, Linux's
 // cloud-init or macOS's ec2-macos-init (T11): shut down, which terminates
-// it, at the lease's deadline; download theos-env for its system and
+// it, at the lease's deadline; download thopus-env for its system and
 // architecture from toolsURL (${os} linux or darwin, ${arch} amd64 or
 // arm64), checked against the SHA256SUMS next to it with sha256sum, or
 // shasum on macOS; and serve the lease's runs on HTTPS's port with the key
@@ -288,7 +288,7 @@ func UserData(toolsURL, token string, deadline time.Duration) (string, error) {
 		return "", errors.New("a lease's token must be letters, digits, '-', '_' and '.'")
 	}
 	minutes := int64(math.Ceil(deadline.Minutes()))
-	serve := "/usr/local/bin/theos-env serve --listen :" + strconv.Itoa(model.TestEnvRemotePort) +
+	serve := "/usr/local/bin/thopus-env serve --listen :" + strconv.Itoa(model.TestEnvRemotePort) +
 		` --work "$work" --tls`
 	r := strings.NewReplacer("@MINUTES@", strconv.FormatInt(minutes, 10), "@URL@", url, "@TOKEN@", token,
 		"@SERVE@", serve)
@@ -297,7 +297,7 @@ func UserData(toolsURL, token string, deadline time.Duration) (string, error) {
 
 const userDataScript = `#!/bin/sh
 # A theos test environment's machine (docs/plans/done/test-environments.md, T11):
-# it serves one lease's runs with theos-env over HTTPS and shuts down, which
+# it serves one lease's runs with thopus-env over HTTPS and shuts down, which
 # terminates it, at the lease's deadline.
 set -eu
 shutdown -h +@MINUTES@ || true
@@ -305,7 +305,7 @@ case "$(uname -s)" in
 Linux) os=linux ;;
 Darwin) os=darwin ;;
 *)
-	echo "theos-env: no build for $(uname -s)" >&2
+	echo "thopus-env: no build for $(uname -s)" >&2
 	exit 1
 	;;
 esac
@@ -313,7 +313,7 @@ case "$(uname -m)" in
 x86_64 | amd64) arch=amd64 ;;
 aarch64 | arm64) arch=arm64 ;;
 *)
-	echo "theos-env: no build for $(uname -m)" >&2
+	echo "thopus-env: no build for $(uname -m)" >&2
 	exit 1
 	;;
 esac
@@ -329,17 +329,17 @@ else
 fi
 (cd "$dir" && grep " \*\{0,1\}$name\$" SHA256SUMS | $check)
 mkdir -p /usr/local/bin
-install -m 0755 "$dir/$name" /usr/local/bin/theos-env
+install -m 0755 "$dir/$name" /usr/local/bin/thopus-env
 work=/work
 if [ "$os" = darwin ]; then
-	work=/private/var/theos-env/work
+	work=/private/var/thopus-env/work
 fi
 mkdir -p "$work"
 if command -v systemd-run >/dev/null 2>&1; then
-	systemd-run --unit=theos-env --property=Restart=on-failure --setenv=THEOS_ENV_TOKEN=@TOKEN@ @SERVE@
+	systemd-run --unit=thopus-env --property=Restart=on-failure --setenv=THOPUS_ENV_TOKEN=@TOKEN@ @SERVE@
 elif [ "$os" = darwin ]; then
-	launchctl submit -l theos-env -- /usr/bin/env THEOS_ENV_TOKEN=@TOKEN@ @SERVE@
+	launchctl submit -l thopus-env -- /usr/bin/env THOPUS_ENV_TOKEN=@TOKEN@ @SERVE@
 else
-	THEOS_ENV_TOKEN=@TOKEN@ nohup @SERVE@ >/var/log/theos-env.log 2>&1 &
+	THOPUS_ENV_TOKEN=@TOKEN@ nohup @SERVE@ >/var/log/thopus-env.log 2>&1 &
 fi
 `

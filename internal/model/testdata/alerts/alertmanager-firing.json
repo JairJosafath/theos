@@ -23,7 +23,7 @@
         "severity": "critical",
         "namespace": "shop-prod",
         "service": "orders-api",
-        "theos_container": "orders-api"
+        "thopus_container": "orders-api"
       },
       "annotations": {
         "summary": "More than 5% of requests fail",

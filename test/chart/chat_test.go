@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 )
 
-// The chart's Chat (docs/plans/done/chat-matrix.md, step 3): theos-chat with
+// The chart's Chat (docs/plans/done/chat-matrix.md, step 3): thopus-chat with
 // config/chat's RBAC, the operator's --chat-homeserver, and the in-cluster
 // homeserver with federation and registration off, its image pinned by digest
 // and its accounts made by a Job.
@@ -127,7 +127,7 @@ func TestChatChartIsOffByDefault(t *testing.T) {
 }
 
 // TestChatChartRunsTheosChatWithConfigChatsRBAC: chat.enabled installs
-// theos-chat on the operator image, as its own ServiceAccount, bound to a
+// thopus-chat on the operator image, as its own ServiceAccount, bound to a
 // ClusterRole whose rules are config/chat/rbac.yaml's.
 func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
 	helm := helmBinary(t)
@@ -142,9 +142,9 @@ func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, ok := objects(t, b)["ClusterRole//theos-chat"].(*rbacv1.ClusterRole)
+	want, ok := objects(t, b)["ClusterRole//thopus-chat"].(*rbacv1.ClusterRole)
 	if !ok {
-		t.Fatal("config/chat/rbac.yaml has no ClusterRole theos-chat")
+		t.Fatal("config/chat/rbac.yaml has no ClusterRole thopus-chat")
 	}
 	if !reflect.DeepEqual(role.Rules, want.Rules) {
 		t.Errorf("the chart's ClusterRole %s differs from config/chat's:\n got %+v\nwant %+v",
@@ -169,10 +169,10 @@ func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
 	}
 	pod := d.Spec.Template.Spec
 	if pod.ServiceAccountName != chatName {
-		t.Errorf("theos-chat runs as %q, want %s", pod.ServiceAccountName, chatName)
+		t.Errorf("thopus-chat runs as %q, want %s", pod.ServiceAccountName, chatName)
 	}
 	if *d.Spec.Replicas != 1 {
-		t.Errorf("theos-chat has %d replicas, want 1: it elects no leader", *d.Spec.Replicas)
+		t.Errorf("thopus-chat has %d replicas, want 1: it elects no leader", *d.Spec.Replicas)
 	}
 	manager, ok := objs["Deployment/"+releaseNS+"/"+release+"-controller-manager"].(*appsv1.Deployment)
 	if !ok {
@@ -180,14 +180,14 @@ func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
 	}
 	c := pod.Containers[0]
 	operatorImage := manager.Spec.Template.Spec.Containers[0].Image
-	if c.Image != operatorImage || !reflect.DeepEqual(c.Command, []string{"/theos-chat"}) {
-		t.Errorf("theos-chat runs %v on %s, want /theos-chat on the operator's image", c.Command, c.Image)
+	if c.Image != operatorImage || !reflect.DeepEqual(c.Command, []string{"/thopus-chat"}) {
+		t.Errorf("thopus-chat runs %v on %s, want /thopus-chat on the operator's image", c.Command, c.Image)
 	}
 	nonRoot := pod.SecurityContext != nil && pod.SecurityContext.RunAsNonRoot != nil && *pod.SecurityContext.RunAsNonRoot
 	readOnly := c.SecurityContext != nil && c.SecurityContext.ReadOnlyRootFilesystem != nil &&
 		*c.SecurityContext.ReadOnlyRootFilesystem
 	if !nonRoot || !readOnly {
-		t.Errorf("theos-chat must run as non-root on a read-only root filesystem")
+		t.Errorf("thopus-chat must run as non-root on a read-only root filesystem")
 	}
 	checkProbes(t, "the chart with chat", out, chatName)
 
@@ -205,7 +205,7 @@ func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
 	}
 }
 
-// chatArg is theos-chat's argument with prefix, "" for none.
+// chatArg is thopus-chat's argument with prefix, "" for none.
 func chatArg(t *testing.T, where string, manifests []byte, prefix string) string {
 	t.Helper()
 	d, ok := objects(t, manifests)["Deployment/"+releaseNS+"/"+chatName].(*appsv1.Deployment)
@@ -220,7 +220,7 @@ func chatArg(t *testing.T, where string, manifests []byte, prefix string) string
 	return ""
 }
 
-// TestChatChartLinksToTheUI: theos-chat's --ui-url, which its posts link the
+// TestChatChartLinksToTheUI: thopus-chat's --ui-url, which its posts link the
 // UI's object pages under, is chat.uiURL, else the UI's own address: behind
 // an Ingress its first allowed host, else the port-forward's localhost; with
 // the UI off, none.
@@ -244,7 +244,7 @@ func TestChatChartLinksToTheUI(t *testing.T) {
 	} {
 		out := mustRender(t, helm, append([]string{chatOn}, tt.sets...)...)
 		if got := chatArg(t, tt.name, out, uiURLArg); got != tt.want {
-			t.Errorf("%s: theos-chat has %q, want %q", tt.name, got, tt.want)
+			t.Errorf("%s: thopus-chat has %q, want %q", tt.name, got, tt.want)
 		}
 	}
 }

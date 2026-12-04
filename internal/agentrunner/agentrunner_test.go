@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -92,14 +92,14 @@ func TestJobFromEnv(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"missing values", map[string]string{EnvGoal: "", EnvGitToken: ""}, "missing THEOS_GIT_TOKEN, THEOS_GOAL"},
-		{"unknown role", map[string]string{EnvRole: "deploy"}, `THEOS_ROLE="deploy"`},
+		{"missing values", map[string]string{EnvGoal: "", EnvGitToken: ""}, "missing THOPUS_GIT_TOKEN, THOPUS_GOAL"},
+		{"unknown role", map[string]string{EnvRole: "deploy"}, `THOPUS_ROLE="deploy"`},
 		{"bad round", map[string]string{EnvRound: "zero"}, "not a round number"},
 		{"bad round limit", map[string]string{EnvMaxRounds: "-1"}, "not a round number"},
 		{"branch is the base", map[string]string{EnvBranch: "main"}, "must not be the base"},
-		{"bad resumed", map[string]string{EnvResumed: "maybe"}, "THEOS_RESUMED"},
+		{"bad resumed", map[string]string{EnvResumed: "maybe"}, "THOPUS_RESUMED"},
 		{"bad session limit", map[string]string{EnvSessionTokenLimit: "lots"}, "not a number of tokens"},
-		{"bad test environments", map[string]string{EnvEnvironments: "browser"}, "THEOS_ENVIRONMENTS"},
+		{"bad test environments", map[string]string{EnvEnvironments: "browser"}, "THOPUS_ENVIRONMENTS"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -148,18 +148,18 @@ func TestPromptsListTestEnvironments(t *testing.T) {
 	for name, prompt := range map[string]string{"implement": ImplementPrompt(job, Workspace{}),
 		"verify": VerifyPrompt(job, Workspace{})} {
 		for _, want := range []string{"Test environments this run leased", "- `browser`: Chromium with Playwright",
-			"`theos-env run browser -- <command>`", "writes the files the command\nchanged or added back here"} {
+			"`thopus-env run browser -- <command>`", "writes the files the command\nchanged or added back here"} {
 			if !strings.Contains(prompt, want) {
 				t.Errorf("%s prompt lacks %q", name, want)
 			}
 		}
 	}
-	if strings.Contains(ReviewPrompt(job, Workspace{}), "theos-env") {
+	if strings.Contains(ReviewPrompt(job, Workspace{}), "thopus-env") {
 		t.Error("the review prompt lists test environments")
 	}
 	none, _ := JobFromEnv(env(nil))
-	if strings.Contains(ImplementPrompt(none, Workspace{}), "theos-env") {
-		t.Error("a run that leased no environment is told of theos-env")
+	if strings.Contains(ImplementPrompt(none, Workspace{}), "thopus-env") {
+		t.Error("a run that leased no environment is told of thopus-env")
 	}
 }
 
@@ -1253,7 +1253,7 @@ func TestRunReportsAnInterruptedRun(t *testing.T) {
 	}
 }
 
-// #1996: theos-agent stopped at the run's deadline, or by a SIGTERM, while the
+// #1996: thopus-agent stopped at the run's deadline, or by a SIGTERM, while the
 // agent's earlier output said the service was overloaded: the run is
 // interrupted, with a hard checkpoint that counts against MaxResumes, not
 // an unavailable agent the operator would resume with no round spent.
@@ -1274,7 +1274,7 @@ func TestRunStoppedAfterAnOverloadIsInterruptedNotUnavailable(t *testing.T) {
 	}
 }
 
-// stoppedAgent is an agent killed because theos-agent was told to stop, whose
+// stoppedAgent is an agent killed because thopus-agent was told to stop, whose
 // error carries what it printed before.
 type stoppedAgent struct {
 	stop context.CancelFunc
@@ -1288,7 +1288,7 @@ func (a stoppedAgent) Run(context.Context, string, string) (string, error) {
 
 func TestRunKilledBeforeTheStopIsInterrupted(t *testing.T) {
 	// A node restart: every process of the pod gets SIGTERM at once, and the
-	// agent dies before theos-agent's own signal cancels ctx.
+	// agent dies before thopus-agent's own signal cancels ctx.
 	url := bareRepo(t, map[string]string{"README.md": "hi\n"})
 	ctx, cancel := context.WithCancel(context.Background())
 	agent := killedAgent{stop: func() { time.AfterFunc(50*time.Millisecond, cancel) }}
@@ -1299,7 +1299,7 @@ func TestRunKilledBeforeTheStopIsInterrupted(t *testing.T) {
 }
 
 func TestRunKilledWithoutStopIsTheAgentsFailure(t *testing.T) {
-	// An out-of-memory kill: the agent dies, but nobody told theos-agent to stop.
+	// An out-of-memory kill: the agent dies, but nobody told thopus-agent to stop.
 	url := bareRepo(t, map[string]string{"README.md": "hi\n"})
 	got := Run(context.Background(), testJob(t, url, RoleImplement, 1),
 		failingAgent{err: errors.New("claude failed: signal: killed")}, t.TempDir())
@@ -1308,7 +1308,7 @@ func TestRunKilledWithoutStopIsTheAgentsFailure(t *testing.T) {
 	}
 }
 
-// killedAgent is an agent killed because theos-agent was told to stop.
+// killedAgent is an agent killed because thopus-agent was told to stop.
 type killedAgent struct{ stop context.CancelFunc }
 
 func (a killedAgent) Run(context.Context, string, string) (string, error) {

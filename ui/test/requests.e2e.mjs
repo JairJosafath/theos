@@ -8,7 +8,7 @@
 // declined through the same server, its label holding `&`.
 //
 // Needs a build and Chromium:  npm run test:e2e
-// THEOS_UI_SHOTS=DIR also saves a picture of the page in DIR (docs/screenshots).
+// THOPUS_UI_SHOTS=DIR also saves a picture of the page in DIR (docs/screenshots).
 
 import { AxeBuilder } from '@axe-core/playwright'
 import assert from 'node:assert/strict'
@@ -144,9 +144,9 @@ describe('a Brief’s requests in the browser', () => {
         .getAttribute('href'),
       `https://github.com/${REPO}/issues/12`,
     )
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-brief-requests.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-brief-requests.png'), fullPage: true })
     }
   })
 

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ limitations under the License.
 // defaulted from its embedded CRD's schema by the API server's own
 // defaulting package, checked by its own validators against the schema's
 // create-time rules, then decoded strictly through api/v1beta1's types. It
-// imports no controller-runtime, no client-go and no adapter: cmd/theos
+// imports no controller-runtime, no client-go and no adapter: cmd/thopus
 // wires the adapters.
 package nocluster
 

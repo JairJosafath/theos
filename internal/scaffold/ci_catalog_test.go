@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ import (
 
 // TestEveryComboBuildsOnEveryCISystem300 covers #300: every combination of
 // templates/ builds on every CI system the factory knows, so no catalog
-// entry, and none `theos init` writes, ends a Container in
+// entry, and none `thopus init` writes, ends a Container in
 // UnsupportedCIError. Before #300 hello-html, k8s-manifests, gitea-release
 // and factory-self kept Gitea Actions' files alone. Every template that
 // keeps CI files keeps them for every system, and a repository gets no file
@@ -294,7 +294,7 @@ func checkGitHubJob(t *testing.T, path string, w releaseWorkflow, id, image stri
 	if job.Name != id {
 		t.Errorf("job %s is named %q, want %q", id, job.Name, id)
 	}
-	if job.RunsOn != "${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}" {
+	if job.RunsOn != "${{ vars.THOPUS_CI_RUNS_ON || 'ubuntu-latest' }}" {
 		t.Errorf("job %s runs on %q, want the organization's runners, else GitHub's", id, job.RunsOn)
 	}
 	if image == "" {

@@ -76,9 +76,9 @@ pull request.
    step:
 
    ```bash
-   kubectl create namespace theos-system
+   kubectl create namespace thopus-system
    claude setup-token   # then:
-   read -rs -p 'Claude token: ' T; echo; printf '%s' "$T" | kubectl -n theos-system \
+   read -rs -p 'Claude token: ' T; echo; printf '%s' "$T" | kubectl -n thopus-system \
      create secret generic claude-credentials --from-file=CLAUDE_CODE_OAUTH_TOKEN=/dev/stdin; unset T
    ```
 
@@ -87,7 +87,7 @@ pull request.
 
    ```bash
    helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version VERSION \
-     -n theos-system --create-namespace --wait --timeout 10m \
+     -n thopus-system --create-namespace --wait --timeout 10m \
      --set 'gitea.projects={webshop}'
    ```
 
@@ -182,7 +182,7 @@ new version that converts them. See
 People can follow and steer each project from Matrix rooms (the design's
 [Chat](../../docs/design.md#chat-the-factory-in-chat)): a Space per
 project with rooms `updates`, `general`, `triage`, `specs`, `reviews` and
-`alerts`, kept by the operator and `theos-chat`. It is off by default.
+`alerts`, kept by the operator and `thopus-chat`. It is off by default.
 
 **With the in-cluster homeserver** (Tuwunel, federation and registration
 off):
@@ -200,8 +200,8 @@ install and upgrade, Job `<release>-matrix-accounts` makes the bot
 and makes `@ada:<serverName>` with a first password, which you hand over:
 
 ```bash
-kubectl -n theos-system get secret theos-matrix-account-ada -o jsonpath='{.data.password}' | base64 -d
-kubectl -n theos-system port-forward svc/theos-matrix 8008   # homeserver http://localhost:8008
+kubectl -n thopus-system get secret theos-matrix-account-ada -o jsonpath='{.data.password}' | base64 -d
+kubectl -n thopus-system port-forward svc/theos-matrix 8008   # homeserver http://localhost:8008
 ```
 
 Ada signs in with a Matrix client such as Element at that homeserver and
@@ -239,7 +239,7 @@ spec:
 The admission policy takes a `people` entry only with the writer's own user
 and groups: each person applies their own entry, and an admin can't add
 someone else. The operator invites them to the Space and its rooms, and
-`theos-chat` runs their commands as them, so the cluster's RBAC decides what
+`thopus-chat` runs their commands as them, so the cluster's RBAC decides what
 they may do. The UI's About page and Settings show the project's Chat, its
 rooms with `matrix.to` links and whether it is `Ready`.
 
@@ -272,7 +272,7 @@ The images come in one of two ways:
   (the operator):
 
   ```bash
-  for ns in theos-system gitea; do
+  for ns in thopus-system gitea; do
     kubectl create namespace $ns --dry-run=client -o yaml | kubectl apply -f -
     kubectl -n $ns create secret docker-registry ghcr --docker-server=ghcr.io \
       --docker-username=USER --docker-password="$(gh auth token)"
@@ -321,7 +321,7 @@ as the run's artifact); a failing release gets an issue titled
 | `manager.image`, `ui.image` | repository, tag (default `Chart.appVersion`), pullPolicy |
 | `manager.modelPrices` | models' prices, by the name an Agent's `spec.model` gives, each `input`, `output`, `cacheRead` and `cacheWrite` in US dollars per million tokens (a missing one is 0): a run whose agent reports tokens and no cost, on a listed model, gets a cost worked out from them, marked estimated on the run; on another model it counts as a run without a cost. Default none: the chart ships no prices ([the plan](../../docs/plans/harnesses.md), decision 7) |
 | `manager.args` | the operator's flags (`go run ./cmd --help`); the defaults are the Kind test rig's, one node's (#123). The chart adds the ones its values decide: with `agents.enabled`, `--shared-secret=<agents.credentialsSecret>` and `--model-proxy-url=http://c4-model-proxy.<release namespace>.svc:8080`, the `agents.modelProxy` Service that a sandbox whose Agent names the shared Secret reaches Claude through, holding no token itself (the operator refuses `--shared-secret` without it); and one `--model-price` per `manager.modelPrices` entry |
-| `sessionBinaryURL` | where scaffolded devcontainers download `theos-session`, the Session client (`--session-binary-url`, `${arch}` becomes `amd64` or `arm64`); default the UI, whose image carries the client under `/downloads/`: `http://localhost:<ui.service.port>/...` for the port-forward, `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>/...` behind an Ingress, so a private repository's release needs no GitHub login. The devcontainer's build must reach that address (a port-forward's localhost is the machine's that runs the port-forward, not a container's), so set one it reaches when it doesn't. With `ui.enabled` false, the binaries attached to this chart's GitHub release. Both serve a `SHA256SUMS` next to the binaries, which the feature checks the download against; a URL of your own needs one too. Empty sets none |
+| `sessionBinaryURL` | where scaffolded devcontainers download `thopus-session`, the Session client (`--session-binary-url`, `${arch}` becomes `amd64` or `arm64`); default the UI, whose image carries the client under `/downloads/`: `http://localhost:<ui.service.port>/...` for the port-forward, `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>/...` behind an Ingress, so a private repository's release needs no GitHub login. The devcontainer's build must reach that address (a port-forward's localhost is the machine's that runs the port-forward, not a container's), so set one it reaches when it doesn't. With `ui.enabled` false, the binaries attached to this chart's GitHub release. Both serve a `SHA256SUMS` next to the binaries, which the feature checks the download against; a URL of your own needs one too. Empty sets none |
 | `checkpointStorageClass` | the StorageClass of each agent sandbox's 1Gi checkpoint volume, where an interrupted run is saved to resume in place (`--sandbox-checkpoint-storage-class`). Empty (the default) uses the cluster's default class; on a cluster without one the claim never binds and no sandbox pod schedules, so name a class there, or set `none`: sandboxes then get no checkpoint volume, and an interrupted run runs again from the start |
 | `clusterDNS` | where cluster DNS runs: the peers the agent and CI fences let port 53 out to (the operator's `--cluster-dns`, one per entry, and the CI runners' NetworkPolicy). Each entry is `namespace/key=value[,key=value]` (a namespace and pod labels) or an address block inside the private ranges (a bare address means `/32`). Default `kube-system/k8s-app=kube-dns`, which fits kube-dns or CoreDNS in `kube-system`. A cluster whose pods resolve through NodeLocal DNSCache needs its link-local address (`169.254.20.10/32`; keep the default too when some pods still use the Service), and one with DNS in another namespace its pods' labels (OpenShift: `openshift-dns/dns.operator.openshift.io/daemonset-dns=default`). Without the right entry, sandboxes and CI runners resolve nothing. The UI's `ui.components` dns entry is separate: set it too when DNS runs elsewhere |
 | `ui.enabled` | install the UI (default true); `ui.service` and `ui.resources` |
@@ -341,8 +341,8 @@ as the run's artifact); a failing release gets an issue titled
 | `catalog.bundles` | with `catalog.enabled`, for each of `gitea.projects`, the Bundles of those entries a Container names with `bundleRef` instead of its four sides: `name` and a Bundle's `spec` (`frameworkRef` required; `standardRef`, `computeRef`, `deploymentRef`); no template and no ref. `make validate-yaml` checks each names entries the chart installs that share a Container type. Default `python-service` (python-fastapi, python-standard, small, k8s-manifests) and `go-cli` (go-cli, go-standard, gitea-release) |
 | `agents.enabled`, `agents.image`, `agents.credentialsSecret` | for each of `gitea.projects`, Agents `planner`, `designer`, `implementer` and `reviewer` on the agent image (default `agent-go`, tag `Chart.appVersion`), reading the Secret you make once in the release's namespace (default `claude-credentials`), which the model proxy reads there; never copied into a project namespace (default on) |
 | `agents.modelProxy` | the model proxy, with `agents.enabled`: the operator image running `/model-proxy` in the release namespace as Service `c4-model-proxy` on 8080, the one place the token is used, mounted from `agents.credentialsSecret` as an optional volume (the proxy is ready before the Secret exists and answers 503 until it does) and reached only by agent sandboxes (a NetworkPolicy); `replicas` (default 2, with a PodDisruptionBudget above 1), `upstream` (default `https://api.anthropic.com`), `upstreams` (named upstreams a request under `/upstreams/<name>/` goes to, each a `name`, `url`, `auth` (`bearer`, `header:<Header>` or `none`) and `key` in `agents.credentialsSecret`; default `openai` and `gemini`, for the Codex and Gemini CLI harnesses; a model you host is one more, [the plan](../../docs/plans/harnesses.md)), `drainSeconds` (default 5) and `resources` ([the plan](../../docs/plans/done/model-proxy.md)) |
-| `testEnvironments.toolsImage` | the image a local TestEnvironment's lease pods copy `theos-env` from (`--test-environment-tools-image`; default the release's `agent-base`, tag `Chart.appVersion`) |
-| `testEnvironments.toolsURL` | where a remote TestEnvironment's machines (the `aws` member) download `theos-env` (`--test-environment-tools-url`), `${os}` becoming `linux` or `darwin` (an EC2 Mac's) and `${arch}` `amd64` or `arm64`, with a `SHA256SUMS` next to it; default the `theos-env-${os}-${arch}` attached to this chart's GitHub release; empty leases no remote environment |
+| `testEnvironments.toolsImage` | the image a local TestEnvironment's lease pods copy `thopus-env` from (`--test-environment-tools-image`; default the release's `agent-base`, tag `Chart.appVersion`) |
+| `testEnvironments.toolsURL` | where a remote TestEnvironment's machines (the `aws` member) download `thopus-env` (`--test-environment-tools-url`), `${os}` becoming `linux` or `darwin` (an EC2 Mac's) and `${arch}` `amd64` or `arm64`, with a `SHA256SUMS` next to it; default the `thopus-env-${os}-${arch}` attached to this chart's GitHub release; empty leases no remote environment |
 | `testEnvironments.runnerURL` | where a remote TestEnvironment's machine that runs a CI job labelled `env-<name>` downloads the Gitea runner (`--test-environment-runner-url`), as `toolsURL` (Linux's alone: an EC2 Mac runs no CI job); default the `gitea-runner-linux-${arch}` attached to this chart's GitHub release; empty runs no CI job on a remote environment. The machines reach the Git host at its GitProvider's `ci.giteaActions.publicURL`, which the chart's in-cluster Gitea has none of, so remote CI is off until you set one ([the plan](../../docs/plans/done/test-environments.md), step 8) |
 | `testEnvironments.browser` | for each of `gitea.projects`, TestEnvironment `browser` on the release's `env-browser` image (Playwright's browsers and `xvfb-run`), which a run of an issue labelled `env/browser` leases: `enabled` (default on), `image`, `description`, `resources`, `limits` (`maxLeases` 2, `maxLeaseMinutes` 180) and `ci` (`size` 0: no CI pod until a workflow wants `runs-on: env-browser`) ([the plan](../../docs/plans/done/test-environments.md)) |
 | `agents.standIn` | for each of `gitea.projects`, Agent `stand-in` on the same image: no model and no Secret, it plans from the catalog and makes a scripted change, to show the loop without a token (default on; off with `agents.enabled=false` too) |
@@ -350,13 +350,13 @@ as the run's artifact); a failing release gets an issue titled
 | `runners.base`, `runners.go`, `runners.image` | the CI runners: `enabled`, `image`, `replicas` (default 1), `resources`, `workSize`, `tmpSize`; `pool.size` (default 1 for `base` and `go`, none for `image`) is the per-project pool of that label every GitProvider the chart renders names in its `ci` block, the runners a project's checks run on, since the shared runners serve the templates' checks only (0 turns it off); `go.goCache` is the node directory of its Go build cache; `image.buildkit` runs its job container as rootless BuildKit needs, with its work and tmp directories on disk |
 | `global.imagePullSecrets` | pull secrets for the UI, Gitea, the seed and the runners, which the operator also copies into each project namespace for the agents' and the CI runner pool's pods; the operator's are `manager.imagePullSecrets` |
 | `gitProviders` | more GitProviders to create, each reading a Secret you make (`existingSecret`), below |
-| `ciImages.go`, `ciImages.base` | the toolchain images a scaffolded repository's GitHub check runs in when its Actions variable `THEOS_CI_IMAGE_GO` or `THEOS_CI_IMAGE_BASE` is empty (`--ci-image-go`, `--ci-image-base`): `repository` (default the release's `go` and `base` on GHCR; your registry's copy, which the GitHub runners can pull) `tag` (default `Chart.appVersion`, or `Chart.version` for an unreleased chart, unless a digest is set) and `digest` (`sha256:<hex>`: alone `repository@digest`, with a tag `repository:tag@digest`). A tag that moves (`latest`, `stable`, `nightly`, `edge`, `dev`, `main`, `master`), a malformed tag or digest, or a tag or digest without a `repository` fails `helm install` and `helm upgrade` (#286), as the operator would refuse it at startup; an empty `repository` falls back to the operator's own release on GHCR ([the plan](../../docs/plans/github-host.md)) |
+| `ciImages.go`, `ciImages.base` | the toolchain images a scaffolded repository's GitHub check runs in when its Actions variable `THOPUS_CI_IMAGE_GO` or `THOPUS_CI_IMAGE_BASE` is empty (`--ci-image-go`, `--ci-image-base`): `repository` (default the release's `go` and `base` on GHCR; your registry's copy, which the GitHub runners can pull) `tag` (default `Chart.appVersion`, or `Chart.version` for an unreleased chart, unless a digest is set) and `digest` (`sha256:<hex>`: alone `repository@digest`, with a tag `repository:tag@digest`). A tag that moves (`latest`, `stable`, `nightly`, `edge`, `dev`, `main`, `master`), a malformed tag or digest, or a tag or digest without a `repository` fails `helm install` and `helm upgrade` (#286), as the operator would refuse it at startup; an empty `repository` falls back to the operator's own release on GHCR ([the plan](../../docs/plans/github-host.md)) |
 | `crd.enabled`, `crd.keep` | install the CRDs with the chart; keep them on uninstall (default). A CRD whose kind's versions differ in shape converts by the operator's webhook, so while the operator is down, or after `helm uninstall` kept the CRDs, `kubectl get` of that kind fails and deleting a Project namespace waits (none today: every kind is served at `v1beta1` alone; [the plan](../../docs/plans/done/api-versions.md) says when one does) |
 | `webhook.enabled` | the operator's conversion webhook (default on), kept for the next version: nothing converts by it while every kind is served at `v1beta1` alone; a kind whose versions differ in shape refuses to render without it |
 | `gitEvents.enabled`, `gitEvents.port`, `gitEvents.url`, `gitEvents.from` | the receiver of Gitea's event deliveries (default on, port 8082): Service `<release>-git-events`, the manager's `--git-events-bind-address` and `--git-events-url`, a NetworkPolicy letting only `gitEvents.from` (default the pods of `gitea.namespace`) reach the port, and the chart's Gitea allowing webhooks to `gitEvents.url`'s host alone; `url` defaults to `http://<release>-git-events.<release namespace>.svc:<port>`. Off, the operator registers no hook and polls ([Git events](#git-events)) |
 | `alerts.drainTimeout`, `alerts.from`, `alerts.url`, `alerts.ingress.enabled`, `alerts.ingress.className`, `alerts.ingress.host`, `alerts.ingress.annotations`, `alerts.ingress.tlsSecretName` | the receiver of alerts, on the `gitEvents` listener and port at `/alerts/<namespace>/<alertsource>`: the manager's `--alert-drain-timeout` (default `5s`), the NetworkPolicy peers that may reach the port besides `gitEvents.from` (default none), the manager's `--alerts-url`, which AlertSource `status.url` starts with (default `https://<host>` with the Ingress on, else none: the in-cluster address), and an Ingress `<release>-alerts` (default off) serving `/alerts/` alone with TLS for `host`, which needs `alerts.from` to name the Ingress controller's pods ([Alerts](#alerts)) |
-| `chat.enabled` | install `theos-chat` (default off): Deployment `<release>-chat` on the operator image, with its own ServiceAccount and ClusterRole (read theos's objects, get Secrets, its own ConfigMaps, impersonate users and groups); `chat.interval` and `chat.resources` |
-| `chat.uiURL` | the UI's address `theos-chat`'s posts link each Task's and Container's page under (`--ui-url`), http(s) with no user, query or fragment; empty, the UI's own: `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>` behind an Ingress, else `http://localhost:<ui.service.port>`, which opens only where the port-forward runs; with `ui.enabled` false, no links. Set an address people's phones reach |
+| `chat.enabled` | install `thopus-chat` (default off): Deployment `<release>-chat` on the operator image, with its own ServiceAccount and ClusterRole (read theos's objects, get Secrets, its own ConfigMaps, impersonate users and groups); `chat.interval` and `chat.resources` |
+| `chat.uiURL` | the UI's address `thopus-chat`'s posts link each Task's and Container's page under (`--ui-url`), http(s) with no user, query or fragment; empty, the UI's own: `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>` behind an Ingress, else `http://localhost:<ui.service.port>`, which opens only where the port-forward runs; with `ui.enabled` false, no links. Set an address people's phones reach |
 | `chat.homeserverURL` | the homeserver of a Chat that names none, the operator's `--chat-homeserver`; empty, the in-cluster one with `chat.homeserver.enabled`, else none |
 | `chat.homeserver.enabled` | with `chat.enabled`, the in-cluster homeserver (default off): Tuwunel as StatefulSet and Service `<release>-matrix` on 8008, federation and registration off; `image` (pinned by `digest`), `serverName` (default `theos.internal`), `persistence`, `resources`, `config` (more `TUWUNEL_*` settings), `waitSeconds` |
 | `chat.homeserver.bot`, `chat.homeserver.accounts` | the bot's `localpart` (`theos`) and the Secret its token goes in (`secretName`, `matrix-bot`) in each of `gitea.projects` and `namespaces`; people's accounts by localpart, each with a first password in Secret `<release>-matrix-account-<name>` |
@@ -401,8 +401,8 @@ the PyPI index the agents' pods install from and the published Containers
 publish to. Unset, they are the host's own package registries, read with the
 GitProvider's token. A registry of your own names a Secret you make, with key
 `token` (publishes; only the operator reads it) and, optionally, `readToken`
-(installs); when it is set the operator sets `THEOS_NPM_SCOPE`, `THEOS_NPM_REGISTRY`
-and `THEOS_PYPI_INDEX` as the owner's Actions variables and the read tokens as
+(installs); when it is set the operator sets `THOPUS_NPM_SCOPE`, `THOPUS_NPM_REGISTRY`
+and `THOPUS_PYPI_INDEX` as the owner's Actions variables and the read tokens as
 its Actions secrets, and deletes them when `packages` is unset again.
 
 ```yaml

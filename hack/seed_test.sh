@@ -89,15 +89,15 @@ export TEMPLATES_DIR=$T/templates PROJECTS=webshop
 CREDS=$T/creds
 SCOPES=write:admin,write:issue,write:organization,write:package,write:repository,read:user
 seed() { CREDENTIALS_DIR=$CREDS "$SEED" >"$T/out" 2>&1; }
-token() { sed -n 's/^THEOS_GITEA_TOKEN=//p' "$CREDS/webshop.env"; }
+token() { sed -n 's/^THOPUS_GITEA_TOKEN=//p' "$CREDS/webshop.env"; }
 
 # First run: the file holds a working token; no kubectl, no runner token.
 seed; check "file mode: seed succeeds" $? 0
 check "file mode: credentials file is mode 0600" "$(stat -c %a "$CREDS/webshop.env" 2>&1)" 600
-check "file mode: file names the URL" "$(sed -n 's/^THEOS_GITEA_URL=//p' "$CREDS/webshop.env")" "$GITEA_URL"
-check "file mode: file names the username" "$(sed -n 's/^THEOS_GITEA_USERNAME=//p' "$CREDS/webshop.env")" admin
+check "file mode: file names the URL" "$(sed -n 's/^THOPUS_GITEA_URL=//p' "$CREDS/webshop.env")" "$GITEA_URL"
+check "file mode: file names the username" "$(sed -n 's/^THOPUS_GITEA_USERNAME=//p' "$CREDS/webshop.env")" admin
 check "file mode: file holds the token Gitea made" "$(token)" "$(cat "$T/gitea/tokens/theos-webshop")"
-check "file mode: file records the scopes" "$(sed -n 's/^THEOS_GITEA_TOKEN_SCOPES=//p' "$CREDS/webshop.env")" "$SCOPES"
+check "file mode: file records the scopes" "$(sed -n 's/^THOPUS_GITEA_TOKEN_SCOPES=//p' "$CREDS/webshop.env")" "$SCOPES"
 check "file mode: no kubectl" "$(test -e "$T/gitea/kubectl" && echo called)" ""
 check "file mode: no runner token" "$(grep -c runners "$T/gitea/calls")" 0
 check "file mode: templates and webshop organizations" "$(ls "$T/gitea/orgs" | tr '\n' ' ')" "templates webshop "
@@ -128,7 +128,7 @@ grep -q "holds a token with scopes 'read:user'; replacing it" "$T/out"; check "o
 check "other scopes: one token in Gitea" "$(ls "$T/gitea/tokens" | wc -l)" 1
 
 # A file without a token is replaced.
-printf 'THEOS_GITEA_URL=x\n' >"$CREDS/webshop.env"
+printf 'THOPUS_GITEA_URL=x\n' >"$CREDS/webshop.env"
 seed; check "file without a token: succeeds" $? 0
 grep -q "holds no token; replacing it" "$T/out"; check "file without a token: says it replaces it" $? 0
 check "file without a token: file holds the token" "$(token)" "$(cat "$T/gitea/tokens/theos-webshop")"

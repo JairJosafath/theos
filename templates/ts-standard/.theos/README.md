@@ -118,8 +118,8 @@ host's: `giteaActions/` writes `.gitea/`, `githubActions/` writes `.github/`
 (the same `make check`, the same issue and pull request templates). On GitHub
 Actions the job is named `check` (and `check (full)` with checks before a
 release), which is the check main requires; it runs on the runner the
-organization's Actions variable `THEOS_CI_RUNS_ON` names (`ubuntu-latest`
-without one) and in the toolchain image `THEOS_CI_IMAGE_GO` names, which the operator
+organization's Actions variable `THOPUS_CI_RUNS_ON` names (`ubuntu-latest`
+without one) and in the toolchain image `THOPUS_CI_IMAGE_GO` names, which the operator
 sets for an organization: GitHub's own runners carry none of the factory's
 toolchain. Since v1.10.0, without the variable the job runs in the toolchain
 image the operator was configured with: the chart's `ciImages.go`
@@ -147,13 +147,13 @@ writes takes in, the merge request template
 `.gitlab/issue_templates/task.md`. The job is named `check` (and
 `check (full)` with checks before a release), the status GitLab reports
 under; it runs on the project's runners in the toolchain image
-`THEOS_CI_IMAGE_GO` names, a CI/CD variable of the project or its group,
+`THOPUS_CI_IMAGE_GO` names, a CI/CD variable of the project or its group,
 else the factory release's own. Before `make check` it says where the
 owner's packages are, with the job's token: Go fetches the module paths
 below `<host>/<namespace>` from their repositories, `~/.npmrc` sends the
-owner's scope (`THEOS_NPM_SCOPE`, else the top-level group's) to the
-instance's npm registry (`THEOS_NPM_REGISTRY` names another), and
-`THEOS_PYPI_INDEX` names a Python index. `.gitlab/` and `.gitlab-ci.yml`
+owner's scope (`THOPUS_NPM_SCOPE`, else the top-level group's) to the
+instance's npm registry (`THOPUS_NPM_REGISTRY` names another), and
+`THOPUS_PYPI_INDEX` names a Python index. `.gitlab/` and `.gitlab-ci.yml`
 are always protected there.
 
 ## How a template works

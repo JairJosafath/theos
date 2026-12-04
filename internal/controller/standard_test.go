@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -158,7 +158,7 @@ var _ = Describe("Agent network fence", func() {
 		Expect(policy.Spec.Egress[1].To[0].IPBlock.Except).To(ContainElement("10.0.0.0/8"))
 		Expect(policy.Spec.Egress[2].To[0].NamespaceSelector.MatchLabels).
 			To(HaveKeyWithValue("kubernetes.io/metadata.name", "gitea"))
-		// The project's own test environment pods, on theos-env's port
+		// The project's own test environment pods, on thopus-env's port
 		// (docs/plans/done/test-environments.md, T5).
 		envs := policy.Spec.Egress[3]
 		Expect(envs.To).To(HaveLen(1))

@@ -13,7 +13,7 @@
 #   type: service
 #   scaffoldedFrom: []
 #
-# theos-session adopt writes this file's like from a clone, and that
+# thopus-session adopt writes this file's like from a clone, and that
 # .theos.yaml (config/samples/adopt/proposed/ has what it proposes for eight
 # repositories).
 #

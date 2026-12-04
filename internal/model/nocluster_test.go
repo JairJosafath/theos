@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 	"testing"
 )
 
-// #268: the losses theos status prints, by host and by whose credential the
+// #268: the losses thopus status prints, by host and by whose credential the
 // sessions hold (docs/plans/no-cluster.md, the loss table).
 func TestNoClusterLosses(t *testing.T) {
 	always := []string{LossNoFence, LossOwnModelCredential, LossNoCheckpoint, LossCostUnreported, LossPersonMerges}

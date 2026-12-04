@@ -103,7 +103,7 @@ Claude Code subagents implement and review, and a person merges.
 binary: `theos-<os>-<arch>` for Linux or macOS from a release on the
 [releases page](https://github.com/JairJosafath/thopus/releases), checked
 against its `SHA256SUMS`, or
-`go install github.com/JairJosafath/thopus/cmd/theos@<tag>`.
+`go install github.com/JairJosafath/thopus/cmd/thopus@<tag>`.
 
 ### An agent outside the cluster
 
@@ -270,7 +270,7 @@ A device here is a contributor's machine, not an install of theos. The test
 rig's Kind cluster wants about 32 GB of disk. A device with less can still work the
 factory's issues with the light setup, `./dev setup --lite`: Go, Node, git, the
 GitHub CLI and Claude Code, without Docker, Kind, kubectl or Helm, and with
-`THEOS_CLUSTER=none` set.
+`THOPUS_CLUSTER=none` set.
 
 - **It can** build and test the operator (`make check`: envtest runs a local API
   server, no cluster), test against a local Gitea (`make test-gitea`), change
@@ -278,7 +278,7 @@ GitHub CLI and Claude Code, without Docker, Kind, kubectl or Helm, and with
 - **It can't** deploy, run Crews or `make e2e`.
 
 No issue needs the cluster: Go tests are the gate, and a Kind cluster runs only
-when a human asks for it (`THEOS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster
+when a human asks for it (`THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster
 acquire`; agents never lease one). So a device without it works every ready
 issue.
 
@@ -289,10 +289,10 @@ To set one up:
    after that. Run `gh auth login` and then `gh auth setup-git`: the git
    credential helper gives `hack/lib/github.sh` its token.
 2. Open a new terminal (the project shell), run `claude` once to log in, and
-   check that `echo $THEOS_CLUSTER` prints `none`.
+   check that `echo $THOPUS_CLUSTER` prints `none`.
 
 Opening the folder in VS Code trims Go's build cache,
-oldest entries first, when it has grown past 4 GB (`hack/trim-go-cache.sh`, `THEOS_GOCACHE_MAX_GB`),
+oldest entries first, when it has grown past 4 GB (`hack/trim-go-cache.sh`, `THOPUS_GOCACHE_MAX_GB`),
 on every device.
 
 ## Report an issue

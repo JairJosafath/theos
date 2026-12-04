@@ -51,7 +51,7 @@ if [ -x "$HELM" ]; then
 		END { exit !(w && p) }' "$f"; check "a kind marked as differing converts at /convert by webhook (#1830)" $? 0
 	grep -q 'strategy: None' "$f"; check "and not by strategy None" $? 1
 	rm -rf "$T/chart"; cp -r "$ROOT/dist/chart" "$T/chart"; cp "$f" "$T/chart/templates/crd/"
-	render() { "$HELM" template theos "$T/chart" --namespace theos-system --set "webhook.enabled=$1" >"$T/rendered.yaml" 2>"$T/render-err"; }
+	render() { "$HELM" template theos "$T/chart" --namespace thopus-system --set "webhook.enabled=$1" >"$T/rendered.yaml" 2>"$T/render-err"; }
 	render true; check "the chart renders it with webhook.enabled" $? 0
 	check "the rendered CRD converts at the release's webhook Service" \
 		"$(awk '/^  name: people.factory.thopus.io$/ { s = 1 } s && /path: \/convert$/ { f = 1 } s && /^---$/ { exit } END { print f + 0 }' "$T/rendered.yaml")" 1

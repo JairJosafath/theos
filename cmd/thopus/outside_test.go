@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@ const (
 )
 
 // outsideWorld is the lead world with the credential the outside agent's
-// account's, and THEOS_OPERATOR set to the operator's login.
+// account's, and THOPUS_OPERATOR set to the operator's login.
 func outsideWorld(t *testing.T) *leadWorld {
 	t.Helper()
 	w := newLeadWorld(t)
@@ -89,7 +89,7 @@ func (w *leadWorld) comments(t *testing.T, task string) []string {
 	return w.g.Issue(w.owner, "orders-api", number).Comments
 }
 
-// #310: with THEOS_OPERATOR set, theos answers the operator's offer to the
+// #310: with THOPUS_OPERATOR set, thopus answers the operator's offer to the
 // credential's account and nothing else. next lists that one offer, never
 // a status/ready issue, and makes no branch; a claim of the ready issue and
 // of a stranger's offer posts nothing; a claim of the operator's offer
@@ -107,10 +107,10 @@ func TestOutsideClient310(t *testing.T) {
 	w.json(t, &next, "next")
 	if len(next.Offers) != 1 || next.Offers[0].Task != ours || next.Offers[0].Role != model.RoleImplementer ||
 		next.Offers[0].Subagent != "theos-claude" || !strings.Contains(next.Offers[0].WorkOrder, "Round 1") {
-		t.Fatalf("theos next = %+v, want the operator's one offer to %s", next, outsideAccount)
+		t.Fatalf("thopus next = %+v, want the operator's one offer to %s", next, outsideAccount)
 	}
 	if len(next.Tasks) != 0 {
-		t.Errorf("theos next ran a tick: %+v", next.Tasks)
+		t.Errorf("thopus next ran a tick: %+v", next.Tasks)
 	}
 	if has, err := w.host.HasBranch(ctx, w.repo, model.TaskBranch(ready)); err != nil || has {
 		t.Errorf("the ready issue's branch made (%v, %v): an outside client starts no Task", has, err)
@@ -171,7 +171,7 @@ func (w *leadWorld) claimOffer(t *testing.T, ours string) {
 	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 0 {
-		t.Errorf("theos next = %+v after the claim; want no open offer", next)
+		t.Errorf("thopus next = %+v after the claim; want no open offer", next)
 	}
 	w.json(t, &c, "heartbeat", "-task", ours, "-session", "laptop-1")
 	if !c.Held {
@@ -196,7 +196,7 @@ func (w *leadWorld) checkDone(t *testing.T, ours string) {
 		t.Fatal(err)
 	}
 	before := len(w.comments(t, ours))
-	if code, _, stderr := w.theos(t, "done", "-task", ours, "-session", "laptop-1", "-commit", base,
+	if code, _, stderr := w.thopus(t, "done", "-task", ours, "-session", "laptop-1", "-commit", base,
 		"-summary", "Shipped."); code == 0 || !strings.Contains(stderr, "not the head") ||
 		len(w.comments(t, ours)) != before {
 		t.Errorf("done naming an old commit exited %d: %s; want refused, nothing posted", code, stderr)
@@ -211,7 +211,7 @@ func (w *leadWorld) checkDone(t *testing.T, ours string) {
 		t.Errorf("done posted %+v, want one naming the pushed head %s", done, head)
 	}
 	w.d.terminal = func() bool { return true }
-	if code, _, stderr := w.theos(t, "merge", "-task", ours); code == 0 || !strings.Contains(stderr,
+	if code, _, stderr := w.thopus(t, "merge", "-task", ours); code == 0 || !strings.Contains(stderr,
 		nocluster.OperatorVar) {
 		t.Errorf("merge exited %d: %s; want refused, as the operator merges", code, stderr)
 	}
@@ -236,7 +236,7 @@ func TestOutsideTriage311(t *testing.T) {
 	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 1 || next.Offers[0].Task != task || next.Offers[0].Role != model.RoleTriager {
-		t.Fatalf("#311 theos next = %+v, want the operator's triage offer on the proposed issue", next)
+		t.Fatalf("#311 thopus next = %+v, want the operator's triage offer on the proposed issue", next)
 	}
 	var c nocluster.ClaimResult
 	w.json(t, &c, "claim", "-task", task, "-session", "laptop-1")
@@ -268,18 +268,18 @@ func TestOutsideTools310(t *testing.T) {
 	ours := w.offerAs(t, outsideOperator, outsideAccount, "Ship orders")
 	s := mcpClient(t, w.d, w.dir)
 	var next nocluster.NextResult
-	call(t, s, "theos_next", nil, &next)
+	call(t, s, "thopus_next", nil, &next)
 	if len(next.Offers) != 1 || next.Offers[0].Task != ours {
-		t.Fatalf("theos_next = %+v, want the operator's one offer", next)
+		t.Fatalf("thopus_next = %+v, want the operator's one offer", next)
 	}
 	var c nocluster.ClaimResult
-	call(t, s, "theos_claim", map[string]any{"task": ours, "session": "cloud-1"}, &c)
+	call(t, s, "thopus_claim", map[string]any{"task": ours, "session": "cloud-1"}, &c)
 	if !c.Held {
-		t.Fatalf("theos_claim = %+v, want held", c)
+		t.Fatalf("thopus_claim = %+v, want held", c)
 	}
-	call(t, s, "theos_release", map[string]any{"task": ours, "session": "cloud-1"}, &c)
-	call(t, s, "theos_next", nil, &next)
+	call(t, s, "thopus_release", map[string]any{"task": ours, "session": "cloud-1"}, &c)
+	call(t, s, "thopus_next", nil, &next)
 	if len(next.Offers) != 1 {
-		t.Errorf("theos_next = %+v after the release, want the offer open again", next)
+		t.Errorf("thopus_next = %+v after the release, want the offer open again", next)
 	}
 }

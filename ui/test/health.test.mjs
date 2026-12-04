@@ -152,7 +152,7 @@ describe('componentState', () => {
 
 describe('summarizeHealth', () => {
   const operator = pod(
-    'theos-system',
+    'thopus-system',
     'manager-1',
     { 'control-plane': 'controller-manager' },
     {
@@ -203,7 +203,7 @@ describe('summarizeHealth', () => {
   })
 
   it("falls back to the operator's default slot count", () => {
-    const plain = pod('theos-system', 'm', { 'control-plane': 'controller-manager' }, { args: ['--leader-elect'] })
+    const plain = pod('thopus-system', 'm', { 'control-plane': 'controller-manager' }, { args: ['--leader-elect'] })
     assert.equal(summarizeHealth({ components, pods: [plain], nodes: [node] }).agents.maxSandboxes, 1)
   })
 
@@ -319,9 +319,9 @@ describe('createHealthHandler', () => {
     })()
     assert.deepEqual(calls.filter((p) => p.includes('pods')).sort(), [
       '/api/v1/namespaces/apps/pods',
-      '/api/v1/namespaces/theos-system/pods',
+      '/api/v1/namespaces/thopus-system/pods',
       '/apis/metrics.k8s.io/v1beta1/namespaces/apps/pods',
-      '/apis/metrics.k8s.io/v1beta1/namespaces/theos-system/pods',
+      '/apis/metrics.k8s.io/v1beta1/namespaces/thopus-system/pods',
     ])
     assert.deepEqual(
       health.agents.sandboxes.map((s) => s.name),
@@ -359,7 +359,7 @@ describe('createHealthHandler', () => {
     }
     assert.deepEqual((await health()).errors, [
       '/api/v1/nodes: 404 not found',
-      '/api/v1/namespaces/theos-system/pods: 404 not found',
+      '/api/v1/namespaces/thopus-system/pods: 404 not found',
     ])
   })
 })

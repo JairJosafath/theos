@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -128,7 +128,7 @@ func TestStandardAt295(t *testing.T) {
 	}
 }
 
-// theos scaffold and status find the Container's scaffold commit in a
+// thopus scaffold and status find the Container's scaffold commit in a
 // history a merge has moved on, where the newest commit is a Task's merge
 // or an update's: they read only the newest and refused the Container.
 func TestScaffoldCommitAfterAMerge(t *testing.T) {

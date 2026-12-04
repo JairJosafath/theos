@@ -90,12 +90,12 @@ kubectl -n agent-sandbox-system patch deployment agent-sandbox-controller --type
   -p '[{"op":"replace","path":"/spec/template/spec/containers/0/args/0","value":"--leader-elect=false"}]'
 ```
 
-**Namespaces.** The release goes in `theos-system` and Gitea in `gitea`.
+**Namespaces.** The release goes in `thopus-system` and Gitea in `gitea`.
 Each project lives in a namespace of its own name, which the chart makes; this
 guide's is `webshop`:
 
 ```bash
-for ns in theos-system gitea; do
+for ns in thopus-system gitea; do
   kubectl create namespace $ns --dry-run=client -o yaml | kubectl apply -f -
 done
 ```
@@ -111,7 +111,7 @@ sees the token anywhere else.
 ```bash
 gh auth refresh -s read:packages
 gh auth token | helm registry login ghcr.io -u "$(gh api user -q .login)" --password-stdin
-for ns in theos-system gitea; do
+for ns in thopus-system gitea; do
   kubectl -n $ns create secret docker-registry ghcr --docker-server=ghcr.io \
     --docker-username="$(gh api user -q .login)" --docker-password="$(gh auth token)"
 done
@@ -139,7 +139,7 @@ when the seed starts, so give `helm install` time:
 
 ```bash
 helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
-  -n theos-system --wait --timeout 10m \
+  -n thopus-system --wait --timeout 10m \
   --set gitea.createNamespace=false \
   --set 'gitea.projects={webshop}' \
   --set 'global.imagePullSecrets[0].name=ghcr' \
@@ -151,7 +151,7 @@ that everything runs and that the project has its GitProvider, catalog and
 Agents:
 
 ```bash
-kubectl -n theos-system get pods
+kubectl -n thopus-system get pods
 kubectl -n gitea get pods
 kubectl -n webshop get gitprovider,secret,c4catalog,agents
 ```
@@ -164,7 +164,7 @@ down.
 
 The agents run Claude Code, which signs in with a long-lived token. Make one
 with `claude setup-token` and store it once in Secret `claude-credentials` in
-the release's namespace, `theos-system`; the model proxy in that
+the release's namespace, `thopus-system`; the model proxy in that
 namespace reads it and adds it to the agents' requests, so a new token reaches
 every project and never enters a sandbox. The Agents name the Secret and hold
 no token. Run
@@ -177,10 +177,10 @@ claude setup-token
 
 ```bash
 read -rs -p 'Claude token: ' CLAUDE_TOKEN; echo
-[ -n "$CLAUDE_TOKEN" ] && printf '%s' "$CLAUDE_TOKEN" | kubectl -n theos-system create secret generic claude-credentials \
+[ -n "$CLAUDE_TOKEN" ] && printf '%s' "$CLAUDE_TOKEN" | kubectl -n thopus-system create secret generic claude-credentials \
   --from-file=CLAUDE_CODE_OAUTH_TOKEN=/dev/stdin
 unset CLAUDE_TOKEN
-kubectl -n theos-system get secret claude-credentials -o go-template='{{len .data.CLAUDE_CODE_OAUTH_TOKEN}}{{"\n"}}'
+kubectl -n thopus-system get secret claude-credentials -o go-template='{{len .data.CLAUDE_CODE_OAUTH_TOKEN}}{{"\n"}}'
 ```
 
 The last line prints the stored token's length in base64, never the token;
@@ -239,12 +239,12 @@ makes Project `cel-lens`, so the UI offers the project.
 Open the UI:
 
 ```bash
-kubectl -n theos-system port-forward svc/theos-ui 8080 &   # http://localhost:8080
+kubectl -n thopus-system port-forward svc/theos-ui 8080 &   # http://localhost:8080
 ```
 
-The UI also serves the Session client, `theos-session`, under `/downloads/`: a
+The UI also serves the Session client, `thopus-session`, under `/downloads/`: a
 scaffolded devcontainer's build fetches it from there, by default
-`http://localhost:8080/downloads/theos-session-linux-${arch}` (the port-forward
+`http://localhost:8080/downloads/thopus-session-linux-${arch}` (the port-forward
 above) or `https://<ui.allowedHosts[0]>/downloads/...` behind an Ingress,
 with no GitHub login, and checks it against the `SHA256SUMS` served next to
 it. The GitHub release's `SHA256SUMS` is also signed, keyless with cosign
@@ -331,7 +331,7 @@ placeholder:
 
 ```bash
 read -rs -p 'OpenAI key: ' OPENAI_KEY; echo
-[ -n "$OPENAI_KEY" ] && kubectl -n theos-system patch secret claude-credentials --type merge \
+[ -n "$OPENAI_KEY" ] && kubectl -n thopus-system patch secret claude-credentials --type merge \
   -p "{\"data\":{\"OPENAI_API_KEY\":\"$(printf '%s' "$OPENAI_KEY" | base64 | tr -d '\n')\"}}"
 unset OPENAI_KEY
 ```
@@ -520,15 +520,15 @@ issue `status/needs-human` with the reason in a comment; label it
 
 | What you see | Why, and what to do |
 | --- | --- |
-| A pod in `ImagePullBackOff` in `theos-system` or `gitea` | The images are private and that namespace has no `ghcr` Secret, or the install lacks the `imagePullSecrets` settings. |
-| A sandbox pod in `ImagePullBackOff` in `webshop` | Secret `theos-system/ghcr` is missing, the install lacks `global.imagePullSecrets`, or namespace `webshop` lacks the label `factory.thopus.io/shared-secrets=true`; `kubectl -n webshop get project webshop -o jsonpath='{.status.conditions[?(@.type=="SecretsShared")].message}'` says which. Fix it, then delete the pod. |
+| A pod in `ImagePullBackOff` in `thopus-system` or `gitea` | The images are private and that namespace has no `ghcr` Secret, or the install lacks the `imagePullSecrets` settings. |
+| A sandbox pod in `ImagePullBackOff` in `webshop` | Secret `thopus-system/ghcr` is missing, the install lacks `global.imagePullSecrets`, or namespace `webshop` lacks the label `factory.thopus.io/shared-secrets=true`; `kubectl -n webshop get project webshop -o jsonpath='{.status.conditions[?(@.type=="SecretsShared")].message}'` says which. Fix it, then delete the pod. |
 | `helm install` times out | Gitea's image is still pulling, or the seed failed and the runners wait for its Secret `gitea-runner`; `kubectl -n gitea get pods` and `kubectl -n gitea logs -l app.kubernetes.io/name=seed` say which. Then `helm upgrade` with the same settings. |
 | GitProvider `gitea`'s `Events` condition stays `Registered`, not `Receiving`, after a Task's first push | Gitea's deliveries don't reach the operator, which keeps polling, so the factory works, only slower to react. With the release's Gitea, `kubectl -n gitea get configmap gitea-env -o jsonpath='{.data.GITEA__webhook__ALLOWED_HOST_LIST}'` must print the host of the manager's `--git-events-url`. A Gitea of your own needs `gitEvents.url`, its own allowed host list and `gitEvents.from` ([the chart's README](../dist/chart/README.md#git-events)). |
 | Container `orders-cli` not `Ready` | `kubectl -n webshop describe container orders-cli`: the condition's message says which template or GitProvider is missing. |
 | The issue is labelled `status/needs-human` before any Task | The Crew rejected it and said why in a comment, such as a missing checklist; fix the body and label it `status/ready` again. |
 | The Crew stays `Waiting` | `kubectl -n webshop get crew orders-cli -o yaml`: `status.conditions` says what it waits for, such as the Container. |
 | A Brief stays `NeedsInput` | `kubectl -n webshop get brief webshop -o jsonpath='{.status.conditions[?(@.type=="NeedsInput")].message}'` (or its card in the UI) says what it waits for in one sentence, such as Secret `claude-credentials` missing (step 2); it goes on within a minute of the fix. |
-| The agent says it isn't logged in | Secret `theos-system/claude-credentials` (or the project's own `webshop/claude-credentials`) is missing, empty (step 2's length check prints `0`), or its key isn't `CLAUDE_CODE_OAUTH_TOKEN`. |
+| The agent says it isn't logged in | Secret `thopus-system/claude-credentials` (or the project's own `webshop/claude-credentials`) is missing, empty (step 2's length check prints `0`), or its key isn't `CLAUDE_CODE_OAUTH_TOKEN`. |
 
 ## Publish releases to GitHub
 
@@ -1252,11 +1252,11 @@ host. Each implementer's and verifier's run of that issue leases a pod of
 its own, fenced like the sandbox, and runs commands there:
 
 ```bash
-theos-env run browser -- npx playwright test
-theos-env run browser -- xvfb-run -a node scripts/pictures.mjs
+thopus-env run browser -- npx playwright test
+thopus-env run browser -- xvfb-run -a node scripts/pictures.mjs
 ```
 
-`theos-env` sends the working tree, runs the command in the same folder
+`thopus-env` sends the working tree, runs the command in the same folder
 there, shows its output and exits with its code, and writes the files the
 command made, such as the pictures, back into the sandbox, where the agent
 commits them. An issue that needs an environment the project lacks waits,
@@ -1285,7 +1285,7 @@ TestEnvironment of your own, on an image with its tools
 (`config/samples/webshop/testenvironment.yaml`). A device on a node comes
 through the cluster's device plugin: the release's `env-android` image runs
 an Android emulator on KVM (`devices.kubevirt.io/kvm`, in
-`testenvironment-android.yaml`; a run boots it with `theos-env run android
+`testenvironment-android.yaml`; a run boots it with `thopus-env run android
 -- android-emulator start`), and `env-godot` runs Godot on an NVIDIA GPU
 (`nvidia.com/gpu` under RuntimeClass `nvidia`, in
 `testenvironment-godot.yaml`). `local.devices`, `runtimeClassName`,
@@ -1300,8 +1300,8 @@ EC2 machine in your AWS account: a TestEnvironment with the `aws` member
 (`config/samples/webshop/testenvironment-gpu.yaml`) leases one machine per
 run, from an AMI with the tools, in a subnet that routes to the internet.
 The machine gets no instance role and no SSH key, a security group the
-operator makes in the subnet's VPC (`theos-env-<namespace>-<name>-<uid>`:
-HTTPS in, where `theos-env` serves, and only DNS and public HTTPS out), and
+operator makes in the subnet's VPC (`thopus-env-<namespace>-<name>-<uid>`:
+HTTPS in, where `thopus-env` serves, and only DNS and public HTTPS out), and
 its metadata service turned off before a run gets it. The run reaches it
 over HTTPS with its certificate pinned, as it reaches a local one, and the
 operator terminates it when the run ends; it shuts itself down, which
@@ -1336,7 +1336,7 @@ at least); the TestEnvironment's status shows what today's leases cost.
 `limits.budgetUSDPerDay` is required: past it no lease starts that UTC day
 (`OverBudget`, a Needs-you item) and the leases held finish their run.
 
-The machine downloads `theos-env` from the chart's
+The machine downloads `thopus-env` from the chart's
 `testEnvironments.toolsURL`, the binaries attached to the release on GitHub,
 and checks it against the `SHA256SUMS` next to it; a subnet that can't reach
 GitHub needs an address of your own there. The AMI needs a Linux with
@@ -1362,7 +1362,7 @@ price for `keepHostHours` against `limits.budgetUSDPerDay` at once (a `mac2`
 host's 24 hours are about 16 US dollars), so the budget must cover them; a
 lease on a host kept costs nothing until the host's kept time is over. The
 key needs `ec2:AllocateHosts`, `ec2:DescribeHosts` and `ec2:ReleaseHosts`
-beside the calls above. The machine downloads `theos-env`'s darwin build,
+beside the calls above. The machine downloads `thopus-env`'s darwin build,
 so `testEnvironments.toolsURL` must name `${os}`, as its default does.
 Deleting the TestEnvironment releases its hosts, which EC2 refuses within a
 host's 24 hours: the TestEnvironment stays, terminating, until they are
@@ -1381,17 +1381,17 @@ A run whose issue is labelled `env/devices` builds the app and its tests,
 commits what they were built from, and runs:
 
 ```bash
-theos-env test devices --type instrumentation \
+thopus-env test devices --type instrumentation \
   --app app/build/outputs/apk/debug/app-debug.apk \
   --tests app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 ```
 
 The run never holds the credential and can't reach the operator, so the
-request goes over the Git host: `theos-env test` pushes it, signed with the
-lease's token, to the lease's branch `theos-env/<lease>`. The operator reads
+request goes over the Git host: `thopus-env test` pushes it, signed with the
+lease's token, to the lease's branch `thopus-env/<lease>`. The operator reads
 it on its poll, runs it on the pool's devices, pushes the report, each
 device's result, the tests that didn't pass and their screenshots and logs
-back to the branch, which `theos-env test` writes into `test-runs/devices/`
+back to the branch, which `thopus-env test` writes into `test-runs/devices/`
 for the run to commit, and comments the outcome on the Task's pull request.
 The TestEnvironment's status lists each run (`status.testRuns`). The branch
 is deleted once the lease is returned; no CI runs on it.
@@ -1509,7 +1509,7 @@ install (`--reuse-values` keeps them):
 ```bash
 VERSION=0.32.0
 helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
-  -n theos-system --reuse-values --wait --timeout 10m
+  -n thopus-system --reuse-values --wait --timeout 10m
 ```
 
 **Running Tasks carry on**, in the same sandbox, at the same round, with the
@@ -1587,7 +1587,7 @@ as them, so your cluster's RBAC decides who does what.
    Ingress host, and keep its client secret in a Secret:
 
    ```bash
-   kubectl -n theos-system create secret generic theos-ui-oidc \
+   kubectl -n thopus-system create secret generic theos-ui-oidc \
      --from-file=client-secret=./client-secret   # a file holding the secret, mode 0600
    ```
 

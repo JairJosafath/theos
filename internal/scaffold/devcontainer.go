@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -128,7 +128,7 @@ const appCommand = `    # Keeps the container up. When the devcontainer stops, i
       - /bin/sh
       - -c
       - >-
-        trap 'pkill -TERM -x theos-session; for i in 1 2 3 4 5 6 7 8 9 10; do pkill -0 -x theos-session || break; sleep 0.5; done; exit 0' TERM INT;
+        trap 'pkill -TERM -x thopus-session; for i in 1 2 3 4 5 6 7 8 9 10; do pkill -0 -x thopus-session || break; sleep 0.5; done; exit 0' TERM INT;
         sleep infinity & wait
 `
 

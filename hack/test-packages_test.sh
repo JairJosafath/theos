@@ -33,7 +33,7 @@ unset TEST_ALL FORCE TEST_BASE TEST_READERS
 
 # gta, built from this checkout: the throwaway module has no hack/gta.
 (cd "$REPO" && go build -o "$T/gta" ./hack/gta) || { echo "FAIL hack/gta does not build"; exit 1; }
-export THEOS_GTA=$T/gta
+export THOPUS_GTA=$T/gta
 
 # A module: leaf (no imports), mid imports leaf, top imports mid, other alone,
 # api/v1 imported by the tests of hack/tool alone, a package under hack/, cmd
@@ -96,7 +96,7 @@ change mid/mid_test.go mid/mid.go
 check "#127 a test file and a Go file: the package and its dependents" "$(run)" "mid top"
 
 change leaf/leaf.go
-check "#127 gta fails: every package" "$(THEOS_GTA=false run)" "$every"
+check "#127 gta fails: every package" "$(THOPUS_GTA=false run)" "$every"
 check "#127 gta fails: says why" "$(grep -c 'every package (8): gta could not select the packages' "$T/err")" 1
 
 change leaf/assets/a.txt

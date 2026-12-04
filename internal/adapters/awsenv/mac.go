@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -84,7 +84,7 @@ func (w *hostWait) Error() string { return w.message }
 func (p *Provider) launchMac(ctx context.Context, s *session, req ports.LeaseRequest, group string,
 	microUSDPerHour int64) (*types.Instance, error) {
 	if !strings.Contains(p.toolsURL, "${os}") && !strings.Contains(p.toolsURL, "darwin") {
-		return nil, fmt.Errorf("the theos-env download address %q names no ${os}: a Mac needs theos-env's darwin "+
+		return nil, fmt.Errorf("the thopus-env download address %q names no ${os}: a Mac needs thopus-env's darwin "+
 			"build, so set the operator's --test-environment-tools-url to one with ${os}", p.toolsURL)
 	}
 	now := p.now()
@@ -195,7 +195,7 @@ func (s *session) allocateHost(ctx context.Context, req ports.LeaseRequest, zone
 		AutoPlacement: types.AutoPlacementOff, HostRecovery: types.HostRecoveryOff,
 		ClientToken: aws.String(hostToken(env.UID, req.ID)),
 		TagSpecifications: []types.TagSpecification{{ResourceType: types.ResourceTypeDedicatedHost, Tags: []types.Tag{
-			{Key: aws.String("Name"), Value: aws.String("theos-env " + env.Namespace + "/" + env.Name)},
+			{Key: aws.String("Name"), Value: aws.String("thopus-env " + env.Namespace + "/" + env.Name)},
 			{Key: aws.String(TagEnvironment), Value: aws.String(env.Namespace + "/" + env.Name)},
 			{Key: aws.String(TagEnvironmentUID), Value: aws.String(env.UID)},
 			{Key: aws.String(TagHostKeptUntil), Value: aws.String(keptUntil.UTC().Format(time.RFC3339))},

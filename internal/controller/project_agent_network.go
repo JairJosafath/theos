@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -50,7 +50,7 @@ func (r *ProjectReconciler) ensureAgentNetwork(ctx context.Context, project *c4v
 	}
 	gitNamespaces := gitNamespacesOf(providers.Items)
 	egress := fenceEgress(r.ClusterDNS, gitNamespaces)
-	// The project's own test environment pods, on theos-env's port: a run
+	// The project's own test environment pods, on thopus-env's port: a run
 	// reaches the one it leased with its lease's token
 	// (docs/plans/done/test-environments.md, T5). The CI runners' policy has no
 	// such rule: CI runs on an environment's image itself.

@@ -22,7 +22,7 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 ui.components as JSON: an empty namespace is the release's, and the ui entry's
 empty selector is the UI's own selector labels. With gitea.enabled, Gitea and the
 CI runners follow; the UI sums the runners' CPU as CI's (key runner). With
-chat.enabled, theos-chat and the in-cluster homeserver.
+chat.enabled, thopus-chat and the in-cluster homeserver.
 */}}
 {{- define "theos.uiComponents" -}}
 {{- $out := list }}
@@ -44,7 +44,7 @@ chat.enabled, theos-chat and the in-cluster homeserver.
 {{- end }}
 {{- if .Values.chat.enabled }}
 {{- $sel := printf "app.kubernetes.io/instance=%s" .Release.Name }}
-{{- $out = append $out (dict "key" "chat" "name" "theos-chat" "role" "Posts in the Chats' Matrix rooms and runs their commands" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-chat,%s" (include "theos.name" .) $sel)) }}
+{{- $out = append $out (dict "key" "chat" "name" "thopus-chat" "role" "Posts in the Chats' Matrix rooms and runs their commands" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-chat,%s" (include "theos.name" .) $sel)) }}
 {{- if include "theos.matrixEnabled" . }}
 {{- $out = append $out (dict "key" "matrix" "name" "Matrix homeserver" "role" "Holds the Chats' rooms" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-matrix,%s" (include "theos.name" .) $sel)) }}
 {{- end }}
@@ -88,7 +88,7 @@ empty prefix stays empty. Takes (list $oidc key default).
 {{- end }}
 
 {{/*
-The default sessionBinaryURL, where a scaffolded devcontainer's theos-session
+The default sessionBinaryURL, where a scaffolded devcontainer's thopus-session
 feature downloads the Session client. The UI image carries the client for
 linux amd64 and arm64 and serves it under /downloads/ (ui/Dockerfile), so a
 release of the private repository needs no GitHub login to download it
@@ -99,10 +99,10 @@ attached to this chart's GitHub release.
 */}}
 {{- define "theos.sessionBinaryURL" -}}
 {{- if not .Values.ui.enabled -}}
-https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/theos-session-linux-${arch}
+https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/thopus-session-linux-${arch}
 {{- else if .Values.ui.allowedHosts -}}
-{{ .Values.ui.sessionBinaryScheme | default "https" }}://{{ index .Values.ui.allowedHosts 0 }}/downloads/theos-session-linux-${arch}
+{{ .Values.ui.sessionBinaryScheme | default "https" }}://{{ index .Values.ui.allowedHosts 0 }}/downloads/thopus-session-linux-${arch}
 {{- else -}}
-http://localhost:{{ .Values.ui.service.port }}/downloads/theos-session-linux-${arch}
+http://localhost:{{ .Values.ui.service.port }}/downloads/thopus-session-linux-${arch}
 {{- end -}}
 {{- end }}

@@ -71,7 +71,7 @@ and the chart's Gitea becomes optional.
    adapter calls and Git's smart HTTP (go-git's server side) from memory.
    The contract suites run against it in `make test` on every change. The
    same suites run against a real organization in a tier a human starts
-   (`make test-github`, with `THEOS_GITHUB_ORG` and a token), as
+   (`make test-github`, with `THOPUS_GITHUB_ORG` and a token), as
    `make test-gitea` does for Gitea; agents never hold a GitHub credential.
    A fake drifts from the real API, so each step's pull request says which
    documented behaviour the fake encodes, with the link.
@@ -103,7 +103,7 @@ Each step is its own issue, names #57 and lands with `make check`.
 | 6. Events (done) | #79 | #74 | the Events contract passes: one organization hook, signed deliveries, a bad signature refused |
 | 7. Registry (done) | #80 | #74 | the Registry contract passes for images and npm; Go modules resolve from the repository; PyPI is in `Cannot` |
 | 8. `provider: github` (done) | #81 | #74 to #80 | the CRD takes it, `cmd/main.go` wires it, envtest scaffolds a Container, runs a Task to a merge and adopts a repository on the fake; the GitProvider's `AgentAccess` condition comes from `ports.AgentAccessState` and no Task starts without it; an agent's credential is minted again before it expires; the GitProvider's hook names its Containers' and Briefs' repositories (`ports.EventHook.Repositories`), for an owner that is a user's account; no production controller file is in `TestHostNeutral`'s allowlist |
-| 8b. What step 8 left | #418 | #81 | the organization's `THEOS_CI_*` variables are set from the GitProvider and its own registries reach a job (`ports.OwnerActions`); a Framework's Go module path is the repository's own where the host serves modules from repositories, and `DecideModule` takes such a module as published; a run and a job get a credential that reads the project's other repositories; a running sandbox gets a re-minted token; the controllers' test files leave `TestHostNeutral`'s allowlist |
+| 8b. What step 8 left | #418 | #81 | the organization's `THOPUS_CI_*` variables are set from the GitProvider and its own registries reach a job (`ports.OwnerActions`); a Framework's Go module path is the repository's own where the host serves modules from repositories, and `DecideModule` takes such a module as published; a run and a job get a credential that reads the project's other repositories; a running sandbox gets a re-minted token; the controllers' test files leave `TestHostNeutral`'s allowlist |
 | 9. The guide, and a run on the real thing | #82 | #81, #418 | "Use the factory on your GitHub organization" in the guide, the App's permissions listed with why; a human runs `make test-github` and the first-app Crew on a test organization, with the output as evidence |
 
 ## What step 8 found
@@ -231,7 +231,7 @@ The GitHost contract passes whole against the fake, with nothing in
   operator bypasses its own ruleset anyway. A person who administers the
   repository and merges in GitHub's own UI is held to neither; that is the
   owner's own doing, as it is on any host.
-- **The rule is kept in the Actions variable `THEOS_BRANCH_RULES`, and the
+- **The rule is kept in the Actions variable `THOPUS_BRANCH_RULES`, and the
   ruleset says which rule.** The adapter has to read the rule back at merge
   time, and a repository variable is the one free-form place GitHub's API
   gives a repository. It is not an administrator's alone: GitHub lets
@@ -345,9 +345,9 @@ organization is where those three show.
   Standard's `make check` calls its tools from the `PATH`, as it does in an
   agent's sandbox and on a Gitea runner. So the job runs in the toolchain
   image, named by an Actions variable of the organization:
-  `THEOS_CI_IMAGE_GO` for the Standards that run on the `go` label on
-  Gitea, `THEOS_CI_IMAGE_BASE` for those on `base`, and on the runner
-  `THEOS_CI_RUNS_ON` names, `ubuntu-latest` without one. Step 8
+  `THOPUS_CI_IMAGE_GO` for the Standards that run on the `go` label on
+  Gitea, `THOPUS_CI_IMAGE_BASE` for those on `base`, and on the runner
+  `THOPUS_CI_RUNS_ON` names, `ubuntu-latest` without one. Step 8
   has the operator set the three from the GitProvider (`ports.OwnerActions`,
   which the adapter gets then), the images defaulting to the release's own
   runner images; those must be ones the organization's jobs can pull.
@@ -355,7 +355,7 @@ organization is where those three show.
   Only the operator sets the variables, and only on an organization, so a
   personal account's repository, one `hack/render` wrote or one adopted by
   hand had a check that was red for good. The job now runs in
-  `${{ vars.THEOS_CI_IMAGE_GO || '<image>' }}` (`_BASE` alike), the
+  `${{ vars.THOPUS_CI_IMAGE_GO || '<image>' }}` (`_BASE` alike), the
   fallback rendered at scaffold time from `scaffold.Input.CIImages`: the
   toolchain images `go` and `base` of the release `model.ToolchainRelease`
   names, on `ghcr.io/jairjosafath/thopus`, pinned to that release's tag

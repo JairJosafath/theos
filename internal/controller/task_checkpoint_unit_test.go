@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ import (
 )
 
 // Step 11 of docs/plans/self-hosting.md: every sandbox has the checkpoint
-// volume, mounted where theos-agent saves the run, and gives theos-agent a minute to
+// volume, mounted where thopus-agent saves the run, and gives thopus-agent a minute to
 // save it when told to stop.
 func TestBuildSandboxHasTheCheckpointVolume(t *testing.T) {
 	scheme := runtime.NewScheme()
@@ -75,7 +75,7 @@ func TestBuildSandboxHasTheCheckpointVolume(t *testing.T) {
 		env[e.Name] = e.Value
 	}
 	if !mounted || env[agentrunner.EnvCheckpointDir] != agentrunner.CheckpointDir {
-		t.Errorf("mounts %v, %s=%q; want the checkpoint volume at %s, and theos-agent told so", pod.Containers[0].VolumeMounts,
+		t.Errorf("mounts %v, %s=%q; want the checkpoint volume at %s, and thopus-agent told so", pod.Containers[0].VolumeMounts,
 			agentrunner.EnvCheckpointDir, env[agentrunner.EnvCheckpointDir], agentrunner.CheckpointDir)
 	}
 	for _, v := range pod.Volumes {

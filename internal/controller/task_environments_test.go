@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -82,8 +82,8 @@ var _ = Describe("Task with a test environment", func() {
 		Eventually(func(g Gomega) {
 			pod = sandboxPodSpec(g, sandboxExists(g, ns, run))
 		}, "20s").Should(Succeed())
-		Expect(envVar(pod, "THEOS_ENV_BROWSER_URL")).To(HaveField("Value", "http://"+id+"."+ns+":7070"))
-		token := envVar(pod, "THEOS_ENV_BROWSER_TOKEN")
+		Expect(envVar(pod, "THOPUS_ENV_BROWSER_URL")).To(HaveField("Value", "http://"+id+"."+ns+":7070"))
+		token := envVar(pod, "THOPUS_ENV_BROWSER_TOKEN")
 		Expect(token).NotTo(BeNil())
 		Expect(token.Value).To(BeEmpty(), "the token comes from a Secret, never the pod spec")
 		Expect(token.ValueFrom.SecretKeyRef.Name).To(Equal("pictures-1-test-environments"))
@@ -121,7 +121,7 @@ var _ = Describe("Task with a test environment", func() {
 			pod = sandboxPodSpec(g, sandboxExists(g, ns, "pictures-1-r1-review-a1"))
 		}, "20s").Should(Succeed())
 		for _, e := range pod.Containers[0].Env {
-			Expect(e.Name).NotTo(HavePrefix("THEOS_ENV"), "the reviewer's run leases no environment")
+			Expect(e.Name).NotTo(HavePrefix("THOPUS_ENV"), "the reviewer's run leases no environment")
 		}
 		Expect(getTask(Default, ns, "pictures-1").Status.Environments).To(BeEmpty())
 		Expect(envFake.Held(testEnvironment(env, nil))).To(BeZero())
@@ -145,7 +145,7 @@ var _ = Describe("Task with a test environment", func() {
 			g.Expect(envFake.Held(testEnvironment(env, nil))).To(Equal(1), "the resumed run leases again")
 			g.Expect(getTask(g, ns, "add-crop").Status.Environments).To(ConsistOf(HaveField("Lease", id)))
 			pod := sandboxPodSpec(g, sandboxExists(g, ns, run))
-			g.Expect(envVar(pod, "THEOS_ENV_BROWSER_URL")).NotTo(BeNil())
+			g.Expect(envVar(pod, "THOPUS_ENV_BROWSER_URL")).NotTo(BeNil())
 		}).Should(Succeed())
 	})
 
@@ -164,7 +164,7 @@ var _ = Describe("Task with a test environment", func() {
 			mustCreate(android)
 			Eventually(func(g Gomega) {
 				pod := sandboxPodSpec(g, sandboxExists(g, ns, "android-1-r1-implement"))
-				g.Expect(envVar(pod, "THEOS_ENV_ANDROID_URL")).NotTo(BeNil())
+				g.Expect(envVar(pod, "THOPUS_ENV_ANDROID_URL")).NotTo(BeNil())
 				g.Expect(getTask(g, ns, "android-1").Status.Round).To(Equal(int32(1)))
 			}, "20s").Should(Succeed())
 		})
@@ -190,7 +190,7 @@ var _ = Describe("Task with a test environment", func() {
 			Eventually(func(g Gomega) {
 				pod := sandboxPodSpec(g, sandboxExists(g, ns, "add-crop-r1-implement"))
 				for _, e := range pod.Containers[0].Env {
-					g.Expect(e.Name).NotTo(HavePrefix("THEOS_ENV"))
+					g.Expect(e.Name).NotTo(HavePrefix("THOPUS_ENV"))
 				}
 			}, "20s").Should(Succeed())
 

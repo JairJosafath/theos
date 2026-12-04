@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -144,7 +144,7 @@ func TestScaffoldedGitHubCheckRunsInTheOperatorsImage284(t *testing.T) {
 	configured := model.CIImages{Go: "registry.example.com:5000/tools/go:9.9.9",
 		Base: "registry.example.com:5000/tools/base:9.9.9"}
 	for _, standard := range []struct{ name, variable string }{
-		{"go-standard", "THEOS_CI_IMAGE_GO"}, {"hello-standard", "THEOS_CI_IMAGE_BASE"},
+		{"go-standard", "THOPUS_CI_IMAGE_GO"}, {"hello-standard", "THOPUS_CI_IMAGE_BASE"},
 	} {
 		files, err := scaffold.ReadTree(os.DirFS(filepath.Join("..", "..", "templates", standard.name)))
 		if err != nil {
@@ -180,7 +180,7 @@ func TestScaffoldedGitHubCheckRunsInTheOperatorsImage284(t *testing.T) {
 				if !ok {
 					t.Fatalf("%s renders no %sworkflows/check.yaml", standard.name, github.Dir())
 				}
-				image := map[string]string{"THEOS_CI_IMAGE_GO": c.want.Go, "THEOS_CI_IMAGE_BASE": c.want.Base}[standard.variable]
+				image := map[string]string{"THOPUS_CI_IMAGE_GO": c.want.Go, "THOPUS_CI_IMAGE_BASE": c.want.Base}[standard.variable]
 				want := "container: ${{ vars." + standard.variable + " || '" + image + "' }}"
 				if !strings.Contains(string(check.Data), want) {
 					t.Errorf("the check does not run in %s; want the line %q in:\n%s", image, want, check.Data)

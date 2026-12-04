@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -45,12 +45,12 @@ type contractEnv struct {
 // there is none.
 func newContractEnv(t *testing.T) contractEnv {
 	t.Helper()
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
-	return contractEnv{base: base, creds: ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"),
-		Token: os.Getenv("THEOS_GITEA_TOKEN")}}
+	return contractEnv{base: base, creds: ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"),
+		Token: os.Getenv("THOPUS_GITEA_TOKEN")}}
 }
 
 // provider is the provider of a fresh organization, which goes with its

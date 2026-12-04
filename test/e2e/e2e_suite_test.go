@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -92,7 +92,7 @@ var _ = BeforeSuite(func() {
 	Eventually(func(g Gomega) {
 		var d appsv1.Deployment
 		g.Expect(k8s.Get(ctx, types.NamespacedName{
-			Namespace: "theos-system", Name: "theos-controller-manager",
+			Namespace: "thopus-system", Name: "thopus-controller-manager",
 		}, &d)).To(Succeed())
 		g.Expect(d.Status.AvailableReplicas).To(BeEquivalentTo(1))
 	}).WithTimeout(2 * time.Minute).Should(Succeed())

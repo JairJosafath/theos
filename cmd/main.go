@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -194,7 +194,7 @@ func main() {
 		"How scaffolded devcontainers get the Session client: local (write the feature into each repository), "+
 			"none, or a feature reference such as an OCI image.")
 	flag.StringVar(&sessionBinaryURL, "session-binary-url", "",
-		"URL of a linux theos-session binary for the feature to download; ${arch} becomes amd64 or arm64.")
+		"URL of a linux thopus-session binary for the feature to download; ${arch} becomes amd64 or arm64.")
 	flag.Var(&sharedSecrets, "shared-secret",
 		"The Agents' token Secret in the operator's namespace (POD_NAMESPACE), such as claude-credentials, read "+
 			"by the model proxy and never copied: an Agent in a project namespace labeled "+
@@ -217,7 +217,7 @@ func main() {
 		"The Matrix homeserver of a Chat that names none, such as the chart's in-cluster one. None: each Chat "+
 			"names its homeserver.")
 	flag.StringVar(&chatSlackAPIURL, "chat-slack-api-url", slack.DefaultAddress,
-		"Slack's Web API, which a Chat with host: slack makes its channels at and theos-chat reads them from, "+
+		"Slack's Web API, which a Chat with host: slack makes its channels at and thopus-chat reads them from, "+
 			"such as GovSlack's.")
 	flag.StringVar(&linearAPIURL, "linear-api-url", linear.APIURL,
 		"Linear's GraphQL address, which a Brief's request source on Linear is read and answered at.")
@@ -240,24 +240,24 @@ func main() {
 			"fit the pod's termination grace period: past it the kill cuts the drain, and what the inbox held "+
 			"then is lost unsaid.")
 	flag.StringVar(&testEnvToolsImage, "test-environment-tools-image", "",
-		"The image holding theos-env at /usr/local/bin/theos-env, such as the release's theos-agent image: a "+
+		"The image holding thopus-env at /usr/local/bin/thopus-env, such as the release's thopus-agent image: a "+
 			"local TestEnvironment's lease pods copy it in. None: no local environment can be leased.")
 	flag.StringVar(&testEnvToolsURL, "test-environment-tools-url", "",
-		"Where a remote TestEnvironment's machines download theos-env, an https:// address in which ${os} "+
+		"Where a remote TestEnvironment's machines download thopus-env, an https:// address in which ${os} "+
 			"becomes linux or darwin and ${arch} amd64 or arm64, with a SHA256SUMS next to it, such as the "+
-			"release's theos-env-${os}-${arch}. "+
+			"release's thopus-env-${os}-${arch}. "+
 			"None: no remote environment can be leased.")
 	flag.StringVar(&testEnvRunnerURL, "test-environment-runner-url", "",
 		"Where a remote TestEnvironment's machine that runs a CI job downloads the CI runner, an https:// address "+
 			"in which ${arch} becomes amd64 or arm64, with a SHA256SUMS next to it, such as the CI runner the "+
-			"release attaches beside theos-env. None: no remote environment runs CI jobs.")
+			"release attaches beside thopus-env. None: no remote environment runs CI jobs.")
 	flag.StringVar(&ciImages.Go, "ci-image-go", "",
 		"The toolchain image a scaffolded GitHub check on the go toolchain runs in when the repository's "+
-			"THEOS_CI_IMAGE_GO Actions variable is empty, pinned to a tag or digest, such as the release's go "+
+			"THOPUS_CI_IMAGE_GO Actions variable is empty, pinned to a tag or digest, such as the release's go "+
 			"image. None: the go image of release "+model.ToolchainRelease+" on "+model.ToolchainRegistry+".")
 	flag.StringVar(&ciImages.Base, "ci-image-base", "",
 		"The toolchain image a scaffolded GitHub check on the base toolchain runs in when the repository's "+
-			"THEOS_CI_IMAGE_BASE Actions variable is empty, pinned to a tag or digest, such as the release's base "+
+			"THOPUS_CI_IMAGE_BASE Actions variable is empty, pinned to a tag or digest, such as the release's base "+
 			"image. None: the base image of release "+model.ToolchainRelease+" on "+model.ToolchainRegistry+".")
 	opts.BindFlags(flag.CommandLine)
 	flag.Parse()
@@ -476,7 +476,7 @@ func main() {
 		SourceNamespace:   podNamespace,
 		ModelProxyURL:     modelProxyURL,
 		OperatorVersion:   buildinfo.Version,
-		ChartVersion:      os.Getenv("THEOS_CHART_VERSION"),
+		ChartVersion:      os.Getenv("THOPUS_CHART_VERSION"),
 		UIServiceAccount:  uiAccount,
 		Git:               gitClient{},
 		CIGoCache:         ciGoCache,
@@ -742,7 +742,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	setupLog.Info("Starting manager", "version", buildinfo.Version, "chartVersion", os.Getenv("THEOS_CHART_VERSION"))
+	setupLog.Info("Starting manager", "version", buildinfo.Version, "chartVersion", os.Getenv("THOPUS_CHART_VERSION"))
 	if err := mgr.Start(signalCtx); err != nil {
 		setupLog.Error(err, "Failed to run manager")
 		os.Exit(1)

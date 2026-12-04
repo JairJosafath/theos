@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/taskfacts"
 )
 
-const reportUsage = `theos-session report writes the factory's numbers over a period as one page and
+const reportUsage = `thopus-session report writes the factory's numbers over a period as one page and
 one JSON document (docs/plans/results-report.md): the Tasks that merged and
 failed, who wrote the code, how long a merged Task took and what it cost, and
 what the Scorers found. It reads the Tasks and Containers of the cluster your
@@ -48,13 +48,13 @@ kubeconfig names, and changes nothing there. Without --namespace that is one
 list of each over the whole cluster, which you must be allowed to make.
 
 Usage:
-  theos-session report --name <release tag> [--from <time>] [--to <time>] [flags]
+  thopus-session report --name <release tag> [--from <time>] [--to <time>] [flags]
 
 It writes <dir>/<name>.md and <dir>/<name>.json, over a report of that name
 if there is one. A release's report runs from the end of the report before
 it, so give that report's "to" as --from and no Task is counted twice:
 
-  theos-session report --name v0.5.0 --from 2026-10-06T12:00:00Z --to 2026-11-05T12:00:00Z
+  thopus-session report --name v0.5.0 --from 2026-10-06T12:00:00Z --to 2026-11-05T12:00:00Z
 
 The cost per merged Task is set beside the period before's (#290): the
 report in --dir whose "to" is this one's --from, which is the report before
@@ -64,7 +64,7 @@ has none. To judge a change such as a Standard's new version, split at it
 instead, and the Tasks that finished up to it are set beside the ones that
 began work after it:
 
-  theos-session report --name v0.6.0 --from 2026-11-05T12:00:00Z \
+  thopus-session report --name v0.6.0 --from 2026-11-05T12:00:00Z \
     --split-at 2026-11-20T09:00:00Z --split-name "Standard go-service v2.1.0"
 
 The name, the period, the split and the directory are checked before the
@@ -81,7 +81,7 @@ type reportFlags struct {
 	splitAt, splitName             string
 }
 
-// reportMain runs theos-session report with args, and returns its exit code.
+// reportMain runs thopus-session report with args, and returns its exit code.
 func reportMain(args []string, stdout, stderr io.Writer) int {
 	var f reportFlags
 	set := flag.NewFlagSet("report", flag.ContinueOnError)
@@ -113,12 +113,12 @@ func reportMain(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if set.NArg() > 0 {
-		_, _ = fmt.Fprintf(stderr, "theos-session report: %q is not understood: the report takes flags only, and its "+
+		_, _ = fmt.Fprintf(stderr, "thopus-session report: %q is not understood: the report takes flags only, and its "+
 			"name is --name's\n", set.Arg(0))
 		return 2
 	}
 	if err := report(context.Background(), f, clusterReader, time.Now(), stdout); err != nil {
-		_, _ = io.WriteString(stderr, "theos-session report: "+err.Error()+"\n")
+		_, _ = io.WriteString(stderr, "thopus-session report: "+err.Error()+"\n")
 		return 1
 	}
 	return 0

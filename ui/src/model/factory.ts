@@ -328,7 +328,7 @@ export function median(values: number[]): number | undefined {
 
 /**
  * Whether a Task that ended is a merged change: internal/model's MergedChange (#204), which the
- * operator's series and theos-session report count by. Its own pull request merged, or, for a Task
+ * operator's series and thopus-session report count by. Its own pull request merged, or, for a Task
  * that ended DoneByStandardChange, its Standard change's record names the change that merged in its
  * place (the Task's own pull request, if any, was closed in an earlier round). A Task that ended
  * with nothing to do, or has no pull request (a Plan or a Triage Task), merged nothing.

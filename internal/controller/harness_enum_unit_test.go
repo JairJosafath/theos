@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -67,17 +67,17 @@ func TestTheHarnessEnumIsTheRunnersTable(t *testing.T) {
 	}
 	runner := agentrunner.Harnesses()
 	if slices.Contains(runner, string(c4v1beta1.HarnessExternal)) {
-		t.Errorf("theos-agent runs %q, which the operator never starts", c4v1beta1.HarnessExternal)
+		t.Errorf("thopus-agent runs %q, which the operator never starts", c4v1beta1.HarnessExternal)
 	}
 	enum := append(slices.Clone(runner), string(c4v1beta1.HarnessExternal))
 	for _, version := range crd.Spec.Versions {
 		harness := version.Schema.OpenAPIV3Schema.Properties.Spec.Properties.Harness
 		if !slices.Equal(slices.Sorted(slices.Values(harness.Enum)), slices.Sorted(slices.Values(enum))) {
-			t.Errorf("Agent.spec.harness's enum is %q, and should be what theos-agent runs, %q, and %q",
+			t.Errorf("Agent.spec.harness's enum is %q, and should be what thopus-agent runs, %q, and %q",
 				harness.Enum, runner, c4v1beta1.HarnessExternal)
 		}
 		if harness.Default != runner[0] {
-			t.Errorf("Agent.spec.harness defaults to %q, and theos-agent to %q", harness.Default, runner[0])
+			t.Errorf("Agent.spec.harness defaults to %q, and thopus-agent to %q", harness.Default, runner[0])
 		}
 	}
 	// The constants a controller compares with are harnesses too, and the
@@ -85,10 +85,10 @@ func TestTheHarnessEnumIsTheRunnersTable(t *testing.T) {
 	for _, name := range []c4v1beta1.AgentHarness{c4v1beta1.HarnessClaudeCode, c4v1beta1.HarnessStandIn,
 		c4v1beta1.HarnessCodex} {
 		if !slices.Contains(runner, string(name)) {
-			t.Errorf("the API's harness %q is none theos-agent runs (%q)", name, runner)
+			t.Errorf("the API's harness %q is none thopus-agent runs (%q)", name, runner)
 		}
 	}
 	if got := harness(&c4v1beta1.Agent{}); got != runner[0] {
-		t.Errorf("an Agent that names no harness gets %q from the operator, and %q from theos-agent", got, runner[0])
+		t.Errorf("an Agent that names no harness gets %q from the operator, and %q from thopus-agent", got, runner[0])
 	}
 }

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ import (
 // app (theos.local/<project>/<container>). No public proxy knows it.
 const FactoryModules = "theos.local"
 
-// GoProxyAddr is where theos-agent serves GoProxy in the sandbox, and GoProxyURL
+// GoProxyAddr is where thopus-agent serves GoProxy in the sandbox, and GoProxyURL
 // the GOPROXY the operator sets for it: the go command asks it first and,
 // for a 404 or 410, fetches directly.
 const (
@@ -39,7 +39,7 @@ const (
 // PublicGoProxy is the proxy for every module that isn't the factory's.
 const PublicGoProxy = "https://proxy.golang.org"
 
-// GoProxy is the Go module proxy theos-agent serves on loopback. It sends the
+// GoProxy is the Go module proxy thopus-agent serves on loopback. It sends the
 // factory's module paths to the owner's Go package registry and nowhere else,
 // and everything else, the checksum database's proxy included, to the public
 // proxy. The go command has no per-path proxy: with

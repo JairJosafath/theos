@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -356,7 +356,7 @@ func askedEnvironments(ctx context.Context, c client.Client, container *c4v1beta
 }
 
 // environmentEnv is what a sandbox gets of its leases: each one's endpoint,
-// token and pinned certificate (THEOS_ENV_<NAME>_*), and their names and
+// token and pinned certificate (THOPUS_ENV_<NAME>_*), and their names and
 // descriptions for the prompt (T4, T13).
 func environmentEnv(envs []runEnvironment) []corev1.EnvVar {
 	if len(envs) == 0 {

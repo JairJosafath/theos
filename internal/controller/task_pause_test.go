@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -131,7 +131,7 @@ var _ = Describe("Paused runs", func() {
 		const name = "add-crop-r1-implement"
 		runningPod(ns, name, "add-crop")
 
-		By("mounting the pod's own annotations for theos-agent's pause guard")
+		By("mounting the pod's own annotations for thopus-agent's pause guard")
 		pod := sandboxPodSpec(Default, sandboxExists(Default, ns, name))
 		Expect(pod.Volumes).To(ContainElement(podInfo()))
 		Expect(pod.Containers[0].VolumeMounts).To(ContainElement(

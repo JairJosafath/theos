@@ -145,8 +145,8 @@ region, account, instance type, AMI, subnet and an EC2 Mac's
 `mac.keepHostHours`; a `deviceFarm` member's project and device pool), of a
 remote member's credentials the Secret's name only, its test runs, its CI
 (a local pool, an `aws` member's machine per job and its `CI` condition) and
-how a run uses it (`env/<name>`, `theos-env run <name> -- ...`, or
-`theos-env test <name> ...` for Device Farm).
+how a run uses it (`env/<name>`, `thopus-env run <name> -- ...`, or
+`thopus-env test <name> ...` for Device Farm).
 
 **Versions.** The foot of the sidebar shows the UI's version (stamped by its
 build, `dev` otherwise), the operator's and the chart's (from Project status,
@@ -464,15 +464,15 @@ npm run screenshot:views -- /tmp/after --compare /tmp/before
 `--compare` exits 1 naming the pictures that differ; `--only <prefix>` limits
 the run.
 
-### What ships: `THEOS_UI_SHOTS`
+### What ships: `THOPUS_UI_SHOTS`
 
 The end-to-end tests save the pictures in `docs/screenshots/` that show what
 ships: each area (`ui-shell-*.png`), each object page (`ui-object-*.png`),
 _Needs you_, the version line with and without a skew, the actions' dialogs and
-the refused reads. Set `THEOS_UI_SHOTS` to the directory:
+the refused reads. Set `THOPUS_UI_SHOTS` to the directory:
 
 ```
-THEOS_UI_SHOTS=$PWD/../docs/screenshots npm run test:e2e
+THOPUS_UI_SHOTS=$PWD/../docs/screenshots npm run test:e2e
 ```
 
 ### Terminal output: `scripts/term-shot.mjs`

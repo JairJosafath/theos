@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -33,11 +33,11 @@ import (
 // spec.packages leaves everything to the host's own registries, none is set
 // (docs/plans/done/app-packages.md, decision 5).
 const (
-	ActionsVarNpmScope     = "THEOS_NPM_SCOPE"
-	ActionsVarNpmRegistry  = "THEOS_NPM_REGISTRY"
-	ActionsVarPyPIIndex    = "THEOS_PYPI_INDEX"
-	ActionsSecretNpmToken  = "THEOS_NPM_TOKEN"  //nolint:gosec // the name of an Actions secret
-	ActionsSecretPyPIToken = "THEOS_PYPI_TOKEN" //nolint:gosec // the name of an Actions secret
+	ActionsVarNpmScope     = "THOPUS_NPM_SCOPE"
+	ActionsVarNpmRegistry  = "THOPUS_NPM_REGISTRY"
+	ActionsVarPyPIIndex    = "THOPUS_PYPI_INDEX"
+	ActionsSecretNpmToken  = "THOPUS_NPM_TOKEN"  //nolint:gosec // the name of an Actions secret
+	ActionsSecretPyPIToken = "THOPUS_PYPI_TOKEN" //nolint:gosec // the name of an Actions secret
 )
 
 // packagesActions is what the owner's Actions hold for its package
@@ -53,8 +53,8 @@ func (a packagesActions) equal(b packagesActions) bool {
 
 // ensurePackagesActions keeps, for every GitProvider of the project's
 // namespace whose host has owner Actions, the owner's Actions variables
-// (THEOS_NPM_SCOPE, THEOS_NPM_REGISTRY, THEOS_PYPI_INDEX) and secrets (THEOS_NPM_TOKEN
-// and THEOS_PYPI_TOKEN, from the registry Secrets' readToken): set when
+// (THOPUS_NPM_SCOPE, THOPUS_NPM_REGISTRY, THOPUS_PYPI_INDEX) and secrets (THOPUS_NPM_TOKEN
+// and THOPUS_PYPI_TOKEN, from the registry Secrets' readToken): set when
 // spec.packages departs from the host's own registries, with the defaults
 // filled in for what it leaves out, and deleted, all five, when it is the
 // default. A Secret or readToken that is missing deletes its Actions secret.

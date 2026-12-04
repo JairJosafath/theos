@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,10 +14,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Command theos-chat posts what the factory does in each Ready Chat's rooms,
+// Command thopus-chat posts what the factory does in each Ready Chat's rooms,
 // on Matrix or Slack, and runs the commands its people say there, as them
 // (docs/plans/done/chat-matrix.md). It runs beside the operator with its own
-// ServiceAccount (config/chat/rbac.yaml): it reads theos's objects, writes
+// ServiceAccount (config/chat/rbac.yaml): it reads thopus's objects, writes
 // only its ConfigMaps, and impersonates the people the Chats name; the
 // admission policies (config/policy) make sure each Chat's people named
 // themselves.
@@ -85,7 +85,7 @@ func main() {
 		Metrics:                metricsserver.Options{BindAddress: metricsAddr},
 		HealthProbeBindAddress: probeAddr,
 		LeaderElection:         enableLeaderElection,
-		LeaderElectionID:       "theos-chat.factory.io",
+		LeaderElectionID:       "thopus-chat.factory.io",
 	})
 	if err != nil {
 		log.Error(err, "Failed to make the manager")
@@ -93,12 +93,12 @@ func main() {
 	}
 	// One adapter per chat host, by the name of its model.ChatSystem row. Each
 	// reaches its host at the address the operator wrote into a Chat's
-	// status.homeserver, so theos-chat takes no address of its own.
+	// status.homeserver, so thopus-chat takes no address of its own.
 	hosts := map[string]ports.ChatHosts{model.ChatMatrix: matrix.Hosts(nil), model.ChatSlack: slack.Hosts(nil)}
 	bot := &chatbot.Bot{Client: mgr.GetClient(), APIReader: mgr.GetAPIReader(), Config: mgr.GetConfig(),
 		ChatHosts: hosts, Interval: interval, UIURL: ui}
 	if err := bot.SetupWithManager(mgr); err != nil {
-		log.Error(err, "Failed to set up theos-chat")
+		log.Error(err, "Failed to set up thopus-chat")
 		os.Exit(1)
 	}
 	if err := mgr.AddHealthzCheck("healthz", healthz.Ping); err != nil {
@@ -109,9 +109,9 @@ func main() {
 		log.Error(err, "Failed to set up the ready check")
 		os.Exit(1)
 	}
-	log.Info("Starting theos-chat", "version", buildinfo.Version)
+	log.Info("Starting thopus-chat", "version", buildinfo.Version)
 	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
-		log.Error(err, "Failed to run theos-chat")
+		log.Error(err, "Failed to run thopus-chat")
 		os.Exit(1)
 	}
 }

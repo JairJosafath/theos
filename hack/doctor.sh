@@ -3,12 +3,12 @@
 # the Docker daemon up to the Agents' credentials. Works when the cluster or the
 # UI is down, which is when it is needed. Kind is a tier only a human runs:
 # agents never lease, build or deploy to a cluster, so its hints are a human's.
-#   make doctor            (KIND_CLUSTER: this checkout's leased cluster, else theos)
+#   make doctor            (KIND_CLUSTER: this checkout's leased cluster, else thopus)
 # Exits 1 when a required part is broken; optional parts only warn.
 set -uo pipefail
 
 # Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else theos.
-CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo theos)}"
+CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 NODE="${CLUSTER}-control-plane"
 KUBECTL=(kubectl --context "kind-${CLUSTER}" --request-timeout=10s)
 
@@ -34,7 +34,7 @@ case "$state" in
 running) ok "Kind node $NODE is running" ;;
 missing)
   bad "Kind cluster $CLUSTER does not exist"
-  hint "THEOS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire (a human only: it leases and builds one)"
+  hint "THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire (a human only: it leases and builds one)"
   exit 1
   ;;
 *)
@@ -105,7 +105,7 @@ deployment() {
 }
 
 section "Factory"
-deployment theos-system theos-controller-manager "Operator"
+deployment thopus-system thopus-controller-manager "Operator"
 deployment gitea gitea "Gitea"
 deployment gitea gitea-runner-base "CI runner" "make runner-base"
 deployment agent-sandbox-system agent-sandbox-controller "Agent Sandbox" "make agent-sandbox"

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -112,7 +112,7 @@ func updateOne(ctx context.Context, env Env, m *Model, c container, settings mod
 		return err
 	}
 	if len(h.messages) == 0 {
-		return say("not scaffolded; theos scaffold makes %s", u.repo.WebURL)
+		return say("not scaffolded; thopus scaffold makes %s", u.repo.WebURL)
 	}
 	u.info = h.info
 	at, found := scaffold.StandardAt(h.messages, name)
@@ -194,7 +194,7 @@ func (u *standardUpdate) open(ctx context.Context, from, to model.StandardVersio
 		"%d left out", pr.URL, name, from, to, len(plan.Paths()), len(plan.Merged), len(plan.LeftOut)); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(u.env.Out, "  %s: merge it on the host's pages once CI passes; theos merge merges Tasks "+
+	_, err = fmt.Fprintf(u.env.Out, "  %s: merge it on the host's pages once CI passes; thopus merge merges Tasks "+
 		"only\n", model.LossPersonMerges)
 	return err
 }

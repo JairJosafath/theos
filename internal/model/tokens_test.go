@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ func TestRunRecord(t *testing.T) {
 	} {
 		got, _ = RunState{Started: true, Done: true, Result: &RunResult{Role: reported}}.Record(1, "add-crop-r1-review-a1", at)
 		if got.Role != want || len(got.Role) > 32 {
-			t.Errorf("theos-agent reported role %q: recorded %q, want %q", reported, got.Role, want)
+			t.Errorf("thopus-agent reported role %q: recorded %q, want %q", reported, got.Role, want)
 		}
 	}
 	got, _ = RunState{Started: true, Done: true, Result: &RunResult{Role: strings.Repeat("x", 40)}}.Record(1, "add-crop", at)

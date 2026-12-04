@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -148,7 +148,7 @@ func New(cfg ports.ChatConfig, opts ...Option) (*Client, error) {
 }
 
 // Hosts builds the Client of each Chat's workspace and bot with httpClient
-// (nil for http.DefaultClient), for cmd/main.go and cmd/theos-chat.
+// (nil for http.DefaultClient), for cmd/main.go and cmd/thopus-chat.
 func Hosts(httpClient *http.Client) ports.ChatHosts {
 	return func(cfg ports.ChatConfig) (ports.ChatHost, error) {
 		if httpClient == nil {

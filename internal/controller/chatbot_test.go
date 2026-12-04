@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,13 +38,13 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
-// newTheosChat is theos-chat as cmd/theos-chat runs it, on chatFake (a Chat at
+// newThopusChat is thopus-chat as cmd/thopus-chat runs it, on chatFake (a Chat at
 // chatPortFake's address reaches chatPortFake), as its own ServiceAccount
 // bound to config/chat/rbac.yaml's role; each call is a fresh process, as
 // after a restart: all it knows is in its ConfigMap.
-func newTheosChat() *chatbot.Bot {
+func newThopusChat() *chatbot.Bot {
 	GinkgoHelper()
-	c := theosChatConfig()
+	c := thopusChatConfig()
 	cl, err := client.New(c, client.Options{Scheme: scheme.Scheme})
 	Expect(err).NotTo(HaveOccurred())
 	return &chatbot.Bot{Client: cl, APIReader: cl, Config: c, ChatHosts: chatHosts()}
@@ -61,7 +61,7 @@ var chatPortFake = fake.NewChatHost()
 var chatSlackFake = fake.NewChatHost(fake.WithoutSpaces(), fake.OneNamePerRoom(), fake.MemberIDs(),
 	fake.ChatAddress("https://slack.test/api"))
 
-// chatHosts are the chat adapters of the suite's operator and theos-chat, as
+// chatHosts are the chat adapters of the suite's operator and thopus-chat, as
 // cmd/main.go gives them: Matrix's, which reaches chatFake, and for a Chat at
 // chatPortFake's address, the fake's; and Slack's, chatSlackFake.
 func chatHosts() map[string]ports.ChatHosts {
@@ -186,14 +186,14 @@ func related(room, sender, typ, event string) []string {
 	return out
 }
 
-// theos-chat's ConfigMap and the rooms it reads are its own: a Chat that
+// thopus-chat's ConfigMap and the rooms it reads are its own: a Chat that
 // isn't Ready is left alone.
-var _ = Describe("theos-chat", func() {
+var _ = Describe("thopus-chat", func() {
 	It("leaves a Chat whose rooms aren't made alone", func() {
 		ns := newProjectNamespace()
 		chat := newChat(ns, "chat", "matrix-bot")
 		mustCreate(chat)
-		chatPass(newTheosChat(), chat)
+		chatPass(newThopusChat(), chat)
 		err := k8sClient.Get(ctx, key(ns, chatbot.StateConfigMap), &corev1.ConfigMap{})
 		Expect(client.IgnoreNotFound(err)).To(Succeed())
 		Expect(err).To(HaveOccurred(), "no state for a Chat without rooms")
@@ -205,10 +205,10 @@ var _ = Describe("theos-chat", func() {
 		mustCreate(chat)
 		chatReady(chat, metav1.ConditionFalse, model.ChatSecretMissing)
 
-		// As the operator, which runs Slack, would write it: a theos-chat
+		// As the operator, which runs Slack, would write it: a thopus-chat
 		// built without Slack's adapter (#159) has none for the host, so it
 		// reads no Secret (there is none) and posts nothing.
-		bot := newTheosChat()
+		bot := newThopusChat()
 		delete(bot.ChatHosts, model.ChatSlack)
 		orig := chat.DeepCopy()
 		chat.Status.Homeserver = "https://slack.example/api"
@@ -225,6 +225,6 @@ var _ = Describe("theos-chat", func() {
 		Expect(res).To(Equal(ctrl.Result{}))
 		err = k8sClient.Get(ctx, key(ns, chatbot.StateConfigMap), &corev1.ConfigMap{})
 		Expect(client.IgnoreNotFound(err)).To(Succeed())
-		Expect(err).To(HaveOccurred(), "no state for a Chat on a host theos-chat doesn't run")
+		Expect(err).To(HaveOccurred(), "no state for a Chat on a host thopus-chat doesn't run")
 	})
 })

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-// Harnesses: the agent programs theos-agent can run, by the names
+// Harnesses: the agent programs thopus-agent can run, by the names
 // Agent.spec.harness gives them.
 const (
 	HarnessClaudeCode = "claude-code"
@@ -31,19 +31,19 @@ const (
 	HarnessCodex = "codex"
 )
 
-// What theos-agent reads besides the job, to pick and set up its agent.
+// What thopus-agent reads besides the job, to pick and set up its agent.
 const (
 	// EnvAgentFake, when set, runs the stand-in whatever the harness.
-	EnvAgentFake = "THEOS_AGENT_FAKE"
+	EnvAgentFake = "THOPUS_AGENT_FAKE"
 	// EnvAgentFakeChangesFirst and EnvAgentFakeFollowUp script the stand-in's review.
-	EnvAgentFakeChangesFirst = "THEOS_AGENT_FAKE_CHANGES_FIRST"
-	EnvAgentFakeFollowUp     = "THEOS_AGENT_FAKE_FOLLOW_UP"
+	EnvAgentFakeChangesFirst = "THOPUS_AGENT_FAKE_CHANGES_FIRST"
+	EnvAgentFakeFollowUp     = "THOPUS_AGENT_FAKE_FOLLOW_UP"
 	// EnvAgentCommand replaces the harness's own command; its one session
 	// runs to its end.
-	EnvAgentCommand = "THEOS_AGENT_COMMAND"
+	EnvAgentCommand = "THOPUS_AGENT_COMMAND"
 )
 
-// Harness is an agent program theos-agent can run: how its Agent is made for
+// Harness is an agent program thopus-agent can run: how its Agent is made for
 // a job, and what its output says when its service can't go on. What an
 // agent can do beyond one call is an interface it has or hasn't
 // (UsageReporter, sessionKeeper, sessionResumer); the runner asks for the
@@ -52,7 +52,7 @@ type Harness struct {
 	// Name is the harness's value in Agent.spec.harness.
 	Name string
 	// Agent makes the harness's agent for a job. env reads the sandbox's
-	// environment, and self is theos-agent's own program, "" when it
+	// environment, and self is thopus-agent's own program, "" when it
 	// couldn't find itself.
 	Agent func(job Job, env func(string) string, self string) Agent
 	// Unavailable reports whether a failed call's output says the harness's
@@ -68,7 +68,7 @@ var harnesses = []Harness{claudeCode, standIn, codex}
 
 // claudeCode is Claude Code, headless: the job's model, and with its own
 // command a session ID per session, which a checkpoint records and a resume
-// goes on with, and theos-agent itself as the guard of each session. With
+// goes on with, and thopus-agent itself as the guard of each session. With
 // EnvAgentCommand it runs that command instead, whose one session runs to
 // its end.
 var claudeCode = Harness{

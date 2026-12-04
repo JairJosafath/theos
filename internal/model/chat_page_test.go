@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import (
 	"testing"
 )
 
-// The UI's address for theos-chat's links: none, or an http(s) base the
+// The UI's address for thopus-chat's links: none, or an http(s) base the
 // page's query can follow.
 func TestChatUIURL(t *testing.T) {
 	tests := []struct {

@@ -41,12 +41,12 @@
 # and keep take turns on a lock; keep skips its turn while another runs.
 #
 #   RUNNERS          how many runners up starts (default 1)
-#   THEOS_GITHUB_REPO   the repository (default JairJosafath/thopus)
+#   THOPUS_GITHUB_REPO   the repository (default JairJosafath/thopus)
 #   GH_RUNNER_NAME   the runners' names on GitHub, before -i (default theos-<hostname>)
 #   GH_RUNNER_WORK   their work directories, each in a subdirectory i (default ~/.cache/theos/gh-runner/work)
 set -euo pipefail
 
-repo=${THEOS_GITHUB_REPO:-JairJosafath/thopus}
+repo=${THOPUS_GITHUB_REPO:-JairJosafath/thopus}
 runners=${RUNNERS:-1}
 base_name=${GH_RUNNER_NAME:-theos-$(hostname -s)}
 base_work=${GH_RUNNER_WORK:-${XDG_CACHE_HOME:-$HOME/.cache}/theos/gh-runner/work}
@@ -85,7 +85,7 @@ read_record() {
       RUNNERS) runners=$v ;;
       GH_RUNNER_NAME) base_name=$v ;;
       GH_RUNNER_WORK) base_work=$v ;;
-      THEOS_GITHUB_REPO) repo=$v ;;
+      THOPUS_GITHUB_REPO) repo=$v ;;
     esac
   done <"$record"
   [[ $runners =~ ^[1-9][0-9]*$ ]]
@@ -259,7 +259,7 @@ up() {
   local rev i
   lock
   printf '%s\n' "RUNNERS=$runners" "GH_RUNNER_NAME=$base_name" "GH_RUNNER_WORK=$base_work" \
-    "THEOS_GITHUB_REPO=$repo" >"$record"
+    "THOPUS_GITHUB_REPO=$repo" >"$record"
   build
   migrate
   for i in $(indices); do

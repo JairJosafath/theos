@@ -48,8 +48,8 @@ done
 
 # A test sees no make variables, even when the runner is a recipe of make check.
 mkdir -p "$T/envfail"
-printf '[ -z "${MAKEFLAGS-}${MAKELEVEL-}${THEOS_HEAVY_SLOT-}${IS_SANDBOX-}" ]\n' >"$T/envfail/e_test.sh"
-MAKEFLAGS=k MAKELEVEL=1 THEOS_HEAVY_SLOT=1 IS_SANDBOX=1 "$RUN" "$T/envfail" >/dev/null
+printf '[ -z "${MAKEFLAGS-}${MAKELEVEL-}${THOPUS_HEAVY_SLOT-}${IS_SANDBOX-}" ]\n' >"$T/envfail/e_test.sh"
+MAKEFLAGS=k MAKELEVEL=1 THOPUS_HEAVY_SLOT=1 IS_SANDBOX=1 "$RUN" "$T/envfail" >/dev/null
 check "under make, in a sandbox: the test sees none of make's variables, nor IS_SANDBOX (#1894)" $? 0
 # Nor what selects make check's steps (#127): a workflow's job sets TEST_BASE
 # and CHECK_STEPS for its part of the check, a release FORCE.

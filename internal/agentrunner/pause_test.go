@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -519,7 +519,7 @@ func TestPauseKillsARunningCheckThatRunsAgainOnResume(t *testing.T) {
 	}
 }
 
-// Between agent calls theos-agent stops at its next one: a pause asked before
+// Between agent calls thopus-agent stops at its next one: a pause asked before
 // the run's session starts it not.
 func TestPauseBeforeTheSessionStartsNone(t *testing.T) {
 	url := bareRepo(t, map[string]string{"README.md": "hi\n"})

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -129,7 +129,7 @@ func TestDecodeRefusesACrewsMissingRefs333(t *testing.T) {
 	}
 }
 
-// #333: theos status names, for each Crew, every field it or its Agents set
+// #333: thopus status names, for each Crew, every field it or its Agents set
 // that the lead runtime does not honour, with its reason word, and each
 // Container no Crew works.
 func TestStatusNamesWhatIsNotHonoured333(t *testing.T) {
@@ -162,9 +162,9 @@ func TestStatusNamesWhatIsNotHonoured333(t *testing.T) {
 // the release's agent image, and a Crew to uncomment once the model has a
 // Container; the file decodes, and so does the Crew once uncommented.
 func TestInitWritesAgents333(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
-	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: theosURL, ref: tag},
-		nocluster.InitOptions{Project: "shop", Remote: "git@github.com:acme/theos-shop.git", TheosURL: theosURL,
+	const thopusURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
+	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: thopusURL, ref: tag},
+		nocluster.InitOptions{Project: "shop", Remote: "git@github.com:acme/theos-shop.git", ThopusURL: thopusURL,
 			Ref: tag})
 	if err != nil {
 		t.Fatal(err)
@@ -203,8 +203,8 @@ func TestInitWritesAgents333(t *testing.T) {
 	}
 }
 
-// #266: theos agents writes the lead's files for the model's Crew; a second
-// run writes nothing; theos status names one a person changed, and one
+// #266: thopus agents writes the lead's files for the model's Crew; a second
+// run writes nothing; thopus status names one a person changed, and one
 // that's gone. Nothing goes into a Container repository: the files are the
 // project repository's.
 func TestAgents266(t *testing.T) {
@@ -224,7 +224,7 @@ func TestAgents266(t *testing.T) {
 	for _, path := range []string{"CLAUDE.md", "AGENTS.md", ".claude/agents/theos-implementer.md",
 		".claude/agents/theos-reviewer.md", ".mcp.json"} {
 		if !strings.Contains(out.String(), path+": written\n") {
-			t.Errorf("theos agents did not write %s:\n%s", path, out.String())
+			t.Errorf("thopus agents did not write %s:\n%s", path, out.String())
 		}
 	}
 	impl, err := os.ReadFile(filepath.Join(dir, ".claude", "agents", "theos-implementer.md"))
@@ -236,7 +236,7 @@ func TestAgents266(t *testing.T) {
 		t.Fatal(err)
 	}
 	if strings.Contains(out.String(), "written") || strings.Count(out.String(), ": unchanged\n") != 5 {
-		t.Errorf("a second theos agents:\n%s\nwant every file unchanged", out.String())
+		t.Errorf("a second thopus agents:\n%s\nwant every file unchanged", out.String())
 	}
 
 	if err := os.WriteFile(filepath.Join(dir, "AGENTS.md"), []byte("# By hand\n"), 0o600); err != nil {
@@ -251,8 +251,8 @@ func TestAgents266(t *testing.T) {
 	if err := nocluster.Status(context.Background(), w.env, w.m); err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range []string{"AGENTS.md: changed since theos agents wrote it; theos agents writes it again\n",
-		".mcp.json: not written; theos agents writes it\n"} {
+	for _, line := range []string{"AGENTS.md: changed since thopus agents wrote it; thopus agents writes it again\n",
+		".mcp.json: not written; thopus agents writes it\n"} {
 		if !strings.Contains(w.out.String(), line) {
 			t.Errorf("status does not say %q:\n%s", line, w.out.String())
 		}
@@ -271,7 +271,7 @@ func TestAgentsNeedACrew266(t *testing.T) {
 	}
 }
 
-// #338: theos agents -harness codex writes Codex's files; status checks the
+// #338: thopus agents -harness codex writes Codex's files; status checks the
 // files of the harness the project has; an unknown harness is refused.
 func TestAgentsCodex338(t *testing.T) {
 	m := decode(t, withCrew(t), "")
@@ -290,7 +290,7 @@ func TestAgentsCodex338(t *testing.T) {
 	for _, path := range []string{"AGENTS.md", ".codex/config.toml", ".codex/agents/theos-implementer.toml",
 		".codex/agents/theos-reviewer.toml"} {
 		if !strings.Contains(out.String(), path+": written\n") {
-			t.Errorf("theos agents -harness codex did not write %s:\n%s", path, out.String())
+			t.Errorf("thopus agents -harness codex did not write %s:\n%s", path, out.String())
 		}
 	}
 	if _, err := os.Stat(filepath.Join(dir, "CLAUDE.md")); err == nil {
@@ -330,7 +330,7 @@ func withAllRoles(t *testing.T) webshop {
 }
 
 // #337: the lead runtime honours a Crew's triager, spec writer, spec
-// approval and verifier: theos status names none of them.
+// approval and verifier: thopus status names none of them.
 func TestStatusHonoursEveryRole337(t *testing.T) {
 	w := newWorld(t)
 	w.m = decode(t, withAllRoles(t), "")
@@ -349,7 +349,7 @@ func TestStatusHonoursEveryRole337(t *testing.T) {
 	}
 }
 
-// #337: theos agents writes a subagent for the triager and the verifier,
+// #337: thopus agents writes a subagent for the triager and the verifier,
 // and the implementer that also writes the specs keeps both roles'
 // boundaries in its one subagent; the triager has no tool that writes or
 // runs a command, the verifier no tool that writes.
@@ -368,8 +368,8 @@ func TestAgentsForEveryRole337(t *testing.T) {
 		t.Errorf("the implementer's subagent lacks a role's boundaries:\n%s", impl)
 	}
 	for path, tools := range map[string]string{
-		".claude/agents/theos-triager.md":  "tools: Read, Grep, Glob, mcp__theos__*\n",
-		".claude/agents/theos-verifier.md": "tools: Read, Grep, Glob, Bash, mcp__theos__*\n",
+		".claude/agents/theos-triager.md":  "tools: Read, Grep, Glob, mcp__thopus__*\n",
+		".claude/agents/theos-verifier.md": "tools: Read, Grep, Glob, Bash, mcp__thopus__*\n",
 	} {
 		if !strings.Contains(got[path], tools) || !strings.Contains(got[path], "model: claude-haiku-5-5\n") {
 			t.Errorf("%s = %q, want %q on its model", path, got[path], tools)

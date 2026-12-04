@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package taskfacts reads the API's Task into the plain values the factory's
 // numbers are computed from (#142). The operator's Prometheus series (#59,
-// internal/controller) and theos-session report (#66, cmd/theos-session)
+// internal/controller) and thopus-session report (#66, cmd/thopus-session)
 // both call it, so the two read the same facts of a Task: a new fact, or a
 // new way a Task ends, is written here once.
 //

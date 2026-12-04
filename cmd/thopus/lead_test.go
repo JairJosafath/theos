@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ func (r *cloneRunner) Run(_ context.Context, _, name string, args ...string) ([]
 	return nil, os.MkdirAll(args[len(args)-1], 0o755)
 }
 
-// mcpClient is an in-process client of theos mcp over a pipe, as over
+// mcpClient is an in-process client of thopus mcp over a pipe, as over
 // stdio.
 func mcpClient(t *testing.T, d deps, dir string) *mcp.ClientSession {
 	t.Helper()
@@ -142,7 +142,7 @@ func newLeadWorld(t *testing.T) *leadWorld {
 	g := d.hosts.(fakeHosts).git
 	g.SetLogin(token, "shop-owner")
 	if code := run(context.Background(), []string{"scaffold", "-C", dir}, d); code != 0 {
-		t.Fatalf("theos scaffold exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus scaffold exited %d:\n%s", code, stderr)
 	}
 	runner := &cloneRunner{}
 	d.runner = runner
@@ -160,7 +160,7 @@ func newLeadWorld(t *testing.T) *leadWorld {
 		runner: runner}
 }
 
-// checkTools fails t unless theos mcp lists every tool, no merge among them.
+// checkTools fails t unless thopus mcp lists every tool, no merge among them.
 func checkTools(t *testing.T, s *mcp.ClientSession) {
 	t.Helper()
 	tools, err := s.ListTools(context.Background(), nil)
@@ -171,7 +171,7 @@ func checkTools(t *testing.T, s *mcp.ClientSession) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 		if strings.Contains(strings.ToLower(tool.Name), "merge") {
-			t.Errorf("theos mcp has a merge tool, %s: a person merges", tool.Name)
+			t.Errorf("thopus mcp has a merge tool, %s: a person merges", tool.Name)
 		}
 	}
 	slices.Sort(names)
@@ -194,7 +194,7 @@ func checkResults(t *testing.T, texts []string, token, payload string) {
 	}
 }
 
-// #294: an in-process client of theos mcp over stdio lists every tool, no
+// #294: an in-process client of thopus mcp over stdio lists every tool, no
 // merge among them, and takes one Task from its offer to a pull request
 // waiting for a person, calling each tool; every result fences the issue's
 // text and none carries the credential.
@@ -208,9 +208,9 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 	checkOffer := func(want string) nocluster.Offer {
 		t.Helper()
 		var next nocluster.NextResult
-		texts = append(texts, call(t, s, "theos_next", nil, &next))
+		texts = append(texts, call(t, s, "thopus_next", nil, &next))
 		if len(next.Offers) != 1 || next.Offers[0].Role != want {
-			t.Fatalf("theos_next = %+v, want one offer to the %s", next, want)
+			t.Fatalf("thopus_next = %+v, want one offer to the %s", next, want)
 		}
 		o := next.Offers[0]
 		if !strings.Contains(o.WorkOrder, model.IssueBlock(model.IssueGoal(issue, "Add orders", payload+
@@ -222,9 +222,9 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 	claimed := func(task string) {
 		t.Helper()
 		var c nocluster.ClaimResult
-		texts = append(texts, call(t, s, "theos_claim", map[string]any{"task": task, "session": "laptop-1"}, &c))
+		texts = append(texts, call(t, s, "thopus_claim", map[string]any{"task": task, "session": "laptop-1"}, &c))
 		if !c.Held {
-			t.Fatalf("theos_claim = %+v, want held", c)
+			t.Fatalf("thopus_claim = %+v, want held", c)
 		}
 	}
 
@@ -241,9 +241,9 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 		t.Errorf("work/.gitignore = %q, %v; want the folder to ignore itself", ignore, err)
 	}
 	var hb nocluster.ClaimResult
-	texts = append(texts, call(t, s, "theos_heartbeat", map[string]any{"task": o.Task, "session": "laptop-1"}, &hb))
+	texts = append(texts, call(t, s, "thopus_heartbeat", map[string]any{"task": o.Task, "session": "laptop-1"}, &hb))
 	if !hb.Held || hb.Step != string(model.ClaimHeld) {
-		t.Errorf("theos_heartbeat = %+v, want held", hb)
+		t.Errorf("thopus_heartbeat = %+v, want held", hb)
 	}
 	ctx := context.Background()
 	base, err := host.BranchCommit(ctx, repo, ports.DefaultBranch)
@@ -257,15 +257,15 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 		t.Fatal(err)
 	}
 	var done nocluster.ClaimResult
-	texts = append(texts, call(t, s, "theos_done", map[string]any{"task": o.Task, "session": "laptop-1",
+	texts = append(texts, call(t, s, "thopus_done", map[string]any{"task": o.Task, "session": "laptop-1",
 		"commit": commit, "summary": "Added the orders."}, &done))
 	if done.Step != "Done" {
-		t.Fatalf("theos_done = %+v", done)
+		t.Fatalf("thopus_done = %+v", done)
 	}
 	var next nocluster.NextResult
-	texts = append(texts, call(t, s, "theos_next", nil, &next))
+	texts = append(texts, call(t, s, "thopus_next", nil, &next))
 	if len(next.Tasks) != 1 || next.Tasks[0].Phase != model.TaskChecking {
-		t.Fatalf("theos_next = %+v, want the Task checking its pull request", next)
+		t.Fatalf("thopus_next = %+v, want the Task checking its pull request", next)
 	}
 	if err := host.SetCommitStatus(ctx, repo, commit, ports.CommitStatus{Context: "check",
 		State: ports.CheckSuccess}); err != nil {
@@ -274,25 +274,25 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 
 	o = checkOffer(model.RoleReviewer)
 	claimed(o.Task)
-	texts = append(texts, call(t, s, "theos_done", map[string]any{"task": o.Task, "session": "laptop-1",
+	texts = append(texts, call(t, s, "thopus_done", map[string]any{"task": o.Task, "session": "laptop-1",
 		"verdict": model.VerdictApprove, "summary": "Looks right."}, &done))
-	texts = append(texts, call(t, s, "theos_next", nil, &next))
+	texts = append(texts, call(t, s, "thopus_next", nil, &next))
 	if len(next.Offers) != 0 || len(next.Tasks) != 1 || next.Tasks[0].Reason != model.ReasonPersonMerges {
-		t.Fatalf("theos_next = %+v, want the Task waiting for a person to merge", next)
+		t.Fatalf("thopus_next = %+v, want the Task waiting for a person to merge", next)
 	}
 	var status statusOut
-	texts = append(texts, call(t, s, "theos_status", nil, &status))
+	texts = append(texts, call(t, s, "thopus_status", nil, &status))
 	if !strings.Contains(status.Status, "Crew orders-api works orders-api") {
-		t.Errorf("theos_status = %q, want the Crew's lines", status.Status)
+		t.Errorf("thopus_status = %q, want the Crew's lines", status.Status)
 	}
 	var released nocluster.ClaimResult
-	texts = append(texts, call(t, s, "theos_release", map[string]any{"task": o.Task, "session": "laptop-1"}, &released))
+	texts = append(texts, call(t, s, "thopus_release", map[string]any{"task": o.Task, "session": "laptop-1"}, &released))
 	checkResults(t, texts, token, payload)
 }
 
-// theos runs one theos command in w's project and returns its exit code,
+// thopus runs one thopus command in w's project and returns its exit code,
 // stdout and stderr.
-func (w *leadWorld) theos(t *testing.T, args ...string) (int, string, string) {
+func (w *leadWorld) thopus(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
 	var stdout, stderr strings.Builder
 	d := w.d
@@ -304,12 +304,12 @@ func (w *leadWorld) theos(t *testing.T, args ...string) (int, string, string) {
 // json runs a lead command that prints JSON and decodes it into out.
 func (w *leadWorld) json(t *testing.T, out any, args ...string) {
 	t.Helper()
-	code, stdout, stderr := w.theos(t, args...)
+	code, stdout, stderr := w.thopus(t, args...)
 	if code != 0 {
-		t.Fatalf("theos %v exited %d: %s", args, code, stderr)
+		t.Fatalf("thopus %v exited %d: %s", args, code, stderr)
 	}
 	if err := json.Unmarshal([]byte(stdout), out); err != nil {
-		t.Fatalf("theos %v printed %q: %v", args, stdout, err)
+		t.Fatalf("thopus %v printed %q: %v", args, stdout, err)
 	}
 }
 
@@ -322,7 +322,7 @@ func (w *leadWorld) approve(t *testing.T) (task string, pull int, head string) {
 	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 1 {
-		t.Fatalf("theos next = %+v, want the implementer's offer", next)
+		t.Fatalf("thopus next = %+v, want the implementer's offer", next)
 	}
 	task = next.Offers[0].Task
 	var c nocluster.ClaimResult
@@ -351,7 +351,7 @@ func (w *leadWorld) approve(t *testing.T) (task string, pull int, head string) {
 	w.json(t, &c, "done", "-task", task, "-session", "laptop-2", "-verdict", model.VerdictApprove, "-summary", "Right.")
 	w.json(t, &next, "next")
 	if len(next.Tasks) != 1 || next.Tasks[0].Reason != model.ReasonPersonMerges {
-		t.Fatalf("theos next = %+v, want the Task waiting for a person", next)
+		t.Fatalf("thopus next = %+v, want the Task waiting for a person", next)
 	}
 	prs := w.g.PullRequests(w.owner, "orders-api")
 	if len(prs) != 1 {
@@ -360,21 +360,21 @@ func (w *leadWorld) approve(t *testing.T) (task string, pull int, head string) {
 	return task, prs[0].Number, head
 }
 
-// #292: theos merge runs only at a terminal; it refuses a pull request that
+// #292: thopus merge runs only at a terminal; it refuses a pull request that
 // changes a protected path or whose checks turned red, and merges an
-// approved one with green checks, whereupon theos next ends the Task Merged
+// approved one with green checks, whereupon thopus next ends the Task Merged
 // and closes its issue.
 func TestMerge292(t *testing.T) {
 	w := newLeadWorld(t)
 	task, pull, head := w.approve(t)
 
-	if code, _, stderr := w.theos(t, "merge", "-task", task); code == 0 || !strings.Contains(stderr, "terminal") {
+	if code, _, stderr := w.thopus(t, "merge", "-task", task); code == 0 || !strings.Contains(stderr, "terminal") {
 		t.Fatalf("merge away from a terminal exited %d: %s; want refused", code, stderr)
 	}
 	w.d.terminal = func() bool { return true }
 
 	w.g.SetPullFiles(w.owner, "orders-api", pull, "orders.go", "AGENTS.md")
-	if code, _, stderr := w.theos(t, "merge", "-task", task); code == 0 ||
+	if code, _, stderr := w.thopus(t, "merge", "-task", task); code == 0 ||
 		!strings.Contains(stderr, model.ReasonProtectedPaths) {
 		t.Errorf("merge of a protected path exited %d: %s; want refused", code, stderr)
 	}
@@ -388,7 +388,7 @@ func TestMerge292(t *testing.T) {
 			State: ports.CheckFailure}); err != nil {
 			t.Fatal(err)
 		}
-		if code, _, stderr := w.theos(t, "merge", "-task", task); code == 0 ||
+		if code, _, stderr := w.thopus(t, "merge", "-task", task); code == 0 ||
 			!strings.Contains(stderr, model.ReasonChecksNotGreen) {
 			t.Errorf("merge with a red check exited %d: %s; want refused", code, stderr)
 		}
@@ -403,7 +403,7 @@ func TestMerge292(t *testing.T) {
 		t.Fatal("a refused merge merged")
 	}
 
-	code, stdout, stderr := w.theos(t, "merge", "-task", task)
+	code, stdout, stderr := w.thopus(t, "merge", "-task", task)
 	if code != 0 || !strings.Contains(stdout, "merged") {
 		t.Fatalf("merge exited %d: %s %s", code, stdout, stderr)
 	}
@@ -416,14 +416,14 @@ func TestMerge292(t *testing.T) {
 		t.Errorf("issue state %s, want closed once the next tick ends the Task", issue.State)
 	}
 	if len(next.Tasks) != 1 || next.Tasks[0].Phase != model.TaskMerged {
-		t.Errorf("theos next = %+v, want the Task Merged", next)
+		t.Errorf("thopus next = %+v, want the Task Merged", next)
 	}
 }
 
-// #337: with a triager in its Crew, theos next offers a proposed issue's
+// #337: with a triager in its Crew, thopus next offers a proposed issue's
 // triage to theos-triager beside the ready issue's build; its claim clones
 // main, as a Triage Task has no branch; its done carries the decision; and
-// the next theos next applies it, after which the Crew builds the issue.
+// the next thopus next applies it, after which the Crew builds the issue.
 func TestLeadTriages337(t *testing.T) {
 	w := newLeadWorld(t)
 	setup := filepath.Join(w.dir, nocluster.SetupFile)
@@ -444,7 +444,7 @@ func TestLeadTriages337(t *testing.T) {
 	w.json(t, &next, "next")
 	i := slices.IndexFunc(next.Offers, func(o nocluster.Offer) bool { return o.Role == model.RoleTriager })
 	if len(next.Offers) != 2 || i < 0 {
-		t.Fatalf("theos next = %+v, want the build's offer and the triager's", next)
+		t.Fatalf("thopus next = %+v, want the build's offer and the triager's", next)
 	}
 	o := next.Offers[i]
 	if o.Subagent != "theos-triager" || o.Issue != proposed || !strings.Contains(o.WorkOrder, "branch `main`") {
@@ -454,7 +454,7 @@ func TestLeadTriages337(t *testing.T) {
 	w.json(t, &c, "claim", "-task", o.Task, "-session", "laptop-2")
 	if !c.Held || c.Branch != ports.DefaultBranch ||
 		!slices.ContainsFunc(w.runner.clones, func(args []string) bool { return slices.Contains(args, "main") }) {
-		t.Fatalf("theos claim = %+v, clones %v; want held, main cloned", c, w.runner.clones)
+		t.Fatalf("thopus claim = %+v, clones %v; want held, main cloned", c, w.runner.clones)
 	}
 	w.json(t, &c, "done", "-task", o.Task, "-session", "laptop-2", "-summary",
 		`Clear. {"decision": "ready", "reason": "Small.", "criteria": ["An open order can be cancelled"]}`)
@@ -468,7 +468,7 @@ func TestLeadTriages337(t *testing.T) {
 	if !slices.ContainsFunc(next.Offers, func(o nocluster.Offer) bool {
 		return o.Issue == proposed && o.Role == model.RoleImplementer
 	}) {
-		t.Errorf("theos next = %+v, want the triaged issue's build offered", next)
+		t.Errorf("thopus next = %+v, want the triaged issue's build offered", next)
 	}
 }
 
@@ -488,9 +488,9 @@ func (w *leadWorld) as(t *testing.T, login string) *fake.Git {
 	return w.g.For(ports.Config{URL: w.repo.WebURL, Owner: w.owner, Credentials: ports.Credentials{Token: token}})
 }
 
-// #298: with merge: rules and three accounts, theos protect lets the
+// #298: with merge: rules and three accounts, thopus protect lets the
 // merging account merge once the reviewing one approved; the reviewer's
-// approving done approves on the host; and theos merge, run by the merging
+// approving done approves on the host; and thopus merge, run by the merging
 // account away from a terminal, merges what the host's rule passes. With
 // one account for all three, protect refuses, OneIdentity.
 func TestRulesMerge298(t *testing.T) {
@@ -502,7 +502,7 @@ func TestRulesMerge298(t *testing.T) {
 	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 1 {
-		t.Fatalf("theos next = %+v, want the implementer's offer", next)
+		t.Fatalf("thopus next = %+v, want the implementer's offer", next)
 	}
 	task := next.Offers[0].Task
 	var c nocluster.ClaimResult
@@ -531,7 +531,7 @@ func TestRulesMerge298(t *testing.T) {
 		t.Fatalf("pull requests %+v, want one", prs)
 	}
 	pull := prs[0].Number
-	if code, _, stderr := w.theos(t, "merge", "-task", task); code == 0 {
+	if code, _, stderr := w.thopus(t, "merge", "-task", task); code == 0 {
 		t.Fatalf("merge before any review exited 0: %s", stderr)
 	}
 
@@ -546,7 +546,7 @@ func TestRulesMerge298(t *testing.T) {
 
 	w.as(t, "shop-bot")
 	w.d.terminal = func() bool { return false }
-	code, stdout, stderr := w.theos(t, "merge", "-task", task)
+	code, stdout, stderr := w.thopus(t, "merge", "-task", task)
 	if code != 0 || !strings.Contains(stdout, "merged") {
 		t.Fatalf("merge by the merging account exited %d: %s %s", code, stdout, stderr)
 	}
@@ -555,7 +555,7 @@ func TestRulesMerge298(t *testing.T) {
 	}
 	w.json(t, &next, "next")
 	if len(next.Tasks) != 1 || next.Tasks[0].Phase != model.TaskMerged {
-		t.Errorf("theos next = %+v, want the Task Merged", next)
+		t.Errorf("thopus next = %+v, want the Task Merged", next)
 	}
 }
 
@@ -574,15 +574,15 @@ func (w *leadWorld) protectByRules(t *testing.T) ports.BranchRule {
 		}
 	}
 	write("merge: rules\nmergeAccount: shop-owner\nreviewAccount: shop-reviewer\n")
-	if code, _, stderr := w.theos(t, "protect"); code == 0 || !strings.Contains(stderr, model.ReasonOneIdentity) {
+	if code, _, stderr := w.thopus(t, "protect"); code == 0 || !strings.Contains(stderr, model.ReasonOneIdentity) {
 		t.Fatalf("protect with the person's account as the merging one exited %d: %s; want OneIdentity", code, stderr)
 	}
 	write("merge: rules\nmergeAccount: shop-bot\nreviewAccount: shop-reviewer\n" +
 		"claimants: [shop-owner, shop-bot, shop-reviewer]\n")
-	if code, stdout, stderr := w.theos(t, "protect"); code != 0 || !strings.Contains(stdout, "shop-bot merges") {
+	if code, stdout, stderr := w.thopus(t, "protect"); code != 0 || !strings.Contains(stdout, "shop-bot merges") {
 		t.Fatalf("protect exited %d: %s %s", code, stdout, stderr)
 	}
-	code, stdout, stderr := w.theos(t, "status")
+	code, stdout, stderr := w.thopus(t, "status")
 	if code != 0 || strings.Contains(stdout, "\n  "+model.LossPersonMerges+":") ||
 		strings.Contains(stdout, "\n  "+model.LossReviewNotEnforced+":") ||
 		!strings.Contains(stdout, "shop-bot merges once shop-reviewer approved") {

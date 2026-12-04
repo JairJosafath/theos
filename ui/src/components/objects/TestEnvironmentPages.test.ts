@@ -186,7 +186,7 @@ describe('a TestEnvironment’s page', () => {
     expect(t).toContain('Limits 2 leases at once, each 180 min at most')
     expect(t).toContain('Ready held by orders-api-24')
     expect(t).toContain('browser-5f0c3a9e21')
-    expect(t).toContain('theos-env run browser -- &lt;command&gt;')
+    expect(t).toContain('thopus-env run browser -- &lt;command&gt;')
     expect(t).toContain('CI 1 runner pod for runs-on: env-browser')
     // The Task whose run holds it is among its related objects.
     expect(t).toContain('Tasks whose runs hold it')
@@ -244,7 +244,7 @@ describe('a remote TestEnvironment’s page (test-environments, steps 7 to 10)',
     expect(t).toContain(
       'CI A machine per waiting job for runs-on: env-gpu, within its limits and the day’s budget Serving a machine is leased for each job labelled env-gpu of GitProvider gitea that waits',
     )
-    expect(t).toContain('theos-env run gpu -- &lt;command&gt;')
+    expect(t).toContain('thopus-env run gpu -- &lt;command&gt;')
     // The CI job's runner is not a Task whose run holds it; the Status tab names its CI condition as CI.
     expect(t).toContain('Tasks whose runs hold it Nothing yet.')
     expect(t).toContain('CI: yes')
@@ -284,8 +284,8 @@ describe('a remote TestEnvironment’s page (test-environments, steps 7 to 10)',
     expect(t).toContain('Its test runs Running instrumentation run of 5b6c7d8e9f0a')
     expect(t).toContain('Failed instrumentation run of a81f3c09d2e4')
     expect(t).toContain('failed: 11 passed, 1 failed of 12 tests on 2 devices')
-    expect(t).toContain('theos-env test devices --type &lt;type&gt; --app &lt;file&gt; --tests &lt;file&gt;')
-    expect(t).not.toContain('theos-env run devices')
+    expect(t).toContain('thopus-env test devices --type &lt;type&gt; --app &lt;file&gt; --tests &lt;file&gt;')
+    expect(t).not.toContain('thopus-env run devices')
     expect(t).toContain('CI None: a Device Farm environment runs test packages, not CI jobs')
     expect(t).toContain('Tasks whose runs hold it Task orders-api-24 · Ready')
   })

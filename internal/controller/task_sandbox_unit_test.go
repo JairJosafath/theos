@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -267,7 +267,7 @@ func TestRunStateTellsAnInterruptedRun(t *testing.T) {
 		term        corev1.ContainerStateTerminated
 		interrupted bool
 	}{
-		{name: "theos-agent told to stop", term: corev1.ContainerStateTerminated{Reason: "Completed",
+		{name: "thopus-agent told to stop", term: corev1.ContainerStateTerminated{Reason: "Completed",
 			Message: `{"role":"implement","error":"claude failed: signal: killed","interrupted":true}`},
 			interrupted: true},
 		{name: "the agent killed on its own", term: corev1.ContainerStateTerminated{Reason: "Completed",
@@ -280,7 +280,7 @@ func TestRunStateTellsAnInterruptedRun(t *testing.T) {
 			term: corev1.ContainerStateTerminated{Reason: "ContainerStatusUnknown", ExitCode: 137}, interrupted: true},
 		{name: "a container containerd lost across a node restart",
 			term: corev1.ContainerStateTerminated{Reason: "Unknown", ExitCode: 255}, interrupted: true},
-		{name: "theos-agent stopped at the pod's deadline", reason: "DeadlineExceeded",
+		{name: "thopus-agent stopped at the pod's deadline", reason: "DeadlineExceeded",
 			term: corev1.ContainerStateTerminated{Reason: "Completed",
 				Message: `{"role":"implement","error":"claude failed: signal: killed","interrupted":true}`}},
 		{name: "an out-of-memory kill", term: corev1.ContainerStateTerminated{Reason: "OOMKilled", ExitCode: 137}},
@@ -340,7 +340,7 @@ func TestRunStateTellsAClusterOutage(t *testing.T) {
 			failure: "ContainerStatusUnknown (exit code 137)"},
 		{name: "a container lost in an outage past the shutdown time", expired: late, term: lost, interrupted: true,
 			failure: "ContainerStatusUnknown (exit code 137)"},
-		{name: "theos-agent stopped by Agent Sandbox after an outage", expired: late,
+		{name: "thopus-agent stopped by Agent Sandbox after an outage", expired: late,
 			term: &corev1.ContainerStateTerminated{Reason: "Completed",
 				Message: `{"role":"review","error":"claude failed: signal: terminated","interrupted":true}`},
 			interrupted: true},
@@ -395,13 +395,13 @@ func TestRunStateTellsADeadlineAcrossAnOutage(t *testing.T) {
 		term        corev1.ContainerStateTerminated
 		interrupted bool
 	}{
-		{name: "theos-agent stopped at the deadline", interrupted: false,
+		{name: "thopus-agent stopped at the deadline", interrupted: false,
 			term: corev1.ContainerStateTerminated{Reason: "Completed", Message: stopped,
 				FinishedAt: metav1.NewTime(deadline.Add(3 * time.Second))}},
 		{name: "killed after its grace period", interrupted: false,
 			term: corev1.ContainerStateTerminated{Reason: "Error", ExitCode: 137,
 				FinishedAt: metav1.NewTime(deadline.Add(31 * time.Second))}},
-		{name: "theos-agent stopped when the node came back", interrupted: true,
+		{name: "thopus-agent stopped when the node came back", interrupted: true,
 			term: corev1.ContainerStateTerminated{Reason: "Completed", Message: stopped,
 				FinishedAt: metav1.NewTime(deadline.Add(5 * time.Minute))}},
 		{name: "died with the node before the deadline", interrupted: true,
@@ -571,9 +571,9 @@ func TestBuildSandboxImplementEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"THEOS_ROLE", "THEOS_REPO_URL", "THEOS_BRANCH", "THEOS_BASE", "THEOS_GOAL", "THEOS_CONTEXT", "THEOS_PROJECT",
-		"THEOS_CONTAINER", "THEOS_TASK", "THEOS_ROUND", "THEOS_MAX_ROUNDS", "THEOS_HARNESS", "THEOS_PROTECTED_PATHS",
-		"THEOS_GIT_USERNAME", "THEOS_GIT_TOKEN", "THEOS_CHECKPOINT_DIR"}
+	want := []string{"THOPUS_ROLE", "THOPUS_REPO_URL", "THOPUS_BRANCH", "THOPUS_BASE", "THOPUS_GOAL", "THOPUS_CONTEXT", "THOPUS_PROJECT",
+		"THOPUS_CONTAINER", "THOPUS_TASK", "THOPUS_ROUND", "THOPUS_MAX_ROUNDS", "THOPUS_HARNESS", "THOPUS_PROTECTED_PATHS",
+		"THOPUS_GIT_USERNAME", "THOPUS_GIT_TOKEN", "THOPUS_CHECKPOINT_DIR"}
 	if got := envNames(podOf(t, sandbox).Containers[0].Env); !reflect.DeepEqual(got, want) {
 		t.Errorf("env %v, want %v", got, want)
 	}
@@ -583,7 +583,7 @@ func TestBuildSandboxImplementEnv(t *testing.T) {
 }
 
 // The Go package registry comes from the GitProvider's URL and owner, in
-// cluster or not, and goes to theos-agent; the go command asks only theos-agent's
+// cluster or not, and goes to thopus-agent; the go command asks only thopus-agent's
 // loopback proxy, never a list with the public proxy after the registry, which
 // it would ask for a factory module the registry lacks. The Agent's own setting
 // comes last, so it wins.
@@ -598,18 +598,18 @@ func TestBuildSandboxGoProxy(t *testing.T) {
 		want      []corev1.EnvVar
 	}{
 		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
-			{Name: "THEOS_GO_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/go"},
+			{Name: "THOPUS_GO_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 			{Name: "GONOSUMDB", Value: "theos.local"},
 		}},
 		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
-			{Name: "THEOS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
+			{Name: "THOPUS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 			{Name: "GONOSUMDB", Value: "theos.local"},
 		}},
 		{name: "the Agent's own", url: "https://git.example.com", own: []corev1.EnvVar{{Name: "GOPROXY", Value: "off"}},
 			want: []corev1.EnvVar{
-				{Name: "THEOS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
+				{Name: "THOPUS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
 				{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 				{Name: "GONOSUMDB", Value: "theos.local"},
 				{Name: "GOPROXY", Value: "off"},
@@ -636,7 +636,7 @@ func TestBuildSandboxGoProxy(t *testing.T) {
 			}
 			var got []corev1.EnvVar
 			for _, e := range podOf(t, sandbox).Containers[0].Env {
-				if strings.HasPrefix(e.Name, "GO") || e.Name == "THEOS_GO_REGISTRY" {
+				if strings.HasPrefix(e.Name, "GO") || e.Name == "THOPUS_GO_REGISTRY" {
 					got = append(got, e)
 				}
 			}
@@ -661,7 +661,7 @@ func TestBuildSandboxGoModules(t *testing.T) {
 	}
 	const registry, owners = "https://git.example.com/api/packages/apps/go", "github.com/apps"
 	loopback := []corev1.EnvVar{
-		{Name: "THEOS_GO_REGISTRY", Value: registry},
+		{Name: "THOPUS_GO_REGISTRY", Value: registry},
 		{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 		{Name: "GONOSUMDB", Value: "theos.local"},
 	}
@@ -691,7 +691,7 @@ func TestBuildSandboxGoModules(t *testing.T) {
 			}
 			var got []corev1.EnvVar
 			for _, e := range podOf(t, sandbox).Containers[0].Env {
-				if strings.HasPrefix(e.Name, "GO") || e.Name == "THEOS_GO_REGISTRY" {
+				if strings.HasPrefix(e.Name, "GO") || e.Name == "THOPUS_GO_REGISTRY" {
 					got = append(got, e)
 				}
 			}
@@ -719,25 +719,25 @@ func TestBuildSandboxPackages(t *testing.T) {
 		want                []corev1.EnvVar
 	}{
 		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
-			{Name: "THEOS_NPM_SCOPE", Value: "@theos"},
-			{Name: "THEOS_NPM_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/npm/"},
-			{Name: "THEOS_PYPI_INDEX", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/pypi/simple"},
+			{Name: "THOPUS_NPM_SCOPE", Value: "@theos"},
+			{Name: "THOPUS_NPM_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/npm/"},
+			{Name: "THOPUS_PYPI_INDEX", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/pypi/simple"},
 		}},
 		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
-			{Name: "THEOS_NPM_SCOPE", Value: "@theos"},
-			{Name: "THEOS_NPM_REGISTRY", Value: "https://git.example.com/api/packages/apps/npm/"},
-			{Name: "THEOS_PYPI_INDEX", Value: "https://git.example.com/api/packages/apps/pypi/simple"},
+			{Name: "THOPUS_NPM_SCOPE", Value: "@theos"},
+			{Name: "THOPUS_NPM_REGISTRY", Value: "https://git.example.com/api/packages/apps/npm/"},
+			{Name: "THOPUS_PYPI_INDEX", Value: "https://git.example.com/api/packages/apps/pypi/simple"},
 		}},
 		{name: "a spec.packages of its own", url: "https://git.example.com",
 			packages: ports.Packages{NpmScope: "@acme", NpmRegistry: "https://npm.example.com/registry",
 				PyPIIndex: "https://pypi.example.com/simple", PyPIUpload: "https://pypi.example.com/upload"},
 			npmSecret: "acme-npm", pySecret: "acme-pypi",
 			want: []corev1.EnvVar{
-				{Name: "THEOS_NPM_SCOPE", Value: "@acme"},
-				{Name: "THEOS_NPM_REGISTRY", Value: "https://npm.example.com/registry/"},
-				readTokenEnv("THEOS_NPM_TOKEN", "acme-npm"),
-				{Name: "THEOS_PYPI_INDEX", Value: "https://pypi.example.com/simple"},
-				readTokenEnv("THEOS_PYPI_TOKEN", "acme-pypi"),
+				{Name: "THOPUS_NPM_SCOPE", Value: "@acme"},
+				{Name: "THOPUS_NPM_REGISTRY", Value: "https://npm.example.com/registry/"},
+				readTokenEnv("THOPUS_NPM_TOKEN", "acme-npm"),
+				{Name: "THOPUS_PYPI_INDEX", Value: "https://pypi.example.com/simple"},
+				readTokenEnv("THOPUS_PYPI_TOKEN", "acme-pypi"),
 			}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -763,7 +763,7 @@ func TestBuildSandboxPackages(t *testing.T) {
 				}
 				var got []corev1.EnvVar
 				for _, e := range podOf(t, sandbox).Containers[0].Env {
-					if strings.HasPrefix(e.Name, "THEOS_NPM_") || strings.HasPrefix(e.Name, "THEOS_PYPI_") {
+					if strings.HasPrefix(e.Name, "THOPUS_NPM_") || strings.HasPrefix(e.Name, "THOPUS_PYPI_") {
 						got = append(got, e)
 					}
 				}
@@ -788,7 +788,7 @@ func TestBuildSandboxPackages(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, e := range podOf(t, sandbox).Containers[0].Env {
-			if strings.HasPrefix(e.Name, "THEOS_NPM_") || strings.HasPrefix(e.Name, "THEOS_PYPI_") {
+			if strings.HasPrefix(e.Name, "THOPUS_NPM_") || strings.HasPrefix(e.Name, "THOPUS_PYPI_") {
 				t.Errorf("planner pod has %s=%q, want no package env", e.Name, e.Value)
 			}
 		}
@@ -797,7 +797,7 @@ func TestBuildSandboxPackages(t *testing.T) {
 
 func TestBuildSandboxPlanEnv(t *testing.T) {
 	if model.RolePlanner != agentrunner.RolePlan {
-		t.Fatalf("model.RolePlanner = %q, but theos-agent plans as %q", model.RolePlanner, agentrunner.RolePlan)
+		t.Fatalf("model.RolePlanner = %q, but thopus-agent plans as %q", model.RolePlanner, agentrunner.RolePlan)
 	}
 	scheme := runtime.NewScheme()
 	if err := c4v1beta1.AddToScheme(scheme); err != nil {
@@ -808,41 +808,41 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 		want                 []corev1.EnvVar
 	}{
 		{name: "a first try", want: []corev1.EnvVar{
-			{Name: "THEOS_ROLE", Value: "plan"},
-			{Name: "THEOS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
-			{Name: "THEOS_BRANCH", Value: "plan/4"},
-			{Name: "THEOS_BASE", Value: "main"},
-			{Name: "THEOS_BRIEF", Value: "cel-lens"},
-			{Name: "THEOS_PROJECT", Value: "apps"},
-			{Name: "THEOS_TASK", Value: "cel-lens-plan-4"},
-			{Name: "THEOS_ROUND", Value: "4"},
-			{Name: "THEOS_MAX_ROUNDS", Value: "3"},
-			{Name: "THEOS_HARNESS", Value: "stand-in"},
-			secretEnv("THEOS_GIT_USERNAME", "brief-cel-lens-git", "username"),
-			secretEnv("THEOS_GIT_TOKEN", "brief-cel-lens-git", "token"),
-			{Name: "THEOS_MODEL", Value: "opus"},
-			{Name: "THEOS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
-			{Name: "THEOS_CHECKPOINT_DIR", Value: "/checkpoint"},
+			{Name: "THOPUS_ROLE", Value: "plan"},
+			{Name: "THOPUS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
+			{Name: "THOPUS_BRANCH", Value: "plan/4"},
+			{Name: "THOPUS_BASE", Value: "main"},
+			{Name: "THOPUS_BRIEF", Value: "cel-lens"},
+			{Name: "THOPUS_PROJECT", Value: "apps"},
+			{Name: "THOPUS_TASK", Value: "cel-lens-plan-4"},
+			{Name: "THOPUS_ROUND", Value: "4"},
+			{Name: "THOPUS_MAX_ROUNDS", Value: "3"},
+			{Name: "THOPUS_HARNESS", Value: "stand-in"},
+			secretEnv("THOPUS_GIT_USERNAME", "brief-cel-lens-git", "username"),
+			secretEnv("THOPUS_GIT_TOKEN", "brief-cel-lens-git", "token"),
+			{Name: "THOPUS_MODEL", Value: "opus"},
+			{Name: "THOPUS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
+			{Name: "THOPUS_CHECKPOINT_DIR", Value: "/checkpoint"},
 		}},
 		{name: "a try after a refusal, with a goal", goal: "Keep it small.", feedback: "The Brief refused the plan:\nx",
 			want: []corev1.EnvVar{
-				{Name: "THEOS_ROLE", Value: "plan"},
-				{Name: "THEOS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
-				{Name: "THEOS_BRANCH", Value: "plan/4"},
-				{Name: "THEOS_BASE", Value: "main"},
-				{Name: "THEOS_BRIEF", Value: "cel-lens"},
-				{Name: "THEOS_GOAL", Value: "Keep it small."},
-				{Name: "THEOS_PROJECT", Value: "apps"},
-				{Name: "THEOS_TASK", Value: "cel-lens-plan-4"},
-				{Name: "THEOS_ROUND", Value: "4"},
-				{Name: "THEOS_MAX_ROUNDS", Value: "3"},
-				{Name: "THEOS_HARNESS", Value: "stand-in"},
-				secretEnv("THEOS_GIT_USERNAME", "brief-cel-lens-git", "username"),
-				secretEnv("THEOS_GIT_TOKEN", "brief-cel-lens-git", "token"),
-				{Name: "THEOS_MODEL", Value: "opus"},
-				{Name: "THEOS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
-				{Name: "THEOS_CHECKPOINT_DIR", Value: "/checkpoint"},
-				{Name: "THEOS_FEEDBACK", Value: "The Brief refused the plan:\nx"},
+				{Name: "THOPUS_ROLE", Value: "plan"},
+				{Name: "THOPUS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
+				{Name: "THOPUS_BRANCH", Value: "plan/4"},
+				{Name: "THOPUS_BASE", Value: "main"},
+				{Name: "THOPUS_BRIEF", Value: "cel-lens"},
+				{Name: "THOPUS_GOAL", Value: "Keep it small."},
+				{Name: "THOPUS_PROJECT", Value: "apps"},
+				{Name: "THOPUS_TASK", Value: "cel-lens-plan-4"},
+				{Name: "THOPUS_ROUND", Value: "4"},
+				{Name: "THOPUS_MAX_ROUNDS", Value: "3"},
+				{Name: "THOPUS_HARNESS", Value: "stand-in"},
+				secretEnv("THOPUS_GIT_USERNAME", "brief-cel-lens-git", "username"),
+				secretEnv("THOPUS_GIT_TOKEN", "brief-cel-lens-git", "token"),
+				{Name: "THOPUS_MODEL", Value: "opus"},
+				{Name: "THOPUS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
+				{Name: "THOPUS_CHECKPOINT_DIR", Value: "/checkpoint"},
+				{Name: "THOPUS_FEEDBACK", Value: "The Brief refused the plan:\nx"},
 			}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -926,12 +926,12 @@ func TestBuildSandboxModelProxy(t *testing.T) {
 	if err := c4v1beta1.AddToScheme(scheme); err != nil {
 		t.Fatal(err)
 	}
-	const proxy = "http://c4-model-proxy.theos-system.svc:8080"
+	const proxy = "http://c4-model-proxy.thopus-system.svc:8080"
 	withSecret := func(name string) *c4v1beta1.Agent {
 		return &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "claude"), Spec: c4v1beta1.AgentSpec{
 			CredentialsSecretRef: &c4v1beta1.LocalRef{Name: name}}}
 	}
-	r := &TaskReconciler{SharedSecrets: []string{"claude-credentials"}, SourceNamespace: "theos-system",
+	r := &TaskReconciler{SharedSecrets: []string{"claude-credentials"}, SourceNamespace: "thopus-system",
 		ModelProxyURL: proxy}
 	for _, tt := range []struct {
 		name      string
@@ -945,7 +945,7 @@ func TestBuildSandboxModelProxy(t *testing.T) {
 		{name: "another Secret comes in as env", agent: withSecret("my-token"), r: r, wantFrom: "my-token"},
 		{name: "a stand-in has neither", agent: &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "stand-in")}, r: r},
 		{name: "the shared token without a proxy comes in as env", agent: withSecret("claude-credentials"),
-			r:        &TaskReconciler{SharedSecrets: []string{"claude-credentials"}, SourceNamespace: "theos-system"},
+			r:        &TaskReconciler{SharedSecrets: []string{"claude-credentials"}, SourceNamespace: "thopus-system"},
 			wantFrom: "claude-credentials"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -994,7 +994,7 @@ func TestBuildSandboxModelProxy(t *testing.T) {
 	}
 }
 
-// A run's leases reach its sandbox as THEOS_ENV_<NAME>_URL, the token by a
+// A run's leases reach its sandbox as THOPUS_ENV_<NAME>_URL, the token by a
 // key of the Task's token Secret, the pinned certificate when the lease has
 // one, and their names and descriptions for the prompt
 // (docs/plans/done/test-environments.md, T4 and T13); a run with none gets none.
@@ -1019,7 +1019,7 @@ func TestBuildSandboxTestEnvironments(t *testing.T) {
 		return podOf(t, sandbox).Containers[0].Env
 	}
 	for _, e := range envOf(t, run) {
-		if strings.HasPrefix(e.Name, "THEOS_ENV") {
+		if strings.HasPrefix(e.Name, "THOPUS_ENV") {
 			t.Errorf("a run without leases has %s", e.Name)
 		}
 	}
@@ -1034,18 +1034,18 @@ func TestBuildSandboxTestEnvironments(t *testing.T) {
 	for _, e := range envOf(t, run) {
 		got[e.Name] = e
 	}
-	if got["THEOS_ENV_BROWSER_URL"].Value != "http://10.244.0.7:7070" ||
-		got["THEOS_ENV_ANDROID_34_URL"].Value != "https://203.0.113.7:7070" {
-		t.Errorf("endpoints %v and %v, want the leases'", got["THEOS_ENV_BROWSER_URL"], got["THEOS_ENV_ANDROID_34_URL"])
+	if got["THOPUS_ENV_BROWSER_URL"].Value != "http://10.244.0.7:7070" ||
+		got["THOPUS_ENV_ANDROID_34_URL"].Value != "https://203.0.113.7:7070" {
+		t.Errorf("endpoints %v and %v, want the leases'", got["THOPUS_ENV_BROWSER_URL"], got["THOPUS_ENV_ANDROID_34_URL"])
 	}
-	token := got["THEOS_ENV_BROWSER_TOKEN"]
+	token := got["THOPUS_ENV_BROWSER_TOKEN"]
 	if token.Value != "" || token.ValueFrom == nil || token.ValueFrom.SecretKeyRef.Name != "add-crop-test-environments" ||
 		token.ValueFrom.SecretKeyRef.Key != "browser-0123456789" {
 		t.Errorf("token %+v, want its lease's key of the Task's token Secret, never a value", token)
 	}
-	if _, ok := got["THEOS_ENV_BROWSER_CA"]; ok || got["THEOS_ENV_ANDROID_34_CA"].Value != "PEM" {
-		t.Errorf("certificates %v and %v, want only the remote lease's", got["THEOS_ENV_BROWSER_CA"],
-			got["THEOS_ENV_ANDROID_34_CA"])
+	if _, ok := got["THOPUS_ENV_BROWSER_CA"]; ok || got["THOPUS_ENV_ANDROID_34_CA"].Value != "PEM" {
+		t.Errorf("certificates %v and %v, want only the remote lease's", got["THOPUS_ENV_BROWSER_CA"],
+			got["THOPUS_ENV_ANDROID_34_CA"])
 	}
 	want := `[{"name":"browser","description":"Chromium with Playwright"},{"name":"android-34"}]`
 	if listed := got[agentrunner.EnvEnvironments].Value; listed != want {

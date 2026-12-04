@@ -45,8 +45,8 @@ CREDENTIALS_SECRET=${CREDENTIALS_SECRET:-gitea-credentials}
 # write:package lets it publish a released Container's Go module.
 TOKEN_SCOPES=${TOKEN_SCOPES:-write:admin,write:issue,write:organization,write:package,write:repository,read:user}
 # File mode: each project's credentials go to CREDENTIALS_DIR/PROJECT.env (mode
-# 0600) as THEOS_GITEA_URL, THEOS_GITEA_USERNAME, THEOS_GITEA_TOKEN and
-# THEOS_GITEA_TOKEN_SCOPES, not to a Secret; there is no runner to register.
+# 0600) as THOPUS_GITEA_URL, THOPUS_GITEA_USERNAME, THOPUS_GITEA_TOKEN and
+# THOPUS_GITEA_TOKEN_SCOPES, not to a Secret; there is no runner to register.
 CREDENTIALS_DIR=${CREDENTIALS_DIR:-}
 RUNNER_SECRET=${RUNNER_SECRET-gitea-runner}
 if [[ -n $CREDENTIALS_DIR ]]; then RUNNER_SECRET=""; fi
@@ -227,8 +227,8 @@ new_token() {
 ensure_credentials_file() {
   local project=$1 file="$CREDENTIALS_DIR/$1.env" token="" scopes=""
   if [[ -f $file ]]; then
-    token=$(sed -n 's/^THEOS_GITEA_TOKEN=//p' "$file")
-    scopes=$(sed -n 's/^THEOS_GITEA_TOKEN_SCOPES=//p' "$file")
+    token=$(sed -n 's/^THOPUS_GITEA_TOKEN=//p' "$file")
+    scopes=$(sed -n 's/^THOPUS_GITEA_TOKEN_SCOPES=//p' "$file")
     if [[ -z $token ]]; then
       log "$file holds no token; replacing it"
     elif [[ $scopes != "$TOKEN_SCOPES" ]]; then
@@ -244,10 +244,10 @@ ensure_credentials_file() {
   mkdir -p "$CREDENTIALS_DIR"
   # Written next to the file and moved, so a reader never sees half of it.
   (umask 077 && {
-    printf 'THEOS_GITEA_URL=%s\n' "$GITEA_URL"
-    printf 'THEOS_GITEA_USERNAME=%s\n' "$GITEA_USERNAME"
-    printf 'THEOS_GITEA_TOKEN=%s\n' "$(cat "$WORK/token-$project")"
-    printf 'THEOS_GITEA_TOKEN_SCOPES=%s\n' "$TOKEN_SCOPES"
+    printf 'THOPUS_GITEA_URL=%s\n' "$GITEA_URL"
+    printf 'THOPUS_GITEA_USERNAME=%s\n' "$GITEA_USERNAME"
+    printf 'THOPUS_GITEA_TOKEN=%s\n' "$(cat "$WORK/token-$project")"
+    printf 'THOPUS_GITEA_TOKEN_SCOPES=%s\n' "$TOKEN_SCOPES"
   } > "$file.tmp")
   mv "$file.tmp" "$file"
   log "Stored the token in $file"

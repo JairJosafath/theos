@@ -26,22 +26,22 @@ Every series is computed from the Tasks that exist, at the scrape. Nothing is
 counted when something happens, so a restarted manager counts nothing twice
 and needs no state. The other side of that: they are gauges, not counters. A
 value falls when Tasks are deleted, and a Task's runs and steps beyond its
-newest 64 are not in the run and phase series (`theos_tasks_cost_usd` still
+newest 64 are not in the run and phase series (`thopus_tasks_cost_usd` still
 has their cost). Use `delta()` with `clamp_min(…, 0)` for "how much in a
 day", as the chart's alerts do, never `rate()`.
 
 | Series | Labels | What it is |
 | --- | --- | --- |
-| `theos_tasks` | `namespace`, `container`, `kind`, `phase` | Tasks, by where they are |
-| `theos_tasks_merged` | `namespace`, `container`, `kind`, `code`, `approved` | merged Tasks (a Task whose own pull request merged, or that ended `DoneByStandardChange` with its Standard change's record; a Plan, a Triage or a Score Task has no pull request and is none, as is one that ended `NothingToDo`) by who wrote the code: `factory` (no commit by a person), `person` or `unknown` (the Git host wasn't read, or the Task ended `DoneByStandardChange`: its own pull request closed unmerged); and by who approved the change: `person` (a spec at its review point, or a change the Crew's `approval` rules held), `reviewer` (the reviewer Agent, and the verifier where there is one) or `none` (the rules asked for no review, or a kind that has none) |
-| `theos_tasks_cost_usd` | `namespace`, `container`, `kind` | what the Tasks' agent runs cost, as the agents reported it |
-| `theos_task_seconds` (histogram) | `namespace`, `kind`, `outcome` | a finished Task's time from its first step to its last |
-| `theos_task_phase_seconds` (histogram) | `namespace`, `kind`, `phase` | each stay in a phase that ended |
-| `theos_task_rounds` (histogram) | `namespace`, `kind`, `outcome` | implement rounds a finished Task took |
-| `theos_agent_runs` | `namespace`, `agent`, `harness`, `model`, `role` | ended agent runs |
-| `theos_agent_runs_cost_usd` | the same | what those runs cost |
-| `theos_agent_runs_without_cost` | the same | runs whose agent reported no cost, left out of the cost |
-| `theos_agent_runs_tokens` | the same, and `type` | tokens: `input`, `output`, `cache_read`, `cache_write` |
+| `thopus_tasks` | `namespace`, `container`, `kind`, `phase` | Tasks, by where they are |
+| `thopus_tasks_merged` | `namespace`, `container`, `kind`, `code`, `approved` | merged Tasks (a Task whose own pull request merged, or that ended `DoneByStandardChange` with its Standard change's record; a Plan, a Triage or a Score Task has no pull request and is none, as is one that ended `NothingToDo`) by who wrote the code: `factory` (no commit by a person), `person` or `unknown` (the Git host wasn't read, or the Task ended `DoneByStandardChange`: its own pull request closed unmerged); and by who approved the change: `person` (a spec at its review point, or a change the Crew's `approval` rules held), `reviewer` (the reviewer Agent, and the verifier where there is one) or `none` (the rules asked for no review, or a kind that has none) |
+| `thopus_tasks_cost_usd` | `namespace`, `container`, `kind` | what the Tasks' agent runs cost, as the agents reported it |
+| `thopus_task_seconds` (histogram) | `namespace`, `kind`, `outcome` | a finished Task's time from its first step to its last |
+| `thopus_task_phase_seconds` (histogram) | `namespace`, `kind`, `phase` | each stay in a phase that ended |
+| `thopus_task_rounds` (histogram) | `namespace`, `kind`, `outcome` | implement rounds a finished Task took |
+| `thopus_agent_runs` | `namespace`, `agent`, `harness`, `model`, `role` | ended agent runs |
+| `thopus_agent_runs_cost_usd` | the same | what those runs cost |
+| `thopus_agent_runs_without_cost` | the same | runs whose agent reported no cost, left out of the cost |
+| `thopus_agent_runs_tokens` | the same, and `type` | tokens: `input`, `output`, `cache_read`, `cache_write` |
 
 `namespace` is the Project. `kind` is the Task's (`Implement`, `Triage`,
 `Spec`, `Plan`, `Score`), or `Benchmark` for a Benchmark's Tasks, which never
@@ -53,8 +53,8 @@ The number most people ask for first, the share of merged changes with no
 code by a person:
 
 ```promql
-sum(theos_tasks_merged{kind="Implement",code="factory"})
-  / sum(theos_tasks_merged{kind="Implement",code=~"factory|person"})
+sum(thopus_tasks_merged{kind="Implement",code="factory"})
+  / sum(thopus_tasks_merged{kind="Implement",code=~"factory|person"})
 ```
 
 And for a Crew that [starts small](getting-started.md#start-small-let-the-factory-merge-only-what-you-are-sure-of),
@@ -62,8 +62,8 @@ the share of merged changes a person still approves, which is what its
 `approval` rules could hand over next:
 
 ```promql
-sum(theos_tasks_merged{kind="Implement",approved="person"})
-  / sum(theos_tasks_merged{kind="Implement"})
+sum(thopus_tasks_merged{kind="Implement",approved="person"})
+  / sum(thopus_tasks_merged{kind="Implement"})
 ```
 
 ## A dashboard and alerts
@@ -83,7 +83,7 @@ helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --reuse-values
   the share merged with no person's code, cost per merged Task, what waits
   for a person, Tasks in flight, time per phase, cost by Agent and model,
   tokens and rounds, for one Project or all. Without the sidecar, import
-  [the file](../dist/chart/files/theos-dashboard.json) in Grafana
+  [the file](../dist/chart/files/thopus-dashboard.json) in Grafana
   (*Dashboards → New → Import*).
 - **`prometheus.rules.enabled`** makes a PrometheusRule (prometheus-operator)
   with four alerts: a project's agents cost over

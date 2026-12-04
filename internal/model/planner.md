@@ -194,7 +194,7 @@ Push the branch `plan/<round>` with these files:
    environments has (a browser, a screenshot of a page or of VS Code, an
    emulator) is an agent's: label its issue with that environment's
    `label`, such as `env/browser`, and the agent runs it there with
-   `theos-env run`, then commits what it made. A screenshot of a desktop app
+   `thopus-env run`, then commits what it made. A screenshot of a desktop app
    no listed environment has, a recording, a run on a phone or other device
    no environment has, or anything that needs a person's account goes in
    its own issue labelled `kind/by-hand`, for the person, with its own

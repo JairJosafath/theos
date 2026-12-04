@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -37,11 +37,11 @@ import (
 // TestGitHostContractIntegration runs the GitHost contract suite on the seeded
 // Gitea, each subtest in an organization of its own, like TestGiteaIntegration.
 func TestGitHostContractIntegration(t *testing.T) {
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
-	creds := ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"), Token: os.Getenv("THEOS_GITEA_TOKEN")}
+	creds := ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"), Token: os.Getenv("THOPUS_GITEA_TOKEN")}
 	contract.GitHost(t, contract.GitHostEnv{
 		New: func(t *testing.T) ports.GitHost {
 			owner := fmt.Sprintf("contract-%d", time.Now().UnixNano())
@@ -158,11 +158,11 @@ func giteaAccounts(base, token string) contract.AccountsEnv {
 // listener of the subtest's own; the listener's second address is localhost
 // for 127.0.0.1, which the local Gitea's webhook settings let it reach.
 func TestEventsContractIntegration(t *testing.T) {
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
-	creds := ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"), Token: os.Getenv("THEOS_GITEA_TOKEN")}
+	creds := ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"), Token: os.Getenv("THOPUS_GITEA_TOKEN")}
 	contract.Events(t, contract.EventsEnv{
 		New: func(t *testing.T) ports.GitHost {
 			owner := fmt.Sprintf("contract-events-%d", time.Now().UnixNano())

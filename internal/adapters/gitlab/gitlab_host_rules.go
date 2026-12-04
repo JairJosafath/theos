@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ const (
 // lets no account but a maintainer merge (code owners' approvals are a paid
 // tier's), so a rule that lets another account merge, or asks for an
 // approval, is refused, ErrRuleNotHeld (#298); the paths and the checks a
-// person's merge needs are theos merge's to hold (model.DecidePersonMerge),
+// person's merge needs are thopus merge's to hold (model.DecidePersonMerge),
 // as on GitHub. It is safe to repeat.
 func (h *host) ProtectBranch(ctx context.Context, repo ports.Repository, branch string, rule ports.BranchRule) error {
 	if rule.MergesByRule() {
@@ -92,10 +92,10 @@ func (h *host) ProtectTags(ctx context.Context, repo ports.Repository, pattern s
 // pushes and who merges; the paths no merge request may change and the
 // checks that must pass on its head are MergePullRequest's to check, as
 // GitHub's adapter does. They are kept in the project's CI/CD variable
-// THEOS_BRANCH_RULES, a JSON object of each protected branch's rule, which
+// THOPUS_BRANCH_RULES, a JSON object of each protected branch's rule, which
 // only a maintainer reads or writes: an agent's token is a developer's
 // (gitlab_host_agents.go), so it can't loosen the rule it is held to.
-const rulesVariable = "THEOS_BRANCH_RULES"
+const rulesVariable = "THOPUS_BRANCH_RULES"
 
 // keptRule is what the variable keeps of a branch's rule.
 type keptRule struct {

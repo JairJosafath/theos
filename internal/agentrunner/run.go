@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -90,7 +90,7 @@ type Result struct {
 	// bad credentials); RetryAt is when it said it is back.
 	Unavailable bool       `json:"unavailable,omitempty"`
 	RetryAt     *time.Time `json:"retryAt,omitempty"`
-	// Interrupted means theos-agent was told to stop (SIGTERM: a node shutdown, an
+	// Interrupted means thopus-agent was told to stop (SIGTERM: a node shutdown, an
 	// eviction, a preemption) before the run finished, or its Git host stayed
 	// unreachable: the infrastructure ended it, not the agent.
 	Interrupted bool `json:"interrupted,omitempty"`
@@ -288,14 +288,14 @@ func shortenWords(s string, n int) string {
 // checkFixAttempts is how often the agent is sent back when the check fails.
 const checkFixAttempts = 2
 
-// stopGrace is how long a failed run waits for theos-agent to be told to stop. A
+// stopGrace is how long a failed run waits for thopus-agent to be told to stop. A
 // node restart signals every process of the pod at once, so the agent may die
-// before theos-agent's own SIGTERM cancels ctx.
+// before thopus-agent's own SIGTERM cancels ctx.
 var stopGrace = 2 * time.Second
 
 // Run does one job in dir and reports the outcome. Failures of the work itself
 // are in Result.Error; the run as such does not fail. A run that fails when ctx
-// is cancelled, or within stopGrace after, is Interrupted: theos-agent was told to
+// is cancelled, or within stopGrace after, is Interrupted: thopus-agent was told to
 // stop, and the kill of the agent that comes with it is not the agent's failure.
 // So is a run whose Git host stayed unreachable through every retry: a Gitea
 // restart, not the agent, failed it.
@@ -307,7 +307,7 @@ var stopGrace = 2 * time.Second
 // or step, saves a clean checkpoint (a hard one when it is still busy
 // pauseGrace later), and reports Paused (pause.go). A run whose agent's
 // service was unavailable saves a clean checkpoint before it reports
-// Unavailable, to go on from when the agent is back; one theos-agent was told to
+// Unavailable, to go on from when the agent is back; one thopus-agent was told to
 // stop is interrupted instead, whatever the agent printed.
 func Run(ctx context.Context, job Job, agent Agent, dir string) Result {
 	sessions := &sessionLog{}
@@ -343,7 +343,7 @@ func Run(ctx context.Context, job Job, agent Agent, dir string) Result {
 		result.Commit, result.Blocked, result.Nothing = "", "", ""
 		return result
 	}
-	// A run theos-agent was told to stop (a SIGTERM, or the run's deadline) is
+	// A run thopus-agent was told to stop (a SIGTERM, or the run's deadline) is
 	// interrupted, whatever the agent printed before it was killed: an
 	// earlier "overloaded" in its output doesn't make the stop a wait for the
 	// service, which would resume it with no round spent (#1996).
@@ -363,7 +363,7 @@ func Run(ctx context.Context, job Job, agent Agent, dir string) Result {
 	}
 	if result.Unavailable {
 		// The agent's own process ended with the service's error, and
-		// nobody stopped theos-agent: its transcript is whole, and the same
+		// nobody stopped thopus-agent: its transcript is whole, and the same
 		// session can go on.
 		kind := CheckpointClean
 		if saved, err := saveCheckpoint(context.Background(), job, prog, sessions, result, kind, nil); err != nil {

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -49,7 +49,7 @@ func TestEnvRemote(member string) bool {
 	return member == TestEnvMemberAWS || member == TestEnvMemberDeviceFarm
 }
 
-// TestEnvRemotePort is the port theos-env serve listens on in a remote
+// TestEnvRemotePort is the port thopus-env serve listens on in a remote
 // environment: HTTPS's own, the one port the sandbox fence lets out to a
 // public address, so a run reaches the machine through the fence as it is.
 const TestEnvRemotePort = 443
@@ -168,13 +168,13 @@ func lastOf(p netip.Prefix) netip.Addr {
 }
 
 // testEnvCertInfo binds the key derived from a lease's token to its use.
-const testEnvCertInfo = "theos-env tls certificate v1"
+const testEnvCertInfo = "thopus-env tls certificate v1"
 
 // TestEnvCertificate is the certificate and key a remote environment serves
-// theos-env with, both derived from its lease's token, so the operator and
+// thopus-env with, both derived from its lease's token, so the operator and
 // the machine make the same pair and no key travels: the operator gives the
-// run the certificate to pin (THEOS_ENV_<NAME>_CA), and the machine, given
-// the token alone, serves with the key (`theos-env serve --tls`). Whoever
+// run the certificate to pin (THOPUS_ENV_<NAME>_CA), and the machine, given
+// the token alone, serves with the key (`thopus-env serve --tls`). Whoever
 // can make the key holds the token already, and so the lease (T4, T5). The
 // certificate names no host, since a machine's public address comes after
 // its user data is written: the run pins the certificate itself.
@@ -191,7 +191,7 @@ func TestEnvCertificate(token string) (certPEM string, key ed25519.PrivateKey, e
 	serial.Add(serial, big.NewInt(1))
 	template := &x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "theos-env"},
+		Subject:      pkix.Name{CommonName: "thopus-env"},
 		// Fixed, so both sides make the same bytes; the lease's deadline,
 		// not the certificate, bounds how long it is used.
 		NotBefore:             time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC),
@@ -210,7 +210,7 @@ func TestEnvCertificate(token string) (certPEM string, key ed25519.PrivateKey, e
 // TestEnvKeyPin is the public key of TestEnvCertificate(token), as a
 // provider tags a machine with it so the operator, holding no token when it
 // reads a lease back, can check that what answers there is the lease's
-// theos-env: unpadded base64url of the Ed25519 key.
+// thopus-env: unpadded base64url of the Ed25519 key.
 func TestEnvKeyPin(token string) (string, error) {
 	_, key, err := TestEnvCertificate(token)
 	if err != nil {

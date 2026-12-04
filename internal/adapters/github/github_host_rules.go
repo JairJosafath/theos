@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ import (
 
 // rulesVariable is the Actions variable that holds a repository's branch
 // rules, a JSON object by branch.
-const rulesVariable = "THEOS_BRANCH_RULES"
+const rulesVariable = "THOPUS_BRANCH_RULES"
 
 // storedRule is what MergePullRequest checks of a branch's rule.
 type storedRule struct {

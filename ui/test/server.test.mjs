@@ -17,7 +17,7 @@ import { fakeApi, listen as listenFake } from './fakeApi.mjs'
 // The SHA256SUMS ui/Dockerfile writes next to the Session client binaries, in
 // sha256sum's format, over the fixtures below (#1175).
 const SUMS = ['amd64', 'arm64']
-  .map((arch) => `${createHash('sha256').update(`ELF ${arch}`).digest('hex')}  theos-session-linux-${arch}\n`)
+  .map((arch) => `${createHash('sha256').update(`ELF ${arch}`).digest('hex')}  thopus-session-linux-${arch}\n`)
   .join('')
 
 /** Starts a server on a free port and returns its base URL. */
@@ -207,8 +207,8 @@ describe('server.mjs', () => {
     await writeFile(path.join(dist, 'assets', 'app-123.js'), 'console.log(1)')
     await writeFile(path.join(path.dirname(dist), 'c4ui-secret.txt'), 'outside dist')
     await mkdir(path.join(dist, 'downloads'))
-    await writeFile(path.join(dist, 'downloads', 'theos-session-linux-amd64'), 'ELF amd64')
-    await writeFile(path.join(dist, 'downloads', 'theos-session-linux-arm64'), 'ELF arm64')
+    await writeFile(path.join(dist, 'downloads', 'thopus-session-linux-amd64'), 'ELF amd64')
+    await writeFile(path.join(dist, 'downloads', 'thopus-session-linux-arm64'), 'ELF arm64')
     await writeFile(path.join(dist, 'downloads', 'SHA256SUMS'), SUMS)
     await writeFile(path.join(dist, 'downloads', 'notes.txt'), 'not a download')
 
@@ -2379,13 +2379,13 @@ describe('server.mjs', () => {
   // address so a private repository needs no GitHub login (#1151).
   it('serves the Session client for each architecture under /downloads, and nothing else', async () => {
     for (const arch of ['amd64', 'arm64']) {
-      const res = await fetch(`${base}/downloads/theos-session-linux-${arch}`)
+      const res = await fetch(`${base}/downloads/thopus-session-linux-${arch}`)
       assert.equal(res.status, 200, arch)
       assert.equal(await res.text(), `ELF ${arch}`)
       assert.equal(res.headers.get('content-type'), 'application/octet-stream')
-      assert.match(res.headers.get('content-disposition'), new RegExp(`theos-session-linux-${arch}`))
+      assert.match(res.headers.get('content-disposition'), new RegExp(`thopus-session-linux-${arch}`))
     }
-    const head = await fetch(`${base}/downloads/theos-session-linux-amd64`, { method: 'HEAD' })
+    const head = await fetch(`${base}/downloads/thopus-session-linux-amd64`, { method: 'HEAD' })
     assert.equal(head.status, 200)
     assert.equal(head.headers.get('content-length'), String('ELF amd64'.length))
     // The checksums the feature verifies the binary against, from the same
@@ -2398,22 +2398,22 @@ describe('server.mjs', () => {
     const byService = await request(
       base,
       'GET',
-      '/downloads/theos-session-linux-arm64',
-      'theos-ui.theos-system.svc:8080',
+      '/downloads/thopus-session-linux-arm64',
+      'theos-ui.thopus-system.svc:8080',
     )
     assert.equal(byService.status, 200)
     assert.equal(byService.text, 'ELF arm64')
 
     for (const p of [
       '/downloads/notes.txt',
-      '/downloads/theos-session-linux-386',
+      '/downloads/thopus-session-linux-386',
       '/downloads/',
-      '/downloads/theos-session-linux-amd64/',
+      '/downloads/thopus-session-linux-amd64/',
     ]) {
       const res = await fetch(`${base}${p}`)
       assert.equal(res.status, 404, p)
     }
-    const post = await fetch(`${base}/downloads/theos-session-linux-amd64`, { method: 'POST' })
+    const post = await fetch(`${base}/downloads/thopus-session-linux-amd64`, { method: 'POST' })
     assert.equal(post.status, 405)
   })
 

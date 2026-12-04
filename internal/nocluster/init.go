@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,10 +55,10 @@ type InitOptions struct {
 	Provider string
 	// Ask asks the person a question and returns the answer.
 	Ask func(question string) (string, error)
-	// TheosURL is the theos repository, whose templates the catalog entries
+	// ThopusURL is the theos repository, whose templates the catalog entries
 	// name, and Ref the release's tag they are pinned to.
-	TheosURL string
-	Ref      string
+	ThopusURL string
+	Ref       string
 }
 
 // CheckProject refuses a project name that is not its namespace's, a DNS
@@ -87,13 +87,13 @@ func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOpti
 	if err != nil {
 		return nil, err
 	}
-	chart, err := fetcher.FetchTemplate(ctx, opts.TheosURL, opts.Ref, chartDir, nil)
+	chart, err := fetcher.FetchTemplate(ctx, opts.ThopusURL, opts.Ref, chartDir, nil)
 	if err != nil {
-		return nil, fmt.Errorf("reading the catalog of %s at %s: %w", opts.TheosURL, opts.Ref, err)
+		return nil, fmt.Errorf("reading the catalog of %s at %s: %w", opts.ThopusURL, opts.Ref, err)
 	}
 	values, ok := chart["values.yaml"]
 	if !ok {
-		return nil, fmt.Errorf("%s at %s has no %s/values.yaml", opts.TheosURL, opts.Ref, chartDir)
+		return nil, fmt.Errorf("%s at %s has no %s/values.yaml", opts.ThopusURL, opts.Ref, chartDir)
 	}
 	var chartValues struct {
 		Agents  chartAgents
@@ -124,7 +124,7 @@ func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOpti
 		if dir == "" {
 			dir = e.Name
 		}
-		spec["template"] = map[string]any{"url": opts.TheosURL, "ref": opts.Ref, "path": "templates/" + dir}
+		spec["template"] = map[string]any{"url": opts.ThopusURL, "ref": opts.Ref, "path": "templates/" + dir}
 		setup = append(setup, object(e.Kind, e.Name, spec))
 	}
 	for _, b := range chartValues.Catalog.Bundles {
@@ -241,7 +241,7 @@ func (a chartAgents) objects(chart scaffold.Tree, ref string) ([]agentObject, er
 // and a Crew names one.
 var crewTemplate = []byte(`---
 # Once model/model.yaml has a Container, a Crew works its issues: uncomment
-# this and name the Container. theos status says what of it this runtime
+# this and name the Container. thopus status says what of it this runtime
 # does not honour.
 # apiVersion: factory.thopus.io/v1beta1
 # kind: Crew

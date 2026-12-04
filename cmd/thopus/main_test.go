@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ type fakeHosts struct{ git *fake.Git }
 func (h fakeHosts) GitHost(cfg ports.Config) (ports.GitHost, error) { return h.git.For(cfg), nil }
 
 // checkout serves this checkout's templates at any pinned ref, and its
-// chart as the theos repository's.
+// chart as the thopus repository's.
 type checkout struct{ t *testing.T }
 
 func (c checkout) FetchTemplate(_ context.Context, url, ref, dir string, _ *ports.Credentials) (scaffold.Tree, error) {
@@ -73,7 +73,7 @@ func (r noRunner) Run(_ context.Context, _, name string, args ...string) ([]byte
 	return nil, nil
 }
 
-// testDeps runs theos on a fake host with an environment holding vars only.
+// testDeps runs thopus on a fake host with an environment holding vars only.
 func testDeps(t *testing.T, vars map[string]string) (deps, *bytes.Buffer, *bytes.Buffer) {
 	var stdout, stderr bytes.Buffer
 	return deps{hosts: fakeHosts{fake.New()}, templates: checkout{t}, runner: noRunner{t},
@@ -121,8 +121,8 @@ func providerHost(t *testing.T, dir string) string {
 }
 
 // #268: scaffold, protect and status read the model files under -C and run
-// on the host the adapters give, with the token from THEOS_GIT_TOKEN for
-// the host THEOS_GIT_HOST names, which no output carries; a second
+// on the host the adapters give, with the token from THOPUS_GIT_TOKEN for
+// the host THOPUS_GIT_HOST names, which no output carries; a second
 // scaffold pushes nothing.
 func TestCommands268(t *testing.T) {
 	token := rand.Text()
@@ -131,7 +131,7 @@ func TestCommands268(t *testing.T) {
 		nocluster.HostVar: "http://" + providerHost(t, dir)})
 	for _, cmd := range []string{"scaffold", "scaffold", "protect", "status"} {
 		if code := run(context.Background(), []string{cmd, "-C", dir}, d); code != 0 {
-			t.Fatalf("theos %s exited %d:\n%s", cmd, code, stderr)
+			t.Fatalf("thopus %s exited %d:\n%s", cmd, code, stderr)
 		}
 	}
 	out := stdout.String()
@@ -145,25 +145,25 @@ func TestCommands268(t *testing.T) {
 		t.Errorf("%d pushes, want one per Container", pushes)
 	}
 	if strings.Contains(out+stderr.String(), token) {
-		t.Error("theos printed the token")
+		t.Error("thopus printed the token")
 	}
 }
 
-// #268: theos status before any scaffold, with no repository on the host
+// #268: thopus status before any scaffold, with no repository on the host
 // yet, says in a plain line that each Container is not scaffolded.
 func TestStatusOfMissingRepositories268(t *testing.T) {
 	dir := webshopDir(t)
 	d, stdout, stderr := testDeps(t, map[string]string{nocluster.TokenVar: rand.Text(),
 		nocluster.HostVar: "http://" + providerHost(t, dir)})
 	if code := run(context.Background(), []string{"status", "-C", dir}, d); code != 0 {
-		t.Fatalf("theos status exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus status exited %d:\n%s", code, stderr)
 	}
 	m, err := nocluster.Read(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range m.Containers {
-		if want := c.Name + ": not scaffolded; theos scaffold makes "; !strings.Contains(stdout.String(), want) {
+		if want := c.Name + ": not scaffolded; thopus scaffold makes "; !strings.Contains(stdout.String(), want) {
 			t.Errorf("status does not say %q:\n%s", want, stdout)
 		}
 	}
@@ -199,11 +199,11 @@ func (h countingHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
 	return h.fakeHosts.GitHost(cfg)
 }
 
-// #268: the credential's host is THEOS_GIT_HOST, which THEOS_GIT_TOKEN
+// #268: the credential's host is THOPUS_GIT_HOST, which THOPUS_GIT_TOKEN
 // needs beside it; without the token, git credential fill is asked for the
 // origin remote's host of the -C directory. With no host, with the token
-// and no THEOS_GIT_HOST, and with a GitProvider on another host, scaffold,
-// protect and status refuse before any request, naming THEOS_GIT_HOST and
+// and no THOPUS_GIT_HOST, and with a GitProvider on another host, scaffold,
+// protect and status refuse before any request, naming THOPUS_GIT_HOST and
 // where the credential's host came from, and print no token.
 func TestCredentialHost268(t *testing.T) {
 	dir := webshopDir(t)
@@ -215,12 +215,12 @@ func TestCredentialHost268(t *testing.T) {
 		code   int
 		says   []string
 	}{
-		"#268 no THEOS_GIT_HOST and no origin remote": {helper: true, code: 1, says: []string{nocluster.HostVar}},
-		"#268 THEOS_GIT_HOST on another host": {vars: map[string]string{nocluster.HostVar: "git.example.org"},
+		"#268 no THOPUS_GIT_HOST and no origin remote": {helper: true, code: 1, says: []string{nocluster.HostVar}},
+		"#268 THOPUS_GIT_HOST on another host": {vars: map[string]string{nocluster.HostVar: "git.example.org"},
 			code: 1, says: []string{"git.example.org", host, nocluster.HostVar + "=http://" + host}},
-		"#268 THEOS_GIT_HOST with a scheme of one slash": {vars: map[string]string{nocluster.HostVar: "http:/" + host},
+		"#268 THOPUS_GIT_HOST with a scheme of one slash": {vars: map[string]string{nocluster.HostVar: "http:/" + host},
 			code: 1, says: []string{nocluster.HostVar + " names no host"}},
-		"#268 THEOS_GIT_TOKEN with no THEOS_GIT_HOST": {origin: "http://" + host + "/acme/theos-shop.git", code: 1,
+		"#268 THOPUS_GIT_TOKEN with no THOPUS_GIT_HOST": {origin: "http://" + host + "/acme/theos-shop.git", code: 1,
 			says: []string{nocluster.TokenVar + " is sent only to " + nocluster.HostVar}},
 		"#268 the origin remote on another host": {origin: "https://git.example.org/acme/theos-shop.git",
 			helper: true, code: 1,
@@ -245,15 +245,15 @@ func TestCredentialHost268(t *testing.T) {
 				stderr.Reset()
 				code := run(context.Background(), []string{cmd, "-C", dir}, d)
 				if code != tc.code {
-					t.Fatalf("theos %s exited %d:\n%s", cmd, code, stderr)
+					t.Fatalf("thopus %s exited %d:\n%s", cmd, code, stderr)
 				}
 				for _, says := range tc.says {
 					if !strings.Contains(stderr.String(), says) {
-						t.Errorf("theos %s does not say %q:\n%s", cmd, says, stderr)
+						t.Errorf("thopus %s does not say %q:\n%s", cmd, says, stderr)
 					}
 				}
 				if tc.code != 0 && built != 0 {
-					t.Errorf("theos %s reached the host %d times before refusing", cmd, built)
+					t.Errorf("thopus %s reached the host %d times before refusing", cmd, built)
 				}
 				want := []string{}
 				if tc.helper {
@@ -263,10 +263,10 @@ func TestCredentialHost268(t *testing.T) {
 					want = append(want, "git credential fill")
 				}
 				if !slices.Equal(r.calls, want) {
-					t.Errorf("theos %s ran %q, want %q", cmd, r.calls, want)
+					t.Errorf("thopus %s ran %q, want %q", cmd, r.calls, want)
 				}
 				if strings.Contains(stdout.String()+stderr.String(), token) {
-					t.Errorf("theos %s printed the token", cmd)
+					t.Errorf("thopus %s printed the token", cmd)
 				}
 			}
 			if tc.code == 0 && d.hosts.(countingHosts).git.PushCount() != 4 {
@@ -288,7 +288,7 @@ func (f recordingTemplates) FetchTemplate(ctx context.Context, url, ref, dir str
 	return f.checkout.FetchTemplate(ctx, url, ref, dir, creds)
 }
 
-// #268: theos fetches a template over https or http only, as the CRD's
+// #268: thopus fetches a template over https or http only, as the CRD's
 // pattern on a template's url says: a model/setup.yaml whose template url is
 // a file url, a path, an ssh url or the scp form is refused when the model
 // files are read, before any template is fetched or any host reached.
@@ -325,7 +325,7 @@ func TestTemplateURLIsHTTPSOrHTTP268(t *testing.T) {
 			d.hosts = countingHosts{fakeHosts: d.hosts.(fakeHosts), built: &built}
 			for _, cmd := range []string{"scaffold", "protect", "status"} {
 				if code := run(context.Background(), []string{cmd, "-C", dir}, d); code != 1 {
-					t.Errorf("theos %s exited %d, want 1:\n%s", cmd, code, stderr)
+					t.Errorf("thopus %s exited %d, want 1:\n%s", cmd, code, stderr)
 				}
 			}
 			for _, says := range []string{"spec.template.url", "^https?://"} {
@@ -337,7 +337,7 @@ func TestTemplateURLIsHTTPSOrHTTP268(t *testing.T) {
 				t.Errorf("fetched %q and built %d hosts before refusing", fetched, built)
 			}
 			if strings.Contains(stdout.String()+stderr.String(), token) {
-				t.Error("theos printed the token")
+				t.Error("thopus printed the token")
 			}
 		})
 	}
@@ -410,7 +410,7 @@ func TestInitChecksTheProjectNameFirst268(t *testing.T) {
 	}
 }
 
-// #268: cmd/theos wires the host adapters onto internal/nocluster, as only
+// #268: cmd/thopus wires the host adapters onto internal/nocluster, as only
 // cmd/main.go does for the operator, and links no controller-runtime and no
 // client-go (docs/architecture.md).
 func TestImports(t *testing.T) {
@@ -427,7 +427,7 @@ func TestImports(t *testing.T) {
 		// (client-go) fails the dependency check below.
 		case strings.HasPrefix(rel, "internal/adapters/"):
 		case strings.HasPrefix(p, module), strings.Contains(p, "k8s.io/"):
-			t.Errorf("cmd/theos imports %s", p)
+			t.Errorf("cmd/thopus imports %s", p)
 		}
 	}
 	out, err := exec.Command("go", "list", "-deps", ".").Output()
@@ -436,12 +436,12 @@ func TestImports(t *testing.T) {
 	}
 	for dep := range strings.FieldsSeq(string(out)) {
 		if strings.HasPrefix(dep, "sigs.k8s.io/controller-runtime") || strings.HasPrefix(dep, "k8s.io/client-go") {
-			t.Errorf("cmd/theos depends on %s", dep)
+			t.Errorf("cmd/thopus depends on %s", dep)
 		}
 	}
 }
 
-// #268: the GitHosts theos builds follow a redirect only on the scheme,
+// #268: the GitHosts thopus builds follow a redirect only on the scheme,
 // host and port the request began on: a redirect to another host is not
 // followed with the credential, whichever redirect status the host answers.
 func TestRedirectToAnotherHost268(t *testing.T) {
@@ -523,13 +523,13 @@ func TestSameOrigin268(t *testing.T) {
 	}
 }
 
-// #293: theos plan starts a round in the project repository under -C, and
+// #293: thopus plan starts a round in the project repository under -C, and
 // run again applies it; a round with no change and no issue needs no host.
 func TestPlan293(t *testing.T) {
 	dir := webshopDir(t)
 	d, stdout, stderr := testDeps(t, nil)
 	if code := run(context.Background(), []string{"plan", "-C", dir}, d); code != 0 {
-		t.Fatalf("theos plan exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus plan exited %d:\n%s", code, stderr)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "plan", "model.yaml")); err != nil {
 		t.Fatal(err)
@@ -538,23 +538,23 @@ func TestPlan293(t *testing.T) {
 		t.Fatal(err)
 	}
 	if code := run(context.Background(), []string{"plan", "-C", dir}, d); code != 0 {
-		t.Fatalf("theos plan exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus plan exited %d:\n%s", code, stderr)
 	}
 	for _, want := range []string{"round 1: wrote plan/model.yaml", "model/model.yaml: unchanged",
 		"the round files no issues"} {
 		if !strings.Contains(stdout.String(), want) {
-			t.Errorf("theos plan does not say %q:\n%s", want, stdout)
+			t.Errorf("thopus plan does not say %q:\n%s", want, stdout)
 		}
 	}
 	if code := run(context.Background(), []string{"plan", "-C", dir, "-new"}, d); code != 0 {
-		t.Fatalf("theos plan -new exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus plan -new exited %d:\n%s", code, stderr)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "plan", "choices.md")); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("theos plan -new left plan/choices.md: %v", err)
+		t.Errorf("thopus plan -new left plan/choices.md: %v", err)
 	}
 }
 
-// #295: theos update, export and import run from the command line: update
+// #295: thopus update, export and import run from the command line: update
 // at the Standards' refs opens nothing, export prints the stream on
 // standard output and what it changed on standard error, and import writes
 // the model files from it, refusing to replace them without -force.
@@ -578,32 +578,32 @@ func TestMoveCommands295(t *testing.T) {
 		nocluster.HostVar: "http://" + providerHost(t, dir)})
 	for _, cmd := range []string{"scaffold", "update"} {
 		if code := run(context.Background(), []string{cmd, "-C", dir}, d); code != 0 {
-			t.Fatalf("theos %s exited %d:\n%s", cmd, code, stderr)
+			t.Fatalf("thopus %s exited %d:\n%s", cmd, code, stderr)
 		}
 	}
 	if !strings.Contains(stdout.String(), "orders-api: the files of the Standard python-standard are at ") {
-		t.Errorf("theos update at the Standards' refs said:\n%s", stdout)
+		t.Errorf("thopus update at the Standards' refs said:\n%s", stdout)
 	}
 	if code := run(context.Background(), []string{"update", "-C", dir, "-from", "v1.0.0"}, d); code != 1 {
-		t.Errorf("theos update -from without -container exited %d", code)
+		t.Errorf("thopus update -from without -container exited %d", code)
 	}
 
 	stdout.Reset()
 	stderr.Reset()
 	if code := run(context.Background(), []string{"export", "-C", dir}, d); code != 0 {
-		t.Fatalf("theos export exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus export exited %d:\n%s", code, stderr)
 	}
 	stream := stdout.String()
 	if !strings.Contains(stream, "\n  adopt: true\n") ||
 		!strings.Contains(stderr.String(), "Container orders-api: adopt: true") ||
 		strings.Contains(stream, "Container orders-api: adopt") {
-		t.Errorf("theos export printed:\n%s\nand said:\n%s", stream, stderr)
+		t.Errorf("thopus export printed:\n%s\nand said:\n%s", stream, stderr)
 	}
 
 	d.stdin = strings.NewReader(stream)
 	if code := run(context.Background(), []string{"import", "-C", dir}, d); code != 1 ||
 		!strings.Contains(stderr.String(), "pass -force") {
-		t.Errorf("theos import over the model exited %d:\n%s", code, stderr)
+		t.Errorf("thopus import over the model exited %d:\n%s", code, stderr)
 	}
 	exported := filepath.Join(t.TempDir(), "project.yaml")
 	if err := os.WriteFile(exported, []byte(stream), 0o644); err != nil {
@@ -611,7 +611,7 @@ func TestMoveCommands295(t *testing.T) {
 	}
 	stdout.Reset()
 	if code := run(context.Background(), []string{"import", "-C", dir, "-f", exported, "-force"}, d); code != 0 {
-		t.Fatalf("theos import -force exited %d:\n%s", code, stderr)
+		t.Fatalf("thopus import -force exited %d:\n%s", code, stderr)
 	}
 	m, err := nocluster.Read(os.DirFS(dir))
 	if err != nil {
@@ -627,6 +627,6 @@ func TestMoveCommands295(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), "wrote model/model.yaml") ||
 		strings.Contains(stdout.String()+stderr.String(), token) {
-		t.Errorf("theos import said:\n%s", stdout)
+		t.Errorf("thopus import said:\n%s", stdout)
 	}
 }

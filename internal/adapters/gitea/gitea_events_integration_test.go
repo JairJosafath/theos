@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -50,14 +50,14 @@ type delivery struct {
 // changed URL, and then makes in a repository of the organization one event of
 // each kind the hook asks for, which must each arrive signed and parse to the
 // repository, issue or pull request and branch it concerns.
-// THEOS_GITEA_EVENTS_CAPTURE=1 writes one delivery of each kind to
+// THOPUS_GITEA_EVENTS_CAPTURE=1 writes one delivery of each kind to
 // testdata/events, which TestParseEvent reads.
 func TestGiteaEventsIntegration(t *testing.T) {
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
-	creds := ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"), Token: os.Getenv("THEOS_GITEA_TOKEN")}
+	creds := ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"), Token: os.Getenv("THOPUS_GITEA_TOKEN")}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 
@@ -187,7 +187,7 @@ func TestGiteaEventsIntegration(t *testing.T) {
 			t.Errorf("a delivery checked with another secret gave %v, want ErrBadSignature", err)
 		}
 	}
-	if os.Getenv("THEOS_GITEA_EVENTS_CAPTURE") != "" {
+	if os.Getenv("THOPUS_GITEA_EVENTS_CAPTURE") != "" {
 		captureEvents(t, found)
 	}
 }

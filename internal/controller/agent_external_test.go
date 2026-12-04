@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -113,7 +113,7 @@ var _ = Describe("An external Agent's rules", func() {
 				corev1.ResourceCPU: resource.MustParse("1")}}
 		}, "an external Agent has no image, model, credentialsSecretRef, resources or env"),
 		Entry("env beside it", func(a *c4v1beta1.Agent) {
-			a.Spec.Env = []corev1.EnvVar{{Name: "THEOS_AGENT_FAKE", Value: "1"}}
+			a.Spec.Env = []corev1.EnvVar{{Name: "THOPUS_AGENT_FAKE", Value: "1"}}
 		}, "an external Agent has no image, model, credentialsSecretRef, resources or env"),
 		Entry("a sandbox Agent without an image", func(a *c4v1beta1.Agent) {
 			a.Spec.Harness = c4v1beta1.HarnessClaudeCode

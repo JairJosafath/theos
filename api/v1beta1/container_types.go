@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -576,8 +576,8 @@ type StandardFile struct {
 }
 
 // CIImages are the toolchain images a Standard's GitHub check falls back to
-// when the repository's Actions variable (THEOS_CI_IMAGE_GO or
-// THEOS_CI_IMAGE_BASE) names none, as the operator rendered them (#284).
+// when the repository's Actions variable (THOPUS_CI_IMAGE_GO or
+// THOPUS_CI_IMAGE_BASE) names none, as the operator rendered them (#284).
 type CIImages struct {
 	// go is the image of the Standards on the go toolchain.
 	// +optional

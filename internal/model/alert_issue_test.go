@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ Labels:
   namespace: shop-prod
   service: orders-api
   severity: critical
-  theos_container: orders-api
+  thopus_container: orders-api
 Annotations:
   description: orders-api answered 7.4% of its requests with a 5xx over the last 10 minutes. The budget is 1%.
   runbook_url: https://runbooks.example.com/high-error-rate
@@ -321,8 +321,8 @@ func TestAlertComments(t *testing.T) {
 }
 
 func TestAlertsURL(t *testing.T) {
-	if got, want := AlertsURL("http://theos-git-events.theos-system.svc:8082/", "shop", "prometheus"),
-		"http://theos-git-events.theos-system.svc:8082/alerts/shop/prometheus"; got != want {
+	if got, want := AlertsURL("http://theos-git-events.thopus-system.svc:8082/", "shop", "prometheus"),
+		"http://theos-git-events.thopus-system.svc:8082/alerts/shop/prometheus"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

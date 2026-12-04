@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -373,7 +373,7 @@ func checkCI(in Input, layer Layer) error {
 // CheckCI is the scaffold's rule on a template's CI files: files, a
 // template's own, keep files for CI systems under .theos/ci/ but none for
 // ci, the Container's CI system, is an UnsupportedCIError naming the layer
-// name. A template without .theos/ci/ works with any CI system. theos init
+// name. A template without .theos/ci/ works with any CI system. thopus init
 // asks it of each catalog entry, so it writes none that would fail the
 // scaffold on its host (#269).
 func CheckCI(name string, files Tree, ci string) error {

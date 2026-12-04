@@ -4,7 +4,7 @@
 // the area, and the links from before the areas open the area they showed.
 //
 // Needs a build and Chromium:  npm run test:e2e
-// THEOS_UI_SHOTS=DIR also saves a picture of each area in DIR (docs/screenshots).
+// THOPUS_UI_SHOTS=DIR also saves a picture of each area in DIR (docs/screenshots).
 
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -97,9 +97,9 @@ describe('the shell', () => {
       assert.equal(areaOf(), area)
       assert.equal(await currentLabel(), label)
       assert.match(await page.title(), new RegExp(`^${label} · theos$`))
-      if (process.env.THEOS_UI_SHOTS) {
+      if (process.env.THOPUS_UI_SHOTS) {
         await page.waitForTimeout(300)
-        await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, `ui-shell-${area}.png`) })
+        await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, `ui-shell-${area}.png`) })
       }
     }
     for (const [label, area, title] of AREAS.slice(0, -1).reverse()) {
@@ -199,9 +199,9 @@ describe('the shell', () => {
     await header.getByText(/^Round 1 applied$/).waitFor({ timeout: 5000 })
     assert.equal(new URL(page.url()).searchParams.get('otab'), 'activity')
     await header.getByRole('tab', { name: /^Related/ }).click()
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-object-brief.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-object-brief.png'), fullPage: true })
     }
 
     // It made a Container and a Crew both named storefront.
@@ -220,9 +220,9 @@ describe('the shell', () => {
       `kubectl -n ${namespace} annotate containers.factory.thopus.io storefront factory.thopus.io/retry=$(date +%s) --overwrite`,
     )
     await container.getByRole('link', { name: 'Made by Brief webshop' }).waitFor({ timeout: 5000 })
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-object-container.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-object-container.png'), fullPage: true })
     }
 
     // Back returns through both pages to the Briefs.
@@ -263,9 +263,9 @@ describe('the shell', () => {
     await crew.getByRole('tab', { name: 'Activity' }).click()
     await heading('Last release: v0.2.0').waitFor({ timeout: 5000 })
     await drawer.locator('dd', { hasText: /^succeeded Open the run/ }).waitFor({ timeout: 5000 })
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-object-crew.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-object-crew.png'), fullPage: true })
     }
 
     await crew.getByRole('tab', { name: /^Related/ }).click()
@@ -296,9 +296,9 @@ describe('the shell', () => {
     })
     assert.equal(await drawer.locator('.command-line code').count(), 0)
     await task.getByRole('link', { name: 'Crew orders-api' }).waitFor({ timeout: 5000 })
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-object-task.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-object-task.png'), fullPage: true })
     }
 
     await page.goBack()
@@ -316,9 +316,9 @@ describe('the shell', () => {
       // The Crew opens over Work's Releases tab.
       `/?area=work&tab=releases&ns=${namespace}&kind=Crew&name=orders-api`,
     )
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-shell-work-board.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-shell-work-board.png'), fullPage: true })
     }
     await page.getByRole('tab', { name: /^Board/ }).click()
     await page.locator('.board a.task-card', { hasText: 'orders-api-14' }).click()
@@ -395,10 +395,10 @@ describe('the shell', () => {
       await page.getByRole('region', { name: `${kind} ${name}`, exact: true }).waitFor({ timeout: 10000 })
       await page.getByRole('heading', { name: section }).first().waitFor({ timeout: 5000 })
       assert.match(await page.title(), new RegExp(`^${kind} ${name} · theos$`))
-      if (process.env.THEOS_UI_SHOTS) {
+      if (process.env.THOPUS_UI_SHOTS) {
         await page.waitForTimeout(300)
         await page.screenshot({
-          path: path.join(process.env.THEOS_UI_SHOTS, `ui-object-${kind.toLowerCase()}.png`),
+          path: path.join(process.env.THOPUS_UI_SHOTS, `ui-object-${kind.toLowerCase()}.png`),
           fullPage: true,
         })
       }
@@ -440,9 +440,9 @@ describe('the shell', () => {
     const catalog = page.getByRole('region', { name: 'Its catalog and Git hosts' })
     await catalog.getByText(/^Could not read standards \(403\)/).waitFor({ timeout: 10000 })
     await catalog.getByRole('link', { name: 'small', exact: true }).waitFor({ timeout: 5000 })
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await catalog.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-object-refused-read.png') })
+      await catalog.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-object-refused-read.png') })
     }
   })
 

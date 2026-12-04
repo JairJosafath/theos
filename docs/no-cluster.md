@@ -12,8 +12,8 @@ cluster, so the project moves to one unchanged.
 page is how to use it.
 
 **Status.** Built and tested at tier 1 on the ports' fake host and GitHub's
-fake: the engine, the lead runtime on the Git host, `theos agents`,
-`theos mcp`, `theos merge`, `theos plan`, and `theos update`, `theos export` and `theos
+fake: the engine, the lead runtime on the Git host, `thopus agents`,
+`thopus mcp`, `thopus merge`, `theos plan`, and `theos update`, `theos export` and `theos
 import` ([section 8](#8-a-standards-new-ref-theos-update) and [9](#9-move-to-a-cluster-and-back)). Not yet walked by a person in a real Claude
 Code session, on a laptop or on the web: [What is not tested
 yet](#what-is-not-tested-yet) lists what that walk settles.
@@ -26,22 +26,22 @@ against the release's `SHA256SUMS`, and put it on your `PATH`:
 
 ```sh
 VERSION=X.Y.Z    # a release that has the theos binary (#318)
-curl -fsSLO "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/theos-linux-amd64"
+curl -fsSLO "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/thopus-linux-amd64"
 curl -fsSLO "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS
-install -m 0755 theos-linux-amd64 ~/.local/bin/theos
+install -m 0755 thopus-linux-amd64 ~/.local/bin/thopus
 ```
 
 Or build it at a release's tag with Go:
 
 ```sh
-go install github.com/JairJosafath/thopus/cmd/theos@v$VERSION
+go install github.com/JairJosafath/thopus/cmd/thopus@v$VERSION
 ```
 
 A binary built from a checkout with `go build` names no release, so
-`theos init` then needs `-ref`.
+`thopus init` then needs `-ref`.
 
-The credential is yours: `THEOS_GIT_TOKEN`, with `THEOS_GIT_HOST` naming
+The credential is yours: `THOPUS_GIT_TOKEN`, with `THOPUS_GIT_HOST` naming
 the one host it is for, else whatever `git credential fill` gives for the
 host of the project repository's `origin`. theos never stores or prints
 it, sends it to that host alone, and hands git none: a claim's clone asks
@@ -54,7 +54,7 @@ of its own. In a new, empty project repository whose `origin` is on your
 Git host:
 
 ```sh
-theos init -project shop            # model/model.yaml, model/setup.yaml, model/settings.yaml
+thopus init -project shop            # model/model.yaml, model/setup.yaml, model/settings.yaml
 ```
 
 `model/model.yaml` is the story: write the SoftwareSystem, its Containers,
@@ -83,14 +83,14 @@ spec:
 Then:
 
 ```sh
-theos scaffold     # each Container's repository, its first commit as an operator renders it
-theos protect      # main takes changes through pull requests that pass the Standard's checks
-theos agents       # CLAUDE.md, AGENTS.md, .claude/agents/theos-*.md and .mcp.json
-theos status       # what is scaffolded, what this runtime doesn't honour, the losses
+thopus scaffold     # each Container's repository, its first commit as an operator renders it
+thopus protect      # main takes changes through pull requests that pass the Standard's checks
+thopus agents       # CLAUDE.md, AGENTS.md, .claude/agents/theos-*.md and .mcp.json
+thopus status       # what is scaffolded, what this runtime doesn't honour, the losses
 git add . && git commit -m "The model and the lead's files" && git push
 ```
 
-`theos agents` writes the lead's files for Claude Code (`theos agents
+`thopus agents` writes the lead's files for Claude Code (`thopus agents
 -harness codex` writes Codex's instead, [harness-authoring.md](harness-authoring.md)): `CLAUDE.md`
 imports `AGENTS.md`, the lead's playbook; each Agent a Crew names gets a
 subagent in `.claude/agents/theos-<agent>.md` on its Agent's `model`, with
@@ -98,7 +98,7 @@ its role's tools: no role gets `Agent`; the reviewer and the verifier get
 no `Edit` or `Write`, and the triager no `Bash` either; an Agent that is
 both the implementer and the spec writer keeps both roles' rules in its one
 subagent, and any other pair of roles needs two Agents. `.mcp.json` starts
-`theos mcp`. Run it again after a change to the Crews or Agents; `theos
+`thopus mcp`. Run it again after a change to the Crews or Agents; `theos
 status` names a file that changed by hand. A claim clones a Task's branch
 into `work/<task>`, which ignores itself.
 
@@ -114,29 +114,29 @@ checklist and label it `status/ready`. Open Claude Code in the project
 repository and approve the `theos` MCP server it asks about. Then ask the
 session to work the project: its `AGENTS.md` is the loop.
 
-1. The lead calls `theos_next`. theos runs the Crew's tick, which creates
+1. The lead calls `thopus_next`. theos runs the Crew's tick, which creates
    the branch `task/orders-api-<issue>`, labels the issue
    `status/in-progress` and posts its progress, then the Task's tick, which
-   posts the offer. `theos_next` returns it: the subagent to start,
+   posts the offer. `thopus_next` returns it: the subagent to start,
    `theos-implementer`, and the work order, word for word.
 2. The lead starts the subagent with the work order. The subagent calls
-   `theos_claim` with its own session name, works in `work/<task>`, runs
-   the Container's checks, pushes, and calls `theos_done` with the commit.
-3. The lead calls `theos_next`: theos opens the pull request and waits for
+   `thopus_claim` with its own session name, works in `work/<task>`, runs
+   the Container's checks, pushes, and calls `thopus_done` with the commit.
+3. The lead calls `thopus_next`: theos opens the pull request and waits for
    its checks; once they pass, it offers the review to `theos-reviewer`,
-   which claims it and gives its verdict with `theos_done`. Checks the
+   which claims it and gives its verdict with `thopus_done`. Checks the
    runner failed (a job killed for lack of memory) or failed at a commit
    the agent pushed again have their failed jobs run again once the
    commit's CI runs end. With no failed run to run again, a commit pushed
    again has its failure read as it stands, and a runner's failure fails
    the Task `NoCIResult`, at no try, as does a rerun the host refuses.
    An implementer whose turn ends with a `nothing` marker (the issue needs
-   no change, and why; no `theos_*` tool posts one yet) ends the Task
+   no change, and why; no `thopus_*` tool posts one yet) ends the Task
    Merged, `NothingToDo`, as on a cluster: theos closes the issue with its
    words and how to reopen it. On a branch whose pull request is open, it
    fails the round, as any round that changed nothing.
 4. Changes asked for start round 2, the reviewer's words in the
-   implementer's next work order. An approval makes `theos_next` say the
+   implementer's next work order. An approval makes `thopus_next` say the
    Task waits for a person, `PersonMerges`. If main moved since the
    change's checks ran, theos first merges main into the branch and waits
    for the checks on the new head, their time limits counted from that
@@ -144,10 +144,10 @@ session to work the project: its `AGENTS.md` is the loop.
 5. You merge, from your terminal:
 
    ```sh
-   theos merge -task orders-api-<issue>
+   thopus merge -task orders-api-<issue>
    ```
 
-   or on the host's pages. The next `theos_next` ends the Task Merged and
+   or on the host's pages. The next `thopus_next` ends the Task Merged and
    closes its issue.
 
 ### With a triager, a spec writer and a verifier
@@ -155,14 +155,14 @@ session to work the project: its `AGENTS.md` is the loop.
 A Crew's `triager`, `specWriter`, `specApproval` and `verifier` play in a
 session as on a cluster (#337), each through its own subagent:
 
-- **Triage.** With a `triager`, `theos_next` also starts one Triage Task at
+- **Triage.** With a `triager`, `thopus_next` also starts one Triage Task at
   a time for the lowest issue labelled `status/proposed`, named
   `orders-api-<issue>-triage`. It makes no branch and leaves the label as it
   is; its offer goes to `theos-<triager>` on `main`, which it reads and
-  never writes. The triager ends with `theos_done`, its summary's last line
+  never writes. The triager ends with `thopus_done`, its summary's last line
   one JSON object, as the operator's triager answers: `{"decision": "ready",
   "spec", "park" or "duplicate", "reason": ..., "criteria": [...],
-  "question": ..., "duplicate": <issue>}`. The next `theos_next` applies
+  "question": ..., "duplicate": <issue>}`. The next `thopus_next` applies
   it as the operator does: a ready issue gets its criteria and
   `status/ready`, a spec `status/needs-spec`, a park `status/needs-human`
   and the question, a duplicate is closed. A done with no decision fails
@@ -195,13 +195,13 @@ operator's runner reads them: `{"verdict": ..., "summary": ...,
 "followUps": [{"title": ..., "criteria": [...]}], "open": [{"criterion":
 ..., "why": ...}]}`.
 
-`theos merge` runs only at a terminal, and `theos mcp` has no merge tool.
+`thopus merge` runs only at a terminal, and `thopus mcp` has no merge tool.
 It merges only a pull request a session other than its author's approved
 on its head, whose checks main requires passed on that head, and which
 changes no protected path: theos holds these itself, on every host.
 
 Each tool is also a command, for a person or a runtime without MCP:
-`theos next`, `theos claim|heartbeat|release -task T -session S` and
+`thopus next`, `thopus claim|heartbeat|release -task T -session S` and
 `theos done -task T -session S (-commit SHA | -verdict approve|changes)
 -summary TEXT`.
 
@@ -211,7 +211,7 @@ A cloud session is the same runtime: nothing lives on its machine, so a
 session that goes away loses only what it didn't push, and the next one
 picks up from the host.
 
-- **The token.** Set `THEOS_GIT_TOKEN` and `THEOS_GIT_HOST` in the
+- **The token.** Set `THOPUS_GIT_TOKEN` and `THOPUS_GIT_HOST` in the
   environment, the token as a secret where the environment keeps them,
   never in the repository: theos reads the variable, and a token the
   session's network adds to requests unseen is no credential theos can
@@ -219,9 +219,9 @@ picks up from the host.
 - **The binary.** The environment's setup script installs it:
 
   ```sh
-  curl -fsSL -o /usr/local/bin/theos \
-    "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/theos-linux-amd64"
-  chmod 0755 /usr/local/bin/theos
+  curl -fsSL -o /usr/local/bin/thopus \
+    "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/thopus-linux-amd64"
+  chmod 0755 /usr/local/bin/thopus
   ```
 
 - **The repositories.** Add the project repository and every Container
@@ -242,17 +242,17 @@ over its `parallel`.
 The lease, its grace and the accounts whose markers count are
 `model/settings.yaml`'s `lease` (60m), `grace` (5m) and `claimants` (the
 credential's own login). A session renews its claim with
-`theos_heartbeat` when half an hour passes without a theos call.
+`thopus_heartbeat` when half an hour passes without a theos call.
 
 ## 6. What a session without a cluster loses
 
-`theos status` prints, for each Crew, what this runtime does not honour of
+`thopus status` prints, for each Crew, what this runtime does not honour of
 it and its Agents, and, for the host, what working without a cluster
 loses. Nothing is dropped silently.
 
 | Reason word | What it says |
 | --- | --- |
-| `PersonMerges` | theos merges nothing: a person merges each approved pull request (`theos merge`, or the host's pages). A Crew's `approval` rules are not read. |
+| `PersonMerges` | theos merges nothing: a person merges each approved pull request (`thopus merge`, or the host's pages). A Crew's `approval` rules are not read. |
 | `NoSandbox` | no sandbox is made: an Agent's `image`, `resources`, `env`, `credentialsSecretRef` and `timeoutMinutes`, and a Crew's `pauseRuns`, are not read. `image` stays, so the file moves to a cluster unchanged. |
 | `NoScheduler` | nothing keeps a clock between commands: a Crew's `schedules`, `tagReleases`, `prepareReleases`, `releaseCadence` and `publishReleases` are not read. |
 | `CostUnreported` | no cost or tokens are recorded: a Crew's `taskBudgetUSD` and an Agent's `sessionTokenLimit` are not read. |
@@ -262,14 +262,14 @@ loses. Nothing is dropped silently.
 | `NoCheckpoint` | a session that dies leaves its commits on its branch; the next claim continues there. |
 | `AgentHoldsOwnerCredential` | see below. |
 | `ReviewNotEnforced` | no host is asked for a review, and a session's name is its own word. |
-| `ChecksByMerge`, `ProtectedPathsByMerge` | on GitHub, the host does not hold the required checks or the protected paths at a merge in its pages; `theos merge` does. |
+| `ChecksByMerge`, `ProtectedPathsByMerge` | on GitHub, the host does not hold the required checks or the protected paths at a merge in its pages; `thopus merge` does. |
 | `RulesNotValidated` | the CRDs' create-time rules are checked; the admission policy and the rules that compare an update with the object before it run only when the model reaches a cluster. |
 
 **The credential the sessions hold.** By default the sessions hold your own
 credential, so a session can do on the host what that token can: merge any
 pull request past the checks, the protected paths and the review, change or
 remove the rule itself, and write to every other repository the token
-reaches, with no expiry theos sets. `theos status` says so. A second
+reaches, with no expiry theos sets. `thopus status` says so. A second
 account's token, given to the sessions and named in `claimants`, narrows it.
 
 ## 7. Plan from an idea: `theos plan`
@@ -286,7 +286,7 @@ theos plan         # round 1: writes plan/model.yaml, the story of model/model.y
 #   plan/issues/<nn>-<container>.md     front matter (title, labels, after), then the body
 #   plan/summary.md                     what the round does, in a sentence or two
 theos plan         # checks the round, writes model/model.yaml, files the issues
-theos scaffold     # makes the repositories of the round's new Containers
+thopus scaffold     # makes the repositories of the round's new Containers
 theos plan         # files the issues that waited for them
 git add model plan && git commit -m "Round 1" && git push
 theos plan -new    # once every issue is filed: the next round starts
@@ -343,7 +343,7 @@ pull request with the Standard's diff. It pushes the operator's branch,
 `standard-update/<standard>-<ref>`, with the operator's commit, and opens
 the pull request.
 
-**You merge it** on the host's pages once its checks pass: `theos merge`
+**You merge it** on the host's pages once its checks pass: `thopus merge`
 merges Tasks only. The commit ends with the trailers, and so does the pull
 request's description, so a merge commit, a rebase, or a squash that keeps
 either one reads back, and the next `theos update` starts from the new ref.
@@ -422,7 +422,7 @@ github` until then.
    relationships.$g,gitproviders.$g,frameworks.$g,standards.$g,computes.$g,deployments.$g,\
    connectors.$g,domains.$g,bundles.$g,agents.$g,crews.$g -o yaml > cluster.yaml
    theos import -f cluster.yaml     # -force replaces model files already there
-   theos protect                    # main's rule names your account
+   thopus protect                    # main's rule names your account
    ```
 
 3. Label each issue a Task left `status/in-progress` as `status/ready`.
@@ -450,9 +450,9 @@ evidence in [screenshots/](screenshots/):
   in `work/<task>`;
 - that a Claude Code cloud session may push a `task/` branch, or what the
   person allows for it;
-- that the host takes `THEOS_GIT_TOKEN` from a cloud session's environment
+- that the host takes `THOPUS_GIT_TOKEN` from a cloud session's environment
   as it does on a laptop;
 - that a real Gitea's and GitHub's squash merge of `theos update`'s pull
   request keeps its trailers, and a move to a real cluster and back. The
   fake host's squash keeps the description, and envtest adopts a
-  repository `theos scaffold` made on it with no pull request opened.
+  repository `thopus scaffold` made on it with no pull request opened.

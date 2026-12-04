@@ -7,9 +7,9 @@ How to test and run the factory. Go tests are the gate: `make check` for
 every change. A Kind cluster exists only when a human asks to run tests in it;
 agents never create, lease or deploy to one, and never run `make e2e`. The
 human runs it against the dedicated Kind clusters of the device's pool
-(`theos`, `theos-2`, ...; `make cluster`), never a real cluster.
+(`thopus`, `thopus-2`, ...; `make cluster`), never a real cluster.
 Every make target works on `KIND_CLUSTER`, by default the pool cluster this
-checkout leased, else `theos`; kubectl calls name it with `--context
+checkout leased, else `thopus`; kubectl calls name it with `--context
 kind-<name>`.
 
 ## Test tiers
@@ -62,7 +62,7 @@ make cluster gitea seed  # Kind cluster, Gitea, and the seeded templates
 make deploy sample       # Build and deploy the operator into Kind, apply the webshop sample
 make session             # Run the test Session pod; make session-kill kills its client
 make gitea-local seed-local  # A Gitea of this checkout's own, seeded like Kind's (no kubectl)
-make test-gitea          # the Gitea adapter against a local Gitea (make gitea-local), or THEOS_GITEA_URL if set
+make test-gitea          # the Gitea adapter against a local Gitea (make gitea-local), or THOPUS_GITEA_URL if set
 make test-gitea-kind     # the Gitea adapter against the seeded Gitea of the Kind cluster
 make toolchain-base runner-base agent-sandbox agent-image-base  # Minimal toolchain (with uv), CI runner (label base), Agent Sandbox, agent image
 make argocd              # Argo CD core (config/argocd), where the webshop's Containers deploy to
@@ -262,21 +262,21 @@ package is tested.
 `make test` bounds each package at `TEST_TIMEOUT` (20m; the Makefile says why;
 the *Tests* workflow gives its loaded self-hosted runners 60m, #1504). The
 controller suite ends itself 30 s before that, failing the spec that was running by
-name. With `THEOS_SLOWEST_SPECS=FILE` it writes its 10 slowest specs to FILE; the
+name. With `THOPUS_SLOWEST_SPECS=FILE` it writes its 10 slowest specs to FILE; the
 *Tests* workflow prints them, so a slow run's log says which specs to speed up.
 
 The controller suite runs its specs one after another, so `make test` runs it
-as `THEOS_TEST_PROCS` go tests at once (default 2), beside one go test of the
+as `THOPUS_TEST_PROCS` go tests at once (default 2), beside one go test of the
 other packages (`hack/go-test.sh`, #1283). Each part gets
-`THEOS_TEST_SHARD=i/n` and runs its share of the suite's top-level containers
+`THOPUS_TEST_SHARD=i/n` and runs its share of the suite's top-level containers
 against its own control plane and manager; a container is never split, since
 Ginkgo already runs them in random order but the specs inside one may share
 state. The split is the same in every part, and a part that ran another
 number of specs than its containers hold fails. Go's test cache answers each
 part on its own, and their profiles (`COVER=1`) and slowest specs
-(`THEOS_SLOWEST_SPECS`) are merged into one. With `THEOS_TEST_PROCS` unset and less
-than `THEOS_TEST_MIN_MEM_GIB` (default 4) of `MemAvailable`, the suite runs in
-one process; `THEOS_TEST_PROCS=1` always does. The *Tests* workflow sets 8
+(`THOPUS_SLOWEST_SPECS`) are merged into one. With `THOPUS_TEST_PROCS` unset and less
+than `THOPUS_TEST_MIN_MEM_GIB` (default 4) of `MemAvailable`, the suite runs in
+one process; `THOPUS_TEST_PROCS=1` always does. The *Tests* workflow sets 8
 on GitHub's runners, which have 4 CPUs and 16 GiB to themselves; a
 self-hosted runner shares its device and keeps the default. Before the parts
 start, one go test that runs no test builds the suite for them: go commands
@@ -331,8 +331,8 @@ Docker, so the Gitea tests run on any device, lite ones included:
   `.gitea-local/app.ini`. There is no lease.
 - It also creates admin `c4admin` with a random password and an access token
   (the seed's scopes) and writes them to `.gitea-local/credentials.env`
-  (mode 0600; `THEOS_GITEA_URL`, `THEOS_GITEA_USERNAME`, `THEOS_GITEA_PASSWORD`,
-  `THEOS_GITEA_TOKEN`). Nothing prints them; source the file to use them.
+  (mode 0600; `THOPUS_GITEA_URL`, `THOPUS_GITEA_USERNAME`, `THOPUS_GITEA_PASSWORD`,
+  `THOPUS_GITEA_TOKEN`). Nothing prints them; source the file to use them.
 - Starting again while it runs is a no-op. `make gitea-local-stop` stops it
   and keeps its data; after a stop, `rm -rf .gitea-local` starts over with a
   new port and new credentials.
@@ -345,18 +345,18 @@ pushing the templates; later runs take about half a minute. The packages
 test (`TestGiteaPackagesIntegration`) installs what it publishes with the
 real tools, so it wants `npm` and `uv` on PATH, and skips, saying which one
 is missing, when either isn't. With
-`THEOS_GITEA_URL` set (and `THEOS_GITEA_USERNAME`, `THEOS_GITEA_TOKEN`) it tests that
+`THOPUS_GITEA_URL` set (and `THOPUS_GITEA_USERNAME`, `THOPUS_GITEA_TOKEN`) it tests that
 Gitea instead, for example the Kind one behind `make gitea-forward`;
 `make test-gitea-kind` does that forward and reads the token from the cluster.
-Sourcing `credentials.env` into your shell exports `THEOS_GITEA_URL` too, so
+Sourcing `credentials.env` into your shell exports `THOPUS_GITEA_URL` too, so
 `make test-gitea` then skips starting the local Gitea; unset it after a stop.
 
 `make seed-local` starts it and seeds it as `make seed` seeds Kind's, with no
 kubectl: the `templates` organization with every tag in
 `templates/versions.txt`, and the `webshop` organization. The seed's file mode
 (`CREDENTIALS_DIR` in `hack/seed/seed.sh`) writes webshop's token to
-`.gitea-local/webshop.env` (mode 0600; `THEOS_GITEA_URL`, `THEOS_GITEA_USERNAME`,
-`THEOS_GITEA_TOKEN`) instead of Secret `gitea-credentials`, and skips the runner
+`.gitea-local/webshop.env` (mode 0600; `THOPUS_GITEA_URL`, `THOPUS_GITEA_USERNAME`,
+`THOPUS_GITEA_TOKEN`) instead of Secret `gitea-credentials`, and skips the runner
 token. Use it to check template work on any device: a wording fix, a new tag in
 `versions.txt`, or how the seed pushes and tags. A second run changes nothing,
 and warns when a template no longer matches its tag. `hack/seed_test.sh`
@@ -377,12 +377,12 @@ make manifests generate
 # 2. Build, load into Kind, deploy
 make deploy            # builds theos/operator:dev-<checkout>, kind-loads it as :dev, applies config/default, restarts
 
-# 3. Try it (kubectl names the cluster: kind-theos, or the one you leased)
+# 3. Try it (kubectl names the cluster: kind-thopus, or the one you leased)
 make sample            # the webshop story
-kubectl --context kind-theos get theos -n webshop
+kubectl --context kind-thopus get theos -n webshop
 
 # 4. Debug
-kubectl --context kind-theos logs -n theos-system deployment/theos-controller-manager -c manager -f
+kubectl --context kind-thopus logs -n thopus-system deployment/thopus-controller-manager -c manager -f
 make gitea-forward     # then open http://localhost:3000
 ```
 
@@ -466,7 +466,7 @@ hack/lib/github.sh pick            # the issue to work next
 hack/lib/github.sh show 14         # an issue, its newest handoff comment and what came after
 hack/lib/github.sh take 14         # claim it for this checkout; prints the agent's name and branch
 hack/lib/github.sh claims          # who holds which issue, with heartbeat age and branch
-THEOS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire # a human only: lease a pool cluster; prints its name (waits up to 30m; exit 4 names the holders, exit 5 without the opt-in)
+THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire # a human only: lease a pool cluster; prints its name (waits up to 30m; exit 4 names the holders, exit 5 without the opt-in)
 hack/lib/github.sh cluster acquire --fresh # the same, on a clean cluster: deletes and recreates the one it leased
 hack/lib/github.sh cluster acquire --fresh --bare # the same, with nothing installed: for a release install (getting-started)
 hack/lib/github.sh cluster name    # the cluster make uses in this checkout: its lease's, else theos
@@ -490,7 +490,7 @@ worker's session files the issue `status/ready` and reserves nothing. Follow-ups
 that need a decision are filed `status/proposed`.
 
 A claim whose heartbeat stays live but whose work shows no progress for
-`THEOS_CLAIM_STALE` (2h; `0` turns it off) is stale: `hack/lib/github.sh stale`
+`THOPUS_CLAIM_STALE` (2h; `0` turns it off) is stale: `hack/lib/github.sh stale`
 lists such claims, and `stale --apply` sets the issue to
 `status/needs-maintainer` with one comment naming the last progress, the holder
 and the branch. The claim is left alone, since the live heartbeat says it may
@@ -518,7 +518,7 @@ unchecked the same way.
 ### Sharing the Kind clusters between checkouts
 
 A human who runs Kind leases a cluster of the device's pool around the steps
-that touch it (`THEOS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire`, then
+that touch it (`THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire`, then
 `cluster release`); agents never do. The pool and its leases are in
 [devices.md](devices.md#sharing-the-kind-clusters-between-checkouts).
 

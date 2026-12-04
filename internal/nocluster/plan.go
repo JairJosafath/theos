@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -630,7 +630,7 @@ func repoFor(ctx context.Context, cs []container, repos map[string]*planRepo, pl
 		return nil, err
 	}
 	if len(commits) == 0 {
-		r.waits = fmt.Sprintf("%s has no repository with a first commit yet; theos scaffold makes it", name)
+		r.waits = fmt.Sprintf("%s has no repository with a first commit yet; thopus scaffold makes it", name)
 		return r, nil
 	}
 	if err := host.EnsureLabels(ctx, r.repo, modelfacts.PlanIssueLabels(model.IssuesFor(plan.Issues,

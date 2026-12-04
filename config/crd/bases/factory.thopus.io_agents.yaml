@@ -85,7 +85,7 @@ spec:
                 maxLength: 100
                 type: string
               env:
-                description: env adds plain settings to the sandbox, such as THEOS_AGENT_FAKE=1
+                description: env adds plain settings to the sandbox, such as THOPUS_AGENT_FAKE=1
                   for the stand-in agent.
                 items:
                   description: EnvVar represents an environment variable present in
@@ -314,7 +314,7 @@ spec:
               harness:
                 default: claude-code
                 description: |-
-                  harness is the agent program theos-agent runs: claude-code (Claude Code, headless),
+                  harness is the agent program thopus-agent runs: claude-code (Claude Code, headless),
                   codex (OpenAI's Codex CLI, headless; experimental: built from its documentation,
                   no recorded run yet) or stand-in (a scripted change, review and plan from the
                   catalog, for tests and demos). external is an agent the factory does not run, which works as
@@ -328,7 +328,7 @@ spec:
                 type: string
               image:
                 description: |-
-                  image runs theos-agent, the agent CLI and the toolchain of the Containers it
+                  image runs thopus-agent, the agent CLI and the toolchain of the Containers it
                   works on. Every Agent but an external one has an image.
                 maxLength: 512
                 minLength: 1

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -122,7 +122,7 @@ func TestChatHostOwnWays(t *testing.T) {
 	}
 }
 
-// #159: the fake shaped as Slack for the Chat controller's and theos-chat's
+// #159: the fake shaped as Slack for the Chat controller's and thopus-chat's
 // specs. Its user IDs are member IDs, a scope Revoke takes from a token
 // refuses the methods named until Grant gives it back, a token made again
 // speaks as the same bot, and a ChatHost For built counts as open until

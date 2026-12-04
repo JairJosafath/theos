@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -26,14 +26,14 @@ import (
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
-//go:embed src/theos-session
+//go:embed src/thopus-session
 var files embed.FS
 
-// TheosSession returns the files of the theos-session feature, with paths relative to
+// ThopusSession returns the files of the thopus-session feature, with paths relative to
 // the feature's folder. Shell scripts are executable.
-func TheosSession() (scaffold.Tree, error) {
+func ThopusSession() (scaffold.Tree, error) {
 	tree := scaffold.Tree{}
-	root := "src/theos-session"
+	root := "src/thopus-session"
 	err := fs.WalkDir(files, root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
@@ -58,7 +58,7 @@ const (
 )
 
 // localFeatureDir is where the feature goes, under .devcontainer/.
-const localFeatureDir = "theos-session"
+const localFeatureDir = "thopus-session"
 
 // ScaffoldOptions returns how the operator adds the Session client to scaffolded
 // devcontainers. mode is SessionFeatureLocal, SessionFeatureNone, or a feature
@@ -73,7 +73,7 @@ func ScaffoldOptions(mode, binaryURL string) (scaffold.Options, error) {
 	case SessionFeatureNone:
 		return scaffold.Options{}, nil
 	case SessionFeatureLocal, "":
-		tree, err := TheosSession()
+		tree, err := ThopusSession()
 		if err != nil {
 			return scaffold.Options{}, err
 		}

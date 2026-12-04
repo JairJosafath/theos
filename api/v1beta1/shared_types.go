@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -378,7 +378,7 @@ const PausedByBrief = "brief"
 
 // AnnotationPause on the pod template of a running Task's Sandbox asks the
 // run to pause at its next tool boundary; its value is the reason. It is the
-// one thing the operator changes under a running agent: theos-agent reads it
+// one thing the operator changes under a running agent: thopus-agent reads it
 // through the downward API (agentrunner.PodInfoDir) and saves a clean
 // checkpoint (docs/plans/self-hosting.md, step 12).
 const AnnotationPause = "factory.thopus.io/pause"

@@ -39,7 +39,7 @@ Project {{ . }}: organization {{ . }} in Gitea, GitProvider gitea in namespace {
 {{- end }}
 {{- if .Values.chat.enabled }}
 
-theos-chat posts in each Chat's Matrix rooms. Each person adds themselves to
+thopus-chat posts in each Chat's Matrix rooms. Each person adds themselves to
 their project's Chat.spec.people (the chart's README.md, Chat).
 {{- if include "theos.matrixEnabled" . }}
 {{- $name := include "theos.matrixName" . }}

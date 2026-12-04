@@ -81,7 +81,7 @@ spec:
                   credentialsSecretRef names a Secret in the Chat's namespace that the
                   user creates, holding the bot's access token under accessToken. The
                   bot is an ordinary Matrix account on the homeserver; it makes the Space
-                  and the rooms and posts in them. Only the operator and theos-chat read
+                  and the rooms and posts in them. Only the operator and thopus-chat read
                   it.
                 properties:
                   name:
@@ -104,7 +104,7 @@ spec:
               homeserver:
                 description: |-
                   homeserver is the Matrix homeserver's address, http(s)://host[:port],
-                  whose client-server API the operator and theos-chat call. Unset, it is
+                  whose client-server API the operator and thopus-chat call. Unset, it is
                   the operator's --chat-homeserver, the chart's in-cluster homeserver
                   when chat.homeserver.enabled; a Chat on another homeserver, matrix.org
                   included, names it here.
@@ -414,7 +414,7 @@ spec:
               homeserver:
                 description: |-
                   homeserver is the chat host's address the operator last reached the
-                  rooms at: the Matrix homeserver, or Slack's Web API. theos-chat
+                  rooms at: the Matrix homeserver, or Slack's Web API. thopus-chat
                   reaches the host there.
                 type: string
               invited:

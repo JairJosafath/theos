@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ type ChatLink struct {
 	URL  string
 }
 
-// ChatPost is a message theos-chat posts (docs/plans/done/chat-matrix.md,
+// ChatPost is a message thopus-chat posts (docs/plans/done/chat-matrix.md,
 // "Formatting"): a bold title, a status line, the words of whoever wrote
 // them (an issue's question, a review's verdict), links, and lines to copy
 // such as kubectl commands. Text and HTML render it for Matrix's body and

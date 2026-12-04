@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -252,7 +252,7 @@ func ChatReadyMessage(reason string, c ChatCheck) string {
 // ChatEventKind is something the factory tells a Chat's people about.
 type ChatEventKind string
 
-// The events theos-chat posts, by the room the plan's table puts them in.
+// The events thopus-chat posts, by the room the plan's table puts them in.
 const (
 	// updates
 	ChatEventMerged     ChatEventKind = "Merged"

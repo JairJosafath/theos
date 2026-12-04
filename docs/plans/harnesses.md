@@ -15,7 +15,7 @@ on the same work.
 
 - `Agent.spec.harness` is `claude-code` or `stand-in`
   (`api/v1beta1/agent_types.go`). `internal/agentrunner/job.go` refuses any
-  other value, and `cmd/theos-agent/main.go` picks the agent.
+  other value, and `cmd/thopus-agent/main.go` picks the agent.
 - The runner already works through an interface, `Agent` (`Run`), with
   `UsageReporter` for cost and tokens (`internal/agentrunner/agent.go`). Two
   places ask whether the agent is Claude Code by its Go type: the session
@@ -48,13 +48,13 @@ on the same work.
    sessions, be resumed. The runner asks for the interface, never for the
    type. Claude Code is the first entry, moved, not changed; the stand-in is
    the second. Why a table: the API's enum, the runner's check and the
-   picking in `theos-agent` are three lists today, and a fourth harness
+   picking in `thopus-agent` are three lists today, and a fourth harness
    would be three edits to forget one of.
 2. **Sessions stay Claude Code's until another harness earns them.** A
    harness without them runs one session to its end: `sessionTokenLimit`
    does nothing for it, a pause stops it between steps and not between tool
    calls, and a run that resumes starts its step again from the checkpoint's
-   commit with the handoff note. That is how a custom `THEOS_AGENT_COMMAND`
+   commit with the handoff note. That is how a custom `THOPUS_AGENT_COMMAND`
    runs today. Codex and OpenCode compact their own context; what we lose
    is the pause mid-step, and the docs say so.
 3. **The model proxy takes named upstreams, under `/upstreams/<name>/`.**
@@ -72,7 +72,7 @@ on the same work.
    `claude-code` uses the path without a prefix, `codex` the upstream
    `openai`, `gemini-cli` `gemini`. `Agent.spec.upstream` names another:
    `local` for a server in the cluster, say. The operator hands the runner
-   one harness-neutral URL, `THEOS_MODEL_BASE_URL`, and the harness turns it
+   one harness-neutral URL, `THOPUS_MODEL_BASE_URL`, and the harness turns it
    into its CLI's own setting. The operator doesn't know the proxy's
    upstreams; a name the proxy lacks fails the run with the proxy's words.
    Checking it at admission would need the operator to read the proxy's
@@ -130,7 +130,7 @@ Each is an issue under #58.
 3. **The price table.** `model.Prices`, the manager's flag, the chart's
    value, `costEstimated`, and the UI's mark on an estimated cost.
 4. **The `codex` harness**, experimental: the enum, the command and the
-   parser, `THEOS_MODEL_BASE_URL`, the sandbox's settings for the shared
+   parser, `THOPUS_MODEL_BASE_URL`, the sandbox's settings for the shared
    key, the CLI in the image, `hack/record-harness.sh`.
 5. **`Agent.spec.upstream`**, and the guide's page for a model the user
    hosts.
@@ -147,8 +147,8 @@ Each is an issue under #58.
 | 1. The harness table | built: `internal/agentrunner/harness.go`, Claude's code in `claude.go` and the stand-in's in `standin.go`, moved as they were; `TestEveryHarnessMeetsTheContract`, `TestAgentFor`, and `TestTheHarnessEnumIsTheRunnersTable` in `internal/controller` |
 | 2. Named upstreams | built: `modelproxy.ParseUpstream`, `NewWithUpstreams`, `--named-upstream` on `cmd/model-proxy`, tests in `upstreams_test.go`; the chart's `agents.modelProxy.upstreams` (`openai` and `gemini` by default, a bad name or URL fails the render), the same two in `config/model-proxy`, `TestModelProxyNamedUpstreams` in `test/chart`, and "The fence" in the design |
 | 3. The price table | built: `model.Prices`, `ParsePrice` and `RunState.Priced` (`internal/model/prices.go`), the manager's `--model-price`, the chart's `manager.modelPrices` (none by default), `costEstimated` on a Task's run, and the Task page's "estimated from tokens"; tests: `TestParsePrice`, `TestPricesEstimate`, `TestRunStatePriced`, the envtest "works out a run's cost from its tokens…", `TestModelPrices` in `test/chart`, and `describeCost` in the UI |
-| 4. The `codex` harness | built, experimental: `CodexAgent` and its parser in `internal/agentrunner/codex.go`, transcripts in `testdata/harness/codex/` written from the documentation, `codex` in the API's enum, `THEOS_MODEL_BASE_URL` set by the operator for a sandbox on the shared key and turned into `OPENAI_BASE_URL` with a placeholder `CODEX_API_KEY`, `@openai/codex` 0.173.0 in `hack/agent/Dockerfile`, `hack/record-harness.sh` (and its shell test) and `TestRecordedRuns`, the guide's "Codex instead of Claude Code" |
-| 5. `Agent.spec.upstream` | built: the field (a DNS label; refused with `stand-in` and `external` by CEL), `THEOS_MODEL_UPSTREAM` on a sandbox on the shared key, Codex's and Claude Code's base URL on that upstream, the guide's "A model you host"; tests: `TestCodexProxyEnv`, `TestClaudeProxyEnv`, the envtests of the shared-key sandbox and of the field's rules |
+| 4. The `codex` harness | built, experimental: `CodexAgent` and its parser in `internal/agentrunner/codex.go`, transcripts in `testdata/harness/codex/` written from the documentation, `codex` in the API's enum, `THOPUS_MODEL_BASE_URL` set by the operator for a sandbox on the shared key and turned into `OPENAI_BASE_URL` with a placeholder `CODEX_API_KEY`, `@openai/codex` 0.173.0 in `hack/agent/Dockerfile`, `hack/record-harness.sh` (and its shell test) and `TestRecordedRuns`, the guide's "Codex instead of Claude Code" |
+| 5. `Agent.spec.upstream` | built: the field (a DNS label; refused with `stand-in` and `external` by CEL), `THOPUS_MODEL_UPSTREAM` on a sandbox on the shared key, Codex's and Claude Code's base URL on that upstream, the guide's "A model you host"; tests: `TestCodexProxyEnv`, `TestClaudeProxyEnv`, the envtests of the shared-key sandbox and of the field's rules |
 | 6. The `opencode` harness | waits for a person's recorded run (decision 11): `hack/record-harness.sh` gets an `opencode` recipe with the parser, from that recording. Nothing of it is built |
 | 7. The `gemini-cli` harness | waits for a recorded run, as step 6 |
 | 8. A Benchmark of two harnesses | built: `config/samples/webshop/benchmark-harnesses.yaml` (Agent `implementer-codex` and Benchmark `implementer-harnesses`, `claude-code` against `codex` with the same reviewer), the comparison's harness and model rows, and the design's "Agents and Tasks" and "The fence" (steps 2, 4 and 5) |

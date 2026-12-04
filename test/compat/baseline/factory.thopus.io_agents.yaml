@@ -85,7 +85,7 @@ spec:
                 maxLength: 100
                 type: string
               env:
-                description: env adds plain settings to the sandbox, such as THEOS_AGENT_FAKE=1
+                description: env adds plain settings to the sandbox, such as THOPUS_AGENT_FAKE=1
                   for the stand-in agent.
                 items:
                   description: EnvVar represents an environment variable present in
@@ -250,7 +250,7 @@ spec:
               harness:
                 default: claude-code
                 description: |-
-                  harness is the agent program theos-agent runs: claude-code (Claude Code, headless)
+                  harness is the agent program thopus-agent runs: claude-code (Claude Code, headless)
                   or stand-in (a scripted change, review and plan from the catalog, for tests
                   and demos).
                 enum:
@@ -258,7 +258,7 @@ spec:
                 - stand-in
                 type: string
               image:
-                description: image runs theos-agent, the agent CLI and the toolchain
+                description: image runs thopus-agent, the agent CLI and the toolchain
                   of the Containers it works on.
                 maxLength: 512
                 minLength: 1

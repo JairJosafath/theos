@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -96,7 +96,7 @@ func expectSandboxGone(ns, name string) {
 	}).Should(BeTrue(), "Sandbox %s is deleted", name)
 }
 
-// finishSandbox plays Agent Sandbox and theos-agent: it creates the sandbox's pod,
+// finishSandbox plays Agent Sandbox and thopus-agent: it creates the sandbox's pod,
 // owned by the sandbox, and ends it with result as termination message, or with
 // reason and no message. Its writes are tried again: a loaded API server can
 // time a request out (#829), and nothing else writes the pod.
@@ -156,12 +156,12 @@ var _ = Describe("Task", func() {
 		Expect(containers).To(HaveLen(1))
 		env := containers[0].(map[string]any)["env"]
 		Expect(env).To(ContainElements(
-			map[string]any{"name": "THEOS_ROUND", "value": "1"},
-			map[string]any{"name": "THEOS_MAX_ROUNDS", "value": "3"},
-			map[string]any{"name": "THEOS_BRANCH", "value": "task/add-crop"},
-			map[string]any{"name": "THEOS_ROLE", "value": "implement"},
+			map[string]any{"name": "THOPUS_ROUND", "value": "1"},
+			map[string]any{"name": "THOPUS_MAX_ROUNDS", "value": "3"},
+			map[string]any{"name": "THOPUS_BRANCH", "value": "task/add-crop"},
+			map[string]any{"name": "THOPUS_ROLE", "value": "implement"},
 		))
-		Expect(env).To(ContainElement(map[string]any{"name": "THEOS_PROTECTED_PATHS",
+		Expect(env).To(ContainElement(map[string]any{"name": "THOPUS_PROTECTED_PATHS",
 			"value": ".devcontainer/,.gitea/,.theos.yaml,Makefile,ruff.toml"}))
 		rule, tags := gitFake.BranchRule(ns, "orders-api")
 		Expect(rule.ProtectedPaths).To(Equal([]string{".devcontainer/", ".gitea/", ".theos.yaml", "Makefile", "ruff.toml"}),
@@ -173,10 +173,10 @@ var _ = Describe("Task", func() {
 		Expect(string(secret.Data["username"])).To(Equal(ns + "-orders-api-agent"))
 		Expect(string(secret.Data["scopes"])).To(Equal(ports.AgentTokenScopes))
 		Expect(env).To(ContainElements(
-			map[string]any{"name": "THEOS_GO_REGISTRY", "value": "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/go"},
+			map[string]any{"name": "THOPUS_GO_REGISTRY", "value": "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/go"},
 			map[string]any{"name": "GOPROXY", "value": "http://127.0.0.1:3127,direct"},
 			map[string]any{"name": "GONOSUMDB", "value": "theos.local"},
-		), "the agent fetches the owner's released Go modules from the Git host, through theos-agent's proxy only")
+		), "the agent fetches the owner's released Go modules from the Git host, through thopus-agent's proxy only")
 
 		By("opening a pull request for the pushed branch")
 		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r1")
@@ -229,7 +229,7 @@ var _ = Describe("Task", func() {
 			review := sandboxExists(g, ns, "add-crop-r2-review-a1")
 			containers, _, _ := unstructured.NestedSlice(review.Object, "spec", "podTemplate", "spec", "containers")
 			g.Expect(containers[0].(map[string]any)["env"]).To(ContainElement(
-				And(HaveKeyWithValue("name", "THEOS_FEEDBACK"), HaveKeyWithValue("value", ContainSubstring("Test an empty image.")))),
+				And(HaveKeyWithValue("name", "THOPUS_FEEDBACK"), HaveKeyWithValue("value", ContainSubstring("Test an empty image.")))),
 				"the reviewer checks the last round's feedback was addressed")
 		}).Should(Succeed())
 		finishSandbox(ns, "add-crop-r2-review-a1", "add-crop",
@@ -1117,7 +1117,7 @@ var _ = Describe("Task with an interrupted run", func() {
 		readyContainer(ns)
 		mustCreate(newAgent(ns, 3), newTask(ns, "add-crop", "Add crop"))
 		Eventually(func(g Gomega) { sandboxExists(g, ns, "add-crop-r1-implement") }, "20s").Should(Succeed())
-		// Gitea restarting through every retry of the clone, as theos-agent reports it.
+		// Gitea restarting through every retry of the clone, as thopus-agent reports it.
 		unreachable := &agentrunner.Result{Role: "implement", Interrupted: true, Error: "the Git host stayed " +
 			"unreachable: git clone: exit status 128: fatal: unable to access 'http://gitea/apps/x.git/': " +
 			"Couldn't connect to server"}

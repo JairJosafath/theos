@@ -218,8 +218,8 @@ alone: nothing applies it to the cluster.
 **The token and the host.**
 
 ```sh
-export THEOS_GIT_HOST=http://localhost:3000
-export THEOS_GIT_TOKEN=<the account's token>
+export THOPUS_GIT_HOST=http://localhost:3000
+export THOPUS_GIT_TOKEN=<the account's token>
 ```
 
 `theos` sends the token to that host alone. A claim clones the Task's
@@ -230,22 +230,22 @@ helper the same token for that host.
 
 ```sh
 kubectl -n webshop get gitprovider gitea -o jsonpath='{.status.operatorLogin}'; echo
-export THEOS_OPERATOR=<that login>
+export THOPUS_OPERATOR=<that login>
 ```
 
-With `THEOS_OPERATOR` set, `theos` counts an offer only from that account,
+With `THOPUS_OPERATOR` set, `theos` counts an offer only from that account,
 and does no scheduling of its own:
 
 ```sh
-theos next -C shop      # the operator's open offers to your account, with each work order
-theos claim -C shop -task orders-api-7 -session jane-1
-theos heartbeat -C shop -task orders-api-7 -session jane-1   # when half the lease passes
+thopus next -C shop      # the operator's open offers to your account, with each work order
+thopus claim -C shop -task orders-api-7 -session jane-1
+thopus heartbeat -C shop -task orders-api-7 -session jane-1   # when half the lease passes
 theos done -C shop -task orders-api-7 -session jane-1 -summary "Orders ship."
 theos release -C shop -task orders-api-7 -session jane-1     # give the run up
 ```
 
-`theos mcp -C shop` serves the same as the tools `theos_next`,
-`theos_claim`, `theos_heartbeat` and `theos_done`, for an agent that takes
+`thopus mcp -C shop` serves the same as the tools `thopus_next`,
+`thopus_claim`, `thopus_heartbeat` and `thopus_done`, for an agent that takes
 MCP tools.
 
 - **next** lists the offers the operator posted naming your account, on
@@ -259,7 +259,7 @@ MCP tools.
   into `shop/work/<task>`.
 - **done** for an implementer or a spec writer names the head of the
   Task's branch, so push first; a `-commit` that is not the head is
-  refused, with nothing posted. `theos merge` merges nothing here: the
+  refused, with nothing posted. `thopus merge` merges nothing here: the
   operator merges.
 - **A triager** gets its offer on an issue labelled `status/proposed`,
   which `next` lists too, on `main`: a triage changes nothing and has no

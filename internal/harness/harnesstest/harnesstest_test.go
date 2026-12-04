@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -82,7 +82,7 @@ func TestCodexFiles338(t *testing.T) {
 	for _, f := range files {
 		got[f.Path] = string(f.Data)
 	}
-	if !strings.Contains(got[".codex/config.toml"], "[mcp_servers.theos]\ncommand = \"theos\"\nargs = [\"mcp\"]\n") {
+	if !strings.Contains(got[".codex/config.toml"], "[mcp_servers.thopus]\ncommand = \"thopus\"\nargs = [\"mcp\"]\n") {
 		t.Errorf(".codex/config.toml = %q", got[".codex/config.toml"])
 	}
 	critic := got[".codex/agents/theos-critic.toml"]

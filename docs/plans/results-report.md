@@ -151,7 +151,7 @@ cluster's UI, and `docs/results.md` holds screenshots from October.
    a period and Tasks into a `Report`; `Report.JSON` and `Report.Markdown`
    write it. Done when the table tests pass, the fixture gives its report
    and page byte for byte, and the UI's test agrees with the report.
-2. **`theos-session report`** (done). Reads the Tasks of the cluster the session
+2. **`thopus-session report`** (done). Reads the Tasks of the cluster the session
    talks to, maps each to `model.ReportTask`, and writes the two files of
    `model.ReportPaths(dir, name)`: the name is the release's tag, and the
    directory a flag, `docs/results` when it isn't given. It asks for the
@@ -171,7 +171,7 @@ cluster's UI, and `docs/results.md` holds screenshots from October.
 
 ## What step 2 found
 
-- **The command is `theos-session report --name <tag>`,** with `--from` and
+- **The command is `thopus-session report --name <tag>`,** with `--from` and
   `--to` (RFC 3339), `--dir` (`docs/results`), `--namespace` and
   `--kubeconfig`. With `--namespace` it lists the Tasks and the Containers
   of that namespace; without, it makes one list of each over the whole
@@ -194,7 +194,7 @@ cluster's UI, and `docs/results.md` holds screenshots from October.
   cluster never opened and a folder with nothing new in it.
 - **The mapping was the command's, and the operator's written again;**
   "One mapping for the series and the report", below, made it one (#142).
-  `reportTask` (`cmd/theos-session/report.go`) read the metric facts as
+  `reportTask` (`cmd/thopus-session/report.go`) read the metric facts as
   `taskMetricFacts` did in `internal/controller`, which a command of a
   devcontainer shouldn't link (the whole operator would come with it).
   `TestReportOfTheFixture` decodes `tasks.json` into `c4v1beta1.TaskList`,
@@ -267,7 +267,7 @@ GitHub issue #142, from the review of step 2. Written 2026-11-13.
 
 - **What was wrong.** Filling `model.TaskMetricFacts` from the API's Task
   was written twice, in `taskMetricFacts` (`internal/controller`) and in
-  `reportTask` (`cmd/theos-session`), with "ended with no change" and the
+  `reportTask` (`cmd/thopus-session`), with "ended with no change" and the
   `Succeeded` condition's name twice as well. The two had already come
   apart: the operator's read a run's tokens and the command's did not,
   which no number of the report shows. A rule changed on one side would
@@ -311,7 +311,7 @@ GitHub issue #142, from the review of step 2. Written 2026-11-13.
   passed; with the conditions in, it fails, on both files and on what the
   command says (0 merged and 14 ended with no change, for 13 and 1).
 - **What holds the two readers to it.**
-  `TestReportReadsATaskAsTheSeriesDo` (`cmd/theos-session`): every Task of
+  `TestReportReadsATaskAsTheSeriesDo` (`cmd/thopus-session`): every Task of
   the fixture gives `reportTask` the facts `taskfacts.Metric` gives, and the
   fixture's merged Tasks carry the reasons above.
   `TestFactoryMetricsCountAChangeByHowTheTaskEnded`
@@ -377,7 +377,7 @@ GitHub issue #290, after #259. Written 2026-12-03 in a builder session.
   `TestFactoryReportComparesAtASplit` (`internal/model`, tier 1),
   `TestReportChange`; `TestReportFindsTheReportBefore`,
   `TestReportSplitsAtANamedPoint` and the split's checks in
-  `TestReportChecksBeforeItReadsOrWrites` (`cmd/theos-session`); the
+  `TestReportChecksBeforeItReadsOrWrites` (`cmd/thopus-session`); the
   fixture's report and the command's run on it; `metrics.test.ts`,
   `MetricsPanel.test.ts` and `report.test.ts` (`make ui-test`).
 
@@ -424,9 +424,9 @@ ignores (their names are Kubernetes names; `compareText` has its own test).
 
 - `go test ./internal/model -run 'Report|MedianAndPercentile'` and
   `make ui-test` pass.
-- Step 2: `go test ./cmd/theos-session -run Report` and
+- Step 2: `go test ./cmd/thopus-session -run Report` and
   `hack/release-notes_test.sh` pass.
-- The one mapping (#142): `go test ./internal/taskfacts ./cmd/theos-session`
+- The one mapping (#142): `go test ./internal/taskfacts ./cmd/thopus-session`
   and `go test ./internal/controller -run TestFactoryMetrics` pass.
 - Changing a rule the table above lists, on either side, fails a test.
   Tried on 2026-11-10, one change at a time. In Go, each of these failed

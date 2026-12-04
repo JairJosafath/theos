@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -442,7 +442,7 @@ func heldStep(ctx context.Context, env Env, m *Model, task, session string, clai
 	res.Step = string(d.Step)
 	switch {
 	case d.Step == model.ClaimNotOffered:
-		res.Says = "nothing is offered on this Task now; call theos_next"
+		res.Says = "nothing is offered on this Task now; call thopus_next"
 		return res, nil
 	case d.Step == model.ClaimTaken:
 		res.Says = "another session holds this work; take another offer"
@@ -580,6 +580,6 @@ func holderPost(ctx context.Context, env Env, m *Model, task, session, step stri
 	if _, err := t.host.PostIssueComment(ctx, t.repo, t.issue, text); err != nil {
 		return ClaimResult{}, err
 	}
-	res.Step, res.Says = step, "posted; call theos_next for what follows"
+	res.Step, res.Says = step, "posted; call thopus_next for what follows"
 	return res, nil
 }

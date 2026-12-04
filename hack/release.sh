@@ -73,7 +73,7 @@ check() {
     bad=1
   fi
   if [ -f "$dir/$QUICKSTART" ]; then
-    got=$(sed -n 's/^VERSION=${THEOS_VERSION:-\(.*\)}$/\1/p' "$dir/$QUICKSTART")
+    got=$(sed -n 's/^VERSION=${THOPUS_VERSION:-\(.*\)}$/\1/p' "$dir/$QUICKSTART")
     if [ "$got" != "$want" ]; then
       echo "$QUICKSTART installs ${got:-nothing}, not $want" >&2
       bad=1
@@ -106,7 +106,7 @@ bump() {
   sed -i -e "s/^VERSION=.*/VERSION=$to/" \
     -e "s/The commands use the release \`[^\`]*\`/The commands use the release \`$to\`/" "$dir/$GUIDE"
   if [ -f "$dir/$QUICKSTART" ]; then
-    sed -i "s/^VERSION=\${THEOS_VERSION:-.*}$/VERSION=\${THEOS_VERSION:-$to}/" "$dir/$QUICKSTART"
+    sed -i "s/^VERSION=\${THOPUS_VERSION:-.*}$/VERSION=\${THOPUS_VERSION:-$to}/" "$dir/$QUICKSTART"
   fi
   if [ -f "$dir/$TOOLCHAIN" ]; then
     sed -i "s/^const ToolchainRelease = \".*\"$/const ToolchainRelease = \"$to\"/" "$dir/$TOOLCHAIN"

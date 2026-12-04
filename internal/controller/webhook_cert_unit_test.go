@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,14 +55,14 @@ func webhookCertScheme(t *testing.T) *runtime.Scheme {
 }
 
 func newWebhookCert(c client.Client, now *time.Time) *WebhookCert {
-	return &WebhookCert{Client: c, Namespace: "theos-system", Secret: "c4-webhook-cert",
+	return &WebhookCert{Client: c, Namespace: "thopus-system", Secret: "c4-webhook-cert",
 		Service: "c4-webhook-service", CRDs: []string{}, Now: func() time.Time { return *now }}
 }
 
 func readWebhookSecret(t *testing.T, c client.Client) map[string][]byte {
 	t.Helper()
 	var s corev1.Secret
-	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "theos-system",
+	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "thopus-system",
 		Name: "c4-webhook-cert"}, &s); err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestWebhookCertIssuesReusesAndReissues(t *testing.T) {
 	}
 	issued := readWebhookSecret(t, c)
 	cert := served(t, w)
-	if err := cert.VerifyHostname("c4-webhook-service.theos-system.svc"); err != nil {
+	if err := cert.VerifyHostname("c4-webhook-service.thopus-system.svc"); err != nil {
 		t.Errorf("issued for the wrong host: %v", err)
 	}
 	if got := cert.NotAfter.Sub(now); got < 364*24*time.Hour || got > 366*24*time.Hour {
@@ -171,7 +171,7 @@ func TestWebhookCertReissuesForAnotherHostAndTakesTheFirstReplicas(t *testing.T)
 	if err := w.Ensure(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if err := served(t, w).VerifyHostname("renamed.theos-system.svc"); err != nil {
+	if err := served(t, w).VerifyHostname("renamed.thopus-system.svc"); err != nil {
 		t.Errorf("not re-issued for the renamed Service: %v", err)
 	}
 
@@ -212,7 +212,7 @@ func TestWebhookCertPatchesTheCAIntoWebhookCRDs(t *testing.T) {
 		Strategy: apiextensionsv1.WebhookConverter,
 		Webhook: &apiextensionsv1.WebhookConversion{ConversionReviewVersions: []string{"v1"},
 			ClientConfig: &apiextensionsv1.WebhookClientConfig{Service: &apiextensionsv1.ServiceReference{
-				Namespace: "theos-system", Name: "c4-webhook-service"}}},
+				Namespace: "thopus-system", Name: "c4-webhook-service"}}},
 	}
 	noneCRD := &apiextensionsv1.CustomResourceDefinition{}
 	noneCRD.Name = "tasks.factory.thopus.io"

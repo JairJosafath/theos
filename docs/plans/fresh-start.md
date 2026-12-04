@@ -19,7 +19,7 @@ can run it. The roles:
 | Step-0 session | one headless session, under an hour | Files what the plan says, lands the plan, readies the steps, installs the relay watch, hands off, ends. |
 | Relay workers | `hack/relay.sh` | Work the step issues, one per session. |
 | Maintainer | `hack/relay.sh --maintain` | Closes what finishes, decides escalations, lists what only the owner can do under *Needs you*, cuts releases. |
-| Verifier session | one session the owner starts with `THEOS_HUMAN_CLUSTER=1` | The one agent that touches a cluster: builds the reference app on Kind, judges it, files the gaps, releases the cluster, ends. |
+| Verifier session | one session the owner starts with `THOPUS_HUMAN_CLUSTER=1` | The one agent that touches a cluster: builds the reference app on Kind, judges it, files the gaps, releases the cluster, ends. |
 
 The rules, each from something the first run hit on 2026-10-19:
 
@@ -159,7 +159,7 @@ The session, every command bare:
 2. `hack/lib/github.sh take 1426`, `git switch chore/1426-fresh-start-the-reference-app-is-the`,
    `git merge origin/main`. Add to AGENTS.md, at the end of "Agents Never
    Touch a Cluster": *The one exception is a verifier session: one the
-   owner starts from their own shell with `THEOS_HUMAN_CLUSTER=1` to run one
+   owner starts from their own shell with `THOPUS_HUMAN_CLUSTER=1` to run one
    plan step that needs a cluster (its issue names the step). It leases a
    pool cluster, does only what the step says, releases the cluster and
    ends.* Commit with an `Agent:` trailer, push, `hack/lib/github.sh land 1427`.
@@ -223,7 +223,7 @@ The owner's one command, from their own shell on device 1, once #1428 is
 closed and #1429 is under *Needs you*:
 
 ```bash
-cd ~/theos && THEOS_HUMAN_CLUSTER=1 ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
+cd ~/theos && THOPUS_HUMAN_CLUSTER=1 ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
   claude -p --permission-mode auto --model opus \
   "You are the verifier session of docs/plans/fresh-start.md, step 4, issue #1429. Take it, do what it says, close it when its Done when holds, end."
 ```

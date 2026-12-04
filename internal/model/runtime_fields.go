@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -239,12 +239,12 @@ func says(reason string) string {
 	case ReasonHarnessNotBuilt:
 		return "this runtime writes no files for this harness; it gets the work tools over MCP only"
 	case ReasonPersonMerges:
-		return "this runtime merges nothing: a person merges each approved pull request (theos merge)"
+		return "this runtime merges nothing: a person merges each approved pull request (thopus merge)"
 	}
 	return "theos has no row for this field yet; it is not read"
 }
 
-// FieldNoteLine is a note as theos status prints it.
+// FieldNoteLine is a note as thopus status prints it.
 func FieldNoteLine(n FieldNote) string {
 	parts := []string{n.Object}
 	if n.Field != "" {

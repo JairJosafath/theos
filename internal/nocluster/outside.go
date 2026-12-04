@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ import (
 
 // OperatorVar is the operator's login on the Git host, which the
 // GitProvider's status carries. Set, theos counts an offer only from it.
-const OperatorVar = "THEOS_OPERATOR"
+const OperatorVar = "THOPUS_OPERATOR"
 
 // target is where a session's markers on a Task go, and how they count.
 type target struct {
@@ -74,7 +74,7 @@ func (t *target) rulesOf(env Env, task string, comments []model.HostComment) (mo
 	o := model.ReadOutsideOffer(comments, env.Operator, t.login)
 	if !o.Named || o.Task() != task {
 		return o.Rules, fmt.Sprintf("%s offers %s nothing on this Task now: an offer counts only from the "+
-			"operator, and only one that names this account; call theos_next", env.Operator, t.login)
+			"operator, and only one that names this account; call thopus_next", env.Operator, t.login)
 	}
 	t.role = o.Role()
 	return o.Rules, ""

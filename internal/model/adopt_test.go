@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -171,7 +171,7 @@ func TestDetectRepositoryEdges(t *testing.T) {
 
 // The proposals for the repositories above are the files under
 // config/samples/adopt/proposed, which make validate-yaml holds to the CRDs
-// and their create-time rules. THEOS_UPDATE_PROPOSALS=1 writes them.
+// and their create-time rules. THOPUS_UPDATE_PROPOSALS=1 writes them.
 func TestAdoptionProposal(t *testing.T) {
 	dir := filepath.Join("..", "..", "config", "samples", "adopt", "proposed")
 	for _, name := range slices.Sorted(maps.Keys(adoptRepos)) {
@@ -179,7 +179,7 @@ func TestAdoptionProposal(t *testing.T) {
 			manifests, identity := AdoptionProposal(AdoptionInput{Project: "billing", System: "billing-core",
 				Container: name, GitProvider: "git"}, adoptRepos[name].detect())
 			file := filepath.Join(dir, name+".yaml")
-			if os.Getenv("THEOS_UPDATE_PROPOSALS") != "" {
+			if os.Getenv("THOPUS_UPDATE_PROPOSALS") != "" {
 				if err := os.WriteFile(file, []byte(manifests), 0o644); err != nil { //nolint:gosec // a sample, read by all
 					t.Fatal(err)
 				}
@@ -189,7 +189,7 @@ func TestAdoptionProposal(t *testing.T) {
 				t.Fatal(err)
 			}
 			if manifests != string(want) {
-				t.Errorf("AdoptionProposal() differs from %s; THEOS_UPDATE_PROPOSALS=1 writes it:\n%s", file, manifests)
+				t.Errorf("AdoptionProposal() differs from %s; THOPUS_UPDATE_PROPOSALS=1 writes it:\n%s", file, manifests)
 			}
 			if !strings.HasPrefix(identity, "project: billing\nsoftwareSystem: billing-core\ncontainer: "+name+"\ntype: ") ||
 				!strings.HasSuffix(identity, "\nscaffoldedFrom: []\n") {

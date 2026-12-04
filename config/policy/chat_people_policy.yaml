@@ -1,10 +1,10 @@
-# theos-chat runs each person's commands as the Kubernetes user and groups
+# thopus-chat runs each person's commands as the Kubernetes user and groups
 # their Chat.spec.people entry names (docs/plans/done/chat-matrix.md), so an
 # entry is a grant of that identity to a Matrix account. Each person adds
 # only themselves: an entry may name a user only if it is the writer's own,
 # request.userInfo.username, and groups only from the writer's
 # request.userInfo.groups, unless that exact entry was there before. So
-# nobody can make a Matrix account act as someone else, and theos-chat's
+# nobody can make a Matrix account act as someone else, and thopus-chat's
 # right to impersonate reaches only who added themselves. A Slack Chat's
 # spec.slack.people, keyed by slackID, is held the same way
 # (docs/plans/requests-and-chat.md, decision 10). The chart's copy,

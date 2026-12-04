@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -42,12 +42,12 @@ import (
 // owner's container registry, reads it back by digest and publishes it
 // again as a no-op, like TestGiteaIntegration.
 func TestGiteaImageIntegration(t *testing.T) {
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
 	base = strings.TrimSuffix(base, "/")
-	creds := ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"), Token: os.Getenv("THEOS_GITEA_TOKEN")}
+	creds := ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"), Token: os.Getenv("THOPUS_GITEA_TOKEN")}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 

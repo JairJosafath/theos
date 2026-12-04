@@ -1,7 +1,7 @@
 # An AlertSource for the webshop (docs/plans/done/alerts.md): the webshop's
 # Alertmanager posts its alerts to the operator, and each firing alert becomes
 # one kind/bug, source/monitor issue in the repository of the Container it
-# names by the label theos_container, or else of the one Container that
+# names by the label thopus_container, or else of the one Container that
 # deploys to the alert's namespace. The Secret alertmanager-webhook holds,
 # under "token", the bearer token the Alertmanager receiver's
 # http_config.authorization sends. Not in kustomization.yaml: apply it on its

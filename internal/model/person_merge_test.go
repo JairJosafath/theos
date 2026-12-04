@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import (
 	"testing"
 )
 
-// #292: theos merge's table: a person merges an open pull request with a
+// #292: thopus merge's table: a person merges an open pull request with a
 // counted approving verdict on its head from another session than its
 // author's, green checks and no protected path; #298: merge: rules wants
 // three accounts and a host that holds the protected paths.
@@ -82,7 +82,7 @@ func TestDecidePersonMerge292(t *testing.T) {
 			f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
 			f.Accounts = MergeAccounts{Person: owner, Merger: "shop-bot"}
 		}, ReasonOneIdentity},
-		{"#298 merge: rules where the protecting account isn't known, as theos merge runs as the merger",
+		{"#298 merge: rules where the protecting account isn't known, as thopus merge runs as the merger",
 			func(f *PersonMergeFacts) {
 				f.Comments, f.Setting, f.Host = approved, MergeRules, "forgejo"
 				f.Accounts = MergeAccounts{Merger: "shop-bot", Reviewer: "shop-reviewer"}

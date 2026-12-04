@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -70,7 +70,7 @@ type ChatSpec struct {
 	Host ChatHost `json:"host,omitempty"`
 
 	// homeserver is the Matrix homeserver's address, http(s)://host[:port],
-	// whose client-server API the operator and theos-chat call. Unset, it is
+	// whose client-server API the operator and thopus-chat call. Unset, it is
 	// the operator's --chat-homeserver, the chart's in-cluster homeserver
 	// when chat.homeserver.enabled; a Chat on another homeserver, matrix.org
 	// included, names it here.
@@ -82,7 +82,7 @@ type ChatSpec struct {
 	// credentialsSecretRef names a Secret in the Chat's namespace that the
 	// user creates, holding the bot's access token under accessToken. The
 	// bot is an ordinary Matrix account on the homeserver; it makes the Space
-	// and the rooms and posts in them. Only the operator and theos-chat read
+	// and the rooms and posts in them. Only the operator and thopus-chat read
 	// it.
 	// +required
 	CredentialsSecretRef LocalRef `json:"credentialsSecretRef"`
@@ -327,7 +327,7 @@ const ConditionChatInvited = "Invited"
 // ChatStatus is what the operator made and found on the chat host.
 type ChatStatus struct {
 	// homeserver is the chat host's address the operator last reached the
-	// rooms at: the Matrix homeserver, or Slack's Web API. theos-chat
+	// rooms at: the Matrix homeserver, or Slack's Web API. thopus-chat
 	// reaches the host there.
 	// +optional
 	Homeserver string `json:"homeserver,omitempty"`

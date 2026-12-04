@@ -7,7 +7,7 @@
 # places each lease's machine on a free one, and keeps each host for
 # mac.keepHostHours from its allocation; a lease waits while the host is
 # scrubbed rather than allocating another. A run gets it when its issue is
-# labelled env/ios, and runs `theos-env run ios -- <command>` there, such as
+# labelled env/ios, and runs `thopus-env run ios -- <command>` there, such as
 # xcodebuild test.
 #
 # The lease whose machine is the first on a host counts the host's

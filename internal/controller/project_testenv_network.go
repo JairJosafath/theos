@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ func (r *ProjectReconciler) ensureTestEnvironmentNetwork(ctx context.Context, pr
 }
 
 // testEnvPolicySpec lets in only the project's own agent sandboxes, on
-// theos-env's port, and lets out only cluster DNS and public HTTPS: an
+// thopus-env's port, and lets out only cluster DNS and public HTTPS: an
 // environment gets its tree from the sandbox, so it needs neither the Git
 // host nor the model. CI runs on an environment's image itself (T8), so no
 // CI pod calls one. Each lease's own token keeps one Task's run from

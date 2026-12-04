@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -57,7 +57,7 @@ func TestJobFromEnvPlan(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"no brief", map[string]string{EnvBrief: ""}, "missing THEOS_BRIEF"},
+		{"no brief", map[string]string{EnvBrief: ""}, "missing THOPUS_BRIEF"},
 		{"another branch", map[string]string{EnvBranch: "task/add-crop"}, "a plan of round 1 goes to plan/1"},
 		{"another round's branch", map[string]string{EnvBranch: "plan/2"}, "goes to plan/1"},
 	}

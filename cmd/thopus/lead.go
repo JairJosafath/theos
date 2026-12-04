@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// The lead runtime's commands and theos mcp (docs/plans/lead-runtime.md,
+// The lead runtime's commands and thopus mcp (docs/plans/lead-runtime.md,
 // decision 8): the same work on the command line and as MCP tools over
 // stdio. There is no merge tool: a person merges (#292).
 
@@ -63,7 +63,7 @@ func leadEnv(env nocluster.Env, d deps, dir string) nocluster.Env {
 				return err
 			}
 		}
-		// git asks its own credential helper: theos hands git no credential.
+		// git asks its own credential helper: thopus hands git no credential.
 		_, err := d.runner.Run(ctx, "", "git", "clone", "--quiet", "--branch", branch, "--single-branch",
 			repo.CloneURL, full)
 		return err
@@ -76,11 +76,11 @@ type (
 	nextIn   struct{}
 	statusIn struct{}
 	claimIn  struct {
-		Task    string `json:"task" jsonschema:"the Task, as theos_next names it"`
+		Task    string `json:"task" jsonschema:"the Task, as thopus_next names it"`
 		Session string `json:"session" jsonschema:"your session's name: one word, the same in every call"`
 	}
 	doneIn struct {
-		Task    string `json:"task" jsonschema:"the Task, as theos_next names it"`
+		Task    string `json:"task" jsonschema:"the Task, as thopus_next names it"`
 		Session string `json:"session" jsonschema:"your session's name, as you claimed with"`
 		Commit  string `json:"commit,omitempty" jsonschema:"an implementer's: the commit pushed to the Task's branch"`
 		Verdict string `json:"verdict,omitempty" jsonschema:"a reviewer's or a verifier's: approve or changes"`
@@ -91,7 +91,7 @@ type (
 	}
 )
 
-// leadTools are theos mcp's tools, each reading the model files afresh.
+// leadTools are thopus mcp's tools, each reading the model files afresh.
 type leadTools struct {
 	env nocluster.Env
 	dir string
@@ -178,32 +178,34 @@ func (b *bytesWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// ToolNames are theos mcp's tools: no merge among them.
-var ToolNames = []string{"theos_next", "theos_claim", "theos_heartbeat", "theos_release", "theos_done", "theos_status"}
+// ToolNames are thopus mcp's tools: no merge among them.
+var ToolNames = []string{
+	"thopus_next", "thopus_claim", "thopus_heartbeat", "thopus_release", "thopus_done", "thopus_status",
+}
 
-// mcpServer is theos mcp's server on the project repository dir.
+// mcpServer is thopus mcp's server on the project repository dir.
 func mcpServer(env nocluster.Env, dir string) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "theos", Version: buildinfo.Version}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "thopus", Version: buildinfo.Version}, nil)
 	t := leadTools{env: env, dir: dir}
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[0], Description: "The lead's: runs the Crews' tick and each Task's, " +
 		"and returns the open offers, each with the subagent to start and its work order, and every Task at work. " +
-		"With THEOS_OPERATOR set it runs no tick, and returns the operator's open offers to your account."},
+		"With THOPUS_OPERATOR set it runs no tick, and returns the operator's open offers to your account."},
 		t.next)
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[1], Description: "A role's first call: claims an offered Task for " +
 		"your session, and clones its branch into work/<task>. Work only when it says held."}, t.claim)
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[2], Description: "Renews your claim when under half its lease is " +
-		"left. Call it when half an hour passed without a theos call."}, t.heartbeat)
+		"left. Call it when half an hour passed without a thopus call."}, t.heartbeat)
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[3], Description: "Gives your claim up, for another session to " +
 		"take."}, t.release)
 	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[4], Description: "Ends your turn: an implementer's or a spec " +
 		"writer's pushed commit and summary, a reviewer's or a verifier's verdict (approve or changes) and why, " +
 		"or a triager's summary ending with its decision as JSON."}, t.done)
-	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[5], Description: "What theos status prints: each Container, what " +
+	mcp.AddTool(s, &mcp.Tool{Name: ToolNames[5], Description: "What thopus status prints: each Container, what " +
 		"this runtime does not honour, the lead's files and the losses."}, t.status)
 	return s
 }
 
-// serveMCP serves theos mcp over stdin and stdout until the client goes.
+// serveMCP serves thopus mcp over stdin and stdout until the client goes.
 func serveMCP(ctx context.Context, env nocluster.Env, d deps, dir string) error {
 	err := mcpServer(env, dir).Run(ctx, &mcp.IOTransport{Reader: io.NopCloser(d.stdin), Writer: nopWriteCloser{d.stdout}})
 	if errors.Is(err, io.EOF) || errors.Is(err, context.Canceled) {
@@ -253,9 +255,9 @@ func stdinTerminal() bool {
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
-// errNotATerminal refuses theos merge away from a person's terminal: a speed
+// errNotATerminal refuses thopus merge away from a person's terminal: a speed
 // bump for an agent, not a fence (docs/plans/lead-runtime.md, decision 8).
-var errNotATerminal = errors.New("theos merge runs at a person's terminal only: a person merges, " +
+var errNotATerminal = errors.New("thopus merge runs at a person's terminal only: a person merges, " +
 	"here or on the host's pages")
 
 // mergeCommand merges task's pull request for the person at the terminal,

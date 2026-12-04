@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -32,10 +32,10 @@ import (
 	"github.com/JairJosafath/thopus/internal/model"
 )
 
-// StateConfigMap is the ConfigMap in a Chat's namespace where theos-chat
+// StateConfigMap is the ConfigMap in a Chat's namespace where thopus-chat
 // keeps what it posted and where it read the rooms up to. Its RBAC names it
-// (config/chat/rbac.yaml), so theos-chat writes no other ConfigMap.
-const StateConfigMap = "theos-chat"
+// (config/chat/rbac.yaml), so thopus-chat writes no other ConfigMap.
+const StateConfigMap = "thopus-chat"
 
 // The keys of the state ConfigMap: the sync token, when the last digest
 // went out, whether the Chat had its first pass, and one key per news item
@@ -67,7 +67,7 @@ func (s *state) remove(key string) {
 }
 
 // thread is the item of the thread rooted at event in room purpose, false
-// when theos-chat started no such thread.
+// when thopus-chat started no such thread.
 func (s *state) thread(purpose model.ChatPurpose, event string) (model.ChatItem, bool) {
 	if event == "" {
 		return model.ChatItem{}, false
@@ -151,7 +151,7 @@ func (b *Bot) saveState(ctx context.Context, chat *c4v1beta1.Chat, st *state) er
 		UID: chat.UID}
 	if st.cm == nil {
 		cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: chat.Namespace, Name: StateConfigMap,
-			Labels:          map[string]string{"app.kubernetes.io/name": "theos-chat"},
+			Labels:          map[string]string{"app.kubernetes.io/name": "thopus-chat"},
 			OwnerReferences: []metav1.OwnerReference{owner}}, Data: data}
 		if err := b.Client.Create(ctx, cm); err != nil {
 			return fmt.Errorf("making ConfigMap %s: %w", StateConfigMap, err)

@@ -7,7 +7,7 @@
 # the Chat exists.
 # This operator runs no Slack adapter yet: it reports such a Chat Ready=False,
 # reason HostNotSupported, reads no Secret and makes no channel, and
-# theos-chat does nothing for it.
+# thopus-chat does nothing for it.
 # A namespace has one Chat: apply this one instead of chat.yaml, on its own,
 # with kubectl apply -n webshop -f config/samples/webshop/chat-slack.yaml
 apiVersion: factory.thopus.io/v1beta1

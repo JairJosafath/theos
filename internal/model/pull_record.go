@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ import "strings"
 // commits a person wrote, and how large it is.
 
 // AgentEmailDomain is the domain of every agent's commit email,
-// <AgentUsername>@AgentEmailDomain, as theos-agent configures git and the Git
+// <AgentUsername>@AgentEmailDomain, as thopus-agent configures git and the Git
 // host's bot account is made.
 const AgentEmailDomain = "agents.factory.thopus.io"
 

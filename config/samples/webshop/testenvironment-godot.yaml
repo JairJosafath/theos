@@ -8,8 +8,8 @@
 # gets it when its issue is labelled env/godot, or its Standard or Framework
 # lists it:
 #
-#   theos-env run godot -- godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
-#   theos-env run godot -- xvfb-run -a godot --path . --write-movie shots/title.png --quit-after 60
+#   thopus-env run godot -- godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+#   thopus-env run godot -- xvfb-run -a godot --path . --write-movie shots/title.png --quit-after 60
 #
 # Tests need no GPU: without devices and runtimeClassName the same image runs
 # them anywhere, and renders pictures with Mesa's software renderers.

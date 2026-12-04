@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -139,11 +139,11 @@ var _ = Describe("Crew", func() {
 		Eventually(func(g Gomega) {
 			env := sandboxEnv(g, ns, "orders-api-3-r1-implement")
 			g.Expect(env).To(ContainElements(
-				map[string]any{"name": "THEOS_ISSUE", "value": "3"},
-				map[string]any{"name": "THEOS_MODEL", "value": "claude-sonnet-5-5"},
-				map[string]any{"name": "THEOS_HARNESS", "value": "claude-code"},
+				map[string]any{"name": "THOPUS_ISSUE", "value": "3"},
+				map[string]any{"name": "THOPUS_MODEL", "value": "claude-sonnet-5-5"},
+				map[string]any{"name": "THOPUS_HARNESS", "value": "claude-code"},
 			))
-			g.Expect(env).To(ContainElement(And(HaveKeyWithValue("name", "THEOS_GOAL"),
+			g.Expect(env).To(ContainElement(And(HaveKeyWithValue("name", "THOPUS_GOAL"),
 				HaveKeyWithValue("value", ContainSubstring("Issue #3: Validate orders")))))
 			issue := gitFake.Issue(ns, "orders-api", first)
 			g.Expect(issue.Labels).To(Equal([]string{model.LabelInProgress}))
@@ -161,7 +161,7 @@ var _ = Describe("Crew", func() {
 		By("reviewing with the reviewer Agent's model")
 		Eventually(func(g Gomega) {
 			g.Expect(sandboxEnv(g, ns, "orders-api-3-r1-review-a1")).
-				To(ContainElement(map[string]any{"name": "THEOS_MODEL", "value": "claude-opus-5-5"}))
+				To(ContainElement(map[string]any{"name": "THOPUS_MODEL", "value": "claude-opus-5-5"}))
 		}).Should(Succeed())
 		pr := gitFake.PullRequests(ns, "orders-api")[0]
 		Expect(gitFake.PullAuthor(ns, "orders-api", pr.Number)).To(Equal(ns+"-orders-api-agent"),
@@ -619,9 +619,9 @@ var _ = Describe("Crew", func() {
 		}).Should(Succeed())
 		Eventually(func(g Gomega) {
 			g.Expect(sandboxEnv(g, ns, fmt.Sprintf("orders-api-%d-r1-implement", docs))).To(
-				ContainElement(map[string]any{"name": "THEOS_MODEL", "value": "claude-haiku-4-5-20251001"}))
+				ContainElement(map[string]any{"name": "THOPUS_MODEL", "value": "claude-haiku-4-5-20251001"}))
 			g.Expect(sandboxEnv(g, ns, fmt.Sprintf("orders-api-%d-r1-implement", other))).To(
-				ContainElement(map[string]any{"name": "THEOS_MODEL", "value": "claude-sonnet-5-5"}))
+				ContainElement(map[string]any{"name": "THOPUS_MODEL", "value": "claude-sonnet-5-5"}))
 		}).Should(Succeed())
 	})
 

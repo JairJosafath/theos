@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -266,7 +266,7 @@ func TestScaffoldHistory(t *testing.T) {
 	}
 }
 
-// theos scaffold and theos status read a repository whose first commit is
+// thopus scaffold and thopus status read a repository whose first commit is
 // the Container's scaffold as scaffolded however many commits followed it:
 // a Task's merged pull request or a theos update made them refuse it as
 // "has commits theos didn't make".

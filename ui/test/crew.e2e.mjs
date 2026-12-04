@@ -7,7 +7,7 @@
 // its Standard taken, the first schedule of a Crew that has none, and Run now.
 //
 // Needs a build and Chromium:  npm run test:e2e
-// THEOS_UI_SHOTS=DIR also saves pictures of the page in DIR (docs/screenshots).
+// THOPUS_UI_SHOTS=DIR also saves pictures of the page in DIR (docs/screenshots).
 
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -247,10 +247,10 @@ describe('a Crew page’s actions', () => {
     api.modify('crews', failed)
     const rerun = button('Re-run v0.2.0’s failed runs')
     await rerun.waitFor()
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       // From the top, so the sticky top bar is where it belongs.
       await page.mouse.wheel(0, -100000)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-crew-actions.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-crew-actions.png'), fullPage: true })
     }
     await rerun.click()
     await page.getByText('Asked the operator to re-run them').waitFor()
@@ -269,8 +269,8 @@ describe('a Crew page’s actions', () => {
       assert.equal(await button(name).count(), 0, `no ${name} button`)
     }
     assert.equal(await page.getByRole('button', { name: /^Re-run/ }).count(), 0)
-    if (process.env.THEOS_UI_SHOTS) {
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-crew-sign-in.png') })
+    if (process.env.THOPUS_UI_SHOTS) {
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-crew-sign-in.png') })
     }
     assert.deepEqual(errors, [])
   })

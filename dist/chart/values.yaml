@@ -301,7 +301,7 @@ prometheus:
   # annotations: {}
 
   ## The factory's own numbers (docs/monitoring.md): the manager serves them
-  ## on /metrics as theos_* series whatever these say.
+  ## on /metrics as thopus_* series whatever these say.
   ##
   ## dashboard: a ConfigMap with the Grafana dashboard "theos: how well the
   ## factory works". Grafana's dashboard sidecar loads ConfigMaps with the
@@ -354,7 +354,7 @@ checkpointStorageClass: ""
 clusterDNS:
   - kube-system/k8s-app=kube-dns
 
-## Where a scaffolded devcontainer's theos-session feature downloads the Session
+## Where a scaffolded devcontainer's thopus-session feature downloads the Session
 ## client (the operator's --session-binary-url); ${arch} becomes amd64 or
 ## arm64. The default is the UI, whose image carries the client and serves it
 ## under /downloads/ (so a private repository's release needs no GitHub login,
@@ -519,7 +519,7 @@ ui:
 ## reads them. A registry of your own names a Secret you make, with key
 ## "token" (publishes; only the operator reads it) and, optionally,
 ## "readToken" (installs: the agents' pods and the owner's Actions secret
-## THEOS_NPM_TOKEN or THEOS_PYPI_TOKEN); the chart renders none.
+## THOPUS_NPM_TOKEN or THOPUS_PYPI_TOKEN); the chart renders none.
 ##
 gitProviders: []
 #  - namespace: webshop
@@ -551,7 +551,7 @@ gitProviders: []
 #          name: acme-pypi
 
 ## The toolchain images a scaffolded repository's GitHub check runs in when
-## its Actions variable THEOS_CI_IMAGE_GO or THEOS_CI_IMAGE_BASE is empty
+## its Actions variable THOPUS_CI_IMAGE_GO or THOPUS_CI_IMAGE_BASE is empty
 ## (docs/plans/github-host.md): go for the Standards on the go toolchain,
 ## base for those on base (the operator's --ci-image-go and --ci-image-base).
 ## By default the release's own images; point repository at your registry's
@@ -1213,7 +1213,7 @@ agents:
 
 ## Test environments (docs/plans/done/test-environments.md): the tools a run leases
 ## when the agent sandbox lacks them, such as a browser. A local
-## TestEnvironment's lease pods copy theos-env in from toolsImage, the
+## TestEnvironment's lease pods copy thopus-env in from toolsImage, the
 ## release's agent image, which holds it (the operator's
 ## --test-environment-tools-image). A remote one's machines, such as an aws
 ## member's, download it from toolsURL (the operator's
@@ -1236,7 +1236,7 @@ testEnvironments:
     repository: ghcr.io/jairjosafath/thopus/agent-base
     ## Defaults to Chart.appVersion
     tag: ""
-  toolsURL: 'https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/theos-env-${os}-${arch}'
+  toolsURL: 'https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/thopus-env-${os}-${arch}'
   runnerURL: 'https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/gitea-runner-linux-${arch}'
   ## The browser the seed makes in each of gitea.projects: a TestEnvironment
   ## named browser on the release's env-browser image (Playwright's browsers
@@ -1261,7 +1261,7 @@ testEnvironments:
 
 ## Chat (docs/design.md, Chat): people follow and steer each project from
 ## Matrix rooms. With enabled, Deployment <release>-chat, the operator image
-## running /theos-chat with its own ServiceAccount: it reads theos's objects,
+## running /thopus-chat with its own ServiceAccount: it reads theos's objects,
 ## posts in each Chat's rooms and runs its people's commands as them, by
 ## impersonation. A project then makes a Chat naming the bot's token Secret
 ## (config/samples/webshop/chat.yaml), and each person adds themselves to
@@ -1275,10 +1275,10 @@ chat:
   ## http://<release>-matrix.<release namespace>.svc:8008; empty without it,
   ## each Chat names its homeserver.
   homeserverURL: ""
-  ## How often theos-chat reads each Chat's rooms and posts its news, besides
+  ## How often thopus-chat reads each Chat's rooms and posts its news, besides
   ## whenever a Task, Container or Brief in its namespace changes.
   interval: 5s
-  ## The UI's address theos-chat's posts link each Task's and Container's
+  ## The UI's address thopus-chat's posts link each Task's and Container's
   ## page under (--ui-url), http(s)://host[:port][/path]. Empty: the UI's own,
   ## <ui.sessionBinaryScheme>://<ui.allowedHosts[0]> behind an Ingress, else
   ## http://localhost:<ui.service.port>, the port-forward's, which opens only

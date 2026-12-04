@@ -69,7 +69,7 @@ run are the Agent's, which the offer states: the lease a `claim` carries
   (`internal/model/task.go:1320-1324`).
 
 **Step 6, the client** (decision 14). The client counts an offer only
-from the operator's login it was given (`THEOS_OPERATOR`), and reads the
+from the operator's login it was given (`THOPUS_OPERATOR`), and reads the
 lease from the offer. Without the login it is no-cluster's client, and a
 claim it posts on an issue the operator never offered counts for nothing
 with the operator (decision 3).
@@ -143,6 +143,6 @@ Nothing was run against a host or an agent.
   (#306, `docs/screenshots/306-gitea-account-access.txt`).
 - That Gitea tells a mentioned account, and that a Claude Code cloud
   session works a Crew's repository: a person's walk (step 9), the
-  second once #81. `theos next` does not rest on the first.
+  second once #81. `thopus next` does not rest on the first.
 - The order of an issue's comments, and that a list is whole: #267's
   ([no-cluster.md](../no-cluster.md), *Not tested*).

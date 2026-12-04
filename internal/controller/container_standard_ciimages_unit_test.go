@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -196,7 +196,7 @@ func (c *ciUpdate) pass(images model.CIImages) *standardUpdate {
 func checkImages(check []byte) []string {
 	var images []string
 	for line := range strings.SplitSeq(string(check), "\n") {
-		if _, rest, ok := strings.Cut(line, "container: ${{ vars.THEOS_CI_IMAGE_GO || '"); ok {
+		if _, rest, ok := strings.Cut(line, "container: ${{ vars.THOPUS_CI_IMAGE_GO || '"); ok {
 			image, _, _ := strings.Cut(rest, "'")
 			images = append(images, image)
 		}

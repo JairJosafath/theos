@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -54,7 +54,7 @@ const (
 	agentSandboxValue = "true"
 )
 
-// agentContainer is the sandbox pod's container that runs theos-agent.
+// agentContainer is the sandbox pod's container that runs thopus-agent.
 const agentContainer = "agent"
 
 // sandboxGrace is how long a sandbox object outlives its pod's deadline.
@@ -102,11 +102,11 @@ type sandboxRun struct {
 	// sandboxes share.
 	goCache string
 	// checkCommand, when set, is the check of a repository the Container
-	// adopted with no Standard (its spec.checkCommand, #95); theos-agent runs
+	// adopted with no Standard (its spec.checkCommand, #95); thopus-agent runs
 	// make check without it.
 	checkCommand string
 	// goProxy, when set, is the Git host's Go module proxy for the owner's
-	// released modules, the only one theos-agent asks for the factory's modules.
+	// released modules, the only one thopus-agent asks for the factory's modules.
 	// goPrivate, on a host without one, is the prefix of the owner's module
 	// paths, which the host serves from their repositories.
 	goProxy, goPrivate string
@@ -118,7 +118,7 @@ type sandboxRun struct {
 	npmScope, npmRegistry, pypiIndex string
 	npmSecret, pypiSecret            string
 	// brief is the Brief a plan run plans, and briefRound the Brief's round it
-	// plans: THEOS_ROUND, while the Task's own round counts the planner's tries.
+	// plans: THOPUS_ROUND, while the Task's own round counts the planner's tries.
 	brief      string
 	briefRound int
 	// pullSecrets are the shared pull Secrets the pod lists in imagePullSecrets.
@@ -216,7 +216,7 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	}
 	checkpoint := run.checkpointClass != NoCheckpointClass
 	if checkpoint {
-		// theos-agent saves an interrupted run on the sandbox's checkpoint volume,
+		// thopus-agent saves an interrupted run on the sandbox's checkpoint volume,
 		// and goes on from it in the sandbox's next pod.
 		env = append(env, corev1.EnvVar{Name: agentrunner.EnvCheckpointDir, Value: checkpointMount})
 	}
@@ -236,7 +236,7 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 			corev1.EnvVar{Name: "GOLANGCI_LINT_CACHE", Value: goCacheMount + "/golangci-lint"})
 	}
 	if run.goProxy != "" {
-		// theos-agent's loopback proxy sends the factory's module paths to the Git
+		// thopus-agent's loopback proxy sends the factory's module paths to the Git
 		// host's registry and nowhere else, and the rest to the public proxy.
 		// Not a list of the two: the go command asks the next proxy after a 404,
 		// so a module the registry lacks would be asked of the public one. Not
@@ -249,13 +249,13 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	} else if run.goPrivate != "" {
 		// A host with no module proxy serves the owner's modules from their
 		// repositories. The go command fetches those paths directly, with the
-		// Git credential theos-agent writes to ~/.netrc, and asks no proxy and
+		// Git credential thopus-agent writes to ~/.netrc, and asks no proxy and
 		// no checksum database about them; every other path goes where Go
 		// sends it.
 		env = append(env, corev1.EnvVar{Name: "GOPRIVATE", Value: run.goPrivate})
 	}
 	// npm sends the scope, and uv each package, to its own registry, so no
-	// proxy: theos-agent writes ~/.npmrc and ~/.netrc from these. A Secret
+	// proxy: thopus-agent writes ~/.npmrc and ~/.netrc from these. A Secret
 	// without readToken gives no credential: a public registry.
 	if run.npmRegistry != "" {
 		env = append(env,
@@ -308,7 +308,7 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 		mounts = append(mounts, corev1.VolumeMount{Name: checkpointVolume, MountPath: checkpointMount})
 	}
 	volumes := []corev1.Volume{{Name: "workspace", VolumeSource: corev1.VolumeSource{EmptyDir: workspace}}}
-	// The pod's own annotations, which the kubelet keeps up to date: theos-agent's
+	// The pod's own annotations, which the kubelet keeps up to date: thopus-agent's
 	// pause guard reads the pause the operator asks for there.
 	mounts = append(mounts, corev1.VolumeMount{Name: podInfoVolume, MountPath: agentrunner.PodInfoDir, ReadOnly: true})
 	volumes = append(volumes, podInfo())
@@ -400,7 +400,7 @@ func runTimeout(agent *c4v1beta1.Agent) time.Duration {
 	return time.Duration(agent.Spec.TimeoutMinutes) * time.Minute
 }
 
-// runEnv is the start of a run's environment: what theos-agent needs to know of
+// runEnv is the start of a run's environment: what thopus-agent needs to know of
 // the job. A plan run has a Brief in place of a Container, its goal and
 // context; its round is the Brief's.
 func runEnv(run sandboxRun) []corev1.EnvVar {
@@ -479,7 +479,7 @@ func toAnyMap(m map[string]string) map[string]any {
 
 // runState reads what a sandbox's pod has done. The pod has the sandbox's name.
 // startedOn is the UID of the pod the run started on, if the operator saw it:
-// Agent Sandbox replaces a pod that went away without theos-agent ending it, and
+// Agent Sandbox replaces a pod that went away without thopus-agent ending it, and
 // the replacement would run the round again without the Task knowing.
 func runState(ctx context.Context, c client.Client, ns, name, startedOn string) (model.RunState, error) {
 	var state model.RunState
@@ -535,7 +535,7 @@ func runState(ctx context.Context, c client.Client, ns, name, startedOn string) 
 	state.Failure = pod.Status.Reason
 	state.Interrupted = podDisrupted(&pod)
 	// Its own deadline or its sandbox's shutdown time ends a run that took too
-	// long: the run's failure, though theos-agent sees the same SIGTERM. A deadline
+	// long: the run's failure, though thopus-agent sees the same SIGTERM. A deadline
 	// or shutdown time the node or the cluster was down at is not the run's limit.
 	ownLimit := expired && !missed
 	if pod.Status.Reason == "DeadlineExceeded" {
@@ -557,7 +557,7 @@ func runState(ctx context.Context, c client.Client, ns, name, startedOn string) 
 				Score: result.Score, Risk: result.Risk, Nothing: result.Nothing,
 				Introduced: result.Introduced, Holes: result.Holes, HolesLeft: result.HolesLeft,
 			}
-			// A result theos-agent wrote before an outage stands.
+			// A result thopus-agent wrote before an outage stands.
 			state.Interrupted = (podDisrupted(&pod) || result.Interrupted) && !ownLimit
 			if result.RetryAt != nil {
 				state.Result.RetryAt = *result.RetryAt

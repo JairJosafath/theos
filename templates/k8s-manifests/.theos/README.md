@@ -74,7 +74,7 @@ See the python-fastapi template's `.theos/README.md` for how templates are rende
 
 **On GitHub Actions** (since v1.10.0, #300), `.github/workflows/image.yaml`
 does the same on each `v*` tag: on GitHub's runners, or the ones the
-organization names in `THEOS_CI_RUNS_ON`, `docker buildx` builds in a builder
+organization names in `THOPUS_CI_RUNS_ON`, `docker buildx` builds in a builder
 of the job's own on the runner's Docker (a runner the organization names needs
 Docker with buildx), with the same platforms, SBOM scanner and provenance, into
 the same archive, attached to the tag's GitHub release through the API (created

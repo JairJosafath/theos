@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package localenv is the local member of a TestEnvironment: one pod per
 // lease in the environment's namespace, built from the environment's image
-// and fenced like an agent sandbox, with theos-env copied in from the tools
+// and fenced like an agent sandbox, with thopus-env copied in from the tools
 // image by an init container and serving on model.TestEnvPort
 // (docs/plans/done/test-environments.md, T4, T5 and T7). A pod, not a
 // Deployment: each lease is used once and thrown away, as a CI job's pod is,
@@ -62,23 +62,23 @@ const (
 
 // The pod's parts.
 const (
-	// EnvContainer runs theos-env serve on the environment's image.
+	// EnvContainer runs thopus-env serve on the environment's image.
 	EnvContainer = "env"
-	// installContainer copies theos-env from the tools image.
-	installContainer = "theos-env"
+	// installContainer copies thopus-env from the tools image.
+	installContainer = "thopus-env"
 	// toolsVolume holds the copy, at toolsMount.
-	toolsVolume = "theos-env"
-	toolsMount  = "/theos-env"
-	// Binary is where theos-env is in the env container, and toolsBinary
+	toolsVolume = "thopus-env"
+	toolsMount  = "/thopus-env"
+	// Binary is where thopus-env is in the env container, and toolsBinary
 	// where the tools image has it.
-	Binary      = toolsMount + "/bin/theos-env"
-	toolsBinary = "/usr/local/bin/theos-env"
+	Binary      = toolsMount + "/bin/thopus-env"
+	toolsBinary = "/usr/local/bin/thopus-env"
 	// WorkDir is where each run's tree goes, replaced on each run.
 	WorkDir = "/work"
 	// TokenKey is the key of the lease's token in its Secret, which the env
 	// container reads as EnvToken.
 	TokenKey = "token"
-	EnvToken = "THEOS_ENV_TOKEN" //nolint:gosec // an environment variable's name
+	EnvToken = "THOPUS_ENV_TOKEN" //nolint:gosec // an environment variable's name
 )
 
 // ownerAPIVersion and ownerKind are the TestEnvironment's, the owner of
@@ -92,14 +92,14 @@ const (
 // operator's.
 type Provider struct {
 	c client.Client
-	// toolsImage is the image that holds theos-env at toolsBinary: the
-	// release's theos-agent image.
+	// toolsImage is the image that holds thopus-env at toolsBinary: the
+	// release's thopus-agent image.
 	toolsImage string
 }
 
 var _ ports.TestEnvironments = (*Provider)(nil)
 
-// New returns the local provider on c, copying theos-env from toolsImage.
+// New returns the local provider on c, copying thopus-env from toolsImage.
 func New(c client.Client, toolsImage string) *Provider {
 	return &Provider{c: c, toolsImage: toolsImage}
 }
@@ -120,7 +120,7 @@ func (p *Provider) Lease(ctx context.Context, req ports.LeaseRequest) (ports.Lea
 		return ports.Lease{}, err
 	}
 	if p.toolsImage == "" {
-		return ports.Lease{}, errors.New("no image holds theos-env: set the operator's --test-environment-tools-image")
+		return ports.Lease{}, errors.New("no image holds thopus-env: set the operator's --test-environment-tools-image")
 	}
 	built, err := BuildPod(req, p.toolsImage)
 	if err != nil {
@@ -189,7 +189,7 @@ func (p *Provider) Leases(ctx context.Context, env ports.Environment) ([]ports.L
 	return out, nil
 }
 
-// leaseOf is what a lease pod says of its lease: Ready once theos-env
+// leaseOf is what a lease pod says of its lease: Ready once thopus-env
 // answers its readiness probe, at the pod's address; Failed once the pod
 // failed; Ended once it ended or is being deleted.
 func leaseOf(pod *corev1.Pod) ports.Lease {
@@ -322,12 +322,12 @@ func BuildPod(req ports.LeaseRequest, toolsImage string) (*corev1.Pod, error) {
 			}},
 			Containers: []corev1.Container{{
 				Name: EnvContainer, Image: local.Image, ImagePullPolicy: corev1.PullIfNotPresent,
-				// theos-env is the container's process, whatever the image's
+				// thopus-env is the container's process, whatever the image's
 				// entrypoint, so any image with the tools works.
 				Command: []string{Binary, "serve", "--listen", ":" + strconv.Itoa(model.TestEnvPort), "--work", WorkDir},
 				Env: []corev1.EnvVar{{Name: EnvToken, ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
 					LocalObjectReference: corev1.LocalObjectReference{Name: req.ID}, Key: TokenKey}}}},
-				Ports: []corev1.ContainerPort{{Name: "theos-env", ContainerPort: model.TestEnvPort, Protocol: corev1.ProtocolTCP}},
+				Ports: []corev1.ContainerPort{{Name: "thopus-env", ContainerPort: model.TestEnvPort, Protocol: corev1.ProtocolTCP}},
 				ReadinessProbe: &corev1.Probe{ProbeHandler: corev1.ProbeHandler{HTTPGet: &corev1.HTTPGetAction{
 					Path: "/healthz", Port: port}}, PeriodSeconds: 2},
 				Resources:       resources,

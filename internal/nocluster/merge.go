@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// MergeResult is what theos merge did.
+// MergeResult is what thopus merge did.
 type MergeResult struct {
 	Task        string `json:"task"`
 	PullRequest string `json:"pullRequest"`
@@ -51,7 +51,7 @@ var ErrMergeRefused = errors.New("the merge is refused")
 // Task.
 func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, error) {
 	if env.Operator != "" {
-		return MergeResult{}, fmt.Errorf("%s names the operator, which merges the Tasks it offers: theos merge "+
+		return MergeResult{}, fmt.Errorf("%s names the operator, which merges the Tasks it offers: thopus merge "+
 			"merges no Task of a Crew the operator runs", OperatorVar)
 	}
 	ls, err := leads(ctx, env, m)
@@ -110,10 +110,10 @@ func Merge(ctx context.Context, env Env, m *Model, task string) (MergeResult, er
 		by = "the host's rule"
 	}
 	if err := l.host.MergePullRequest(ctx, l.repo, rec.PullRequest, pr.HeadSHA, title,
-		fmt.Sprintf("Task %s, round %d, merged by %s with theos merge.", task, rec.Progress.Round, by)); err != nil {
+		fmt.Sprintf("Task %s, round %d, merged by %s with thopus merge.", task, rec.Progress.Round, by)); err != nil {
 		return res, err
 	}
-	res.Merged, res.Says = true, "merged; the next theos next ends the Task and closes its issue"
+	res.Merged, res.Says = true, "merged; the next thopus next ends the Task and closes its issue"
 	return res, nil
 }
 

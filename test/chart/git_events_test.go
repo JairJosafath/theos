@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -43,6 +43,10 @@ const (
 	gitEventsURLArg  = "--git-events-url="
 	allowedHostKey   = "GITEA__webhook__ALLOWED_HOST_LIST"
 	managerName      = "theos-controller-manager"
+	// config/default's kustomize install names every object with its
+	// namePrefix, thopus- (#398), where the chart names them after itself.
+	kustomizeGitEventsHost = "thopus-git-events." + releaseNS + ".svc"
+	kustomizeGitEventsURL  = "http://" + kustomizeGitEventsHost + ":8082"
 )
 
 func TestGitEventsChart(t *testing.T) {
@@ -128,8 +132,8 @@ func TestGitEventsKustomize(t *testing.T) {
 	if got := managerArg(t, "config/manager", manager, gitEventsBindArg); got != gitEventsBindArg+":8082" {
 		t.Errorf("config/manager has %q", got)
 	}
-	if got := managerArg(t, "config/manager", manager, gitEventsURLArg); got != gitEventsURLArg+gitEventsURL {
-		t.Errorf("config/manager has %q, want %s%s", got, gitEventsURLArg, gitEventsURL)
+	if got := managerArg(t, "config/manager", manager, gitEventsURLArg); got != gitEventsURLArg+kustomizeGitEventsURL {
+		t.Errorf("config/manager has %q, want %s%s", got, gitEventsURLArg, kustomizeGitEventsURL)
 	}
 	if !hasContainerPort(managerOf(t, objects(t, manager)), "git-events", gitEventsPort) {
 		t.Errorf("config/manager has no container port git-events %d", gitEventsPort)
@@ -155,8 +159,8 @@ func TestGitEventsKustomize(t *testing.T) {
 	}
 
 	if !slices.Contains(strings.Split(string(read("config", "gitea", "gitea.env")), "\n"),
-		allowedHostKey+"="+gitEventsHost) {
-		t.Errorf("config/gitea/gitea.env lacks %s=%s", allowedHostKey, gitEventsHost)
+		allowedHostKey+"="+kustomizeGitEventsHost) {
+		t.Errorf("config/gitea/gitea.env lacks %s=%s", allowedHostKey, kustomizeGitEventsHost)
 	}
 }
 

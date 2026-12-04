@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -71,7 +71,7 @@ func readFrontmatter(t *testing.T, file string) frontmatter {
 
 // #266: for one Crew, CLAUDE.md imports AGENTS.md, the playbook, a subagent
 // per Agent with its model and its role's tools (the reviewer's without
-// Agent, Edit or Write), and .mcp.json starting theos mcp; each file but
+// Agent, Edit or Write), and .mcp.json starting thopus mcp; each file but
 // the JSON one marked generated.
 func TestRender266(t *testing.T) {
 	files, err := claudecode.Harness{}.Render(project())
@@ -113,8 +113,8 @@ func TestRender266(t *testing.T) {
 			t.Errorf("the reviewer has %s: %s", forbidden, rev.Tools)
 		}
 	}
-	if !slices.Contains(tools(impl), "Edit") || !slices.Contains(tools(impl), "mcp__theos__*") ||
-		!slices.Contains(tools(rev), "mcp__theos__*") || slices.Contains(tools(impl), "Agent") {
+	if !slices.Contains(tools(impl), "Edit") || !slices.Contains(tools(impl), "mcp__thopus__*") ||
+		!slices.Contains(tools(rev), "mcp__thopus__*") || slices.Contains(tools(impl), "Agent") {
 		t.Errorf("tools: implementer %q, reviewer %q", impl.Tools, rev.Tools)
 	}
 	if !strings.Contains(got[want[2]], method.Boundaries(model.RoleImplementer)) ||
@@ -130,8 +130,8 @@ func TestRender266(t *testing.T) {
 	if err := json.Unmarshal([]byte(got[".mcp.json"]), &mcp); err != nil {
 		t.Fatal(err)
 	}
-	if s := mcp.MCPServers["theos"]; s.Command != "theos" || !slices.Equal(s.Args, []string{"mcp"}) {
-		t.Errorf(".mcp.json = %s, want theos mcp over stdio", got[".mcp.json"])
+	if s := mcp.MCPServers["thopus"]; s.Command != "thopus" || !slices.Equal(s.Args, []string{"mcp"}) {
+		t.Errorf(".mcp.json = %s, want thopus mcp over stdio", got[".mcp.json"])
 	}
 	// The same project renders the same files.
 	again, _ := claudecode.Harness{}.Render(project())
@@ -180,7 +180,7 @@ func TestRoleTools337(t *testing.T) {
 		!strings.Contains(impl, method.Boundaries(method.RoleSpecWriter)) || !strings.Contains(impl, "plays 2 roles") {
 		t.Errorf("the implementer who writes specs:\n%s", impl)
 	}
-	if f := readFrontmatter(t, got[".claude/agents/theos-sorter.md"]); f.Tools != "Read, Grep, Glob, mcp__theos__*" {
+	if f := readFrontmatter(t, got[".claude/agents/theos-sorter.md"]); f.Tools != "Read, Grep, Glob, mcp__thopus__*" {
 		t.Errorf("the triager's tools = %q", f.Tools)
 	}
 	p.Crews[0].Agents = append(p.Crews[0].Agents, method.Agent{Name: "sorter", Role: model.RoleVerifier})
