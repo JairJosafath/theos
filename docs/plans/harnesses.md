@@ -151,7 +151,7 @@ Each is an issue under #58.
 | 5. `Agent.spec.upstream` | built: the field (a DNS label; refused with `stand-in` and `external` by CEL), `THEOS_MODEL_UPSTREAM` on a sandbox on the shared key, Codex's and Claude Code's base URL on that upstream, the guide's "A model you host"; tests: `TestCodexProxyEnv`, `TestClaudeProxyEnv`, the envtests of the shared-key sandbox and of the field's rules |
 | 6. The `opencode` harness | waits for a person's recorded run (decision 11): `hack/record-harness.sh` gets an `opencode` recipe with the parser, from that recording. Nothing of it is built |
 | 7. The `gemini-cli` harness | waits for a recorded run, as step 6 |
-| 8. A Benchmark of two harnesses | built: `config/samples/webshop/benchmark-harnesses.yaml` (Agent `implementer-codex` and Benchmark `implementer-harnesses`, `claude-code` against `codex` with the same reviewer), the comparison's harness and model rows, and the design's "Agents and Tasks" and "The fence" (steps 2, 4 and 5) |
+| 8. A Benchmark of two harnesses | built: Benchmark `implementer-harnesses` in `config/samples/webshop/benchmark-harnesses.yaml`, `claude-code` against `codex` with the same reviewer, and Agent `implementer-codex` beside the other two in `config/samples/webshop/crew.yaml` (an Agent names its image, which still has the old name, and crew.yaml is already on the rename's allow-list, so the ratchet's list, under the owner's `hack/`, does not grow), the comparison's harness and model rows, and the design's "Agents and Tasks" and "The fence" (steps 2, 4 and 5) |
 
 Found on the way:
 

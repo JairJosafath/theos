@@ -219,7 +219,7 @@ func TestImportReadsAClustersExport295(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(m.Containers) != len(w.m.Containers) || len(m.Objects.Relationships) != len(w.m.Objects.Relationships) ||
-		len(m.Objects.Standards) != len(w.m.Objects.Standards) || len(m.Crews) != 3 || len(m.Agents) != 2 {
+		len(m.Objects.Standards) != len(w.m.Objects.Standards) || len(m.Crews) != 3 || len(m.Agents) != 3 {
 		t.Fatalf("#295 imported %d Containers, %d Relationships, %d Standards, %d Crews, %d Agents", len(m.Containers),
 			len(m.Objects.Relationships), len(m.Objects.Standards), len(m.Crews), len(m.Agents))
 	}

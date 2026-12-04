@@ -88,7 +88,7 @@ func withCrew(t *testing.T) webshop {
 // with what each document wrote.
 func TestDecodeCrews333(t *testing.T) {
 	m := decode(t, withCrew(t), "")
-	if len(m.Crews) != 1 || len(m.Agents) != 2 || m.Crews[0].Namespace != "webshop" {
+	if len(m.Crews) != 1 || len(m.Agents) != 3 || m.Crews[0].Namespace != "webshop" {
 		t.Fatalf("Crews %+v, %d Agents", m.Crews, len(m.Agents))
 	}
 	// The CRD's defaults are set; what was written is kept apart.

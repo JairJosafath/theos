@@ -547,6 +547,26 @@ spec:
   model: claude-opus-5-5
   maxRounds: 3
 ---
+# The implementer on OpenAI's Codex CLI, for the Benchmark of two harnesses
+# (benchmark-harnesses.yaml); no Crew uses it. Codex is experimental until a
+# person records a real run (hack/record-harness.sh codex). It is on the
+# shared Secret: add OPENAI_API_KEY to it, and the model proxy's openai
+# upstream sends the key.
+apiVersion: factory.thopus.io/v1beta1
+kind: Agent
+metadata:
+  name: implementer-codex
+  namespace: webshop
+spec:
+  description: Implements one issue at a time on Codex, test first, until make check passes.
+  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0
+  harness: codex
+  model: gpt-5.1-codex
+  credentialsSecretRef:
+    name: claude-credentials
+  maxRounds: 3
+  timeoutMinutes: 90
+---
 # Picks up orders-api's issues labelled status/ready that have an
 # "Acceptance criteria" checklist, two at a time.
 apiVersion: factory.thopus.io/v1beta1
