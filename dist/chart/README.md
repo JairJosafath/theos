@@ -253,6 +253,48 @@ reaches:
 helm upgrade ... --set chat.uiURL=https://thopus.example.com
 ```
 
+### Chat on Slack
+
+The same rooms can be private channels in your Slack workspace: a Chat with
+`host: slack` names a Secret holding the Slack app's bot token (`botToken`)
+and app-level token (`appToken`), which you make; the chart renders none.
+`thopus-chat` reads the channels over Socket Mode, dialling out, so the
+cluster needs no Ingress, but the socket needs a direct route to Slack: it
+reads no proxy setting. [docs/chat-slack.md](../../docs/chat-slack.md) makes
+the app, lists each token's scopes and says what the factory writes.
+
+```bash
+helm upgrade ... --set chat.enabled=true
+# GovSlack, or a proxy in front of Slack's Web API:
+helm upgrade ... --set chat.slack.apiURL=https://slack.example.com/api
+```
+
+`chat.slack.apiURL` is the operator's `--chat-slack-api-url`, by default
+`https://slack.com/api`; the operator writes it into each Slack Chat's
+status, where `thopus-chat` reads it.
+
+### Requests from Linear and Jira
+
+A Brief's `spec.requestSources` reads the labelled items of a Linear team or
+a Jira Cloud project as requests and answers on each. Each source names a
+Secret in the Brief's namespace that you make (Linear's `token`; Jira's
+`email` and `token`), read by the operator alone; the chart renders none.
+[docs/requests-linear.md](../../docs/requests-linear.md) and
+[docs/requests-jira.md](../../docs/requests-jira.md) make the accounts, list
+the tokens' scopes and say what the factory writes on an item.
+
+The chart gives the operator each tracker's address, the default its flag
+has; set one only for a proxy in front of the tracker:
+
+```bash
+helm upgrade ... --set requests.linear.apiURL=https://api.linear.app/graphql \
+  --set requests.jira.apiURL=https://api.atlassian.com
+```
+
+A Jira source's token calls Atlassian's gateway at
+`<requests.jira.apiURL>/ex/jira/<cloudID>`, never the site, and only over
+https.
+
 ### Private images
 
 The chart and the images on GHCR are private until the owner makes them
@@ -361,6 +403,9 @@ as the run's artifact); a failing release gets an issue titled
 | `chat.enabled` | install `thopus-chat` (default off): Deployment `<release>-chat` on the operator image, with its own ServiceAccount and ClusterRole (read thopus's objects, get Secrets, its own ConfigMaps, impersonate users and groups); `chat.interval` and `chat.resources` |
 | `chat.uiURL` | the UI's address `thopus-chat`'s posts link each Task's and Container's page under (`--ui-url`), http(s) with no user, query or fragment; empty, the UI's own: `<ui.sessionBinaryScheme>://<ui.allowedHosts[0]>` behind an Ingress, else `http://localhost:<ui.service.port>`, which opens only where the port-forward runs; with `ui.enabled` false, no links. Set an address people's phones reach |
 | `chat.homeserverURL` | the homeserver of a Chat that names none, the operator's `--chat-homeserver`; empty, the in-cluster one with `chat.homeserver.enabled`, else none |
+| `chat.slack.apiURL` | Slack's Web API, where a Chat with `host: slack` is made and read: the operator's `--chat-slack-api-url`, rendered with or without `chat.enabled`, http(s) with no user, query or fragment; default `https://slack.com/api`, empty the operator's own default ([Chat on Slack](#chat-on-slack)) |
+| `requests.linear.apiURL` | Linear's GraphQL API, where a Brief's Linear request source is read and answered: the operator's `--linear-api-url`, http(s) with no user, query or fragment; default `https://api.linear.app/graphql`, empty the operator's own default ([Requests from Linear and Jira](#requests-from-linear-and-jira)) |
+| `requests.jira.apiURL` | Atlassian's API gateway, where a Brief's Jira request source is read and answered at `<url>/ex/jira/<cloudID>`: the operator's `--jira-api-url`, https only, with no user, query or fragment; default `https://api.atlassian.com`, empty the operator's own default |
 | `chat.homeserver.enabled` | with `chat.enabled`, the in-cluster homeserver (default off): Tuwunel as StatefulSet and Service `<release>-matrix` on 8008, federation and registration off; `image` (pinned by `digest`), `serverName` (default `thopus.internal`), `persistence`, `resources`, `config` (more `TUWUNEL_*` settings), `waitSeconds` |
 | `chat.homeserver.bot`, `chat.homeserver.accounts` | the bot's `localpart` (`thopus`) and the Secret its token goes in (`secretName`, `matrix-bot`) in each of `gitea.projects` and `namespaces`; people's accounts by localpart, each with a first password in Secret `<release>-matrix-account-<name>` |
 | `metrics`, `prometheus`, `networkPolicy` | the generated metrics endpoint, ServiceMonitor and NetworkPolicy |

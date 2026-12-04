@@ -1333,6 +1333,15 @@ chat:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {cpu: 500m, memory: 256Mi}
+  ## A Chat with host: slack (docs/chat-slack.md): private channels in your
+  ## workspace, read over Socket Mode, so no Ingress. The bot's tokens are in
+  ## the Secret each Chat names, which you make; the chart renders none.
+  slack:
+    ## Slack's Web API (the operator's --chat-slack-api-url), http(s)://host
+    ## [/path]: https://slack.com/api, or GovSlack's. The operator writes it
+    ## into each Slack Chat's status, where thopus-chat reads it. Empty: the
+    ## operator's own default, the same address.
+    apiURL: https://slack.com/api
   ## An in-cluster Matrix homeserver, Tuwunel, with chat.enabled: StatefulSet
   ## and Service <release>-matrix on 8008, one replica on a volume kept on
   ## uninstall. Federation and registration are off: Job
@@ -1384,3 +1393,21 @@ chat:
     accounts: []
     ## How long the Job waits for the homeserver to answer.
     waitSeconds: 300
+
+## Requests from where a team already tracks work (docs/requests-linear.md,
+## docs/requests-jira.md): a Brief's spec.requestSources reads the labelled
+## items of a Linear team or a Jira project as requests and answers on them.
+## Each source names a Secret in the Brief's namespace that you make, read by
+## the operator alone; the chart renders none.
+##
+requests:
+  linear:
+    ## Linear's GraphQL API (the operator's --linear-api-url), http(s)://host
+    ## [/path]. Empty: the operator's own default, the same address.
+    apiURL: https://api.linear.app/graphql
+  jira:
+    ## Atlassian's API gateway for Jira Cloud (the operator's --jira-api-url),
+    ## https://host[/path]: a scoped API token calls
+    ## <apiURL>/ex/jira/<cloudID>, never the site. Empty: the operator's own
+    ## default, the same address.
+    apiURL: https://api.atlassian.com

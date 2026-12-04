@@ -1593,7 +1593,7 @@ issues, and says what it chose ([plans/done/brief.md](plans/done/brief.md)).
   workflow that can't close the item as asked is `Requests=False`,
   `CannotClose`, the comment posted all the same and the close tried again
   every ten minutes; a team or project the credential can't
-  see is `TrackerNotFound` (docs/plans/requests-and-chat.md, step 10).
+  see is `TrackerNotFound` (docs/plans/done/requests-and-chat.md, step 10).
 - **The person answers in prompts.** Reviewers' suggestions
   (`status/proposed`) and failed issues (`status/needs-human`) in the Brief's
   apps are listed in its status; a plan answers only those a new prompt
@@ -1708,7 +1708,7 @@ the operator's `--chat-homeserver`, the chart's own), a Secret with its bot's
 access token under `accessToken`, the Space's and rooms' names, the updates
 digest and its `people`: each Matrix user ID with the Kubernetes user and
 groups it acts as (`system:` ones refused). A Slack Chat
-([plans/requests-and-chat.md](plans/requests-and-chat.md), decisions 1 to 3)
+([plans/done/requests-and-chat.md](plans/done/requests-and-chat.md), decisions 1 to 3)
 names its Secret and digest too, and holds its people in a block of its own,
 `slack.people`, each a Slack member ID (`U…` or `W…`) with a user and groups
 held to the same rules; CEL keeps the two hosts apart: `slack` only with
@@ -1744,7 +1744,7 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   the app-level token under `appToken`; the operator checks both are there
   (`SecretIncomplete` names the missing key) and uses `botToken` alone, and a
   scope Slack says the bot token lacks is `ScopeMissing`, naming the scope.
-  ([plans/requests-and-chat.md](plans/requests-and-chat.md), decisions 4, 5,
+  ([plans/done/requests-and-chat.md](plans/done/requests-and-chat.md), decisions 4, 5,
   9 and 11.)
 - **Nobody who left a room is pulled back.** A room is invited to only when
   it is new (made, or made again with an ID that is not the one status
@@ -1908,7 +1908,7 @@ controllers call, not by one product's API;
   (`internal/adapters/slack`, on its fake workspace `slacktest`, the Space
   and the rename skipped since a workspace has neither), which the operator
   and `thopus-chat` run for a Chat with `host: slack`
-  ([plans/requests-and-chat.md](plans/requests-and-chat.md), step 8). The
+  ([plans/done/requests-and-chat.md](plans/done/requests-and-chat.md), step 8). The
   Git host's ports (GitHost, Issues, CI, AgentAccess, Registry, Events)
   have their fake and three adapters, Gitea's, GitLab's (#299) and
   GitHub's (#81), passing their contracts, GitLab's and GitHub's against a

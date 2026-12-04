@@ -97,7 +97,7 @@ func (p ChatPost) HTML() string {
 	return b.String()
 }
 
-// Mrkdwn is the post in Slack's mrkdwn (docs/plans/requests-and-chat.md,
+// Mrkdwn is the post in Slack's mrkdwn (docs/plans/done/requests-and-chat.md,
 // decision 6): the title bold, paragraphs apart, links as <address|words>
 // and the code in a block. The three characters mrkdwn reads as control,
 // &, < and >, are escaped in every field, so a field is shown as written

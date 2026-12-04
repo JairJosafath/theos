@@ -77,7 +77,7 @@ func (b *Bot) commands(ctx context.Context, chat *c4v1beta1.Chat, host chatHost,
 
 // people are chat's people on its host as model.ChatPersonFor reads them:
 // spec.slack.people by member ID on Slack, spec.people by Matrix ID on
-// Matrix (docs/plans/requests-and-chat.md, decision 10).
+// Matrix (docs/plans/done/requests-and-chat.md, decision 10).
 func people(chat *c4v1beta1.Chat, system model.ChatSystem) []model.ChatPerson {
 	var out []model.ChatPerson
 	if system.Name == model.ChatSlack {
