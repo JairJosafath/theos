@@ -356,6 +356,89 @@ result is on the repository's Actions page (Verify Release, with the evidence
 as the run's artifact); a failing release gets an issue titled
 `Release vX.Y.Z fails its check`.
 
+### Signed images
+
+*Release* signs every image it pushes and the chart, by digest, keyless with
+cosign: the signature's certificate names the workflow that made it,
+`https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/vX.Y.Z`,
+and Sigstore's public log, Rekor, records it. Each image also carries an SPDX
+SBOM attestation signed the same way, and build provenance
+(`gh attestation verify oci://<image>@<digest> --repo JairJosafath/thopus`).
+Check a release before you install it:
+
+```bash
+cosign verify ghcr.io/jairjosafath/thopus/operator:X.Y.Z \
+  --certificate-identity https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+hack/verify-signatures.sh vX.Y.Z   # every image, its SBOM, and the chart
+```
+
+**Optional: make the cluster refuse an unsigned image.** An admission policy
+checks each pod's thopus images when it is created, so an image nobody's
+*Release* signed (a tag pushed by hand, a mirror's copy) never runs. It
+names only this release's registry, so Gitea, Agent Sandbox and the
+templates' own images are untouched. A fork's releases are signed by its own
+repository's workflow: put its owner and name in the image glob and the
+identity. Pick the controller your cluster already runs.
+
+With [Kyverno](https://kyverno.io/docs/writing-policies/verify-images/sigstore/)
+1.13 or later:
+
+```yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: thopus-signed-images
+spec:
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: thopus-release
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/jairjosafath/thopus/*"
+          failureAction: Enforce
+          # The chart names images by tag; Kyverno resolves the tag, checks the
+          # digest's signature and pins the pod to that digest.
+          mutateDigest: true
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/v*"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev
+```
+
+With the [sigstore policy-controller](https://docs.sigstore.dev/policy-controller/overview/),
+which checks only namespaces labeled `policy.sigstore.dev/include=true`: label
+`thopus-system`, `gitea` and each project's namespace.
+
+```yaml
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: thopus-signed-images
+spec:
+  images:
+    - glob: "ghcr.io/jairjosafath/thopus/**"
+  authorities:
+    - keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/JairJosafath/thopus/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
+
+While the images are private the controller pulls their signatures with the
+same credentials as the pods: give it the `ghcr` pull secret (Kyverno's
+`verifyImages[].imageRegistryCredentials.secrets`, the policy-controller's
+`authorities[].source[].signaturePullSecrets`). A release from before signing began (#51)
+has no signature, and the policy refuses it: upgrade first.
+
 ## Values
 
 | Value | What it sets |

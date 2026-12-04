@@ -58,6 +58,8 @@
 # duration: without one GitHub lets a hung job run 6 hours, and a hung Lint
 # job on main held its concurrency group, so every later run on main waited
 # behind it and nothing said whether main was green (#1655).
+# The one job off vars.RUNS_ON is Scorecard's (scorecard.yml), which publishes
+# its result only from a GitHub-hosted runner, named literally (#51).
 # Prints each job or workflow that doesn't and exits 1.
 # hack/check-workflows_test.sh runs it in make check.
 #
@@ -96,6 +98,17 @@ trigger() {
 # so nobody's fork runs code on the owner's devices (#49).
 FORK_HOSTED="github.event.pull_request.head.repo.fork && 'ubuntu-latest' ||"
 
+# scorecard_hosted FILE RUNS_ON PR: whether the job is Scorecard's one
+# exception to vars.RUNS_ON (#51). Scorecard's API takes a published result
+# only from a job on a GitHub-hosted runner, so scorecard.yml's job runs on the
+# literal ubuntu-latest. It holds only for scorecard.yml, only for a workflow
+# that runs ossf/scorecard-action, and never on pull requests, so no other
+# job leaves the devices and no fork's code runs on its runner.
+scorecard_hosted() {
+  [ "${1##*/}" = scorecard.yml ] && [ "$2" = ubuntu-latest ] && [ "$3" = none ] &&
+    grep -q '^        uses: ossf/scorecard-action@' "$1"
+}
+
 DIR=${1:-$(cd "$(dirname "$0")/.." && pwd)/.github/workflows}
 LIST=$(dirname "$DIR")/required-checks
 # The required checks, "FILE<TAB>NAME" per line, and the jobs of the workflows
@@ -129,7 +142,7 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
     if [ "$runs_on" = - ]; then
       echo "$f: job $job has no runs-on" >&2
       fail=1
-    elif [ "$runs_on" != uses ] && [[ $runs_on != *vars.RUNS_ON* ]]; then
+    elif [ "$runs_on" != uses ] && [[ $runs_on != *vars.RUNS_ON* ]] && ! scorecard_hosted "$f" "$runs_on" "$pr"; then
       echo "$f: job $job runs on $runs_on, not \${{ vars.RUNS_ON || ... }}" >&2
       fail=1
     elif [ "$pr" != none ] && [[ $runs_on != *"$FORK_HOSTED"* ]]; then
