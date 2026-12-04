@@ -170,7 +170,7 @@ func newCIUpdate(t *testing.T, templates ciTemplates, recorded *c4v1beta1.CIImag
 func (c *ciUpdate) scaffolded(images model.CIImages) scaffold.Tree {
 	c.t.Helper()
 	in := modelfacts.ScaffoldInput(c.container, c.github, nil, nil, model.ChecksEveryChange, images,
-		scaffoldedOperations(c.container, c.status), "", scaffold.License{})
+		scaffoldedOperations(c.container, c.status), ports.Repository{}, scaffold.License{})
 	tree, err := scaffold.RenderLayer(in, scaffold.Layer{Side: model.SideStandard, Name: "go-standard", Ref: "R1",
 		Files: c.templates["R1"]})
 	if err != nil {

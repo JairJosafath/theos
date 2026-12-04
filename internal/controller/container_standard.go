@@ -330,7 +330,7 @@ func (u *standardUpdate) plan(ctx, gitCtx context.Context, standard *c4v1beta1.S
 	// the next update moves the image as any other change of the Standard's.
 	oldImages := scaffoldedCIImages(u.status)
 	in := modelfacts.ScaffoldInput(u.container, git.ci, scaffoldedConnectors(u.status), scaffoldedDomains(u.status), to.Checks,
-		u.r.ciImages(), scaffoldedOperations(u.container, u.status), git.provider.Repository(u.container.Name).NpmScope,
+		u.r.ciImages(), scaffoldedOperations(u.container, u.status), git.provider.Repository(u.container.Name),
 		license)
 	in.FrameworkFiles, err = u.frameworkFiles(ctx, gitCtx, git)
 	if err != nil {
@@ -526,7 +526,7 @@ func (u *standardUpdate) renders(ctx, gitCtx context.Context, git *gitAccess,
 	}
 	in := modelfacts.ScaffoldInput(u.container, git.ci, scaffoldedConnectors(u.status), scaffoldedDomains(u.status), recordedChecks(u.status),
 		scaffoldedCIImages(u.status), scaffoldedOperations(u.container, u.status),
-		git.provider.Repository(u.container.Name).NpmScope, license)
+		git.provider.Repository(u.container.Name), license)
 	paths, err := u.frameworkFiles(ctx, gitCtx, git)
 	if err != nil {
 		return nil, err
@@ -594,7 +594,7 @@ func (u *standardUpdate) frameworkFiles(ctx, gitCtx context.Context, git *gitAcc
 		}
 		in := modelfacts.ScaffoldInput(u.container, git.ci, scaffoldedConnectors(u.status), scaffoldedDomains(u.status), recordedChecks(u.status),
 			scaffoldedCIImages(u.status), scaffoldedOperations(u.container, u.status),
-			git.provider.Repository(u.container.Name).NpmScope, license)
+			git.provider.Repository(u.container.Name), license)
 		tree, err := scaffold.RenderLayer(in, scaffold.Layer{Side: model.SideFramework, Name: name, Ref: ref,
 			Files: files})
 		if err != nil {
@@ -1065,7 +1065,7 @@ func (u *standardUpdate) mergeMessage() (title, message string) {
 	s := u.status.Standard
 	update := s.Update
 	in := modelfacts.ScaffoldInput(u.container, model.CI{}, scaffoldedConnectors(u.status), scaffoldedDomains(u.status), recordedChecks(u.status),
-		scaffoldedCIImages(u.status), scaffoldedOperations(u.container, u.status), "", scaffold.License{})
+		scaffoldedCIImages(u.status), scaffoldedOperations(u.container, u.status), ports.Repository{}, scaffold.License{})
 	if update.Take {
 		taken := make([]model.TakenFile, 0, len(update.Paths))
 		for _, p := range update.Paths {
@@ -1079,7 +1079,7 @@ func (u *standardUpdate) mergeMessage() (title, message string) {
 	from, to := u.version(), model.StandardVersion{Ref: update.Ref, Checks: string(update.Checks)}
 	title = model.StandardUpdateTitle(s.Name, from, to)
 	full := scaffold.UpdateMessage(modelfacts.ScaffoldInput(u.container, model.CI{}, scaffoldedConnectors(u.status), scaffoldedDomains(u.status), to.Checks,
-		recordedCIImages(update.CIImages), scaffoldedOperations(u.container, u.status), "", scaffold.License{}), s.Name,
+		recordedCIImages(update.CIImages), scaffoldedOperations(u.container, u.status), ports.Repository{}, scaffold.License{}), s.Name,
 		from, to, scaffold.Update{Merged: update.Merged, LeftOut: update.LeftOut})
 	message, _ = strings.CutPrefix(full, title+"\n\n")
 	return title, message

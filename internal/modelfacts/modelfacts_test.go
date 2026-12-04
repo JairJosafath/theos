@@ -185,7 +185,7 @@ func TestWebshopOrdersAPITree(t *testing.T) {
 		t.Fatal(err)
 	}
 	license := modelfacts.License(container, s.objs.Project, time.Date(2026, 11, 14, 0, 0, 0, 0, time.UTC))
-	render, err := modelfacts.Build(container, res, layers, ci, "", license, modelfacts.Settings{})
+	render, err := modelfacts.Build(container, res, layers, ci, ports.Repository{}, license, modelfacts.Settings{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -332,7 +332,7 @@ func TestScaffoldWritesNoListedObject314(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := modelfacts.Build(view, res, layers, ci, modelfacts.Packages(res.Provider).NpmScope,
+			if _, err := modelfacts.Build(view, res, layers, ci, ports.Repository{NpmScope: modelfacts.Packages(res.Provider).NpmScope},
 				modelfacts.License(container, s.objs.Project, now), modelfacts.Settings{}); err != nil {
 				t.Fatal(err)
 			}

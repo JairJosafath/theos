@@ -177,7 +177,7 @@ func (r *ContainerReconciler) scaffold(ctx context.Context, container *c4v1beta1
 	if err != nil {
 		return r.retry(ctx, container, status, c4v1beta1.ConditionScaffolded, err)
 	}
-	render, err := modelfacts.Build(view, res, layers, ci, repo.NpmScope, license,
+	render, err := modelfacts.Build(view, res, layers, ci, repo, license,
 		modelfacts.Settings{CIImages: r.CIImages, Options: r.ScaffoldOptions})
 	if err != nil {
 		reason := c4v1beta1.ReasonFailed
@@ -302,7 +302,7 @@ func (r *ContainerReconciler) adopt(ctx, gitCtx context.Context, container *c4v1
 	var standardRef string
 	for i, domains := range domainSets {
 		in := modelfacts.ScaffoldInput(view, ci, nil, domains, checks, r.ciImages(), specOperations(container),
-			repo.NpmScope, license)
+			repo, license)
 		renders[i] = scaffold.Tree{}
 		for _, layer := range layers {
 			tree, err := scaffold.RenderLayer(in, layer)

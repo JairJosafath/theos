@@ -16,9 +16,12 @@ A Kubernetes operator in Go 1.26: what `kubebuilder init --plugins go/v4` (kubeb
   writes is not here: its `Makefile`, `.golangci.yml` and `AGENTS.md` are the
   Standard's (go-operator-standard writes its own), and `.devcontainer/`,
   `.github/` and `.custom-gcl.yml` are dropped.
-- **Module:** `thopus.local/<project>/<container>`, so the Project's other
+- **Module:** the repository's own path where the Git host serves Go
+  modules from repositories, such as `github.com/<owner>/<container>` on
+  GitHub, and `thopus.local/<project>/<container>` on a host with a Go
+  package registry (`{{ .GoModule }}`, since v1.5.0), so the Project's other
   Containers can import the operator's `api/` package. Rename it with
-  `go mod edit -module` once the code has a real home.
+  `go mod edit -module` once the code has another home.
 - **Names:** the domain is `<project>.thopus.local`, one per Project, so two
   operators' API groups stay apart; `PROJECT`'s `projectName`, the `config/` name
   prefix and namespace (`<container>-system`) and the e2e suite's names come from

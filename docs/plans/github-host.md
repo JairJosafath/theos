@@ -248,6 +248,42 @@ replaced; the public key's `key_id` and base64 key; 404 for an owner that
 is no organization). Not verified against github.com: that a 404, not a
 403, answers a classic token without `admin:org`.
 
+### Part b: a Go module's path on GitHub
+
+- **The path is a scaffold value, as the npm scope is.**
+  `model.GoModulePath` is the repository's own path below
+  `ports.Repository.GoPrivate` on a host that serves modules from
+  repositories (`github.com/<owner>/<name>`), and
+  `thopus.local/<project>/<container>` on a host with a Go package
+  registry, as before. `scaffold.Input.GoModule` carries it
+  (`{{ .GoModule }}`); an empty one renders as the `thopus.local/` path,
+  so a render without a provider (`hack/render`, a test) is what it was.
+  `modelfacts.Build` and `ScaffoldInput` take the Container's
+  `ports.Repository` in place of its npm scope, for both. It is set at
+  scaffold time and never again: a Container scaffolded on GitHub before
+  this keeps its `thopus.local/` path, which `PublishGoModule` reports
+  `Invalid`, until someone runs `go mod edit -module`.
+- **Two Frameworks take it:** go-cli v1.2.0 (`go.mod`) and go-kubebuilder
+  v1.5.0 (`go.mod`, `PROJECT`'s `repo`, the e2e suite's import, and
+  `hack/template-go-kubebuilder`'s replacement, so a regeneration writes
+  it). What they render on a host with a registry is byte for byte what it
+  was. **aws-lambda-go keeps `thopus.local/`:** its module is a Lambda
+  function's handler, deployed and never imported, so nothing fetches it by
+  its path, and #274 is changing that template meanwhile.
+- **`DecideModule` takes a path below `GoPrivate` as published** by its
+  tag: `PublishGoModule` on GitHub has already found the tag, a `go.mod`
+  there and a path go accepts (`Exists`, else `Invalid`), so asking a
+  public proxy, which can't read a private repository, would only say
+  `NotFetchable`. The message names the `GOPRIVATE` prefix to fetch it
+  with. `ModuleFacts.GoPrivate` is the repository's, set by
+  `publishGoModule`. A path beside the owner's prefix (`github.com/acme-x`
+  for `github.com/acme`) is not the host's.
+- Tests: `TestGoModulePath418`, `TestDecideModule`'s three `#418` rows,
+  `TestScaffoldInput`'s `GoPrivate` case, and the envtest spec "A Go
+  Framework on GitHub (#418)", which scaffolds go-cli on the fake GitHub
+  and reads `module 127.0.0.1/<owner>/orders-cli` back (the fake's
+  `GoPrivate` is its host without the port).
+
 ## What step 1 found
 
 - The fake serves Git with Git's own `git-http-backend` through

@@ -232,7 +232,7 @@ func scaffoldOne(ctx context.Context, env Env, m *Model, c container, settings m
 		return err
 	}
 	license := modelfacts.License(c.obj, m.Objects.Project, env.Now())
-	render, err := modelfacts.Build(c.view, c.res, layers, ci, repo.NpmScope, license, settings)
+	render, err := modelfacts.Build(c.view, c.res, layers, ci, repo, license, settings)
 	if err != nil {
 		return err
 	}

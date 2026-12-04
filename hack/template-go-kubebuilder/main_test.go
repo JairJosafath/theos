@@ -103,7 +103,7 @@ func TestClassifyFailsOnAnUnknownPath(t *testing.T) {
 var data = map[string]any{
 	"Project": "webshop", "SoftwareSystem": "shop", "Container": "backup-op",
 	"DisplayName": "Backup Operator", "Description": "Backs up the shop's databases nightly.",
-	"Standard": "go-operator-standard", "Compute": "",
+	"Standard": "go-operator-standard", "Compute": "", "GoModule": "thopus.local/webshop/backup-op",
 	"License": map[string]any{"ID": ""},
 }
 
@@ -147,7 +147,7 @@ func TestTransform(t *testing.T) {
 			path:         "go.mod",
 			in:           "module thopus.local/placeholder-project/placeholder-container\n",
 			wantPath:     "go.mod.tmpl",
-			wantSrc:      "module thopus.local/{{ .Project }}/{{ .Container }}\n",
+			wantSrc:      "module {{ .GoModule }}\n",
 			wantRendered: "module thopus.local/webshop/backup-op\n",
 		},
 		{

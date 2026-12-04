@@ -350,13 +350,14 @@ type Settings struct {
 
 // Build renders the Container's first commit from its layers: container is
 // the Container as the scaffold reads its choices (its status.bundle the
-// resolved one), ci its repository's CI system, npmScope the scope its npm
-// package is named under (ports.Repository.NpmScope) and license the license
-// it carries (License).
-func Build(container *c4v1beta1.Container, res Resolved, layers []scaffold.Layer, ci model.CI, npmScope string,
+// resolved one), ci its repository's CI system, repo its repository, whose
+// npm scope its npm package is named under and whose Go module prefix its
+// module path is below (ports.Repository), and license the license it
+// carries (License).
+func Build(container *c4v1beta1.Container, res Resolved, layers []scaffold.Layer, ci model.CI, repo ports.Repository,
 	license scaffold.License, settings Settings) (Render, error) {
 	in := ScaffoldInput(container, ci, res.Use.Connectors, res.Domains, res.Checks(container),
-		settings.CIImages.OrDefault(), Operations(container), npmScope, license)
+		settings.CIImages.OrDefault(), Operations(container), repo, license)
 	result, err := scaffold.Build(in, layers, settings.Options)
 	if err != nil {
 		return Render{}, err
@@ -369,17 +370,23 @@ func Build(container *c4v1beta1.Container, res Resolved, layers []scaffold.Layer
 // the CI system its repository runs, connectors are the unique Connector
 // names, sorted, checks is when CI runs the full check
 // (model.EffectiveChecks), ops its operations block, the defaults filled in,
-// and npmScope the scope the repository's npm package is named under
-// (ports.Repository.NpmScope; empty means ports.DefaultNpmScope).
+// and repo the Container's repository: its NpmScope is the scope the npm
+// package is named under (empty means ports.DefaultNpmScope), and its
+// GoPrivate where the Go module path is (model.GoModulePath).
 // license is the license the repository carries (License); a caller
 // that only writes a message passes none. images are the toolchain images a
 // GitHub check falls back to (#284): the operator's for what a scaffold, an
 // adoption or an update brings, the recorded ones for what the repository's
 // files are at.
 func ScaffoldInput(container *c4v1beta1.Container, ci model.CI, connectors, domains []string,
-	checks string, images model.CIImages, ops model.Operations, npmScope string, license scaffold.License) scaffold.Input {
+	checks string, images model.CIImages, ops model.Operations, repo ports.Repository, license scaffold.License) scaffold.Input {
+	npmScope := repo.NpmScope
 	if npmScope == "" {
 		npmScope = ports.DefaultNpmScope
+	}
+	name := repo.Name
+	if name == "" {
+		name = container.Name
 	}
 	choices := container.Choices()
 	return scaffold.Input{
@@ -400,6 +407,7 @@ func ScaffoldInput(container *c4v1beta1.Container, ci model.CI, connectors, doma
 		Checks:         checks,
 		Operations:     ops,
 		NpmScope:       npmScope,
+		GoModule:       model.GoModulePath(repo.GoPrivate, container.Namespace, container.Name, name),
 		License:        license,
 		CIImages:       images,
 	}

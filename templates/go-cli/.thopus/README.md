@@ -11,8 +11,11 @@ and a version set at build time.
   `go build` and `go install` name the binary after it anyway.
 - **Writes:** `go.mod`, `main.go`, `main_test.go`, `internal/doc.go`, `README.md`,
   `.gitignore`
-- **Module:** `thopus.local/<project>/<container>`. Rename it with
-  `go mod edit -module` once the code has a real home.
+- **Module:** the repository's own path where the Git host serves Go
+  modules from repositories, such as `github.com/<owner>/<container>` on
+  GitHub, and `thopus.local/<project>/<container>` on a host with a Go
+  package registry (`{{ .GoModule }}`, since v1.2.0). Rename it with
+  `go mod edit -module` once the code has another home.
 - **Command:** `run(args, stdout, stderr) int` holds the program and returns the
   exit code (0 OK, 2 usage); `main` only calls it. `--version` prints
   `<container> <version>`, where `version` is set with
