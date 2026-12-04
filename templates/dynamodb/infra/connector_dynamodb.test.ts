@@ -5,7 +5,12 @@ import { Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { Code, Function as LambdaFunction, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { describe, expect, it } from 'vitest';
 
-import { DYNAMODB_ACTIONS, DYNAMODB_TABLE_NAME, connectDynamoDB } from './connector_dynamodb';
+import {
+  DYNAMODB_ACTIONS,
+  DYNAMODB_TABLE_NAME,
+  connectDynamoDB,
+  grantDynamoDB,
+} from './connector_dynamodb';
 import type { DataStoreUser } from './connector_dynamodb';
 import { TIER_RULES } from './standard';
 import type { Tier } from './standard';
@@ -81,15 +86,67 @@ describe('connectDynamoDB', () => {
     });
     expect(grantedActions(template)).toEqual([...DYNAMODB_ACTIONS]);
   });
+
+  it('gives each of two functions only the item calls it makes (#274)', () => {
+    const stack = new Stack(new App(), 'test');
+    const checker = fnIn(stack, 'Checker');
+    const web = fnIn(stack, 'Web');
+    const table = connectDynamoDB(stack, checker, TIER_RULES.production, [
+      'dynamodb:GetItem',
+      'dynamodb:UpdateItem',
+    ]);
+    grantDynamoDB(table, web, ['dynamodb:Query']);
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::DynamoDB::Table', 1);
+    const role = (f: LambdaFunction): string =>
+      stack.getLogicalId(f.role?.node.defaultChild as CfnElement);
+    expect(grantedActions(template, role(checker))).toEqual([
+      'dynamodb:GetItem',
+      'dynamodb:UpdateItem',
+    ]);
+    expect(grantedActions(template, role(web))).toEqual(['dynamodb:Query']);
+    for (const f of ['Checker', 'Web']) {
+      template.hasResourceProperties('AWS::Lambda::Function', {
+        Role: { 'Fn::GetAtt': [Match.stringLikeRegexp(`^${f}`), 'Arn'] },
+        Environment: { Variables: { [DYNAMODB_TABLE_NAME]: { Ref: Match.anyValue() } } },
+      });
+    }
+  });
+
+  it('refuses to grant no item call at all', () => {
+    const stack = new Stack(new App(), 'test');
+    const table = connectDynamoDB(stack, fnIn(stack), TIER_RULES.production);
+    expect(() => {
+      grantDynamoDB(table, fnIn(stack, 'Other'), []);
+    }).toThrow(/at least one/);
+  });
 });
 
-/** Every action the stack's policies grant, sorted. */
-function grantedActions(template: Template): string[] {
-  const statements = Object.values(template.findResources('AWS::IAM::Policy')).flatMap(
-    (policy) =>
-      (policy as { Properties: { PolicyDocument: { Statement: { Action: unknown }[] } } })
-        .Properties.PolicyDocument.Statement,
-  );
+/** A Lambda function in `stack`, named `id`. */
+function fnIn(stack: Stack, id = 'Fn'): LambdaFunction {
+  return new LambdaFunction(stack, id, {
+    runtime: Runtime.NODEJS_24_X,
+    handler: 'index.handler',
+    code: Code.fromInline('export const handler = async () => {};'),
+  });
+}
+
+/** Every action the stack's policies grant, sorted: those attached to `role` when it names one. */
+function grantedActions(template: Template, role?: string): string[] {
+  const statements = Object.values(template.findResources('AWS::IAM::Policy'))
+    .map(
+      (policy) =>
+        (
+          policy as {
+            Properties: {
+              Roles: { Ref: string }[];
+              PolicyDocument: { Statement: { Action: unknown }[] };
+            };
+          }
+        ).Properties,
+    )
+    .filter((p) => role === undefined || p.Roles.some((r) => r.Ref === role))
+    .flatMap((p) => p.PolicyDocument.Statement);
   return statements
     .flatMap((s) => [s.Action].flat())
     .map(String)

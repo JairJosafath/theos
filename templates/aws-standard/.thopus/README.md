@@ -466,6 +466,26 @@ byte for byte.
   `*_fakesecrets_test.go`, where gosec's G101 alone is off.
 - **Size and complexity** (since v1.30.0, #262): go-standard v1.12.0's
   limits on functions, lines and files apply to the Go function.
+- **Stale files and review steps** (since v1.33.0, #282): `AGENTS.md`, the
+  implementer guide and the reviewer guide say one rule, word for word, on
+  a file a change makes stale: a protected one is edited in a commit of its
+  own and moved to a Standard change, never a reason to block a normal pull
+  request; one the Container owns (`docs/runbook-resources.md`, `README.md`,
+  `CHANGELOG.md`) is updated in the same pull request. The reviewer guide
+  says which checks count as CI, how to review a stacked or older-based
+  branch, to revert the code and see each test fail, how to judge security
+  code, code that runs untrusted code, the supply chain, non-API code and
+  Lambda durable functions, how to run what was built without a network,
+  and how findings carry across rounds. For `aws-lambda-go`, both say Go
+  runs in `src/`.
+- **Without the operator** (since v1.34.0, #277): the role guides say, in a
+  sentence each, where the issue and its context come from and what happens
+  to a protected edit when a person or their agent works the repository
+  without thopus's operator (it rides in the pull request as its last
+  commit); every other sentence about Gitea, the Crew's budget or the
+  operator's labels names the operator. `AGENTS.md` says which review rules
+  hold for a package that isn't the entry point, and the pull request
+  template's stack sections apply only when the change touches the stack.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the
@@ -533,12 +553,22 @@ byte for byte.
   holds nothing of the site), what each of its four alarms means, the same
   account-level services and the domain's certificate and DNS record, and
   how to drill.
+  Since v1.32.0 (#276) `docs/runbook.md` names none of the stack's own
+  resources; `docs/runbook-resources.md`, rendered beside it for the same
+  Frameworks, holds what the stack keeps, the alarms table and the steps
+  particular to the scaffold's resources (the dead-letter queues, pausing
+  the job or the consumer, the traces, the network and what production
+  costs). It is the Container's: it is not in `protectedPaths`, and a
+  change that adds, renames or removes a resource or an alarm updates it
+  in the same pull request. A Standard update that changes it merges
+  three-way with the Container's edits, as for any unprotected file.
 - **Protect:** list `AGENTS.md`, `Makefile`, `eslint.config.mjs`, `.golangci.yml`,
   `ruff.toml`, `mypy.ini`,
   `.prettierrc.json`, `.prettierignore`, `.editorconfig`, `docs/style/`,
   `docs/agents/`, `.claude/agents/`, `.claude/`, `CLAUDE.md`, `.mcp.json` (which
   configure the agents that check a change, so no agent changes them, not even
-  through a Standard change, #259), `docs/well-architected.md`, `docs/runbook.md`,
+  through a Standard change, #259), `docs/well-architected.md`, `docs/runbook.md`
+  (never `docs/runbook-resources.md`, the Container's, #276),
   `infra/main.ts`, `infra/standard.ts` and `infra/standard.test.ts` in the
   catalog entry's
   `protectedPaths`, plus the

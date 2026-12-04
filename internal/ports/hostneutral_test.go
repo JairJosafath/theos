@@ -176,6 +176,7 @@ var giteaAllowlist = map[string]int{
 	"internal/ports/fake/runners_test.go":                         3,
 	"internal/ports/githost.go":                                   3,
 	"internal/ports/githost_test.go":                              9,
+	"internal/scaffold/aws_standard_test.go":                      1,
 	"internal/scaffold/check_skip_test.go":                        2,
 	"internal/scaffold/ci_catalog_test.go":                        21,
 	"internal/scaffold/ci_gitlab_test.go":                         3, // #296: the release Deployment's catalog name
@@ -187,10 +188,12 @@ var giteaAllowlist = map[string]int{
 	"test/chart/catalog_test.go":                                  18,
 	"test/chart/chat_test.go":                                     1,
 	"test/chart/git_events_test.go":                               27,
+	"test/chart/gitea_address_test.go":                            92, // #121: the chart's Gitea at an address outside the cluster
 	"test/chart/gitprovider_pool_test.go":                         15,
 	"test/chart/gitproviders_test.go":                             3,
 	"test/chart/go_cache_test.go":                                 6, // #120: the chart's go runner and its claim
 	"test/chart/keep_secrets_test.go":                             40,
+	"test/chart/node_loss_test.go":                                78, // #124: what one node's loss costs, the chart's Gitea database
 	"test/chart/packages_test.go":                                 10,
 	"test/chart/sample_releases_test.go":                          6,
 	"test/chart/sample_webshop_test.go":                           1,

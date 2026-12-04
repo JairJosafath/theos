@@ -94,7 +94,7 @@ catalog_objects() {
 	awk -v cm_name="${2:-thopus-catalog}" '/^---/ { cm = 0; data = 0 } $0 == "  name: " cm_name { cm = 1 }
 		data { sub(/^    /, ""); print } cm && /^  objects\.yaml: \|$/ { data = 1 }' "$1"
 }
-for f in chart-gitea chart-gitea-bare; do
+for f in chart-gitea chart-gitea-bare chart-gitea-external; do
 	catalog_objects "$OUT/$f.yaml" >"$OUT/$f-catalog.yaml"
 	if ! grep -q '^kind: GitProvider$' "$OUT/$f-catalog.yaml"; then
 		echo "The chart ($f.yaml) renders no GitProvider into ConfigMap thopus-catalog" >&2

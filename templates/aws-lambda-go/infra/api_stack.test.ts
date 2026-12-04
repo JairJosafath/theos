@@ -1,7 +1,8 @@
-import { App } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { Capture, Match, Template } from 'aws-cdk-lib/assertions';
 import { AttributeType, Table } from 'aws-cdk-lib/aws-dynamodb';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { SubnetType, Vpc } from 'aws-cdk-lib/aws-ec2';
 import type { IVpc } from 'aws-cdk-lib/aws-ec2';
@@ -11,9 +12,10 @@ import {
   DatabaseCluster,
   DatabaseClusterEngine,
 } from 'aws-cdk-lib/aws-rds';
+import { Function as LambdaFunction, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ApiStack, maxConnections } from './api_stack';
+import { ApiStack, goFunctionCode, maxConnections } from './api_stack';
 import { copyVaultName } from './backups';
 import { DATA_STORES } from './connectors';
 import type { Connect } from './connectors';
@@ -131,6 +133,37 @@ describe('ApiStack', () => {
     const binary = readFileSync(path.join(dir, 'bootstrap'));
     expect(binary.subarray(0, 4).toString('latin1')).toBe('\x7fELF');
     expect(binary.readUInt16LE(18)).toBe(183);
+  });
+
+  it('builds each function from its own package, a binary each (#274)', () => {
+    // A module of two programs that differ, as a Container's second function would.
+    const src = mkdtempSync(path.join(tmpdir(), 'two-functions-'));
+    writeFileSync(path.join(src, 'go.mod'), 'module example.com/two\n\ngo 1.22\n');
+    for (const name of ['checker', 'web']) {
+      mkdirSync(path.join(src, 'cmd', name), { recursive: true });
+      writeFileSync(
+        path.join(src, 'cmd', name, 'main.go'),
+        `package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("${name}") }\n`,
+      );
+    }
+    const app = new App();
+    const stack = new Stack(app, 'two');
+    for (const name of ['checker', 'web']) {
+      new LambdaFunction(stack, name, {
+        code: goFunctionCode(`./cmd/${name}`, src),
+        handler: 'bootstrap',
+        runtime: Runtime.PROVIDED_AL2023,
+      });
+    }
+    const keys = Object.values(
+      Template.fromStack(stack).findResources('AWS::Lambda::Function'),
+    ).map((fn) => (fn as { Properties: { Code: { S3Key: string } } }).Properties.Code.S3Key);
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(2);
+    const binaries = keys.map((key) =>
+      readFileSync(path.join(app.outdir, `asset.${key.replace(/\.zip$/, '')}`, 'bootstrap')),
+    );
+    expect(binaries[0]?.equals(binaries[1] ?? Buffer.alloc(0))).toBe(false);
   });
 
   it('traces with X-Ray in production only', () => {

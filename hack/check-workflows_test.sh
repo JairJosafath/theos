@@ -18,6 +18,10 @@
 # fork's pull request run on a self-hosted runner, or a workflow on
 # pull_request_target (#49).
 # Tests leaving out hack/ without taking its Go packages back in fails (#281).
+# A job on macos-latest passes off vars.RUNS_ON, unless it makes a Kind
+# cluster (#54).
+# Only scorecard.yml, running Scorecard and not on pull requests, may run on
+# the literal ubuntu-latest (#51).
 # Run: hack/check-workflows_test.sh
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -52,6 +56,29 @@ $good
 out=$("$CHECK" "$T/wf" 2>&1)
 check "hosted runs-on fails" "$?" 1
 check "hosted runs-on names the job" "$(grep -c 'job b runs on ubuntu-latest' <<<"$out")" 1
+
+# #54: a job that must run on macOS runs on GitHub's hosted macOS runner, the
+# one exception to vars.RUNS_ON, and makes no Kind cluster there.
+wf mac "  a:
+    runs-on: macos-latest
+$timeout
+    steps:
+      - run: ./dev setup --lite"
+"$CHECK" "$T/wf" 2>/dev/null
+check "#54 macos-latest passes" "$?" 0
+wf mackind "  a:
+    runs-on: macos-latest
+$timeout
+    steps:
+      - run: kind create cluster"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "#54 a Kind cluster on macos-latest fails" "$?" 1
+check "#54 a Kind cluster on macos-latest says why" "$(grep -c 'job a makes a Kind cluster on macos-latest' <<<"$out")" 1
+wf notmac "  a:
+    runs-on: macos-latest-or-anything && 'self-hosted'
+$timeout"
+"$CHECK" "$T/wf" 2>/dev/null
+check "#54 an expression that only starts with macos- fails" "$?" 1
 
 wf none "  a:
 $timeout
@@ -136,7 +163,7 @@ check "issues and tag pushes need no group" "$?" 0
 # required-checks for NAME list) edited with the sed script SED.
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 real() {
-  rm -rf "$T/r" && mkdir -p "$T/r/wf" && cp "$REPO"/.github/workflows/{lint,ui,test,vulncheck,secrets,codeql}.yml "$T/r/wf/"
+  rm -rf "$T/r" && mkdir -p "$T/r/wf" && cp "$REPO"/.github/workflows/{lint,ui,test,vulncheck,secrets,codeql,macos}.yml "$T/r/wf/"
   cp "$REPO"/.github/required-checks "$T/r/"
   local f="$T/r/wf/$1.yml"
   [ "$1" = list ] && f=$T/r/required-checks
@@ -441,5 +468,25 @@ real secrets 's/run: make names/run: make help/'
 out=$("$CHECK" "$T/r/wf" 2>&1)
 check "Secrets without make names fails (#395)" "$?" 1
 check "it says why (#395)" "$(grep -c 'secrets.yml: doesn.t run make names, .*(#395)' <<<"$out")" 1
+
+# #51: Scorecard publishes only from a GitHub-hosted runner, so scorecard.yml's
+# job may run on the literal ubuntu-latest; no other workflow's may, and
+# scorecard.yml may not on pull requests or without Scorecard's action.
+rm -rf "$T/wf" && mkdir "$T/wf" && cp "$REPO/.github/workflows/scorecard.yml" "$T/wf/"
+"$CHECK" "$T/wf" 2>/dev/null
+check "scorecard.yml on the hosted runner passes (#51)" "$?" 0
+check "scorecard.yml's job runs on the literal ubuntu-latest (#51)" \
+  "$(grep -c '^    runs-on: ubuntu-latest$' "$REPO/.github/workflows/scorecard.yml")" 1
+cp "$T/wf/scorecard.yml" "$T/wf/other.yml" && rm "$T/wf/scorecard.yml"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "another workflow on the hosted runner fails (#51)" "$?" 1
+check "it names the job (#51)" "$(grep -c 'other.yml: job analysis runs on ubuntu-latest' <<<"$out")" 1
+rm -rf "$T/wf" && mkdir "$T/wf"
+sed '/uses: ossf\/scorecard-action@/d' "$REPO/.github/workflows/scorecard.yml" >"$T/wf/scorecard.yml"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "scorecard.yml on the hosted runner without Scorecard fails (#51)" "$?" 1
+sed 's/^  workflow_dispatch:/  pull_request:\n    branches: [main]\n  workflow_dispatch:/' "$REPO/.github/workflows/scorecard.yml" >"$T/wf/scorecard.yml"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "scorecard.yml on pull requests on the hosted runner fails (#51)" "$(grep -c 'scorecard.yml: job analysis runs on ubuntu-latest' <<<"$out")" 1
 
 exit $fail

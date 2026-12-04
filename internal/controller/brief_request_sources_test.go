@@ -47,7 +47,7 @@ func jiraSource(name, project string) c4v1beta1.BriefRequestSource {
 		CredentialsSecretRef: c4v1beta1.LocalRef{Name: name + "-jira"}}
 }
 
-// Step 9 of docs/plans/requests-and-chat.md (#160): spec.requestSources and
+// Step 9 of docs/plans/done/requests-and-chat.md (#160): spec.requestSources and
 // the rules of decisions 12, 17 and 20. Nothing reads a source yet.
 var _ = Describe("Brief spec.requestSources", func() {
 	var ns string
@@ -233,7 +233,7 @@ func sourceRequests(g Gomega, ns, source string) map[int32]string {
 	return out
 }
 
-// Step 10 of docs/plans/requests-and-chat.md (#161): a Brief reads a request
+// Step 10 of docs/plans/done/requests-and-chat.md (#161): a Brief reads a request
 // source's labelled items as requests and answers on them, as it does a
 // GitHub request.
 var _ = Describe("Brief requests from a request source", func() {

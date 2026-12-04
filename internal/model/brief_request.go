@@ -320,7 +320,7 @@ func ReleasedComment(brief string, shipped []Shipped, merged []Merged) string {
 // MarkersLast moves the marker a request comment starts with to its end, for
 // a tracker that shows no hidden text: there the comment reads as its words,
 // and the markers as its last lines (decision 17 of
-// docs/plans/requests-and-chat.md). A comment that starts with no marker is
+// docs/plans/done/requests-and-chat.md). A comment that starts with no marker is
 // left as it is.
 func MarkersLast(comment string) string {
 	first, rest, ok := strings.Cut(comment, "\n")
@@ -462,7 +462,7 @@ func (read RequestsRead) owns(r Request) bool {
 
 // admits reports whether an open issue of the read is a request. A source's
 // tracker lists only the items that carry its label, and the label is the
-// door (decision 13 of docs/plans/requests-and-chat.md): each is a request,
+// door (decision 13 of docs/plans/done/requests-and-chat.md): each is a request,
 // whoever made it, with an author or none. A GitHub issue is one by
 // IsRequest.
 func (read RequestsRead) admits(issue RequestIssue) bool {

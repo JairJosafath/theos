@@ -1,14 +1,42 @@
 # Development environment
 
-thopus develops directly on Linux or WSL, without a dev container. VS Code
-sets the environment up when you open the folder, and everything the project
-downloads or writes lives in `.dev/` inside the checkout. Delete the folder and
-the project is gone from the machine.
+thopus develops directly on Linux, WSL or macOS, without a dev container. VS
+Code sets the environment up when you open the folder, and everything the
+project downloads or writes lives in `.dev/` inside the checkout. Delete the
+folder and the project is gone from the machine.
+
+## Supported systems
+
+| System | Status |
+| --- | --- |
+| Linux (amd64, arm64) | Supported; what the owner's devices and CI run. |
+| WSL 2 on Windows | Supported, as Linux. |
+| macOS (Apple silicon and Intel) | Supported with Homebrew (#54). The *macOS* workflow runs `./dev setup` and the shell tests on GitHub's hosted Mac; a person's run of `make check` and Kind on a Mac is #366. |
+| Windows without WSL | Not supported. |
+
+On macOS, `./dev setup` needs Apple's command line tools (`xcode-select
+--install`) and [Homebrew](https://brew.sh). It installs with Homebrew what macOS
+lacks and the scripts under `hack/` are written for: bash 4 or later (macOS
+ships 3.2; `./dev` runs again under Homebrew's), GNU make 4 (Apple's is 3.81),
+the GNU userland (coreutils, sed, grep, findutils, tar, awk, diffutils) and
+`flock`. The project environment (`hack/dev/env.sh`) puts the GNU tools first
+on `PATH` under their plain names, so `sed -i`, `readlink -f`, `date -d` and
+the rest behave as on Linux. That holds in the project shell and under `./dev
+run`: run `make` there, not from a terminal outside it. Your own shell keeps
+macOS's tools. The tools `./dev setup` downloads are the darwin builds, each
+checked against the sha256 its publisher lists, as on Linux.
+
+What doesn't run on macOS: `make gitea-local`, and with it `make test-gitea`
+and `make seed-local` (the Gitea binary it downloads is Linux's, and it starts
+Gitea with `setsid`), and the tiers that build Linux images or run Kind need
+Docker Desktop or Colima (`brew install colima docker`, then `colima start`),
+checked by a person in #366.
 
 ## Getting started
 
-You need git, the GitHub CLI (`gh`), VS Code with the WSL extension, and Docker
-Desktop with WSL integration turned on for your distro (not needed on a lite
+You need git, the GitHub CLI (`gh`), VS Code (on Windows with the WSL
+extension), and Docker: on Windows Docker Desktop with WSL integration turned
+on for your distro, on macOS Docker Desktop or Colima (none of it on a lite
 device).
 
 ```sh
@@ -18,9 +46,10 @@ code .
 ```
 
 When the folder opens, the **Dev: open** task runs `./dev setup`. The first run
-takes a few minutes; after that it only checks and finishes in seconds. If git
-or a C compiler is missing, it asks for your sudo password once to install them
-with apt. Then open a new terminal: it starts in the project shell.
+takes a few minutes; after that it only checks and finishes in seconds. On
+Linux, if git or a C compiler is missing, it asks for your sudo password once
+to install them with apt; on macOS it installs what is missing with Homebrew,
+without sudo. Then open a new terminal: it starts in the project shell.
 
 The first time, VS Code may ask whether to allow automatic tasks for this
 folder. Choose **Allow**.
@@ -75,6 +104,7 @@ runner itself) is not tested before release.
 | --- | --- |
 | `.dev/tools/` | Go (newest 1.26.x) and Node.js (newest LTS) |
 | `.dev/bin/` | kubebuilder, Kind, kubectl, Helm, uv, jq, fzf |
+| `.dev/gnubin/` | macOS only: `awk` as GNU awk, where Homebrew's gawk has no `gnubin/` |
 | `.dev/npm/` | Claude Code and the Dev Container CLI |
 | `.dev/go/`, `.dev/cache/` | Go workspace, module cache, build cache, gopls, uv, npm |
 | `.dev/kube/config` | Contexts of the Kind clusters created from this folder |
@@ -117,7 +147,8 @@ What lives outside the folder belongs to the machine, not the project:
 - **Docker and the GitHub CLI**, installed before the repo. Kind clusters run
   in Docker: delete them first with `./dev nuke`, or later in Docker Desktop.
 - **VS Code extensions**, in `~/.vscode-server`, shared with other projects.
-- **System packages** (git, zsh, make, gcc).
+- **System packages** (git, zsh, make, gcc), and on macOS the Homebrew
+  formulae `./dev setup` installed (`BREW_FORMULAE` in `dev`).
 
 ## Troubleshooting
 

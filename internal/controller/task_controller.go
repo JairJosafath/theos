@@ -638,9 +638,11 @@ func waitsSuspended(sandbox *unstructured.Unstructured) bool {
 	return paused || waits
 }
 
-// pullFacts reads whether an approved change's pull request misses what merged
-// into main since its checks ran, and whether the Git host says it merges: an approved change merges
-// only on checks that ran against the main it merges into.
+// pullFacts reads whether an approved change's pull request, or one whose
+// checks passed, misses what merged into main since its branch took main in,
+// and whether the Git host says it merges: an approved change merges only on
+// checks that ran against the main it merges into, and a review starts only
+// on a branch that has main (#303).
 func (r *TaskReconciler) pullFacts(ctx context.Context, task *c4v1beta1.Task, container *c4v1beta1.Container,
 	status *c4v1beta1.TaskStatus, facts *model.TaskFacts) error {
 	if task.Spec.Benchmark != nil {
@@ -648,7 +650,7 @@ func (r *TaskReconciler) pullFacts(ctx context.Context, task *c4v1beta1.Task, co
 		// whether main moved, or would conflict, is nothing to it.
 		return nil
 	}
-	if !engine.PullWanted(int(status.PullRequest), status.MergeWhenChecksPass, *facts) {
+	if !engine.PullWanted(int(status.PullRequest), *facts) {
 		return nil
 	}
 	provider, repo, err := r.gitRepo(ctx, container)
@@ -657,7 +659,7 @@ func (r *TaskReconciler) pullFacts(ctx context.Context, task *c4v1beta1.Task, co
 	}
 	gitCtx, cancel := context.WithTimeout(ctx, r.gitTimeout())
 	defer cancel()
-	return engine.ReadPull(gitCtx, provider, repo, int(status.PullRequest), status.MergeWhenChecksPass, facts)
+	return engine.ReadPull(gitCtx, provider, repo, int(status.PullRequest), facts)
 }
 
 // runRole is the role of the sandbox a phase waits on.
