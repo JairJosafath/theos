@@ -79,8 +79,14 @@ const (
 	EnvGitCredentialsDir = "THOPUS_GIT_CREDENTIALS_DIR"
 	// GitCredentialsDir is where the operator mounts that Secret.
 	GitCredentialsDir = "/etc/thopus-agent/git"
-	EnvCheckCommand   = "THOPUS_CHECK_COMMAND"
-	EnvContext        = "THOPUS_CONTEXT"
+	// EnvGitReadDir is where the sandbox mounts the credential that reads
+	// the project's other repositories, its username and token, on a host
+	// whose agent token reaches one repository (#418); unset elsewhere.
+	EnvGitReadDir = "THOPUS_GIT_READ_DIR"
+	// GitReadDir is where the operator mounts it.
+	GitReadDir      = "/etc/thopus-agent/git-read"
+	EnvCheckCommand = "THOPUS_CHECK_COMMAND"
+	EnvContext      = "THOPUS_CONTEXT"
 	// EnvProtectedPaths lists the paths the agent must not change, the
 	// platform's and the Standard's, comma-separated.
 	EnvProtectedPaths = "THOPUS_PROTECTED_PATHS"
@@ -182,6 +188,9 @@ type Job struct {
 	// credentials as they are now: the run reads them again while it works
 	// (WatchCredentials). Empty when the sandbox mounts none.
 	CredentialsDir string
+	// ReadDir holds the files username and token of the credential that
+	// reads the project's other repositories, "" for none (#418).
+	ReadDir string
 	// CheckCommand is the quality contract, run in the repository after the agent.
 	CheckCommand []string
 	// ProtectedPaths are the paths the agent must not change, as the operator
@@ -283,6 +292,7 @@ func JobFromEnv(getenv func(string) string) (Job, error) {
 		Token:     getenv(EnvGitToken),
 
 		CredentialsDir: getenv(EnvGitCredentialsDir),
+		ReadDir:        getenv(EnvGitReadDir),
 		Harness:        getenv(EnvHarness),
 		Model:          getenv(EnvModel),
 		Brief:          getenv(EnvBrief),

@@ -94,6 +94,9 @@ type ProjectReconciler struct {
 	// packagesApplied is, per namespace/GitProvider, the packagesActions last
 	// sent to the owner's host (ensurePackagesActions).
 	packagesApplied sync.Map
+	// readTokens is, per namespace/GitProvider, the read credential last set
+	// on its repositories' Actions (ensureJobsReadToken).
+	readTokens sync.Map
 }
 
 // +kubebuilder:rbac:groups=factory.thopus.io,resources=projects,verbs=get;list;watch;create;update;patch;delete
@@ -169,6 +172,11 @@ func (r *ProjectReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 	if err != nil {
 		return ctrl.Result{}, err
 	}
+	readRecheck, err := r.ensureJobsReadToken(ctx, &project, ci.providers)
+	if err != nil {
+		return ctrl.Result{}, err
+	}
+	recheck = soonestRecheck(recheck, readRecheck)
 	if ci.recheck > 0 && (recheck == 0 || ci.recheck < recheck) {
 		recheck = ci.recheck
 	}

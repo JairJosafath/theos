@@ -185,7 +185,7 @@ A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 - Logging: results to stdout, errors to stderr (`src/cli.ts`), exit 2 on a bad
   command line.
 
-### python-standard (v1.13.0)
+### python-standard (v1.14.0)
 
 The Python rulebook and its `make check`. Since v1.5.0 the check workflow
 writes `~/.npmrc` and `~/.netrc` from the owner's Actions variables and
@@ -209,6 +209,11 @@ Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
 
+Since v1.14.0 a GitHub job reads the project's other repositories, a Go module
+of a sibling private repository among them, with the repository's own Actions
+secret `THOPUS_READ_TOKEN`, which the operator keeps where the GitProvider has
+a GitHub App (#418).
+
 - CI: its `make check` in `make test-templates`' combos "fastapi service
   with postgres" and "python cli".
 - Tests: `Makefile.tmpl`, target `test` (pytest, strict markers and config),
@@ -222,7 +227,7 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 - README, Deploy, Auth: n/a: a Standard writes rules, not the app; its
   `AGENTS.md` and `docs/` are what it adds.
 
-### ts-standard (v1.13.0)
+### ts-standard (v1.14.0)
 
 The TypeScript rulebook for react-vite, node-cli and vscode-extension. Since
 v1.6.0 the check workflow writes `~/.npmrc` and `~/.netrc` from the owner's
@@ -243,6 +248,11 @@ was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
 say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 `protectedPaths`, and no agent changes them (#259).
+
+Since v1.14.0 a GitHub job reads the project's other repositories, a Go module
+of a sibling private repository among them, with the repository's own Actions
+secret `THOPUS_READ_TOKEN`, which the operator keeps where the GitProvider has
+a GitHub App (#418).
 
 - CI: its `make check` in `make test-templates`' combos "react web app on
   kubernetes", "node cli" and "vscode extension".
@@ -352,7 +362,7 @@ a job, a Job instead of the Deployment).
   to ship them yourself.
 - Logging, Auth: n/a: it packages the app's.
 
-### gitea-release (v1.12.0)
+### gitea-release (v1.13.0)
 
 A Deployment for cli, extension and operator Containers, and for the AWS
 Frameworks' function, service, static-site, worker and job ones:
@@ -408,6 +418,11 @@ from the tag's GitLab release, with the job's token. An operator's or an
 `aws-fargate-ts` service's `build-image` job pushes the image to the
 project's container registry first, and an operator's release names it
 `$CI_REGISTRY_IMAGE@<digest>` (`TestGitLabReleaseNamesTheImageItPushed296`).
+
+Since v1.13.0 a GitHub job reads the project's other repositories, a Go module
+of a sibling private repository among them, with the repository's own Actions
+secret `THOPUS_READ_TOKEN`, which the operator keeps where the GitProvider has
+a GitHub App (#418).
 
 - CI: `make test-templates` runs `make dist` in the combos "python cli",
   "node cli", "go cli", "vscode extension" and the AWS combos and checks
@@ -526,7 +541,7 @@ run in Node.
   the command logs at `info` when it runs and at `error` when it fails.
 - Auth: n/a: it runs in the user's editor.
 
-### go-standard (v1.13.0) and go-operator-standard (v1.10.0)
+### go-standard (v1.14.0) and go-operator-standard (v1.11.0)
 
 The Go rulebook, and its kubebuilder variant (protected generated paths,
 envtest).
@@ -565,6 +580,11 @@ comments and blank lines skipped), `argument-limit` (5) and
 states them and that a limit is never raised in a task
 (`TestGoStandardLimitsComplexityAndSize262`, #262). go-operator-standard keeps
 kubebuilder's config.
+
+Since go-standard v1.14.0 and go-operator-standard v1.11.0 a GitHub job reads
+the project's other repositories, a Go module of a sibling private repository
+among them, with the repository's own Actions secret `THOPUS_READ_TOKEN`,
+which the operator keeps where the GitProvider has a GitHub App (#418).
 
 - CI: go-operator-standard: `make test-templates-operator`, as for
   go-kubebuilder. go-standard: its `make check` in `make test-templates`'
@@ -642,7 +662,7 @@ v1.30.0's lint (#262).
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.31.0)
+### aws-standard (v1.32.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -689,6 +709,11 @@ function's `.golangci.yml` and `docs/style/go.md` are go-standard v1.11.0's,
 with the `*_fakesecrets.go` files and the `nilerr` exception (#279). Since
 v1.30.0 they are go-standard v1.12.0's, with its size and complexity limits
 (#262).
+
+Since v1.32.0 a GitHub job reads the project's other repositories, a Go module
+of a sibling private repository among them, with the repository's own Actions
+secret `THOPUS_READ_TOKEN`, which the operator keeps where the GitProvider has
+a GitHub App (#418).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by

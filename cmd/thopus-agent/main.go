@@ -82,6 +82,10 @@ func run(ctx context.Context, workdir string) agentrunner.Result {
 	if err := agentrunner.WriteNpmrc(home, job); err != nil {
 		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: .npmrc: " + err.Error()}
 	}
+	// The project's other repositories, read with their own credential (#418).
+	if err := agentrunner.SetUpReadAccess(ctx, home, job); err != nil {
+		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: read credential: " + err.Error()}
+	}
 	// A token the factory mints again during the run reaches .netrc (#418).
 	watchCtx, stopWatch := context.WithCancel(ctx)
 	defer stopWatch()

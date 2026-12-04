@@ -20,6 +20,7 @@ import (
 	"context"
 	"crypto/rsa"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -200,6 +201,63 @@ func (h *host) installation(ctx context.Context, jwt string, repo ports.Reposito
 // for user before stay as they are until RevokeOldAgentTokens or
 // RemoveAgentAccess: a sandbox started with one may still be running.
 func (h *host) EnsureAgentAccess(ctx context.Context, repo ports.Repository, user string) (ports.Credentials, error) {
+	creds, err := h.mint(ctx, repo, tokenRequest(repo), user,
+		"minting the credential of "+user+" for "+repo.Owner+"/"+repo.Name,
+		"contents: write, pull_requests: write and issues: read, and reach this repository")
+	if err != nil {
+		return ports.Credentials{}, err
+	}
+	key := h.agentKey(repo, user)
+	now := h.now()
+	agentTokens.Lock()
+	for k, kept := range agentTokens.byKey {
+		live := kept[:0]
+		for _, c := range kept {
+			if now.Before(c.Expires) {
+				live = append(live, c)
+			}
+		}
+		if len(live) == 0 {
+			delete(agentTokens.byKey, k)
+		} else {
+			agentTokens.byKey[k] = live
+		}
+	}
+	agentTokens.byKey[key] = append(agentTokens.byKey[key], creds)
+	agentTokens.Unlock()
+	return creds, nil
+}
+
+// maxTokenRepositories is how many repositories GitHub lets one
+// installation token name.
+const maxTokenRepositories = 500
+
+// EnsureReadAccess mints a token for user that reads the contents of repos
+// and nothing else, good for an hour (#418): what a run or a CI job fetches
+// the project's other private repositories with, a Go module or a related
+// repository, where the agent's own token reaches one repository. It is not
+// kept: it can't write, and runs out within its hour.
+func (h *host) EnsureReadAccess(ctx context.Context, repos []ports.Repository, user string) (ports.Credentials, error) {
+	if len(repos) == 0 {
+		return ports.Credentials{}, errors.New("github: a read credential needs a repository to read")
+	}
+	if len(repos) > maxTokenRepositories {
+		return ports.Credentials{}, fmt.Errorf("github: a read credential reads at most %d repositories, not %d",
+			maxTokenRepositories, len(repos))
+	}
+	asked := agentTokenRequest{Permissions: map[string]string{"contents": mayRead}}
+	for _, repo := range repos {
+		asked.Repositories = append(asked.Repositories, repo.Name)
+	}
+	return h.mint(ctx, repos[0], asked, user, "minting the read credential of "+user+" for "+
+		strconv.Itoa(len(repos))+" repositories of "+h.owner, "contents: read, and reach these repositories")
+}
+
+// mint asks the App's installation that reaches repo for a token as asked,
+// named user, and refuses one that may do more (wider). what says what it
+// was for, needs what the App must be given, for an error.
+func (h *host) mint(ctx context.Context, repo ports.Repository, asked agentTokenRequest, user, what,
+	needs string) (ports.Credentials, error) {
 	if h.noAgents != nil {
 		return ports.Credentials{}, h.noAgents
 	}
@@ -211,16 +269,13 @@ func (h *host) EnsureAgentAccess(ctx context.Context, repo ports.Repository, use
 	if err != nil {
 		return ports.Credentials{}, err
 	}
-	asked := tokenRequest(repo)
 	status, data, err := h.doAs(ctx, jwt, http.MethodPost, "/app/installations/"+installation+"/access_tokens", asked)
 	if err != nil {
 		return ports.Credentials{}, err
 	}
-	what := "minting the credential of " + user + " for " + repo.Owner + "/" + repo.Name
 	if status != http.StatusCreated {
-		return ports.Credentials{}, fmt.Errorf("%w; GitHub App %s must be installed on %s with the permissions "+
-			"contents: write, pull_requests: write and issues: read, and reach this repository",
-			failed(what, status, data), h.agents.id, repo.Owner)
+		return ports.Credentials{}, fmt.Errorf("%w; GitHub App %s must be installed on %s with the permissions %s",
+			failed(what, status, data), h.agents.id, repo.Owner, needs)
 	}
 	var minted struct {
 		Token       string            `json:"token"`
@@ -245,24 +300,6 @@ func (h *host) EnsureAgentAccess(ctx context.Context, repo ports.Repository, use
 		return ports.Credentials{}, fmt.Errorf("github: %s: GitHub answered with a token that %s; it was revoked",
 			what, why)
 	}
-	key := h.agentKey(repo, user)
-	now := h.now()
-	agentTokens.Lock()
-	for k, kept := range agentTokens.byKey {
-		live := kept[:0]
-		for _, c := range kept {
-			if now.Before(c.Expires) {
-				live = append(live, c)
-			}
-		}
-		if len(live) == 0 {
-			delete(agentTokens.byKey, k)
-		} else {
-			agentTokens.byKey[k] = live
-		}
-	}
-	agentTokens.byKey[key] = append(agentTokens.byKey[key], creds)
-	agentTokens.Unlock()
 	return creds, nil
 }
 
@@ -279,7 +316,7 @@ func wider(asked agentTokenRequest, permissions map[string]string, selection str
 		}
 	}
 	if selection == "all" || repositories > len(asked.Repositories) {
-		return "reaches more than the one repository asked for"
+		return "reaches more than the repositories asked for"
 	}
 	return ""
 }
