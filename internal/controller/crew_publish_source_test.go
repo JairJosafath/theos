@@ -114,7 +114,7 @@ func sourcePublished(ns, repository, path string, app map[string]string) {
 	var made fakeGitCommit
 	for c := source.Commit; c != ""; {
 		commit := githubFake.commitOf(repository, c)
-		if commit.message == "orders-api v0.1.0: source\n\ntheos-Source: "+ns+"/orders-api "+path+"-v0.1.0\n" {
+		if commit.message == "orders-api v0.1.0: source\n\nthopus-Source: "+ns+"/orders-api "+path+"-v0.1.0\n" {
 			made = commit
 			break
 		}

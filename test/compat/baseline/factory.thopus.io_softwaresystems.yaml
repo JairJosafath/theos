@@ -9,7 +9,7 @@ spec:
   group: factory.thopus.io
   names:
     categories:
-    - theos
+    - thopus
     kind: SoftwareSystem
     listKind: SoftwareSystemList
     plural: softwaresystems

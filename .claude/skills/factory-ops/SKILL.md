@@ -1,6 +1,6 @@
 ---
 name: factory-ops
-description: For a human only (agents never touch a cluster) - watch and drive the running theos in a Kind cluster of the pool (thopus, thopus-2, ...) - health, Crews, Tasks, agent sandboxes, reviews and issues in Gitea, pausing and resuming agents, deploying the operator, rebuilding images and templates. Use when a human asks about the factory's state or to run, pause, resume or change it.
+description: For a human only (agents never touch a cluster) - watch and drive the running thopus in a Kind cluster of the pool (thopus, thopus-2, ...) - health, Crews, Tasks, agent sandboxes, reviews and issues in Gitea, pausing and resuming agents, deploying the operator, rebuilding images and templates. Use when a human asks about the factory's state or to run, pause, resume or change it.
 ---
 
 # Running the factory

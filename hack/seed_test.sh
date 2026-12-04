@@ -96,7 +96,7 @@ seed; check "file mode: seed succeeds" $? 0
 check "file mode: credentials file is mode 0600" "$(stat -c %a "$CREDS/webshop.env" 2>&1)" 600
 check "file mode: file names the URL" "$(sed -n 's/^THOPUS_GITEA_URL=//p' "$CREDS/webshop.env")" "$GITEA_URL"
 check "file mode: file names the username" "$(sed -n 's/^THOPUS_GITEA_USERNAME=//p' "$CREDS/webshop.env")" admin
-check "file mode: file holds the token Gitea made" "$(token)" "$(cat "$T/gitea/tokens/theos-webshop")"
+check "file mode: file holds the token Gitea made" "$(token)" "$(cat "$T/gitea/tokens/thopus-webshop")"
 check "file mode: file records the scopes" "$(sed -n 's/^THOPUS_GITEA_TOKEN_SCOPES=//p' "$CREDS/webshop.env")" "$SCOPES"
 check "file mode: no kubectl" "$(test -e "$T/gitea/kubectl" && echo called)" ""
 check "file mode: no runner token" "$(grep -c runners "$T/gitea/calls")" 0
@@ -113,10 +113,10 @@ check "second run: keeps the token" "$(token)" "$first"
 grep -q "holds a working token; keeping it" "$T/out"; check "second run: says it keeps it" $? 0
 
 # A token Gitea no longer accepts is replaced.
-rm "$T/gitea/tokens/theos-webshop"
+rm "$T/gitea/tokens/thopus-webshop"
 seed; check "revoked token: succeeds" $? 0
 grep -q "holds a token Gitea rejects; replacing it" "$T/out"; check "revoked token: says it replaces it" $? 0
-check "revoked token: file holds the new token" "$(token)" "$(cat "$T/gitea/tokens/theos-webshop")"
+check "revoked token: file holds the new token" "$(token)" "$(cat "$T/gitea/tokens/thopus-webshop")"
 [ "$(token)" != "$first" ]; check "revoked token: the token changed" $? 0
 
 # A token with other scopes is replaced, and the old one deleted.
@@ -131,7 +131,7 @@ check "other scopes: one token in Gitea" "$(ls "$T/gitea/tokens" | wc -l)" 1
 printf 'THOPUS_GITEA_URL=x\n' >"$CREDS/webshop.env"
 seed; check "file without a token: succeeds" $? 0
 grep -q "holds no token; replacing it" "$T/out"; check "file without a token: says it replaces it" $? 0
-check "file without a token: file holds the token" "$(token)" "$(cat "$T/gitea/tokens/theos-webshop")"
+check "file without a token: file holds the token" "$(token)" "$(cat "$T/gitea/tokens/thopus-webshop")"
 
 # Without CREDENTIALS_DIR the seed stores Secrets as before, and the runner token.
 "$SEED" >"$T/out" 2>&1; check "secret mode: succeeds" $? 0

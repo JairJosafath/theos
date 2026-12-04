@@ -71,7 +71,7 @@ func OperatorCapabilities() Capabilities {
 }
 
 // LeadCapabilities are the lead runtime's, a Claude Code session that
-// drives theos (decision 6's table): every role, the triager, spec writer
+// drives thopus (decision 6's table): every role, the triager, spec writer
 // and verifier included since #337, on claude-code, a person merging.
 func LeadCapabilities() Capabilities {
 	return Capabilities{Harnesses: []string{HarnessClaudeCode}}
@@ -241,7 +241,7 @@ func says(reason string) string {
 	case ReasonPersonMerges:
 		return "this runtime merges nothing: a person merges each approved pull request (thopus merge)"
 	}
-	return "theos has no row for this field yet; it is not read"
+	return "thopus has no row for this field yet; it is not read"
 }
 
 // FieldNoteLine is a note as thopus status prints it.

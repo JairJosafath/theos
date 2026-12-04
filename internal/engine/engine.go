@@ -18,7 +18,7 @@ limitations under the License.
 // (docs/plans/lead-runtime.md, decision 2): a tick reads the facts through
 // the ports, calls the business rules' decision and carries out its step
 // through the ports. The operator calls a tick from a reconcile; the lead
-// runtime from a theos command. Each tick starts from what the store and
+// runtime from a thopus command. Each tick starts from what the store and
 // the Git host hold, so a runtime that stops loses nothing.
 //
 // The engine imports internal/model and internal/ports alone: no

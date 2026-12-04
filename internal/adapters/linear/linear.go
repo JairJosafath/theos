@@ -226,14 +226,14 @@ type (
 // The operations, by the name Linear's logs show for them and the fake
 // Linear dispatches on.
 const (
-	opOpenIssues  = "TheosOpenIssues"
-	opOpenStamps  = "TheosOpenIssueStamps"
-	opIssue       = "TheosIssue"
-	opIssueOpen   = "TheosIssueOpen"
-	opComments    = "TheosIssueComments"
-	opComment     = "TheosComment"
-	opCloseTarget = "TheosCloseTarget"
-	opMove        = "TheosMoveIssue"
+	opOpenIssues  = "ThopusOpenIssues"
+	opOpenStamps  = "ThopusOpenIssueStamps"
+	opIssue       = "ThopusIssue"
+	opIssueOpen   = "ThopusIssueOpen"
+	opComments    = "ThopusIssueComments"
+	opComment     = "ThopusComment"
+	opCloseTarget = "ThopusCloseTarget"
+	opMove        = "ThopusMoveIssue"
 )
 
 // The first fields of a list, which say whether the team is there: a filter

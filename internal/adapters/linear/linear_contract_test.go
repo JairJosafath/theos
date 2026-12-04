@@ -28,7 +28,7 @@ import (
 const (
 	testTeam    = "ENG"
 	testLabel   = "factory"
-	testAccount = "theos-bot"
+	testAccount = "thopus-bot"
 )
 
 // tracker is an IssueTracker of team with label on s, with token.

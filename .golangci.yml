@@ -74,7 +74,7 @@ linters:
               desc: taskfacts must not depend on controllers (docs/architecture.md)
             - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: taskfacts must not depend on adapters (docs/architecture.md)
-        # internal/modelfacts is what the operator and the theos binary both
+        # internal/modelfacts is what the operator and the thopus binary both
         # link (docs/plans/no-cluster.md, decision 4; #268): the API's types,
         # apimachinery, the business rules and the ports, and nothing of
         # controller-runtime, client-go, the controllers or the adapters.
@@ -83,9 +83,9 @@ linters:
             - "**/internal/modelfacts/**"
           deny:
             - pkg: sigs.k8s.io/controller-runtime
-              desc: modelfacts is linked by the theos binary, which runs without a cluster; it must not import controller-runtime (docs/architecture.md)
+              desc: modelfacts is linked by the thopus binary, which runs without a cluster; it must not import controller-runtime (docs/architecture.md)
             - pkg: k8s.io/client-go
-              desc: modelfacts is linked by the theos binary, which runs without a cluster; it must not import client-go (docs/architecture.md)
+              desc: modelfacts is linked by the thopus binary, which runs without a cluster; it must not import client-go (docs/architecture.md)
             - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: modelfacts must not depend on controllers (docs/architecture.md)
             - pkg: github.com/JairJosafath/thopus/internal/adapters
@@ -94,7 +94,7 @@ linters:
               desc: modelfacts takes the ports; the fake is for tests (docs/architecture.md)
             - pkg: k8s.io/api/
               desc: modelfacts reads the API's own types and apimachinery, not Kubernetes' built-in kinds (docs/architecture.md)
-        # internal/nocluster is the theos binary's commands on the ports and
+        # internal/nocluster is the thopus binary's commands on the ports and
         # the model files' decoder (docs/plans/no-cluster.md, decision 4;
         # #268): the API's types, apimachinery, the API server's defaulting
         # and validation of the embedded CRDs, modelfacts and the business rules, and
@@ -105,9 +105,9 @@ linters:
             - "**/internal/nocluster/**"
           deny:
             - pkg: sigs.k8s.io/controller-runtime
-              desc: nocluster is the theos binary's, which runs without a cluster; it must not import controller-runtime (docs/architecture.md)
+              desc: nocluster is the thopus binary's, which runs without a cluster; it must not import controller-runtime (docs/architecture.md)
             - pkg: k8s.io/client-go
-              desc: nocluster is the theos binary's, which runs without a cluster; it must not import client-go (docs/architecture.md)
+              desc: nocluster is the thopus binary's, which runs without a cluster; it must not import client-go (docs/architecture.md)
             - pkg: k8s.io/api/
               desc: nocluster reads the API's own types, not Kubernetes' built-in kinds (docs/architecture.md)
             - pkg: github.com/JairJosafath/thopus/internal/controller
@@ -132,7 +132,7 @@ linters:
             - "**/internal/engine/**"
           deny:
             - pkg: k8s.io
-              desc: the engine is linked by the theos binary, which runs without a cluster; it must not import Kubernetes (docs/architecture.md)
+              desc: the engine is linked by the thopus binary, which runs without a cluster; it must not import Kubernetes (docs/architecture.md)
             - pkg: sigs.k8s.io
               desc: the engine must not import controller-runtime (docs/architecture.md)
             - pkg: net/http
@@ -213,16 +213,16 @@ linters:
               desc: a harness renders method's content, not the other way (docs/architecture.md)
         # cmd/thopus wires the host adapters onto internal/nocluster, as
         # cmd/main.go does for the operator, and links no Kubernetes client.
-        theos-binary-has-no-cluster:
+        thopus-binary-has-no-cluster:
           files:
             - "**/cmd/thopus/**"
           deny:
             - pkg: sigs.k8s.io/controller-runtime
-              desc: the theos binary runs without a cluster; it must not import controller-runtime (docs/architecture.md)
+              desc: the thopus binary runs without a cluster; it must not import controller-runtime (docs/architecture.md)
             - pkg: k8s.io/client-go
-              desc: the theos binary runs without a cluster; it must not import client-go (docs/architecture.md)
+              desc: the thopus binary runs without a cluster; it must not import client-go (docs/architecture.md)
             - pkg: github.com/JairJosafath/thopus/internal/controller
-              desc: the theos binary runs no reconciler; it calls internal/nocluster (docs/architecture.md)
+              desc: the thopus binary runs no reconciler; it calls internal/nocluster (docs/architecture.md)
         # Argo CD's adapter talks to the cluster; the Git host's, the
         # releases', the chat's, Linear's and Jira's adapters don't.
         adapters-stay-out-of-kubernetes:

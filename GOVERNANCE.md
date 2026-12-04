@@ -1,6 +1,6 @@
 # Governance
 
-theos has one person who decides, the owner, and agents that do most of the
+thopus has one person who decides, the owner, and agents that do most of the
 work. This document says who decides what, so the project runs day to day
 without the owner and the owner steps in when they choose to. It adapts the
 CNCF project template's

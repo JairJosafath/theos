@@ -109,7 +109,7 @@ func (w *world) readyWith(n int) {
 		w.t.Fatal(err)
 	}
 	if _, err := w.host.PushInitialCommit(ctx, w.repo, scaffold.Tree{"README.md": scaffold.File{Data: []byte("hi\n")}},
-		"Scaffold", ports.Signature{Name: "theos", Email: "theos@example.com", When: time.Now()}); err != nil {
+		"Scaffold", ports.Signature{Name: "thopus", Email: "thopus@example.com", When: time.Now()}); err != nil {
 		w.t.Fatal(err)
 	}
 	if err := w.host.EnsureLabels(ctx, w.repo, labels()); err != nil {
@@ -408,7 +408,7 @@ func TestOneTaskEndToEnd335(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if last := comments[len(comments)-1].Body; !strings.Contains(last, "<!-- theos:offer ") ||
+	if last := comments[len(comments)-1].Body; !strings.Contains(last, "<!-- thopus:offer ") ||
 		!strings.Contains(last, "round=2") || !strings.Contains(last, "Handle an empty order.") {
 		t.Errorf("the last comment = %q, want round 2's offer with the feedback", last)
 	}

@@ -106,7 +106,7 @@ type SoftwareSystemStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos,shortName=sys
+// +kubebuilder:resource:scope=Namespaced,categories=thopus,shortName=sys
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Display Name",type=string,JSONPath=".spec.displayName"
 // +kubebuilder:printcolumn:name="Location",type=string,JSONPath=".spec.location"

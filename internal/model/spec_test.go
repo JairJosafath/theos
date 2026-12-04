@@ -98,8 +98,8 @@ func TestFactoryAccount(t *testing.T) {
 		user string
 		want bool
 	}{
-		{"theos", true},
-		{"Theos", true},
+		{"thopus", true},
+		{"Thopus", true},
 		{"webshop-orders-api-agent", true},
 		{"webshop-billing-agent", true},
 		{"ada", false},
@@ -107,7 +107,7 @@ func TestFactoryAccount(t *testing.T) {
 		{"webshop-agents", false},
 	}
 	for _, tt := range tests {
-		if got := FactoryAccount(tt.user, "theos", "webshop"); got != tt.want {
+		if got := FactoryAccount(tt.user, "thopus", "webshop"); got != tt.want {
 			t.Errorf("FactoryAccount(%q) = %v, want %v", tt.user, got, tt.want)
 		}
 	}
@@ -117,7 +117,7 @@ func TestFactoryAccount(t *testing.T) {
 // factory's own, a stale, dismissed or older one; a person's later request
 // for changes takes their approval back and outweighs another's.
 func TestPersonReviews(t *testing.T) {
-	factory := func(user string) bool { return FactoryAccount(user, "theos", "webshop") }
+	factory := func(user string) bool { return FactoryAccount(user, "thopus", "webshop") }
 	approve := func(user, commit string) PullReview {
 		return PullReview{User: user, State: reviewApproved, Commit: commit, Body: "Fine."}
 	}
@@ -130,9 +130,9 @@ func TestPersonReviews(t *testing.T) {
 		want    PersonVerdict
 	}{
 		{"none", nil, PersonVerdict{}},
-		{"the factory's own approvals", []PullReview{approve("theos", "c2"), approve("webshop-orders-api-agent", "c2")},
+		{"the factory's own approvals", []PullReview{approve("thopus", "c2"), approve("webshop-orders-api-agent", "c2")},
 			PersonVerdict{}},
-		{"a person's", []PullReview{approve("theos", "c2"), approve("ada", "c2")}, PersonVerdict{ApprovedBy: "ada"}},
+		{"a person's", []PullReview{approve("thopus", "c2"), approve("ada", "c2")}, PersonVerdict{ApprovedBy: "ada"}},
 		{"a person's of no named commit", []PullReview{approve("ada", "")}, PersonVerdict{ApprovedBy: "ada"}},
 		{"of an older commit", []PullReview{approve("ada", "c1")}, PersonVerdict{}},
 		{"stale", []PullReview{{User: "ada", State: reviewApproved, Commit: "c2", Stale: true}}, PersonVerdict{}},

@@ -32,7 +32,7 @@ import (
 
 // The package files a release of orders-api attaches, and what they hold.
 var (
-	ordersTarball = fake.ReleaseFile{Name: "theos-orders-api-0.1.0.tgz", Data: []byte("tgz")}
+	ordersTarball = fake.ReleaseFile{Name: "thopus-orders-api-0.1.0.tgz", Data: []byte("tgz")}
 	ordersWheel   = fake.ReleaseFile{Name: "orders_api-0.1.0-py3-none-any.whl", Data: []byte("whl")}
 	ordersNpm     = fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@thopus/orders-api", Version: "0.1.0",
 		File: ordersTarball.Name}
@@ -173,11 +173,11 @@ var _ = Describe("Crew release packages", func() {
 	It("reports a tarball whose version isn't the tag's as Invalid, once", func() {
 		ns := newProjectNamespace()
 		wrong := fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@thopus/orders-api", Version: "0.2.0",
-			File: "theos-orders-api-0.2.0.tgz"}
+			File: "thopus-orders-api-0.2.0.tgz"}
 		packagedRelease(ns, "completed", "success",
 			[]fake.ReleaseFile{{Name: wrong.File, Data: []byte("tgz")}, ordersWheel}, wrong, ordersPyPI)
 
-		message := "Did not publish theos-orders-api-0.2.0.tgz: version 0.2.0 is not the tag's, 0.1.0"
+		message := "Did not publish thopus-orders-api-0.2.0.tgz: version 0.2.0 is not the tag's, 0.1.0"
 		Eventually(func(g Gomega) {
 			packages := releasePackages(g, ns, "Invalid", metav1.ConditionFalse, "InvalidPackage")
 			g.Expect(packages.Message).To(Equal(message))
@@ -226,13 +226,13 @@ var _ = Describe("Crew release packages", func() {
 		readyContainer(ns)
 		setNpmScope(ns, "@acme")
 		other := fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@thopus/x", Version: "0.1.0",
-			File: "theos-x-0.1.0.tgz"}
+			File: "thopus-x-0.1.0.tgz"}
 		packagedReleaseOf(ns, "completed", "success", []fake.ReleaseFile{{Name: other.File, Data: []byte("tgz")}}, other)
 
 		Eventually(func(g Gomega) {
 			packages := releasePackages(g, ns, "NoPackage", metav1.ConditionTrue, "NoPackage")
 			g.Expect(packages.Message).To(Equal("v0.1.0 attached no npm tarball, wheel or sdist; no package to publish; " +
-				"left theos-x-0.1.0.tgz alone: @thopus/x is not under the scope @acme"))
+				"left thopus-x-0.1.0.tgz alone: @thopus/x is not under the scope @acme"))
 			g.Expect(packages.Published).To(BeEmpty())
 		}).Should(Succeed())
 		Consistently(func(g Gomega) {

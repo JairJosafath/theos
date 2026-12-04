@@ -2,7 +2,7 @@
 # The android test environment (docs/plans/done/test-environments.md, step 5): the
 # Android SDK's command-line, platform and build tools, the emulator with an
 # Android 16 (API 36) Google APIs system image for x86_64 and an AVD of it,
-# theos, and JDK 17, so a run builds an app with its Gradle wrapper and runs
+# thopus, and JDK 17, so a run builds an app with its Gradle wrapper and runs
 # its instrumented tests or takes its pictures on the emulator. The emulator
 # needs KVM: the TestEnvironment asks the cluster's KVM device plugin for
 # /dev/kvm on an x86_64 node (config/samples/webshop/testenvironment-android.yaml),
@@ -10,7 +10,7 @@
 # operator runs thopus-env serve in it, copied in from the thopus-agent image by
 # the lease pod's init container, so this image holds nothing of the
 # factory's; a CI pool's pods run their jobs on it with its bash and git.
-# Published as theos/env-android with each release.
+# Published as thopus/env-android with each release.
 # Build: docker build -t thopus/env-android:dev hack/env-android
 FROM ubuntu:noble-20261110.1@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
@@ -52,7 +52,7 @@ RUN retry() { for i in 1 2 3 4 5; do "$@" && return; [ "$i" = 5 ] || sleep $((i 
     && yes | retry sdkmanager --licenses >/dev/null \
     && retry sdkmanager --install platform-tools emulator "platforms;android-${ANDROID_API}" \
        "build-tools;${BUILD_TOOLS}" "${SYSTEM_IMAGE}" \
-    && echo no | avdmanager create avd --name theos --package "${SYSTEM_IMAGE}" --device pixel_7 \
+    && echo no | avdmanager create avd --name thopus --package "${SYSTEM_IMAGE}" --device pixel_7 \
     && rm -rf "$ANDROID_USER_HOME/cache" /tmp/*
 
 COPY --chmod=755 emulator.sh /usr/local/bin/android-emulator

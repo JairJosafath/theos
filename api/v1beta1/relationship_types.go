@@ -60,7 +60,7 @@ type RelationshipStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos,shortName=rel
+// +kubebuilder:resource:scope=Namespaced,categories=thopus,shortName=rel
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Source",type=string,JSONPath=".spec.source.name"
 // +kubebuilder:printcolumn:name="Target",type=string,JSONPath=".spec.target.name"

@@ -449,7 +449,7 @@ type TestEnvironmentStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos
+// +kubebuilder:resource:scope=Namespaced,categories=thopus
 // +kubebuilder:validation:XValidation:rule="self.metadata.name.matches('^[a-z]([-a-z0-9]{0,30}[a-z0-9])?$')",message="a TestEnvironment's name is a DNS label of at most 32 characters that starts with a letter: jobs ask for it as env/<name>"
 // +kubebuilder:printcolumn:name="Image",type=string,JSONPath=".spec.local.image",priority=1
 // +kubebuilder:printcolumn:name="Instance",type=string,JSONPath=".spec.aws.instanceType",priority=1

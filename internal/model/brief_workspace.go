@@ -409,7 +409,7 @@ func optionalRef(name string) *refOut {
 const WorkspaceModelHeader = "# The namespace's story now. Copy it to plan/model.yaml and change it there.\n"
 
 // RenderWorkspaceModel writes the namespace's story objects as manifests, in
-// plan/model.yaml's format, so the planner starts its plan from a copy; theos
+// plan/model.yaml's format, so the planner starts its plan from a copy; thopus
 // plan writes it as plan/model.yaml itself (#293). A Container's checks and
 // operations are left out, so a copy leaves them alone; containers.yaml says
 // the checks. A Container on a Bundle shows the bundle and none of the sides

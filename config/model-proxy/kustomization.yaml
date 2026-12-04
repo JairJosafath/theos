@@ -12,5 +12,5 @@ resources:
 - pdb.yaml
 images:
 - name: controller
-  newName: theos/operator
+  newName: thopus/operator
   newTag: dev

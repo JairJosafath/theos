@@ -35,9 +35,9 @@ var _ = Describe("GitProvider packages", func() {
 			ns := newProjectNamespace()
 			Expect(k8sClient.Create(ctx, packagesProvider(ns, packages))).To(MatchError(ContainSubstring(message)))
 		},
-		Entry("a scope without its @", &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{Scope: "theos"}},
+		Entry("a scope without its @", &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{Scope: "thopus"}},
 			"spec.packages.npm.scope"),
-		Entry("a scope with a capital", &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{Scope: "@Theos"}},
+		Entry("a scope with a capital", &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{Scope: "@Thopus"}},
 			"spec.packages.npm.scope"),
 		Entry("an npm registry that is no URL", &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{
 			Registry: "npm.example.com/registry"}}, "spec.packages.npm.registry"),

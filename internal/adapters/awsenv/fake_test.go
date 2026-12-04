@@ -556,7 +556,7 @@ func (c *fakeSTS) GetCallerIdentity(_ context.Context, _ *sts.GetCallerIdentityI
 		return nil, err
 	}
 	return &sts.GetCallerIdentityOutput{Account: aws.String(account),
-		Arn: aws.String("arn:aws:iam::" + account + ":user/theos")}, nil
+		Arn: aws.String("arn:aws:iam::" + account + ":user/thopus")}, nil
 }
 
 type fakePricing struct {

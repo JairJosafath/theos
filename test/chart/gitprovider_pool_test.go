@@ -168,7 +168,7 @@ func checkReleaseRunner(t *testing.T, gp *unstructured.Unstructured, r map[strin
 }
 
 // checkLabels returns the runs-on labels of the templates' check workflows
-// (templates/*/.theos/ci/giteaActions/.gitea/workflows/check.yaml*), sorted
+// (templates/*/.thopus/ci/giteaActions/.gitea/workflows/check.yaml*), sorted
 // and unique.
 func checkLabels(t *testing.T) []string {
 	t.Helper()

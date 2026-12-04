@@ -7,7 +7,7 @@ plan fills a second time.
 
 ## Goal
 
-A `GitProvider` with `provider: github` makes theos work where most people's
+A `GitProvider` with `provider: github` makes thopus work where most people's
 code already is: Containers are scaffolded as repositories of the user's
 organization on github.com (or a GitHub Enterprise Server), a Crew takes a
 labelled issue there to a merged pull request, CI is GitHub Actions, and
@@ -214,10 +214,10 @@ The GitHost contract passes whole against the fake, with nothing in
 `Cannot`. Getting there settled these:
 
 - **A branch rule is a ruleset and a check the adapter makes.** The ruleset
-  `theos: <branch> (rule <digest>)` fences the branch: the rules `update`,
+  `thopus: <branch> (rule <digest>)` fences the branch: the rules `update`,
   `deletion` and `non_fast_forward`, bypassed by the repository's admin role
   alone, `pull_request` mode (a merge, never a push) unless the rule says
-  `OperatorPushes`, then `always`. Tags get `theos: tags <pattern>` with
+  `OperatorPushes`, then `always`. Tags get `thopus: tags <pattern>` with
   `creation`, `update` and `deletion`. So nobody but the operator merges
   into the branch or pushes to it.
 - **The checks and the protected paths are checked by `MergePullRequest`,**
@@ -702,5 +702,5 @@ refuses over REST, which the fake answers 405 and 422.
 
 Step 9 is closed: a person with an organization on GitHub and a cluster
 follows the guide and gets a merged pull request from an issue, and
-[docs/comparison.md](../comparison.md) says "GitHub" in theos's Git host row
+[docs/comparison.md](../comparison.md) says "GitHub" in thopus's Git host row
 without "not yet".

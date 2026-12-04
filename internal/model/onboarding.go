@@ -41,7 +41,7 @@ const AgentsGuidePath = "AGENTS.md"
 
 // onboardingMarker ends the onboarding issue's body, so the Crew finds the
 // one it filed and files no second.
-const onboardingMarker = "<!-- theos-onboarding -->"
+const onboardingMarker = "<!-- thopus-onboarding -->"
 
 // HasOnboardingMarker reports whether an issue's body is the onboarding
 // issue's.

@@ -156,7 +156,7 @@ TEST_FLAGS = -timeout $(TEST_TIMEOUT) $(if $(COVER),-coverprofile cover.out) $(i
 # tests get a cache home outside the module, one per device, so envtest runs in
 # every checkout see each other's ports; GOCACHE stays where go env puts it.
 # Under $HOME, not $TMPDIR: the relay's TMPDIR lies inside a checkout (#1326).
-TEST_CACHE_HOME ?= $(HOME)/.cache/theos/test-cache
+TEST_CACHE_HOME ?= $(HOME)/.cache/thopus/test-cache
 
 .PHONY: test
 # make test tests only the packages the change since origin/main can affect,
@@ -196,10 +196,10 @@ license-headers: ## Check that every Go file starts with the license header.
 	@hack/check-license-headers.sh
 
 # The rename's ratchet (#395, docs/plans/rename-thopus.md): the old name
-# theos anywhere outside hack/names-allowlist.txt fails. It reads every file,
+# anywhere outside hack/names-allowlist.txt fails. It reads every file,
 # so make check runs it whenever any file changed.
 .PHONY: names
-names: ## Check that no file says theos outside hack/names-allowlist.txt (the rename to thopus).
+names: ## Check that the old name is said only in hack/names-allowlist.txt's paths (docs/plans/rename-thopus.md).
 	@hack/check-names.sh
 
 .PHONY: readers
@@ -241,7 +241,7 @@ template-go-kubebuilder: kubebuilder ## Regenerate templates/go-kubebuilder from
 # The e2e tests run against the dedicated Kind cluster $(KIND_CLUSTER), never
 # another one. make e2e builds everything it needs first; it's safe to repeat.
 # KIND_CLUSTER defaults to the pool cluster this checkout leased
-# (hack/lib/github.sh cluster acquire), else theos.
+# (hack/lib/github.sh cluster acquire), else thopus.
 ifeq ($(origin KIND_CLUSTER),undefined)
 KIND_CLUSTER := $(or $(shell hack/lib/github.sh cluster name 2>/dev/null),thopus)
 endif

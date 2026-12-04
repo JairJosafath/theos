@@ -6,7 +6,7 @@
 #
 # 1. hack/trim-go-cache.sh: GOCACHE, golangci-lint's cache and
 #    ~/.cache/go-build.
-# 2. The GH runners' shared cache volume (theos-gh-runner-cache): the same
+# 2. The GH runners' shared cache volume (thopus-gh-runner-cache): the same
 #    trim over its go-build and golangci-lint directories, with the same
 #    limit, in a throwaway container of the runner image (bash and GNU find)
 #    that mounts the volume. The trim keeps what was used in the last two
@@ -24,7 +24,7 @@
 # Usage: hack/prune-caches.sh
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-VOLUME=theos-gh-runner-cache
+VOLUME=thopus-gh-runner-cache
 IMAGE=thopus/gh-runner:dev
 
 [ "${THOPUS_TRIM_GO:-1}" = 0 ] || "$HERE/trim-go-cache.sh"

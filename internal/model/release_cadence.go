@@ -182,7 +182,7 @@ func IsReleaseNow(labels []string) bool {
 
 // cutMarkPrefix starts the line that marks a milestone cut, with the Crew's
 // name, "/cut" and the cut's time after it.
-const cutMarkPrefix = "<!-- theos-crew: "
+const cutMarkPrefix = "<!-- thopus-crew: "
 
 // CutMarker is the line that marks a release milestone cut by Crew crew at at
 // (C4): it takes no more work, and the time is the Crew's last cut.

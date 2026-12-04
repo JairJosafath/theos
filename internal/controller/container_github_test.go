@@ -145,7 +145,7 @@ var _ = Describe("A GitProvider of provider github (#81)", func() {
 				names = append(names, rs.Name)
 			}
 			return names
-		}).Should(ContainElement(HavePrefix("theos: main")), "main is fenced by a ruleset")
+		}).Should(ContainElement(HavePrefix("thopus: main")), "main is fenced by a ruleset")
 
 		Eventually(func(g Gomega) {
 			cond := gitProviderCondition(g, ns, c4v1beta1.ConditionGitProviderAgentAccess)

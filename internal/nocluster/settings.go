@@ -32,7 +32,7 @@ import (
 // with a default that needs no cluster. The decode is strict, so a key a
 // later step reads is added by that step.
 type Settings struct {
-	// Repository is the project repository's name; theos-<project> unless set.
+	// Repository is the project repository's name; thopus-<project> unless set.
 	Repository string `json:"repository,omitempty"`
 	// Lease is how long a session's claim holds the work, and Grace how long
 	// past it another session waits (docs/plans/lead-runtime.md, decision
@@ -49,7 +49,7 @@ type Settings struct {
 	// two accounts of the person's besides their own, each with write
 	// access to the Containers' repositories and no administration: the
 	// first opens and merges pull requests, the second approves them. They
-	// are the person's to make; theos holds no account for anyone.
+	// are the person's to make; thopus holds no account for anyone.
 	MergeAccount  string `json:"mergeAccount,omitempty"`
 	ReviewAccount string `json:"reviewAccount,omitempty"`
 	// Operator holds the four flags an operator renders every scaffold with
@@ -81,7 +81,7 @@ func DecodeSettings(data []byte, project string) (Settings, error) {
 		return Settings{}, fmt.Errorf("%s: %w", SettingsFile, err)
 	}
 	if s.Repository == "" {
-		s.Repository = "theos-" + project
+		s.Repository = "thopus-" + project
 	}
 	if s.Operator.SessionFeature == "" {
 		s.Operator.SessionFeature = features.SessionFeatureLocal

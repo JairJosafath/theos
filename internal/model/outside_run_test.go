@@ -35,7 +35,7 @@ func TestOutsideAccountRefusals308(t *testing.T) {
 		want    string
 	}{
 		{"#308 an account of its own is taken", laptop, []OutsideAccount{laptop}, ""},
-		{"#308 the operator's own account is refused", OutsideAccount{Agent: "laptop", Account: "Theos"}, nil,
+		{"#308 the operator's own account is refused", OutsideAccount{Agent: "laptop", Account: "Thopus"}, nil,
 			ReasonAccountIsOperators},
 		{"#308 a Container's bot is refused", OutsideAccount{Agent: "laptop", Account: "webshop-orders-api-agent"},
 			nil, ReasonAccountInUse},
@@ -43,7 +43,7 @@ func TestOutsideAccountRefusals308(t *testing.T) {
 			[]OutsideAccount{laptop, {Agent: "cloud", Account: "OUTSIDE-DEV"}}, ReasonAccountInUse},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			reason, message := AccountClaimed(tc.account, "theos", "webshop", tc.others)
+			reason, message := AccountClaimed(tc.account, "thopus", "webshop", tc.others)
 			if reason != tc.want || (reason != "" && !strings.Contains(message, tc.account.Account)) {
 				t.Errorf("AccountClaimed = %q, %q; want %q naming the account", reason, message, tc.want)
 			}
@@ -71,10 +71,10 @@ func TestOutsideAccountRefusals308(t *testing.T) {
 // #308: an external Agent's account is one of the factory's, so its review
 // is no person's (decision 8); an empty operator names nobody.
 func TestFactoryAccountOutside308(t *testing.T) {
-	if !FactoryAccount("Outside-Dev", "theos", "webshop", "outside-dev") {
+	if !FactoryAccount("Outside-Dev", "thopus", "webshop", "outside-dev") {
 		t.Error("#308 an external Agent's account is not the factory's")
 	}
-	if FactoryAccount("ada", "theos", "webshop", "outside-dev") {
+	if FactoryAccount("ada", "thopus", "webshop", "outside-dev") {
 		t.Error("#308 a person is the factory's")
 	}
 	if FactoryAccount("", "", "webshop") {

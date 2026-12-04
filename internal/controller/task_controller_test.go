@@ -218,7 +218,7 @@ var _ = Describe("Task", func() {
 		gitFake.SetPullCommits(ns, "orders-api", 1,
 			ports.PullCommit{SHA: "sha-r1", AuthorEmail: agentEmail, Parents: 1},
 			ports.PullCommit{SHA: "sha-ada", AuthorEmail: "ada@example.com", Parents: 1},
-			ports.PullCommit{SHA: "sha-main", AuthorEmail: "theos@example.com", Parents: 2},
+			ports.PullCommit{SHA: "sha-main", AuthorEmail: "thopus@example.com", Parents: 2},
 			ports.PullCommit{SHA: "sha-r2", AuthorEmail: agentEmail, Parents: 1})
 		gitFake.SetPullSize(ns, "orders-api", 1, 120, 30, 4)
 		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r2")
@@ -491,7 +491,7 @@ var _ = Describe("Task", func() {
 		var agent c4v1beta1.Agent
 		Expect(k8sClient.Get(ctx, client.ObjectKey{Namespace: ns, Name: "claude"}, &agent)).To(Succeed())
 		// A merge patch, not an Update of the read: the operator writes the
-		// Agent too, and a stale resourceVersion would conflict (theos#27).
+		// Agent too, and a stale resourceVersion would conflict (thopus#27).
 		before := agent.DeepCopy()
 		agent.Spec.Model = "claude-sonnet-5-5"
 		Expect(k8sClient.Patch(ctx, &agent, client.MergeFrom(before))).To(Succeed())

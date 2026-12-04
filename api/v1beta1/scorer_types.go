@@ -186,7 +186,7 @@ const ConditionScorerReady = "Ready"
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos
+// +kubebuilder:resource:scope=Namespaced,categories=thopus
 // +kubebuilder:printcolumn:name="Judge",type=string,JSONPath=".spec.judgeRef.name"
 // +kubebuilder:printcolumn:name="Scored",type=integer,JSONPath=".status.scored"
 // +kubebuilder:printcolumn:name="Ready",type=string,JSONPath=".status.conditions[?(@.type==\"Ready\")].status"

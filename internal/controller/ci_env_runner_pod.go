@@ -47,7 +47,7 @@ type envRunnerInput struct {
 // entrypoint finds them there (RUNNER_BIN_DIR, hack/runner/entrypoint.sh).
 const (
 	envRunnerVolume = "runner"
-	envRunnerDir    = "/theos-runner"
+	envRunnerDir    = "/thopus-runner"
 )
 
 // buildEnvRunnerPod is the pod of one single-job runner of a test

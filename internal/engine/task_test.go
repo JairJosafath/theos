@@ -50,7 +50,7 @@ func newTaskWorld(t *testing.T) *taskWorld {
 	g, repo, rt := crewHost(t)
 	rt.Work = fake.NewWorkers()
 	rt.Caps = model.LeadCapabilities()
-	author := ports.Signature{Name: "theos", Email: "theos@example.com", When: time.Now()}
+	author := ports.Signature{Name: "thopus", Email: "thopus@example.com", When: time.Now()}
 	head, err := g.PushInitialCommit(ctx, repo, scaffold.Tree{"README.md": scaffold.File{Data: []byte("hi\n")}},
 		"Scaffold", author)
 	if err != nil {
@@ -196,7 +196,7 @@ func TestTaskTickRound2334(t *testing.T) {
 		!strings.Contains(res.Record.Progress.Feedback, "Handle an empty order.") {
 		t.Fatalf("step %+v, record %+v; want round 2 with the review's feedback", res.Step, res.Record.Progress)
 	}
-	// theos opened the pull request with the account the sessions share, so
+	// thopus opened the pull request with the account the sessions share, so
 	// the host refuses its review: the verdict goes on as a comment.
 	if comments := w.g.PullComments(owner, container, pr); len(comments) != 1 ||
 		!strings.Contains(comments[0], "reviewer asks for changes in round 1") ||

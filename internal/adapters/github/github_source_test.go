@@ -399,7 +399,7 @@ func TestGitHubSource(t *testing.T) {
 		t.Errorf("CreateTree() removing README.md left %v", entryNames(tree))
 	}
 
-	message := "CEL Lens engine/v0.6.1: source\n\ntheos-Source: shop/engine v0.6.1"
+	message := "CEL Lens engine/v0.6.1: source\n\nthopus-Source: shop/engine v0.6.1"
 	sourceCommit, err := g.CreateCommit(ctx, message, newRoot, []string{head})
 	if err != nil {
 		t.Fatalf("CreateCommit() error = %v", err)

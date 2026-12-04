@@ -2,7 +2,7 @@
 # Checks that every job of the GitHub workflows can run on the self-hosted
 # runners (hack/gh-runner, docs/dev/devices.md): its runs-on uses vars.RUNS_ON,
 # and a job that makes a Kind cluster (kind create cluster, the e2e target)
-# asks for the label theos-kind, which only runner 1 of a device carries,
+# asks for the label thopus-kind, which only runner 1 of a device carries,
 # so a device runs one of them at a time. A job of a workflow that runs on
 # pull requests starts its runs-on with github.event.pull_request.head.repo.fork
 # && 'ubuntu-latest' ||, so a fork's pull request runs on GitHub's hosted
@@ -135,8 +135,8 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
     elif [ "$pr" != none ] && [[ $runs_on != *"$FORK_HOSTED"* ]]; then
       echo "$f: job $job runs on pull requests, so its runs-on must start \${{ $FORK_HOSTED ... }}: a fork's code never runs on a self-hosted runner (#49)" >&2
       fail=1
-    elif [ "$kind" = kind ] && [[ $runs_on != *theos-kind* ]]; then
-      echo "$f: job $job makes a Kind cluster but doesn't ask for the label theos-kind" >&2
+    elif [ "$kind" = kind ] && [[ $runs_on != *thopus-kind* ]]; then
+      echo "$f: job $job makes a Kind cluster but doesn't ask for the label thopus-kind" >&2
       fail=1
     fi
     if [ "$runs_on" != uses ] && [ "$timeout" = - ]; then
@@ -297,7 +297,7 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
         fail=1
       fi
       if ! grep -q 'run: make names$' "$f"; then
-        echo "$f: doesn't run make names, so a theos a change adds outside hack/names-allowlist.txt can reach main when no other workflow's paths take the change (#395)" >&2
+        echo "$f: doesn't run make names, so the old name a change adds outside hack/names-allowlist.txt can reach main when no other workflow's paths take the change (#395)" >&2
         fail=1
       fi
       ;;

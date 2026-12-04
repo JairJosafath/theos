@@ -34,24 +34,24 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// theos plan turns an idea into a model and filed issues with no Brief and
+// thopus plan turns an idea into a model and filed issues with no Brief and
 // no Crew (docs/plans/no-cluster.md, step 5; #293). A round's files are
 // under plan/, in the Brief's plan format: the session that plays the
-// designer writes them, and theos plan checks them with the Brief's own
+// designer writes them, and thopus plan checks them with the Brief's own
 // rules (model.ParsePlan, model.CheckPlan) before it writes anything.
 
-// PlanFiledFile is theos plan's record of a round: its number and the
-// issues it filed, so filing twice files once. theos plan writes it; the
+// PlanFiledFile is thopus plan's record of a round: its number and the
+// issues it filed, so filing twice files once. thopus plan writes it; the
 // round's other files are the designer's.
 const PlanFiledFile = "plan/filed.yaml"
 
-// planRoundFiles are the files of a round that theos plan -new removes,
+// planRoundFiles are the files of a round that thopus plan -new removes,
 // besides plan/issues/: those model.ParsePlan reads with no cluster.
 var planRoundFiles = []string{model.PlanModelFile, model.PlanChoicesFile, model.PlanSummaryFile,
 	model.PlanNeedsInputFile, model.PlanReleasesFile, model.PlanParallelFile}
 
-// planModelHeader is plan/model.yaml's first line when theos plan writes it.
-const planModelHeader = "# The project's story now, from model/model.yaml. Change it here; theos plan merges it back.\n"
+// planModelHeader is plan/model.yaml's first line when thopus plan writes it.
+const planModelHeader = "# The project's story now, from model/model.yaml. Change it here; thopus plan merges it back.\n"
 
 // ProjectFiles is the project repository as a command reads and writes it:
 // paths are slash-separated, from its root.
@@ -61,7 +61,7 @@ type ProjectFiles struct {
 	Remove func(path string) error
 }
 
-// PlanOptions are theos plan's flags.
+// PlanOptions are thopus plan's flags.
 type PlanOptions struct {
 	// New starts the next round once the one in plan/ is applied and filed.
 	New bool
@@ -92,7 +92,7 @@ func Plan(ctx context.Context, env Env, files ProjectFiles, opts PlanOptions) er
 	}
 	switch {
 	case opts.New && !started:
-		return fmt.Errorf("%s holds no round; theos plan starts one", model.PlanDir)
+		return fmt.Errorf("%s holds no round; thopus plan starts one", model.PlanDir)
 	case opts.New:
 		if err := checkRoundDone(m, files, record); err != nil {
 			return err
@@ -115,7 +115,7 @@ func Plan(ctx context.Context, env Env, files ProjectFiles, opts PlanOptions) er
 	return applyRound(ctx, env, m, files, record)
 }
 
-// CurrentModel is what theos plan checks a plan against, with no Brief and
+// CurrentModel is what thopus plan checks a plan against, with no Brief and
 // no Crew: the Project's name as the namespace; the story objects, catalog
 // and Bundles of the two model files; the one GitProvider new Containers
 // go on (planGitProvider); a new prompt, since the person's idea is always
@@ -168,7 +168,7 @@ func planGitProvider(m *Model) (string, error) {
 	for _, gp := range gps {
 		names = append(names, gp.Name)
 	}
-	return "", fmt.Errorf("%s holds GitProviders %s, and the Containers don't all name one: theos plan puts a "+
+	return "", fmt.Errorf("%s holds GitProviders %s, and the Containers don't all name one: thopus plan puts a "+
 		"plan's new Containers on one, so keep one GitProvider", SetupFile, strings.Join(names, ", "))
 }
 
@@ -190,7 +190,7 @@ func startRound(out io.Writer, m *Model, files ProjectFiles, round int) error {
 		return err
 	}
 	_, err = fmt.Fprintf(out, "round %d: wrote %s from %s. Write the round in %s/ (%s, %s/issues/<nn>-<container>.md, "+
-		"and %s, %s or %s where the round needs them), then run theos plan again to check it, write %s and "+
+		"and %s, %s or %s where the round needs them), then run thopus plan again to check it, write %s and "+
 		"file its issues.\n", round, model.PlanModelFile, ModelFile, model.PlanDir, model.PlanChoicesFile,
 		model.PlanDir, model.PlanSummaryFile, model.PlanReleasesFile, model.PlanParallelFile, ModelFile)
 	return err
@@ -231,7 +231,7 @@ func applyRound(ctx context.Context, env Env, m *Model, files ProjectFiles, reco
 	}
 	if plan.NeedsInput != "" {
 		return fmt.Errorf("nothing written or filed: %s asks the person: %s; answer it, remove the file and "+
-			"run theos plan again", model.PlanNeedsInputFile, plan.NeedsInput)
+			"run thopus plan again", model.PlanNeedsInputFile, plan.NeedsInput)
 	}
 	current, err := CurrentModel(m)
 	if err != nil {
@@ -354,7 +354,7 @@ func printRoundNotes(out io.Writer, plan model.Plan) error {
 func checkRoundDone(m *Model, files ProjectFiles, record planRecord) error {
 	plan, err := readPlan(files.FS)
 	if err != nil {
-		return fmt.Errorf("the round in %s/ does not read, so theos plan -new leaves it: %w", model.PlanDir, err)
+		return fmt.Errorf("the round in %s/ does not read, so thopus plan -new leaves it: %w", model.PlanDir, err)
 	}
 	if plan.NeedsInput != "" {
 		return nil
@@ -373,7 +373,7 @@ func checkRoundDone(m *Model, files ProjectFiles, record planRecord) error {
 		}
 	}
 	if len(left) > 0 {
-		return fmt.Errorf("round %d is not done: %s; run theos plan to finish it", record.Round,
+		return fmt.Errorf("round %d is not done: %s; run thopus plan to finish it", record.Round,
 			strings.Join(left, "; "))
 	}
 	return nil
@@ -441,7 +441,7 @@ func (r planRecord) filed(n int) *filedIssue {
 	return &r.Issues[i]
 }
 
-const planRecordHeader = "# Written by theos plan: the round's number and the issues it filed, so it files " +
+const planRecordHeader = "# Written by thopus plan: the round's number and the issues it filed, so it files " +
 	"none twice. Commit it with the round.\n"
 
 // readPlanRecord reads plan/filed.yaml strictly; an absent file is round 0.
@@ -457,7 +457,7 @@ func readPlanRecord(fsys fs.FS) (planRecord, error) {
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
 	if err := dec.Decode(&r); err != nil && !errors.Is(err, io.EOF) {
-		return planRecord{}, fmt.Errorf("%s: %w; theos plan writes it, so leave it as it wrote it", PlanFiledFile, err)
+		return planRecord{}, fmt.Errorf("%s: %w; thopus plan writes it, so leave it as it wrote it", PlanFiledFile, err)
 	}
 	return r, nil
 }
@@ -482,7 +482,7 @@ func writePlanRecord(files ProjectFiles, r planRecord) error {
 	return nil
 }
 
-// IssueHost is what theos plan reaches on a Container's host: its
+// IssueHost is what thopus plan reaches on a Container's host: its
 // repository and its issues.
 type IssueHost interface {
 	ports.GitHost
@@ -557,7 +557,7 @@ func fileRound(ctx context.Context, env Env, m *Model, files ProjectFiles, plan 
 		}
 	}
 	if waiting > 0 {
-		_, err := fmt.Fprintf(env.Out, "%d issues wait; run theos plan again once they can be filed\n", waiting)
+		_, err := fmt.Fprintf(env.Out, "%d issues wait; run thopus plan again once they can be filed\n", waiting)
 		return err
 	}
 	return nil
@@ -572,7 +572,7 @@ func printFiled(out io.Writer, order []model.PlanIssue, record planRecord) error
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(out, "round %d is done; theos plan -new starts the next\n", record.Round)
+	_, err := fmt.Fprintf(out, "round %d is done; thopus plan -new starts the next\n", record.Round)
 	return err
 }
 
@@ -586,7 +586,7 @@ func printIssueFiled(out io.Writer, issue model.PlanIssue, filed filedIssue) err
 	if len(issue.Uses) == 0 {
 		return nil
 	}
-	_, err := fmt.Fprintf(out, "  it uses %s: without a cluster theos reads no release, so the issue names no "+
+	_, err := fmt.Fprintf(out, "  it uses %s: without a cluster thopus reads no release, so the issue names no "+
 		"version of it; a release is a tag a person pushes\n", strings.Join(issue.Uses, ", "))
 	return err
 }

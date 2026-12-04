@@ -92,7 +92,7 @@ func (s *session) fence(ctx context.Context) (string, error) {
 	} else {
 		created, err := s.clients.EC2.CreateSecurityGroup(ctx, &ec2.CreateSecurityGroupInput{
 			GroupName: aws.String(s.groupName()), VpcId: aws.String(vpc),
-			Description: aws.String("theos test environment " + s.env.Namespace + "/" + s.env.Name +
+			Description: aws.String("thopus test environment " + s.env.Namespace + "/" + s.env.Name +
 				": thopus-env's port in, DNS and public HTTPS out"),
 			TagSpecifications: []types.TagSpecification{{ResourceType: types.ResourceTypeSecurityGroup, Tags: []types.Tag{
 				{Key: aws.String("Name"), Value: aws.String(s.groupName())},
@@ -296,7 +296,7 @@ func UserData(toolsURL, token string, deadline time.Duration) (string, error) {
 }
 
 const userDataScript = `#!/bin/sh
-# A theos test environment's machine (docs/plans/done/test-environments.md, T11):
+# A thopus test environment's machine (docs/plans/done/test-environments.md, T11):
 # it serves one lease's runs with thopus-env over HTTPS and shuts down, which
 # terminates it, at the lease's deadline.
 set -eu

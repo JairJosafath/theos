@@ -74,7 +74,7 @@ func operatorMarkers(g Gomega, ns string, n int, kind string) []string {
 	g.Expect(err).NotTo(HaveOccurred())
 	var out []string
 	for _, c := range comments {
-		if c.Author == "c4admin" && strings.HasPrefix(c.Body, "<!-- theos:"+kind+" ") {
+		if c.Author == "c4admin" && strings.HasPrefix(c.Body, "<!-- thopus:"+kind+" ") {
 			out = append(out, c.Body)
 		}
 	}

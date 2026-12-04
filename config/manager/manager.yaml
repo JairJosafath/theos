@@ -73,18 +73,18 @@ spec:
           # Sandboxes share a Go build cache on the node, so a round, its reviewer
           # and the next Task don't compile again what an earlier one did. CI's
           # cache is a sibling no sandbox mounts (config/runner/go.yaml).
-          - --sandbox-go-cache=/var/cache/theos/go/sandbox
+          - --sandbox-go-cache=/var/cache/thopus/go/sandbox
           # Each project's CI runner pool mounts its own directory under this
           # one; the shared runners' cache is a sibling (config/runner/go.yaml),
           # so no shared runner mounts a project's.
-          - --ci-go-cache=/var/cache/theos/go/projects
+          - --ci-go-cache=/var/cache/thopus/go/projects
           # The agents' Claude token, made once in this namespace by make
           # claude-secret, read there by the model proxy and never copied into
           # a project namespace (docs/dev/devices.md).
           - --shared-secret=claude-credentials
           # Agents on that Secret hold no token: their sandboxes reach Claude
           # through the model proxy of config/model-proxy (namePrefix
-          # theos-), which adds it (docs/plans/done/model-proxy.md).
+          # thopus-), which adds it (docs/plans/done/model-proxy.md).
           - --model-proxy-url=http://thopus-model-proxy.thopus-system.svc:8080
           # A local TestEnvironment's lease pods copy thopus-env in from the
           # agent image make agent-image-base loads into Kind
@@ -97,12 +97,12 @@ spec:
           # namespace; nowhere else but the factory's own (#1080).
           - --ui-service-account=thopus-ui/thopus-ui
           # The operator issues the webhook certificate into this Secret for
-          # config/default's webhook Service (namePrefix theos-) and
+          # config/default's webhook Service (namePrefix thopus-) and
           # patches its CA into the CRDs (docs/plans/done/api-versions.md).
           - --webhook-service=thopus-webhook-service
           - --webhook-cert-secret=thopus-webhook-cert
           # The receiver of Gitea's deliveries, and where each GitProvider's
-          # hook delivers: config/default's Service (namePrefix theos-), which
+          # hook delivers: config/default's Service (namePrefix thopus-), which
           # config/gitea's Gitea is allowed to reach (docs/plans/done/git-events.md,
           # decision 10).
           - --git-events-bind-address=:8082

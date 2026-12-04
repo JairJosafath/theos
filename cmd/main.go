@@ -164,11 +164,11 @@ func main() {
 			" gives sandboxes no checkpoint volume, for a cluster without a class to provision one: an "+
 			"interrupted run then runs again.")
 	flag.StringVar(&sandboxGoCache, "sandbox-go-cache", "",
-		"When set, a directory on the node, such as /var/cache/theos/go/sandbox, that agent sandboxes "+
+		"When set, a directory on the node, such as /var/cache/thopus/go/sandbox, that agent sandboxes "+
 			"share as their Go and golangci-lint build cache, so a round doesn't compile what an earlier one did. "+
 			"Never the CI runner's cache: agents run untrusted code, and Go trusts its cache.")
 	flag.StringVar(&ciGoCache, "ci-go-cache", "",
-		"When set, a directory on the node, such as /var/cache/theos/go/ci, under which each project's "+
+		"When set, a directory on the node, such as /var/cache/thopus/go/ci, under which each project's "+
 			"CI runner pods get their own Go and golangci-lint build cache, <dir>/<project namespace>; a job "+
 			"compiles only what changed. Never shared with the agent sandboxes' cache.")
 	flag.Var(&clusterDNS, "cluster-dns",

@@ -77,7 +77,7 @@ xdgfor() {
 }
 unset_xdg=$(env -u TMPDIR bash -c "$(declare -f xdgfor); xdgfor")
 check "#1314: TMPDIR inside the worktree, same cache home" "$(TMPDIR="$ROOT/.dev/tmp" xdgfor)" "$unset_xdg"
-check "#1314: TMPDIR in the relay's scratch, same cache home" "$(TMPDIR="$HOME/.cache/theos/tmp/relay-4" xdgfor)" "$unset_xdg"
+check "#1314: TMPDIR in the relay's scratch, same cache home" "$(TMPDIR="$HOME/.cache/thopus/tmp/relay-4" xdgfor)" "$unset_xdg"
 [ -n "$unset_xdg" ] && [[ $unset_xdg != "$ROOT"/* ]]; check "#1314: the cache home lies outside the module" $? 0
 
 exit $fail

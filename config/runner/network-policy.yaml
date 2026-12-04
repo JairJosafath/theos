@@ -12,7 +12,7 @@ metadata:
   name: ci-runner
   namespace: gitea
   labels:
-    app.kubernetes.io/part-of: theos-testenv
+    app.kubernetes.io/part-of: thopus-testenv
 spec:
   podSelector:
     matchLabels:

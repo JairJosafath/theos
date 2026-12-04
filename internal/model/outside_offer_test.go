@@ -102,7 +102,7 @@ func TestOutsideOfferBounds310(t *testing.T) {
 	if _, err := OutsideOfferMarker("web-12", 1, RoleImplementer, "claude", "", ClaimLease, ClaimGrace); err == nil {
 		t.Error("an offer naming no account written; want refused")
 	}
-	line := "<!-- theos:offer account=" + runAgent + " agent=claude grace=0 lease=5000 role=implement round=1 " +
+	line := "<!-- thopus:offer account=" + runAgent + " agent=claude grace=0 lease=5000 role=implement round=1 " +
 		"task=web-12 -->"
 	o := ReadOutsideOffer([]HostComment{hostAt(1, runOperator, 0, line)}, runOperator, runAgent)
 	if !o.Named || o.Rules.Lease != ClaimLease || o.Rules.Grace != ClaimGrace {

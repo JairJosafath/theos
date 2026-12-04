@@ -85,8 +85,8 @@ func TestCodexFiles338(t *testing.T) {
 	if !strings.Contains(got[".codex/config.toml"], "[mcp_servers.thopus]\ncommand = \"thopus\"\nargs = [\"mcp\"]\n") {
 		t.Errorf(".codex/config.toml = %q", got[".codex/config.toml"])
 	}
-	critic := got[".codex/agents/theos-critic.toml"]
-	for _, want := range []string{`name = "theos-critic"`, `model = "model-for-reviewing"`,
+	critic := got[".codex/agents/thopus-critic.toml"]
+	for _, want := range []string{`name = "thopus-critic"`, `model = "model-for-reviewing"`,
 		"developer_instructions = '''\n" + method.Boundaries(model.RoleReviewer) + "'''\n"} {
 		if !strings.Contains(critic, want) {
 			t.Errorf("the reviewer's agent file lacks %q:\n%s", want, critic)

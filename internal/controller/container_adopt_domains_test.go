@@ -89,7 +89,7 @@ func adoptOnDomains(ns string, domains ...string) {
 	})
 }
 
-// #42: a repository theos scaffolded with Domains renders its Standard's
+// #42: a repository thopus scaffolded with Domains renders its Standard's
 // agent guides with them, so adoption checks them rendered with the same
 // Domains, and another factory can adopt it.
 var _ = Describe("Container adoption with Domains", func() {

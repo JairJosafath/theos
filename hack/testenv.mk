@@ -3,11 +3,11 @@
 # The in-cluster test environment from docs/design.md: a Kind cluster, Gitea and
 # the seed Job. Included from the Makefile; the fallbacks below let it run alone
 # (make -f Makefile -f hack/testenv.mk ...). Every target works on the Kind
-# cluster $(KIND_CLUSTER): one of the device's pool (theos, thopus-2,
+# cluster $(KIND_CLUSTER): one of the device's pool (thopus, thopus-2,
 # ...), by default the one this checkout leased.
 KIND ?= kind
 KUBECTL ?= kubectl
-KIND_CLUSTER ?= theos
+KIND_CLUSTER ?= thopus
 CONTAINER_TOOL ?= docker
 SEED_IMG ?= thopus/seed:dev
 SEED_TIMEOUT ?= 300
@@ -30,10 +30,10 @@ $(CONTAINER_TOOL) build -t $(1)-$(CHECKOUT_TAG) $(2)
 hack/kind.sh load '$(KIND_CLUSTER)' $(1)
 endef
 
-# The local port Gitea is forwarded to: 3000 for theos, 3000+K-1 for
-# theos-K, so each pool cluster's forward has its own.
-GITEA_PORT ?= $(if $(filter theos-%,$(KIND_CLUSTER)),$(shell \
-	expr 2999 + '$(patsubst theos-%,%,$(KIND_CLUSTER))' 2>/dev/null || echo 3000),3000)
+# The local port Gitea is forwarded to: 3000 for thopus, 3000+K-1 for
+# thopus-K, so each pool cluster's forward has its own.
+GITEA_PORT ?= $(if $(filter thopus-%,$(KIND_CLUSTER)),$(shell \
+	expr 2999 + '$(patsubst thopus-%,%,$(KIND_CLUSTER))' 2>/dev/null || echo 3000),3000)
 
 .PHONY: cluster
 cluster: ## Create the Kind cluster (hack/kind.yaml) if it does not exist.
@@ -56,7 +56,7 @@ gitea: ## Install Gitea (config/gitea) with a generated admin password, and wait
 		$(TESTENV_KUBECTL) -n gitea create secret generic gitea-admin \
 			--from-literal=username='$(GITEA_ADMIN)' --from-literal=email='$(GITEA_ADMIN_EMAIL)' \
 			--from-literal=password="$$(head -c 24 /dev/urandom | base64 | tr -d '\n')" && \
-		$(TESTENV_KUBECTL) -n gitea label secret gitea-admin app.kubernetes.io/part-of=theos-testenv && \
+		$(TESTENV_KUBECTL) -n gitea label secret gitea-admin app.kubernetes.io/part-of=thopus-testenv && \
 		if $(TESTENV_KUBECTL) -n gitea get deployment gitea >/dev/null 2>&1; then \
 			echo "Restarting Gitea so its admin takes the new password"; \
 			$(TESTENV_KUBECTL) -n gitea rollout restart deployment/gitea; \
@@ -103,7 +103,7 @@ seed: ## Seed Gitea: orgs, tagged template repos, Secret gitea-credentials.
 	esac
 
 .PHONY: gitea-forward
-gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for theos, 3001 for thopus-2 (Ctrl-C to stop).
+gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for thopus, 3001 for thopus-2 (Ctrl-C to stop).
 	$(TESTENV_KUBECTL) -n gitea port-forward svc/gitea $(GITEA_PORT):3000
 
 .PHONY: cluster-delete

@@ -160,8 +160,8 @@ func TestGiteaPackagesIntegration(t *testing.T) {
 		}
 		project := t.TempDir()
 		pyproject := fmt.Sprintf("[project]\nname = \"app\"\nversion = \"0.0.0\"\nrequires-python = \">=3.12\"\n"+
-			"dependencies = []\n\n[[tool.uv.index]]\nname = \"theos\"\nurl = %q\nexplicit = true\n\n"+
-			"[tool.uv.sources]\n%s = { index = \"theos\" }\n", repo.PyPIIndex, pyName)
+			"dependencies = []\n\n[[tool.uv.index]]\nname = \"thopus\"\nurl = %q\nexplicit = true\n\n"+
+			"[tool.uv.sources]\n%s = { index = \"thopus\" }\n", repo.PyPIIndex, pyName)
 		if err := os.WriteFile(filepath.Join(project, "pyproject.toml"), []byte(pyproject), 0o600); err != nil {
 			t.Fatal(err)
 		}

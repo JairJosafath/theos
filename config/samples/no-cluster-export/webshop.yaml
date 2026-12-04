@@ -1,9 +1,9 @@
-# What theos export prints for the webshop worked with no cluster
+# What thopus export prints for the webshop worked with no cluster
 # (docs/no-cluster.md, "Move to a cluster and back"): the samples' webshop
 # story, catalog and Crew, every Container scaffolded but payments-worker.
 # TestExportSample295 writes it (go test ./internal/nocluster -run
 # TestExportSample295 -update) and make validate-yaml checks it.
-# Project webshop, exported by theos export from model/model.yaml and model/setup.yaml for a cluster.
+# Project webshop, exported by thopus export from model/model.yaml and model/setup.yaml for a cluster.
 # Apply it into the namespace webshop once its GitProvider's Secret exists.
 ---
 # One Project per namespace, named after it.
@@ -517,7 +517,7 @@ spec:
     name: k8s-manifests
 ---
 # The webshop's Crew and its Agents as a project's model/setup.yaml holds
-# them for the lead runtime, a Claude Code session that drives theos
+# them for the lead runtime, a Claude Code session that drives thopus
 # (docs/plans/lead-runtime.md, decision 6). Not in this sample's
 # kustomization: on a cluster the chart makes each project's Agents. The
 # same objects move to a cluster unchanged; there the operator honours every

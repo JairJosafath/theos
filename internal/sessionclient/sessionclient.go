@@ -84,7 +84,7 @@ func FindIdentity(dir string) (string, error) {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", fmt.Errorf("no %s in %s or above; is this a repository theos scaffolded?",
+			return "", fmt.Errorf("no %s in %s or above; is this a repository thopus scaffolded?",
 				scaffold.IdentityPath, start)
 		}
 		dir = parent

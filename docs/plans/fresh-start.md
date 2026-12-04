@@ -30,7 +30,7 @@ The rules, each from something the first run hit on 2026-10-19:
 2. **Sessions start from the project environment, and run project
    commands bare.** The allow rules in `.claude/settings.json` match the
    literal start of a command: `hack/lib/github.sh close 1388 FILE`
-   matches, `cd ~/theos && ./dev run hack/lib/github.sh close ...`
+   matches, `cd ~/thopus && ./dev run hack/lib/github.sh close ...`
    does not, and auto mode's classifier then refuses closes, branch
    deletions and more. `jq` and the tools live in `.dev/bin`, so the
    session is started through `./dev run` (below), and inside it every
@@ -146,7 +146,7 @@ Started by the owner, from a plain shell in the checkout on device 1, after
 the owner's part below is done:
 
 ```bash
-cd ~/theos && ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
+cd ~/thopus && ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
   claude -p --permission-mode auto --model opus \
   "Run step 0 of docs/plans/fresh-start.md, then end. Project commands bare, as the plan says."
 ```
@@ -223,7 +223,7 @@ The owner's one command, from their own shell on device 1, once #1428 is
 closed and #1429 is under *Needs you*:
 
 ```bash
-cd ~/theos && THOPUS_HUMAN_CLUSTER=1 ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
+cd ~/thopus && THOPUS_HUMAN_CLUSTER=1 ./dev run env CLAUDE_CONFIG_DIR="$HOME/.claude" \
   claude -p --permission-mode auto --model opus \
   "You are the verifier session of docs/plans/fresh-start.md, step 4, issue #1429. Take it, do what it says, close it when its Done when holds, end."
 ```

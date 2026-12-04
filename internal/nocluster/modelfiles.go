@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package nocluster is the theos binary's commands with no cluster: init,
+// Package nocluster is the thopus binary's commands with no cluster: init,
 // scaffold, protect, status, plan and the lead's, on the ports and on the
 // model files of a project repository (docs/plans/no-cluster.md, decisions 2
 // to 4, 9 and 12).

@@ -164,7 +164,7 @@ func TestModelsHostScaffolds268(t *testing.T) {
 		"the origin remote, with git credential fill": func(w *world, host string) {
 			delete(w.vars, nocluster.HostVar)
 			delete(w.vars, nocluster.TokenVar)
-			w.run.origin = "http://deploy:" + rand.Text() + "@" + host + "/webshop/theos-webshop.git"
+			w.run.origin = "http://deploy:" + rand.Text() + "@" + host + "/webshop/thopus-webshop.git"
 			w.run.out = "username=shop-owner\npassword=" + w.token + "\n"
 		},
 		"git credential fill": func(w *world, _ string) {
@@ -300,7 +300,7 @@ func TestCredentialHost268(t *testing.T) {
 			return ""
 		}
 	}
-	r := &runner{origin: "git@git.example.org:acme/theos-shop.git"}
+	r := &runner{origin: "git@git.example.org:acme/thopus-shop.git"}
 	want := nocluster.Bound{Host: "git.example.com", From: nocluster.HostVar}
 	if b, err := nocluster.CredentialHost(ctx, env("Git.Example.com:443"), r, "."); err != nil || b != want ||
 		len(r.calls) != 0 {
@@ -315,7 +315,7 @@ func TestCredentialHost268(t *testing.T) {
 		t.Errorf("#268 from an ssh origin remote: %+v, %v", b, err)
 	}
 	want.HTTP = true
-	r = &runner{origin: "http://git.example.org/acme/theos-shop.git"}
+	r = &runner{origin: "http://git.example.org/acme/thopus-shop.git"}
 	if b, err := nocluster.CredentialHost(ctx, env(""), r, "/project"); err != nil || b != want {
 		t.Errorf("#268 from an http origin remote: %+v, %v", b, err)
 	}
@@ -434,7 +434,7 @@ func TestSchemeOfTheCredential268(t *testing.T) {
 		"#268 http with an ssh origin remote": func(w *world, _, hostname string) {
 			delete(w.vars, nocluster.HostVar)
 			delete(w.vars, nocluster.TokenVar)
-			w.run.origin = "ssh://git@" + hostname + "/webshop/theos-webshop.git"
+			w.run.origin = "ssh://git@" + hostname + "/webshop/thopus-webshop.git"
 			w.run.out = "password=" + w.token + "\n"
 			w.provider().Spec.URL = "http://" + hostname
 		},
@@ -468,7 +468,7 @@ func TestSchemeOfTheCredential268(t *testing.T) {
 		"#268 an http origin remote": func(w *world, host string) {
 			delete(w.vars, nocluster.HostVar)
 			delete(w.vars, nocluster.TokenVar)
-			w.run.origin = "http://" + host + "/webshop/theos-webshop.git"
+			w.run.origin = "http://" + host + "/webshop/thopus-webshop.git"
 			w.run.out = "password=" + w.token + "\n"
 		},
 		"#268 https with THOPUS_GIT_HOST=http://": func(w *world, host string) {
@@ -526,7 +526,7 @@ func TestTokenNeedsItsHost268(t *testing.T) {
 		w := newWorld(t)
 		host, _ := nocluster.Host(w.provider().Spec.URL)
 		delete(w.vars, nocluster.HostVar)
-		w.run.origin = "http://" + host + "/webshop/theos-webshop.git"
+		w.run.origin = "http://" + host + "/webshop/thopus-webshop.git"
 		err := command(context.Background(), w.env, w.m)
 		if err == nil || !strings.Contains(err.Error(), nocluster.TokenVar+" is sent only to "+nocluster.HostVar) {
 			t.Fatalf("#268 %s with %s and no %s: %v", name, nocluster.TokenVar, nocluster.HostVar, err)
@@ -540,7 +540,7 @@ func TestTokenNeedsItsHost268(t *testing.T) {
 	host, _ := nocluster.Host(w.provider().Spec.URL)
 	delete(w.vars, nocluster.HostVar)
 	delete(w.vars, nocluster.TokenVar)
-	w.run.origin = "http://" + host + "/webshop/theos-webshop.git"
+	w.run.origin = "http://" + host + "/webshop/thopus-webshop.git"
 	w.run.out = "password=" + w.token + "\n"
 	if err := nocluster.Scaffold(context.Background(), w.env, w.m); err != nil {
 		t.Fatalf("#268 git credential fill for the origin remote's host: %v", err)

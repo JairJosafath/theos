@@ -1,6 +1,6 @@
 # Step 1 of no-cluster: the build
 
-The build note for step 1 of [the plan](../no-cluster.md) (#268): `theos
+The build note for step 1 of [the plan](../no-cluster.md) (#268): `thopus
 init`, `scaffold`, `protect` and `status`. The design is the plan's
 decisions 1 to 4, 9 and 12 and [to-file.md](to-file.md)'s "Step 1"; this
 note holds the commits and the choices the plan leaves open.
@@ -92,13 +92,13 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
   writes its `xn--` form. The host is read from outside the repository
   because whoever can change the model files must not choose where the
   person's credential goes.
-- **`model/setup.yaml` is what a person makes:** theos scaffolds from the
+- **`model/setup.yaml` is what a person makes:** thopus scaffolds from the
   template url and ref it names, fetched without the credential unless
-  the template is on the credential's host. theos fetches a template over
+  the template is on the credential's host. thopus fetches a template over
   https or http only, as the CRD's pattern says. Read every change to
   `model/setup.yaml` before merging it; step 2's protected paths name
   `model/`.
-- **Settings keys:** `repository` (default `theos-<project>`) and
+- **Settings keys:** `repository` (default `thopus-<project>`) and
   `operator`, with `sessionFeature`, `sessionBinaryURL`, `ciImageGo` and
   `ciImageBase`, the operator's four flags with their defaults. `lease`,
   `grace`, `claimants` and `merge` are not reserved: the decode is strict,
@@ -118,7 +118,7 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
 - **`scaffold` is the reconciler's sequence:** resolve and check, then
   `FetchLayers`, `CI`, `License`, `Build`, `PushInitialCommit` with the
   operator's author, and the operator's rule and release tags. A
-  repository with theos's commit gets only its rule again; foreign
+  repository with thopus's commit gets only its rule again; foreign
   commits and `adopt` fail the command, adoption being an operator's.
   The golden test compares, for the four webshop Containers, the tree and
   message pushed on the ports' fake with `modelfacts`' render of the same
@@ -129,7 +129,7 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
   any other host's provider comes from `-provider` or a question on
   stdin, and without an answer `init` stops. The catalog is the chart's
   `catalog.entries` and `catalog.bundles`, read from `dist/chart` of the
-  theos repository at the release's tag through the template fetcher, so
+  thopus repository at the release's tag through the template fetcher, so
   it has one source; each entry names that repository, the tag and
   `templates/<name>`. The tag is the build's, `go install`'s module
   version, or `-ref`.

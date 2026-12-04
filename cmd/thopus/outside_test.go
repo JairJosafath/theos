@@ -32,7 +32,7 @@ import (
 // The accounts of an outside agent's world: the operator's, the agent's,
 // and a stranger's.
 const (
-	outsideOperator = "theos-operator"
+	outsideOperator = "thopus-operator"
 	outsideAccount  = "outside-dev"
 	outsideStranger = "mallory"
 )
@@ -106,7 +106,7 @@ func TestOutsideClient310(t *testing.T) {
 	var next nocluster.NextResult
 	w.json(t, &next, "next")
 	if len(next.Offers) != 1 || next.Offers[0].Task != ours || next.Offers[0].Role != model.RoleImplementer ||
-		next.Offers[0].Subagent != "theos-claude" || !strings.Contains(next.Offers[0].WorkOrder, "Round 1") {
+		next.Offers[0].Subagent != "thopus-claude" || !strings.Contains(next.Offers[0].WorkOrder, "Round 1") {
 		t.Fatalf("thopus next = %+v, want the operator's one offer to %s", next, outsideAccount)
 	}
 	if len(next.Tasks) != 0 {

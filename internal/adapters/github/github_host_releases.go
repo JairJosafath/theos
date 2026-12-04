@@ -212,7 +212,7 @@ func (h *host) ReadSource(ctx context.Context, repo ports.Repository, tag string
 		return refused("downloading "+what, resp)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	archive, err := os.CreateTemp("", "theos-source-*.zip")
+	archive, err := os.CreateTemp("", "thopus-source-*.zip")
 	if err != nil {
 		return err
 	}

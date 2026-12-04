@@ -1,6 +1,6 @@
-# theos - AI Agent Guide
+# thopus - AI Agent Guide
 
-theos is a kubebuilder operator. Users describe software as a C4-style model in
+thopus is a kubebuilder operator. Users describe software as a C4-style model in
 custom resources (group `factory.thopus.io`, version `v1beta1`); the operator scaffolds
 one Git repository per Container from pinned templates, then only reports. Read
 [docs/design.md](docs/design.md) for the what and why, and

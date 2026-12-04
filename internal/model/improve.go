@@ -116,7 +116,7 @@ func ImprovementsDue(criteria []string, scores []ScoreRecord, failures, window i
 // and configuration.
 func improvementMarker(scorer, criterion, config string) string {
 	sum := sha256.Sum256([]byte(criterion + "\x00" + config))
-	return fmt.Sprintf("<!-- theos-improvement scorer=%s key=%s -->", scorer, hex.EncodeToString(sum[:8]))
+	return fmt.Sprintf("<!-- thopus-improvement scorer=%s key=%s -->", scorer, hex.EncodeToString(sum[:8]))
 }
 
 // HasImprovementMarker reports whether body is the issue Scorer scorer filed

@@ -101,7 +101,7 @@ corrects this plan where it differs.
    immutable: the rooms are on the host they were made on.
 4. **A room is a private channel, named by its alias.** A Slack channel has
    one name, unique in the workspace, so the name is
-   `<aliasPrefix>-<purpose>` (`theos-<namespace>-specs`), found again by ID
+   `<aliasPrefix>-<purpose>` (`thopus-<namespace>-specs`), found again by ID
    and then by that name among the channels the bot is in, as on Matrix. A
    display name of its own doesn't exist, so a renamed room is refused
    (decision 3) instead of ignored; a bare `general` would collide in every
@@ -1409,7 +1409,7 @@ Left as it is, and why:
   `slack.people`; Matrix's wording is unchanged.
 - **A channel's name** is the one the operator made (`status.rooms[].alias`),
   else the one it will make: `#`, the prefix, `-`, the purpose, where the prefix
-  is `spec.aliasPrefix` or `theos-<namespace>`. That mirrors
+  is `spec.aliasPrefix` or `thopus-<namespace>`. That mirrors
   `model.ChatAliasPrefix` and `ChatRoomAlias`; a channel not made yet says so.
 - **The demo** has the Slack Chat in its own namespace, `webshop-slack`: open
   `?demo=1&area=about&project=webshop-slack`. It shows all six channels made

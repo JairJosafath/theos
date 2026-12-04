@@ -68,7 +68,7 @@ func newWorld(t *testing.T, objs ...client.Object) *world {
 			Type: c4v1beta1.ConditionChatReady, Status: metav1.ConditionTrue, Reason: model.ChatReady,
 			LastTransitionTime: metav1.Now()}}}}
 	for _, p := range model.ChatPurposes {
-		id := hs.CreateRoomAs(bot, "theos-shop-"+string(p))
+		id := hs.CreateRoomAs(bot, "thopus-shop-"+string(p))
 		w.rooms[p] = id
 		w.chat.Status.Rooms = append(w.chat.Status.Rooms, c4v1beta1.ChatRoomStatus{
 			Purpose: c4v1beta1.ChatPurpose(p), ID: id})
@@ -233,7 +233,7 @@ func TestPostsLinkToTheUI(t *testing.T) {
 		Status: c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskFailed}}
 	w := newWorld(t)
 	bot := w.thopusChat()
-	bot.UIURL = "https://theos.example.com"
+	bot.UIURL = "https://thopus.example.com"
 	if err := w.pass(bot); err != nil {
 		t.Fatal(err)
 	}
@@ -241,9 +241,9 @@ func TestPostsLinkToTheUI(t *testing.T) {
 	if err := w.pass(bot); err != nil {
 		t.Fatal(err)
 	}
-	page := "https://theos.example.com/?kind=Task&name=api-6&ns=" + ns
+	page := "https://thopus.example.com/?kind=Task&name=api-6&ns=" + ns
 	got := w.posts(model.ChatAlerts)
-	if len(got) != 1 || !strings.HasSuffix(got[0], "Task in theos: "+page) {
+	if len(got) != 1 || !strings.HasSuffix(got[0], "Task in thopus: "+page) {
 		t.Fatalf("the alert links to the Task's page: %q", got)
 	}
 	room, _ := w.hs.Room(w.rooms[model.ChatAlerts])
@@ -252,7 +252,7 @@ func TestPostsLinkToTheUI(t *testing.T) {
 			continue
 		}
 		if html, _ := e.Content["formatted_body"].(string); !strings.Contains(html,
-			`<a href="https://theos.example.com/?kind=Task&amp;name=api-6&amp;ns=shop">Task in theos</a>`) {
+			`<a href="https://thopus.example.com/?kind=Task&amp;name=api-6&amp;ns=shop">Task in thopus</a>`) {
 			t.Errorf("the alert's formatted body has no link to the page: %s", html)
 		}
 	}

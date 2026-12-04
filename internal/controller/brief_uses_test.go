@@ -32,7 +32,7 @@ import (
 
 // The package files a release of the core attaches, and what they hold.
 var (
-	coreTarball = fake.ReleaseFile{Name: "theos-core-0.1.0.tgz", Data: []byte("tgz")}
+	coreTarball = fake.ReleaseFile{Name: "thopus-core-0.1.0.tgz", Data: []byte("tgz")}
 	coreWheel   = fake.ReleaseFile{Name: "core-0.1.0-py3-none-any.whl", Data: []byte("whl")}
 	coreNpm     = fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@thopus/core", Version: "0.1.0",
 		File: coreTarball.Name}
@@ -313,7 +313,7 @@ var _ = Describe("Brief issues that use another app", func() {
 		Expect(gitFake.OpenIssues(ns, "core")).To(HaveLen(1))
 		Expect(gitFake.OpenIssues(ns, "cli")).To(HaveLen(1))
 		cli := gitFake.Issue(ns, "cli", 1)
-		Expect(cli.Body).To(ContainSubstring("\nUses PyPI package core 0.1.0 from the theos index " +
+		Expect(cli.Body).To(ContainSubstring("\nUses PyPI package core 0.1.0 from the thopus index " +
 			corePyPIIndex(ns) + ": uv add core==0.1.0, pinned to that index as AGENTS.md says.\n"))
 		Expect(cli.Body).NotTo(ContainSubstring("go get"), "the core is no Go module")
 		Expect(getBrief(Default, ns).Status.Issues).To(HaveLen(2))

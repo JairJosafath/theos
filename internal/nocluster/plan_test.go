@@ -30,7 +30,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/nocluster"
 )
 
-// project is a project repository in memory, as theos plan reads and writes it.
+// project is a project repository in memory, as thopus plan reads and writes it.
 type project struct{ fs fstest.MapFS }
 
 func newProject(story, setup string) *project {
@@ -57,13 +57,13 @@ func (p *project) read(t *testing.T, path string) string {
 
 func (p *project) write(path, data string) { p.fs[path] = &fstest.MapFile{Data: []byte(data)} }
 
-// plan runs theos plan on the world's host.
+// plan runs thopus plan on the world's host.
 func (p *project) plan(w *world, opts nocluster.PlanOptions) error {
 	w.out.Reset()
 	return nocluster.Plan(context.Background(), w.env, p.files(), opts)
 }
 
-// startRound runs theos plan with no round in plan/, which writes
+// startRound runs thopus plan with no round in plan/, which writes
 // plan/model.yaml, and adds the choices every round writes.
 func (p *project) startRound(t *testing.T, w *world) {
 	t.Helper()
@@ -179,7 +179,7 @@ func TestCurrentModel293(t *testing.T) {
 }
 
 // #293: a model whose Container carries adopt, license, checkCommand and
-// deploy still plans: theos plan starts a round from it, and the copy it
+// deploy still plans: thopus plan starts a round from it, and the copy it
 // writes, applied as it is, is no change and no refusal.
 func TestModelWithPlanlessFieldsStillPlans293(t *testing.T) {
 	w := newWorld(t)
@@ -218,7 +218,7 @@ func TestRefusedPlanFilesNothing293(t *testing.T) {
 
 	err := p.plan(w, nocluster.PlanOptions{})
 	if err == nil || !strings.Contains(err.Error(), "nothing written or filed") {
-		t.Fatalf("theos plan returned %v", err)
+		t.Fatalf("thopus plan returned %v", err)
 	}
 	round := map[string]string{}
 	for path, f := range p.fs {
@@ -240,7 +240,7 @@ func TestRefusedPlanFilesNothing293(t *testing.T) {
 	}
 	for _, r := range refusals {
 		if !strings.Contains(w.out.String(), "refused: "+r.String()+"\n") {
-			t.Errorf("theos plan does not print %q:\n%s", r, w.out)
+			t.Errorf("thopus plan does not print %q:\n%s", r, w.out)
 		}
 	}
 	owner := w.provider().Spec.Owner
@@ -257,7 +257,7 @@ func TestRefusedPlanFilesNothing293(t *testing.T) {
 	p.write(model.PlanNeedsInputFile, "Which payment provider does the shop use?\n")
 	if err := p.plan(w, nocluster.PlanOptions{}); err == nil ||
 		!strings.Contains(err.Error(), "Which payment provider") {
-		t.Errorf("theos plan with a question returned %v", err)
+		t.Errorf("thopus plan with a question returned %v", err)
 	}
 }
 
@@ -287,7 +287,7 @@ func TestAppliedPlanKeepsWhatAPlanCantWrite293(t *testing.T) {
 		"of Container/storefront", "plan/releases.yaml: admin ship releases. Nothing acts on it",
 		"the round files no issues"} {
 		if !strings.Contains(out, want) {
-			t.Errorf("theos plan does not say %q:\n%s", want, out)
+			t.Errorf("thopus plan does not say %q:\n%s", want, out)
 		}
 	}
 	written := p.read(t, nocluster.ModelFile)
@@ -380,7 +380,7 @@ func TestPlanFilesInFilingOrder293(t *testing.T) {
 		"issue 4 (admin): waits: admin has no repository"} {
 		i := strings.Index(out, line)
 		if i < 0 {
-			t.Fatalf("theos plan does not say %q:\n%s", line, out)
+			t.Fatalf("thopus plan does not say %q:\n%s", line, out)
 		}
 		at = append(at, i)
 	}
@@ -452,7 +452,7 @@ func TestPlanFilesInFilingOrder293(t *testing.T) {
 	}
 }
 
-// #293: theos plan -new leaves a round only once every issue is filed, then
+// #293: thopus plan -new leaves a round only once every issue is filed, then
 // starts the next, whose issues carry its number.
 func TestPlanNew293(t *testing.T) {
 	w := newWorld(t)

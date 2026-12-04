@@ -101,7 +101,7 @@ func TestIssueCommentsContractIntegration(t *testing.T) {
 
 // contractRunnerLabel is what the workflow NoLog pushes runs on, and the
 // runner it registers takes jobs for.
-const contractRunnerLabel = "theos-contract"
+const contractRunnerLabel = "thopus-contract"
 
 func TestCIContractIntegration(t *testing.T) {
 	e := newContractEnv(t)

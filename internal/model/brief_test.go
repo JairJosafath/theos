@@ -960,7 +960,7 @@ func TestUsesLine(t *testing.T) {
 		{"npm, a custom scope", UsedPackage{Ecosystem: EcosystemNpm, Name: "@acme/cel-lens-core", Version: "0.1.0"},
 			"Uses npm package @acme/cel-lens-core 0.1.0: npm install --save-exact @acme/cel-lens-core@0.1.0."},
 		{"PyPI, with its index", UsedPackage{Ecosystem: EcosystemPyPI, Name: "cel-lens-core", Version: "0.1.0", Index: index},
-			"Uses PyPI package cel-lens-core 0.1.0 from the theos index " + index +
+			"Uses PyPI package cel-lens-core 0.1.0 from the thopus index " + index +
 				": uv add cel-lens-core==0.1.0, pinned to that index as AGENTS.md says."},
 	}
 	for _, tt := range tests {

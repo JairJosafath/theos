@@ -287,7 +287,7 @@ func NextScheduleStep(f ScheduleFacts, now time.Time) (ScheduleStep, error) {
 // ScheduleMarker is the line in an issue's body that says which schedule
 // filed it.
 func ScheduleMarker(name string) string {
-	return "<!-- theos-schedule: " + name + " -->"
+	return "<!-- thopus-schedule: " + name + " -->"
 }
 
 // HasScheduleMarker says whether body is the issue of the schedule name.

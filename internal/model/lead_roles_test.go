@@ -85,11 +85,11 @@ func TestKeepFindings337(t *testing.T) {
 	}
 }
 
-// #337: theos's own accounts, whose review is no person's.
+// #337: thopus's own accounts, whose review is no person's.
 func TestClaimRulesOurs337(t *testing.T) {
 	r := DefaultClaimRules("Jair")
-	r.Engine = []string{"theos-bot"}
-	for user, want := range map[string]bool{"jair": true, "THEOS-BOT": true, "ada": false} {
+	r.Engine = []string{"thopus-bot"}
+	for user, want := range map[string]bool{"jair": true, "THOPUS-BOT": true, "ada": false} {
 		if got := r.Ours(user); got != want {
 			t.Errorf("Ours(%s) = %v, want %v", user, got, want)
 		}

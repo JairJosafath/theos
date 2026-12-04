@@ -176,7 +176,7 @@ func downloadAddress(url string) (string, error) {
 }
 
 const runnerUserDataScript = `#!/bin/sh
-# A theos test environment's machine that runs one CI job
+# A thopus test environment's machine that runs one CI job
 # (docs/plans/done/test-environments.md, step 8): it serves thopus-env until the
 # operator, finding the lease's own there, has turned the metadata service
 # off; then the CI runner registered for the job takes it, and the machine
@@ -188,7 +188,7 @@ shutdown -h +@MINUTES@ || true
 case "$(uname -s)" in
 Linux) os=linux ;;
 *)
-	echo "theos-ci-runner: no build for $(uname -s)" >&2
+	echo "thopus-ci-runner: no build for $(uname -s)" >&2
 	exit 1
 	;;
 esac
@@ -211,11 +211,11 @@ fetch() {
 	rm -rf "$dir"
 }
 fetch @TOOLS@ /usr/local/bin/thopus-env
-fetch @RUNNER@ /usr/local/bin/theos-ci-runner
+fetch @RUNNER@ /usr/local/bin/thopus-ci-runner
 umask 077
 mkdir -p /work @DIR@
 @FILES@
-cat >/usr/local/sbin/theos-ci-job <<'EOF'
+cat >/usr/local/sbin/thopus-ci-job <<'EOF'
 #!/bin/sh
 # The job's runner starts once the metadata service, which holds this
 # machine's user data, stops answering three times in a row.
@@ -233,13 +233,13 @@ while [ "$off" -lt 3 ]; do
 done
 kill "$serve" || true
 cd @DIR@
-/usr/local/bin/theos-ci-runner @ARGS@ || true
+/usr/local/bin/thopus-ci-runner @ARGS@ || true
 shutdown -h now
 EOF
-chmod 0700 /usr/local/sbin/theos-ci-job
+chmod 0700 /usr/local/sbin/thopus-ci-job
 if command -v systemd-run >/dev/null 2>&1; then
-	systemd-run --unit=theos-ci-job /usr/local/sbin/theos-ci-job
+	systemd-run --unit=thopus-ci-job /usr/local/sbin/thopus-ci-job
 else
-	nohup /usr/local/sbin/theos-ci-job >/var/log/theos-ci-job.log 2>&1 &
+	nohup /usr/local/sbin/thopus-ci-job >/var/log/thopus-ci-job.log 2>&1 &
 fi
 `

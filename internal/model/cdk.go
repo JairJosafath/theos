@@ -35,10 +35,10 @@ import (
 // State tells them apart, and the number of stacks of the assembly, so
 // State knows a version runs only once all of them run it.
 const (
-	CloudFormationTagApp     = "theos.io/app"
-	CloudFormationTagVersion = "theos.io/version"
-	CloudFormationTagTier    = "theos.io/tier"
-	CloudFormationTagStacks  = "theos.io/stacks"
+	CloudFormationTagApp     = "thopus.io/app"
+	CloudFormationTagVersion = "thopus.io/version"
+	CloudFormationTagTier    = "thopus.io/tier"
+	CloudFormationTagStacks  = "thopus.io/stacks"
 )
 
 // CDK artifact types of a manifest.json.

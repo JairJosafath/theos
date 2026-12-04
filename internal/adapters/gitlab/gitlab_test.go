@@ -129,7 +129,7 @@ func gitlabShipFiles(t *testing.T, gl gitlab.GitLabProject, fp *gitlabtest.Proje
 // gitlabShipRelease creates the release with its links and reads it back.
 func gitlabShipRelease(t *testing.T, srv *gitlabtest.Server, gl gitlab.GitLabProject, fp *gitlabtest.Project) {
 	ctx := context.Background()
-	marker := "<!-- theos:web -->"
+	marker := "<!-- thopus:web -->"
 	created, err := gl.CreateRelease(ctx, gitlab.GitLabRelease{Tag: "web-1.0.0", Name: "web 1.0.0",
 		Description: "notes\n" + marker, Ref: "main", Links: []gitlab.GitLabReleaseLink{
 			{Name: "web.tar.gz", URL: srv.URL() + "/x", DirectAssetPath: "/web.tar.gz", LinkType: "package"}}})

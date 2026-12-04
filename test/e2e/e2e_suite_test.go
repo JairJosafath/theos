@@ -58,8 +58,8 @@ var (
 
 func TestE2E(t *testing.T) {
 	RegisterFailHandler(Fail)
-	_, _ = fmt.Fprintf(GinkgoWriter, "Starting theos e2e suite\n")
-	RunSpecs(t, "theos e2e")
+	_, _ = fmt.Fprintf(GinkgoWriter, "Starting thopus e2e suite\n")
+	RunSpecs(t, "thopus e2e")
 }
 
 var _ = BeforeSuite(func() {
@@ -72,7 +72,7 @@ var _ = BeforeSuite(func() {
 	ctx, cancel = context.WithCancel(context.Background())
 	cluster := os.Getenv("KIND_CLUSTER")
 	if cluster == "" {
-		cluster = "theos"
+		cluster = "thopus"
 	}
 	kubeCtx = "kind-" + cluster
 

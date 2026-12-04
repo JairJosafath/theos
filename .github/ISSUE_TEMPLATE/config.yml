@@ -6,6 +6,6 @@ contact_links:
   - name: Getting started
     url: https://github.com/JairJosafath/thopus/blob/main/docs/getting-started.md
     about: The install, your first app, and what to do when a step fails.
-  - name: theos next to other software factories
+  - name: thopus next to other software factories
     url: https://github.com/JairJosafath/thopus/blob/main/docs/comparison.md
-    about: What theos does and doesn't do yet, with the issue for each gap.
+    about: What thopus does and doesn't do yet, with the issue for each gap.

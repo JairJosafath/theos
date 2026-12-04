@@ -24,14 +24,14 @@ import (
 
 func TestDecidePackages(t *testing.T) {
 	npm := ReleasePackage{Outcome: PackagePublished, Ecosystem: "npm", Name: "@thopus/orders-api",
-		Version: "0.1.0", File: "theos-orders-api-0.1.0.tgz"}
+		Version: "0.1.0", File: "thopus-orders-api-0.1.0.tgz"}
 	wheel := ReleasePackage{Outcome: PackagePublished, Ecosystem: "PyPI", Name: "orders-api", Version: "0.1.0",
 		File: "orders_api-0.1.0-py3-none-any.whl"}
 	exists := func(p ReleasePackage) ReleasePackage { p.Outcome = PackageExists; return p }
 	unscoped := ReleasePackage{Outcome: PackageUnscoped, Ecosystem: "npm", Name: "orders-api", Version: "0.1.0",
 		File: "orders-api-0.1.0.tgz", Reason: "orders-api is not under the scope @thopus"}
 	invalid := ReleasePackage{Outcome: PackageInvalid, Ecosystem: "npm", Name: "@thopus/orders-api",
-		Version: "0.2.0", File: "theos-orders-api-0.2.0.tgz", Reason: "version 0.2.0 is not the tag's, 0.1.0"}
+		Version: "0.2.0", File: "thopus-orders-api-0.2.0.tgz", Reason: "version 0.2.0 is not the tag's, 0.1.0"}
 	both := []PublishedPackage{{Ecosystem: "npm", Name: "@thopus/orders-api", Version: "0.1.0"},
 		{Ecosystem: "PyPI", Name: "orders-api", Version: "0.1.0"}}
 	tests := []struct {
@@ -82,7 +82,7 @@ func TestDecidePackages(t *testing.T) {
 		{name: "a version that isn't the tag's fails the release, the wheel still listed",
 			facts: PackagesFacts{Tag: "v0.1.0", Run: RunSucceeded, Packages: []ReleasePackage{invalid, wheel}},
 			state: PackagesStateInvalid, reason: PackagesReasonInvalid,
-			said:      []string{"Did not publish theos-orders-api-0.2.0.tgz: version 0.2.0 is not the tag's, 0.1.0"},
+			said:      []string{"Did not publish thopus-orders-api-0.2.0.tgz: version 0.2.0 is not the tag's, 0.1.0"},
 			published: both[1:]},
 	}
 	for _, tt := range tests {

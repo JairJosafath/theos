@@ -164,7 +164,7 @@ func ProposalBranch(task string) string { return "standard/" + task }
 // ProposalMarker is the hidden line in a Standard change issue that identifies
 // its branch, so the operator finds the issue again.
 func ProposalMarker(branch string) string {
-	return "<!-- theos:standard-change " + branch + " -->"
+	return "<!-- thopus:standard-change " + branch + " -->"
 }
 
 // HasProposalMarker reports whether body carries branch's marker on a line of its
@@ -381,13 +381,13 @@ func StandardUpdateBody(name string, from, to StandardVersion, paths, merged []s
 		name, from, to, paths, merged, leftOut)
 }
 
-// PersonStandardUpdateBody is the description of the pull request theos
-// update opens with no cluster (#295): the operator's, opened by theos
+// PersonStandardUpdateBody is the description of the pull request thopus
+// update opens with no cluster (#295): the operator's, opened by thopus
 // update and merged by a person. Its leftOut names no command: with no
 // cluster nothing takes or keeps a file left out.
 func PersonStandardUpdateBody(name string, from, to StandardVersion, paths, merged []string, leftOut LeftOut) string {
-	return standardUpdateBody("theos update", "A person merges this pull request on the host's pages once CI "+
-		"passes: theos merges no Standard update. Close it to drop the update; theos update opens it again "+
+	return standardUpdateBody("thopus update", "A person merges this pull request on the host's pages once CI "+
+		"passes: thopus merges no Standard update. Close it to drop the update; thopus update opens it again "+
 		"while the Standard's ref is ahead of the repository's files.\n", name, from, to, paths, merged, leftOut)
 }
 

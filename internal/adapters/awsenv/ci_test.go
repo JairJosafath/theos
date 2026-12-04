@@ -63,7 +63,7 @@ func TestRunnerUserData(t *testing.T) {
 		"Linux) os=linux ;;\n",
 		"fetch 'https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-'\"$os\"'-'\"$arch\"'' " +
 			"/usr/local/bin/thopus-env\n",
-		"fetch 'https://downloads.example.com/ci/v3.5.0/runner-linux-'\"$arch\"'' /usr/local/bin/theos-ci-runner\n",
+		"fetch 'https://downloads.example.com/ci/v3.5.0/runner-linux-'\"$arch\"'' /usr/local/bin/thopus-ci-runner\n",
 		`"${1%/*}/SHA256SUMS"`, "sha256sum -c -", "umask 077\n",
 		"printf '%s' '" + base64.StdEncoding.EncodeToString(runner.Files[".runner"]) + "' | base64 -d >" +
 			model.RemoteRunnerDir + "/.runner\n",
@@ -71,16 +71,16 @@ func TestRunnerUserData(t *testing.T) {
 			model.RemoteRunnerDir + "/config.yaml\n",
 		"THOPUS_ENV_TOKEN=" + token + " /usr/local/bin/thopus-env serve --listen :443 --work /work --tls &\n",
 		"http://169.254.169.254/latest/api/token",
-		"cd " + model.RemoteRunnerDir + "\n/usr/local/bin/theos-ci-runner daemon --config " + model.RemoteRunnerDir +
+		"cd " + model.RemoteRunnerDir + "\n/usr/local/bin/thopus-ci-runner daemon --config " + model.RemoteRunnerDir +
 			"/config.yaml || true\nshutdown -h now\n",
-		"systemd-run --unit=theos-ci-job /usr/local/sbin/theos-ci-job\n",
+		"systemd-run --unit=thopus-ci-job /usr/local/sbin/thopus-ci-job\n",
 	} {
 		if !strings.Contains(script, want) {
 			t.Errorf("user data lacks %q:\n%s", want, script)
 		}
 	}
 	metadata, serve := strings.Index(script, "169.254.169.254"), strings.Index(script, "thopus-env serve")
-	kill, start := strings.Index(script, `kill "$serve"`), strings.Index(script, "/usr/local/bin/theos-ci-runner daemon")
+	kill, start := strings.Index(script, `kill "$serve"`), strings.Index(script, "/usr/local/bin/thopus-ci-runner daemon")
 	if serve < 0 || metadata < serve || kill < metadata || start < kill {
 		t.Errorf("the runner starts at %d, before thopus-env (%d) answered and the metadata service (%d) stopped, "+
 			"or thopus-env (%d) still serves", start, serve, metadata, kill)
@@ -140,7 +140,7 @@ func TestRunnerLaunchInputIsFenced(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, err := base64.StdEncoding.DecodeString(aws.ToString(in.UserData))
-	if err != nil || !strings.Contains(string(data), "/usr/local/bin/theos-ci-runner daemon") {
+	if err != nil || !strings.Contains(string(data), "/usr/local/bin/thopus-ci-runner daemon") {
 		t.Errorf("user data %q, want the script that runs the CI runner", data)
 	}
 	in.UserData, plain.UserData = nil, nil
@@ -194,7 +194,7 @@ func TestLeaseRunner(t *testing.T) {
 		t.Fatalf("launches %d, want 1", len(w.aws.launches))
 	}
 	data, _ := base64.StdEncoding.DecodeString(aws.ToString(w.aws.launches[0].UserData))
-	if !strings.Contains(string(data), "/usr/local/bin/theos-ci-runner daemon") {
+	if !strings.Contains(string(data), "/usr/local/bin/thopus-ci-runner daemon") {
 		t.Errorf("the machine's user data runs no CI runner:\n%s", data)
 	}
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-This file holds how theos releases, the outcomes it works towards, and what
+This file holds how thopus releases, the outcomes it works towards, and what
 1.0 means. The relay's maintainer decided it on 2026-10-06 (#305); the relay
 and that role were retired on 2026-10-28, when the factory began to develop
 itself ([docs/plans/self-hosting.md](docs/plans/self-hosting.md)), so where
@@ -81,8 +81,8 @@ its user-visible steps join an existing milestone or none.
 | UI: one story, and what needs you | every level the UI shows, from a Brief's idea to Crews' Tasks and releases, tells its lifecycle in one order, and one *Needs you* list covers every item the CRDs flag for a person (#705): the *Done when* of [docs/plans/done/ui-lifecycle.md](docs/plans/done/ui-lifecycle.md); tested by `make check` | reached 2026-10-09, released in v0.18.0 |
 | UI: act as the person signed in | a person steers the factory from the UI, as the ServiceAccount over port-forward and as themselves with OIDC behind an Ingress, and the cluster's RBAC decides (#706): the *Done when* of [docs/plans/done/ui-actions.md](docs/plans/done/ui-actions.md); tested by `make check` | reached 2026-10-09, released as a preview behind `ui.actions.enabled` in v0.16.0 and v0.17.0 |
 | Reference app: the webshop ships | the webshop Brief in `config/samples/webshop` builds four Containers, a DataStore and a Kubernetes deploy on a Kind cluster from the published release, every gap the owner found in that build is closed, and a release ships it as the getting-started example: the *Done when* of [docs/plans/fresh-start.md](docs/plans/fresh-start.md) (#1426) | open |
-| Open source: the repository goes public | a person who has never seen theos gets from the public README to a running factory and to a merged pull request of their own: the *Done when* of [docs/plans/open-source-launch.md](docs/plans/open-source-launch.md) (#45) | open |
-| The open alternative to Warp's factory | [docs/comparison.md](docs/comparison.md) has no "not yet" in theos's column for something Warp ships (#46); the page is rechecked at each minor release | open |
+| Open source: the repository goes public | a person who has never seen thopus gets from the public README to a running factory and to a merged pull request of their own: the *Done when* of [docs/plans/open-source-launch.md](docs/plans/open-source-launch.md) (#45) | open |
+| The open alternative to Warp's factory | [docs/comparison.md](docs/comparison.md) has no "not yet" in thopus's column for something Warp ships (#46); the page is rechecked at each minor release | open |
 | 1.0: a stable API | the criteria below hold; it holds only those, and the work towards them comes in the milestones above | when they hold |
 
 Under *The open alternative to Warp's factory*, chat on Slack and requests
@@ -118,7 +118,7 @@ All four come from [docs/design.md](docs/design.md):
 
 - runtime health of the apps beyond what a deploy target's tool reports
   and the alerts the tools that watch them deliver (built: #64,
-  [docs/alerts.md](docs/alerts.md); theos itself still monitors no app);
+  [docs/alerts.md](docs/alerts.md); thopus itself still monitors no app);
 - git providers other than Gitea (GitHub is now planned: #57);
 - short-lived Session tokens;
 - a webhook that refuses an incompatible Container up front.

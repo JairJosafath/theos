@@ -225,7 +225,7 @@ func TestSecondScaffoldPushesNothing268(t *testing.T) {
 
 // Once a pull request has merged into a Container's repository, its newest
 // commit is no longer the scaffold: thopus scaffold refused the Container
-// and thopus status called it "has commits theos didn't make". The first
+// and thopus status called it "has commits thopus didn't make". The first
 // commit is the scaffold however many followed: a second scaffold pushes
 // nothing and puts the rule back on main, and status says scaffolded.
 func TestScaffoldAfterAMerge(t *testing.T) {
@@ -278,7 +278,7 @@ func TestScaffoldAfterAMerge(t *testing.T) {
 		t.Fatal(err)
 	}
 	if out := w.out.String(); !strings.Contains(out, "orders-api: scaffolded at ") ||
-		strings.Contains(out, "orders-api: "+repo.WebURL+" has commits theos didn't make") ||
+		strings.Contains(out, "orders-api: "+repo.WebURL+" has commits thopus didn't make") ||
 		!strings.Contains(out, "  Relationship orders-api-to-shop-db: "+c4v1beta1.ReasonAppliedAtScaffold+": ") {
 		t.Errorf("status after a merge says:\n%s", out)
 	}
@@ -407,7 +407,7 @@ func TestCredential268(t *testing.T) {
 // #268: init writes a model that decodes: the GitProvider of the remote's
 // host with its provider always written, read from a github.com address and
 // asked for any other, never guessed; the chart's catalog at the release,
-// each entry naming the theos repository at the release's tag with its
+// each entry naming the thopus repository at the release's tag with its
 // template.path.
 func TestInit268(t *testing.T) {
 	const thopusURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
@@ -417,7 +417,7 @@ func TestInit268(t *testing.T) {
 		return "", nil
 	}
 	files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
-		Remote: "git@github.com:acme/theos-shop.git", Ask: ask, ThopusURL: thopusURL, Ref: tag})
+		Remote: "git@github.com:acme/thopus-shop.git", Ask: ask, ThopusURL: thopusURL, Ref: tag})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -433,7 +433,7 @@ func TestInit268(t *testing.T) {
 	if !bytes.Contains(files[nocluster.SetupFile], []byte("\n  provider: github\n")) {
 		t.Error("the provider is not written out")
 	}
-	if m.Settings.Repository != "theos-shop" || len(m.Objects.Frameworks) == 0 || len(m.Objects.Standards) == 0 ||
+	if m.Settings.Repository != "thopus-shop" || len(m.Objects.Frameworks) == 0 || len(m.Objects.Standards) == 0 ||
 		len(m.Objects.Domains) == 0 || len(m.Objects.Bundles) == 0 {
 		t.Errorf("model: settings %+v, %d Frameworks, %d Standards, %d Domains, %d Bundles", m.Settings,
 			len(m.Objects.Frameworks), len(m.Objects.Standards), len(m.Objects.Domains), len(m.Objects.Bundles))
@@ -460,15 +460,15 @@ func TestInit268(t *testing.T) {
 	// #268: the answer is read in any case, with spaces around it.
 	answer := func(q string) (string, error) { asked = q; return " GitHub \n", nil }
 	files, err = nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
-		Remote: "https://git.example.com/acme/theos-shop.git", Ask: answer, ThopusURL: thopusURL, Ref: tag})
+		Remote: "https://git.example.com/acme/thopus-shop.git", Ask: answer, ThopusURL: thopusURL, Ref: tag})
 	if err != nil || !strings.Contains(asked, "git.example.com") ||
 		!bytes.Contains(files[nocluster.SetupFile], []byte("url: https://git.example.com\n")) ||
 		!bytes.Contains(files[nocluster.SetupFile], []byte("provider: github\n")) {
 		t.Errorf("another host: asked %q, %v", asked, err)
 	}
 	for name, opts := range map[string]nocluster.InitOptions{
-		"#268 another host, nobody to ask":  {Remote: "git@git.example.com:acme/theos-shop.git"},
-		"#268 github.com as another host's": {Remote: "https://github.com/acme/theos-shop", Provider: "gitlab"},
+		"#268 another host, nobody to ask":  {Remote: "git@git.example.com:acme/thopus-shop.git"},
+		"#268 github.com as another host's": {Remote: "https://github.com/acme/thopus-shop", Provider: "gitlab"},
 		"#268 an unknown provider":          {Remote: "https://git.example.com/acme/x", Provider: "bitbucket"},
 		"#268 no remote":                    {},
 	} {
@@ -488,7 +488,7 @@ func TestInitChecksTheProjectName268(t *testing.T) {
 		rec := &recordingTemplates{inner: chartFetcher{t: t, url: thopusURL, ref: tag}}
 		asked := false
 		files, err := nocluster.Init(context.Background(), rec, nocluster.InitOptions{Project: name,
-			Remote: "https://git.example.com/acme/theos-shop.git", ThopusURL: thopusURL, Ref: tag,
+			Remote: "https://git.example.com/acme/thopus-shop.git", ThopusURL: thopusURL, Ref: tag,
 			Ask: func(string) (string, error) { asked = true; return model.Hosts()[0], nil }})
 		if err == nil || files != nil || !strings.Contains(err.Error(), "DNS label") {
 			t.Errorf("#268 project %q: err = %v; want it refused saying what a project's name is", name, err)
@@ -499,13 +499,13 @@ func TestInitChecksTheProjectName268(t *testing.T) {
 	}
 	rec := &recordingTemplates{inner: chartFetcher{t: t, url: thopusURL, ref: tag}}
 	if _, err := nocluster.Init(context.Background(), rec, nocluster.InitOptions{Project: strings.Repeat("a", 63),
-		Remote: "https://git.example.com/acme/theos-shop.git", Provider: model.Hosts()[0], ThopusURL: thopusURL,
+		Remote: "https://git.example.com/acme/thopus-shop.git", Provider: model.Hosts()[0], ThopusURL: thopusURL,
 		Ref: tag}); err != nil || len(rec.fetches) != 1 {
 		t.Errorf("#268 a 63-character name: %v, %d fetches", err, len(rec.fetches))
 	}
 }
 
-// chartFetcher serves this checkout's chart as the theos repository's at a tag.
+// chartFetcher serves this checkout's chart as the thopus repository's at a tag.
 type chartFetcher struct {
 	t        *testing.T
 	url, ref string
@@ -534,7 +534,7 @@ func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 	fetch := chartFetcher{t: t, url: thopusURL, ref: tag}
 	for _, provider := range model.Hosts() {
 		files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
-			Remote: "https://git.example.com/acme/theos-shop.git", Provider: provider, ThopusURL: thopusURL, Ref: tag})
+			Remote: "https://git.example.com/acme/thopus-shop.git", Provider: provider, ThopusURL: thopusURL, Ref: tag})
 		if err != nil {
 			t.Fatalf("#269 %s: %v", provider, err)
 		}
@@ -594,7 +594,7 @@ func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 // #269: the remote's host is read or asked for, never guessed. github.com
 // and gitlab.com name their provider, however the address spells them, and
 // init asks for neither; another provider under either is refused. Since
-// #296 theos works on GitLab, so gitlab.com is no longer refused. Any other host is asked for,
+// #296 thopus works on GitLab, so gitlab.com is no longer refused. Any other host is asked for,
 // whatever its name looks like. A model file that puts github.com under
 // another provider is refused as it is decoded.
 func TestInitReadsTheHost269(t *testing.T) {
@@ -607,14 +607,14 @@ func TestInitReadsTheHost269(t *testing.T) {
 		// want is the provider written, or "" for a refusal saying refused.
 		want, refused string
 	}{
-		{name: "#269 github.com over SSH", remote: "git@github.com:acme/theos-shop.git", want: "github"},
-		{name: "#269 github.com spelt in capitals with https's port", remote: "https://GitHub.COM:443/acme/theos-shop",
+		{name: "#269 github.com over SSH", remote: "git@github.com:acme/thopus-shop.git", want: "github"},
+		{name: "#269 github.com spelt in capitals with https's port", remote: "https://GitHub.COM:443/acme/thopus-shop",
 			want: "github"},
 		{name: "#269 github.com named as GitHub", remote: "https://github.com/acme/x", provider: "github",
 			want: "github"},
 		{name: "#269 github.com under another provider", remote: "https://github.com/acme/x", provider: "forgejo",
 			refused: "github.com is github's address"},
-		{name: "#296 gitlab.com over SSH", remote: "git@gitlab.com:acme/theos-shop.git", want: "gitlab"},
+		{name: "#296 gitlab.com over SSH", remote: "git@gitlab.com:acme/thopus-shop.git", want: "gitlab"},
 		{name: "#269 gitlab.com under another provider", remote: "https://gitlab.com/acme/x", provider: "github",
 			refused: "gitlab.com is gitlab's address"},
 		{name: "#269 a host whose name looks like GitHub's is asked for", remote: "https://github.example.com/acme/x",
@@ -646,7 +646,7 @@ func TestInitReadsTheHost269(t *testing.T) {
 	}
 
 	files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
-		Remote: "https://git.example.com/acme/theos-shop", Provider: chartHost, ThopusURL: thopusURL, Ref: tag})
+		Remote: "https://git.example.com/acme/thopus-shop", Provider: chartHost, ThopusURL: thopusURL, Ref: tag})
 	if err != nil {
 		t.Fatal(err)
 	}

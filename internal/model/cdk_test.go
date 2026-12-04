@@ -270,8 +270,8 @@ func TestCDKChangeSetParameters(t *testing.T) {
 func TestCloudFormationStackTags(t *testing.T) {
 	got := CloudFormationStackTags(map[string]string{"thopus:container": "search", CloudFormationTagVersion: "old"},
 		"ns/search", "production", "v1.0.0", 2)
-	want := map[string]string{"thopus:container": "search", "theos.io/app": "ns/search",
-		"theos.io/tier": "production", "theos.io/version": "v1.0.0", "theos.io/stacks": "2"}
+	want := map[string]string{"thopus:container": "search", "thopus.io/app": "ns/search",
+		"thopus.io/tier": "production", "thopus.io/version": "v1.0.0", "thopus.io/stacks": "2"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("tags %v", got)
 	}

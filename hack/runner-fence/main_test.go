@@ -221,7 +221,7 @@ func TestCheck(t *testing.T) {
 		{"the go runner's Go cache on the node", func(o *objects) {
 			spec := &runner(o).Spec.Template.Spec
 			spec.Volumes = append(spec.Volumes, corev1.Volume{Name: "go-cache", VolumeSource: corev1.VolumeSource{
-				HostPath: &corev1.HostPathVolumeSource{Path: "/var/cache/theos/go/ci"}}})
+				HostPath: &corev1.HostPathVolumeSource{Path: "/var/cache/thopus/go/ci"}}})
 		}, ""},
 		{"Unconfined on another runner's job container", func(o *objects) {
 			runnerContainer(o).SecurityContext = &corev1.SecurityContext{SeccompProfile: unconfinedSeccomp()}

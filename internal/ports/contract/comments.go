@@ -81,8 +81,8 @@ func (s issueCommentsSuite) issue(t *testing.T) (ports.IssueComments, ports.Issu
 
 func (s issueCommentsSuite) posts(t *testing.T) {
 	comments, issues, repo, n, login := s.issue(t)
-	first := must(comments.PostIssueComment(s.ctx, repo, n, "<!-- theos:offer -->\n\nThe first."))(t)
-	if first.ID == 0 || first.Author != login || first.Created.IsZero() || first.Body != "<!-- theos:offer -->\n\nThe first." {
+	first := must(comments.PostIssueComment(s.ctx, repo, n, "<!-- thopus:offer -->\n\nThe first."))(t)
+	if first.ID == 0 || first.Author != login || first.Created.IsZero() || first.Body != "<!-- thopus:offer -->\n\nThe first." {
 		t.Errorf("posted comment = %+v, want an ID, author %s, a stamp and the body", first, login)
 	}
 	if err := issues.CommentIssue(s.ctx, repo, n, "The second."); err != nil {

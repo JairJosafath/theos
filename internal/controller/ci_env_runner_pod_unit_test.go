@@ -141,11 +141,11 @@ func TestBuildEnvRunnerPodContainers(t *testing.T) {
 func TestEnvRunnerPool(t *testing.T) {
 	env := &c4v1beta1.TestEnvironment{ObjectMeta: objectMeta("shop", "browser"), Spec: c4v1beta1.TestEnvironmentSpec{
 		Local: &c4v1beta1.TestEnvironmentLocal{Image: "env-browser:1"},
-		CI:    &c4v1beta1.TestEnvironmentCI{Size: 2, RunnerImage: "theos/ci-runner-go:dev"}}}
+		CI:    &c4v1beta1.TestEnvironmentCI{Size: 2, RunnerImage: "thopus/ci-runner-go:dev"}}}
 	provider := &c4v1beta1.GitProvider{ObjectMeta: objectMeta("shop", "forge")}
 	runners := []c4v1beta1.CIRunnerSpec{{Label: "base", Image: "thopus/ci-runner-base:dev"}}
 	in, clash := envRunnerPool(provider, runners, env, nil)
-	if clash != "" || in.runner.Image != "theos/ci-runner-go:dev" || in.runner.Size != 2 || in.runner.Label != "env-browser" {
+	if clash != "" || in.runner.Image != "thopus/ci-runner-go:dev" || in.runner.Size != 2 || in.runner.Label != "env-browser" {
 		t.Errorf("pool %+v, %q; want the environment's runner image, size 2 and label env-browser", in.runner, clash)
 	}
 	env.Spec.CI.RunnerImage = ""

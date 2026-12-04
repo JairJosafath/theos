@@ -167,7 +167,7 @@ func TestBranchRulesetsOnGitHub(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := branchRuleset("main", tt.rule)
 			digest, named := ruleDigest(got.Name, "main")
-			want := ruleset{Name: "theos: main (rule " + digest + ")", Target: "branch", Enforcement: "active",
+			want := ruleset{Name: "thopus: main (rule " + digest + ")", Target: "branch", Enforcement: "active",
 				Conditions:   rulesetConditions{RefName: refNames{Include: []string{"refs/heads/main"}, Exclude: []string{}}},
 				BypassActors: []bypassActor{{ActorID: 5, ActorType: "RepositoryRole", BypassMode: tt.bypass}},
 				Rules:        []rulesetRule{{Type: "update"}, {Type: "deletion"}, {Type: "non_fast_forward"}}}
@@ -191,24 +191,24 @@ func TestBranchRulesetsOnGitHub(t *testing.T) {
 		}
 		const digest = "0123456789abcdef0123456789abcdef"
 		for name, branch := range map[string]string{
-			"theos: main (rule " + digest + ")":                       "main",
-			"theos: a (rule x) (rule " + digest + ")":                 "a (rule x)",
-			"theos: release/1.x (rule " + digest + ")":                "release/1.x",
-			"theos: main (rule " + digest + ") (rule " + digest + ")": "main (rule " + digest + ")",
+			"thopus: main (rule " + digest + ")":                       "main",
+			"thopus: a (rule x) (rule " + digest + ")":                 "a (rule x)",
+			"thopus: release/1.x (rule " + digest + ")":                "release/1.x",
+			"thopus: main (rule " + digest + ") (rule " + digest + ")": "main (rule " + digest + ")",
 		} {
 			if got, ok := ruleDigest(name, branch); !ok || got != digest {
 				t.Errorf("%q is not read as the ruleset of %q: %q, %v", name, branch, got, ok)
 			}
 		}
 		for name, branch := range map[string]string{
-			"theos: main": "main",
-			"theos: main (rule " + strings.ToUpper(digest) + ")": "main",
-			"theos: main (rule " + digest + "0)":                 "main",
-			"theos: main (rule " + digest[1:] + ")":              "main",
-			"theos: maintenance (rule " + digest + ")":           "main",
-			"theos: tags v*":                       "tags v*",
-			"theos: main (rule x) (rule " + digest: "main",
-			"mine: main (rule " + digest + ")":     "main",
+			"thopus: main": "main",
+			"thopus: main (rule " + strings.ToUpper(digest) + ")": "main",
+			"thopus: main (rule " + digest + "0)":                 "main",
+			"thopus: main (rule " + digest[1:] + ")":              "main",
+			"thopus: maintenance (rule " + digest + ")":           "main",
+			"thopus: tags v*":                       "tags v*",
+			"thopus: main (rule x) (rule " + digest: "main",
+			"mine: main (rule " + digest + ")":      "main",
 		} {
 			if got, ok := ruleDigest(name, branch); ok {
 				t.Errorf("%q is read as the ruleset of %q, rule %s", name, branch, got)
@@ -217,7 +217,7 @@ func TestBranchRulesetsOnGitHub(t *testing.T) {
 	})
 
 	t.Run("a tag pattern is the operator's to make, move and delete", func(t *testing.T) {
-		want := ruleset{Name: "theos: tags v*", Target: "tag", Enforcement: "active",
+		want := ruleset{Name: "thopus: tags v*", Target: "tag", Enforcement: "active",
 			Conditions:   rulesetConditions{RefName: refNames{Include: []string{"refs/tags/v*"}, Exclude: []string{}}},
 			BypassActors: []bypassActor{{ActorID: 5, ActorType: "RepositoryRole", BypassMode: bypassAlways}},
 			Rules:        []rulesetRule{{Type: "creation"}, {Type: "update"}, {Type: "deletion"}}}
@@ -291,7 +291,7 @@ func TestProtectOnGitHub(t *testing.T) {
 		for _, rs := range made {
 			names = append(names, rs.Name)
 		}
-		want := []string{branchRuleset("main", second).Name, branchRuleset("release", release).Name, "theos: tags v*"}
+		want := []string{branchRuleset("main", second).Name, branchRuleset("release", release).Name, "thopus: tags v*"}
 		if !slices.Equal(names, want) {
 			t.Errorf("the rulesets are %q, want %q", names, want)
 		}
@@ -730,13 +730,13 @@ func (s shop) worstCheck(t *testing.T) {
 		want     string
 		page     string
 	}{
-		{"all passed", map[string]string{"theos/review": ports.CheckSuccess},
+		{"all passed", map[string]string{"thopus/review": ports.CheckSuccess},
 			map[string][2]string{checkUnit: {"completed", "success"}}, ports.CheckSuccess, "/runs/" + checkUnit},
-		{"one pending", map[string]string{"theos/review": ports.CheckPending},
-			map[string][2]string{checkUnit: {"completed", "success"}}, ports.CheckPending, "/status/theos/review"},
-		{"an error beats a pending run", map[string]string{"theos/review": ports.CheckError},
-			map[string][2]string{checkUnit: {"queued", ""}}, ports.CheckError, "/status/theos/review"},
-		{"a failed run beats an error", map[string]string{"theos/review": ports.CheckError},
+		{"one pending", map[string]string{"thopus/review": ports.CheckPending},
+			map[string][2]string{checkUnit: {"completed", "success"}}, ports.CheckPending, "/status/thopus/review"},
+		{"an error beats a pending run", map[string]string{"thopus/review": ports.CheckError},
+			map[string][2]string{checkUnit: {"queued", ""}}, ports.CheckError, "/status/thopus/review"},
+		{"a failed run beats an error", map[string]string{"thopus/review": ports.CheckError},
 			map[string][2]string{checkUnit: {"completed", "failure"}}, ports.CheckFailure, "/runs/" + checkUnit},
 	} {
 		sha := s.commit(t, strings.ReplaceAll(tt.name, " ", "-"))
@@ -763,19 +763,19 @@ func (s shop) worstCheck(t *testing.T) {
 
 func (s shop) latestCheck(t *testing.T) {
 	sha := s.commit(t, "latest")
-	s.setStatus(t, sha, "theos/review", ports.CheckFailure, "")
-	s.setStatus(t, sha, "theos/review", ports.CheckSuccess, "")
+	s.setStatus(t, sha, "thopus/review", ports.CheckFailure, "")
+	s.setStatus(t, sha, "thopus/review", ports.CheckSuccess, "")
 	s.gh.AddCheckRun("acme", "shop", sha, checkUnit, "completed", "failure")
 	s.gh.AddCheckRun("acme", "shop", sha, checkUnit, "completed", "success")
 	for _, ref := range []string{sha, ports.DefaultBranch} {
 		got, err := s.h.CombinedStatus(s.ctx, s.repo, ref)
-		want := map[string]string{"theos/review": ports.CheckSuccess, checkUnit: ports.CheckSuccess}
+		want := map[string]string{"thopus/review": ports.CheckSuccess, checkUnit: ports.CheckSuccess}
 		if err != nil || got.Commit != sha || got.State != ports.CheckSuccess || !maps.Equal(got.Contexts, want) {
 			t.Errorf("CombinedStatus(%s) = %+v, %v; want success with %v", ref, got, err, want)
 		}
 	}
 	got, err := s.h.CommitStatuses(s.ctx, s.repo, sha)
-	want := []ports.CommitStatus{{Context: "theos/review", State: ports.CheckSuccess},
+	want := []ports.CommitStatus{{Context: "thopus/review", State: ports.CheckSuccess},
 		{Context: checkUnit, State: ports.CheckSuccess, TargetURL: s.gh.URL() + "/acme/shop/runs/" + checkUnit}}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("CommitStatuses() = %+v, %v; want %+v", got, err, want)
@@ -785,7 +785,7 @@ func (s shop) latestCheck(t *testing.T) {
 func (s shop) longDescription(t *testing.T) {
 	sha := s.commit(t, "long")
 	long := strings.Repeat("é", 200)
-	if err := s.h.SetCommitStatus(s.ctx, s.repo, sha, ports.CommitStatus{Context: "theos/review",
+	if err := s.h.SetCommitStatus(s.ctx, s.repo, sha, ports.CommitStatus{Context: "thopus/review",
 		State: ports.CheckPending, Description: long, TargetURL: "https://example.com/1"}); err != nil {
 		t.Fatal(err)
 	}

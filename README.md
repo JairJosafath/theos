@@ -1,12 +1,12 @@
-# theos
+# thopus
 
 **THE Open Software-factory. Tell the story first; the factory builds the workspace.**
 
-theos turns an idea into working, scaffolded repositories. You describe your
+thopus turns an idea into working, scaffolded repositories. You describe your
 software as a small [C4](https://c4model.com)-style model: who uses it, which
 systems exist, and which applications and data stores they are made of. A Kubernetes
 operator reads that model and creates a ready-to-code repository for every
-application, and agents build the applications from issues. theos runs on
+application, and agents build the applications from issues. thopus runs on
 Kubernetes to be a distributed solution for agentic work: many agents, each
 in a sandbox of its own, building at once ([Why Kubernetes](#why-kubernetes)).
 
@@ -17,19 +17,19 @@ Person ──uses──▶ SoftwareSystem ──contains──▶ Container ─�
                                a Git repository, scaffolded once from pinned templates
 ```
 
-## Why theos
+## Why thopus
 
 A software factory carries a change from an idea to production with agents,
-and asks a person only where a person should decide. theos is the one you
+and asks a person only where a person should decide. thopus is the one you
 run yourself: the agents, the Git host, CI and the model credentials stay on
 your cluster, every part is in this repository, and it builds new software
 from a model as well as maintaining what exists.
 [docs/comparison.md](docs/comparison.md) puts it next to Warp's factory, row
-by row, with what theos doesn't do yet.
+by row, with what thopus doesn't do yet.
 
 ## Why Kubernetes
 
-theos runs on Kubernetes because agentic work is distributed work: many
+thopus runs on Kubernetes because agentic work is distributed work: many
 agents, each in a sandbox of its own, building at once. The cluster already
 does what that needs.
 
@@ -51,8 +51,8 @@ does what that needs.
   room. Adding nodes adds no agent until the setting is raised (#123).
 - **It installs from a chart,** on a Kubernetes 1.30 or later cluster.
 
-A Kind cluster on one machine is how theos is tested and the quickest way to
-try it. It is not what theos is for.
+A Kind cluster on one machine is how thopus is tested and the quickest way to
+try it. It is not what thopus is for.
 
 One install is one cluster and one trust domain: no multi-cluster, and no
 high availability of the Git host the chart brings. The test rig has one
@@ -63,7 +63,7 @@ loss stops (#124), and a release check on more than one node (#125).
 
 ## Quickstart
 
-To try theos on one machine, with Docker running, on Linux, macOS or WSL,
+To try thopus on one machine, with Docker running, on Linux, macOS or WSL,
 from a clone at a release's tag:
 
 ```sh
@@ -94,13 +94,13 @@ say otherwise. Apps already watched by Alertmanager or Sentry?
 [docs/alerts.md](docs/alerts.md) turns their alerts into bugs for the
 loop.
 
-### No cluster: theos in Claude Code
+### No cluster: thopus in Claude Code
 
 A project also runs with no cluster at all, from a Claude Code session on a
-laptop or on the web: the session is the lead, theos says what is next,
+laptop or on the web: the session is the lead, thopus says what is next,
 Claude Code subagents implement and review, and a person merges.
-[docs/no-cluster.md](docs/no-cluster.md) is the guide. It needs the `theos`
-binary: `theos-<os>-<arch>` for Linux or macOS from a release on the
+[docs/no-cluster.md](docs/no-cluster.md) is the guide. It needs the `thopus`
+binary: `thopus-<os>-<arch>` for Linux or macOS from a release on the
 [releases page](https://github.com/JairJosafath/thopus/releases), checked
 against its `SHA256SUMS`, or
 `go install github.com/JairJosafath/thopus/cmd/thopus@<tag>`.
@@ -116,7 +116,7 @@ spot loses.
 
 ## How it works
 
-[![How theos works: describe, scaffold once, build from issues, keep current, watch, the fence and where it runs](docs/images/how-it-works.png)](docs/images/how-it-works.svg)
+[![How thopus works: describe, scaffold once, build from issues, keep current, watch, the fence and where it runs](docs/images/how-it-works.png)](docs/images/how-it-works.svg)
 
 The board's source is [docs/images/how-it-works.excalidraw](docs/images/how-it-works.excalidraw); open it in Excalidraw to edit it. What runs where, the code layers and where state lives are on the [architecture board](docs/images/architecture.png) in [docs/architecture.md](docs/architecture.md).
 
@@ -139,7 +139,7 @@ their alerts come back as bugs.
 
 ## The loop
 
-theos carries work around the whole software-development cycle, with a person
+thopus carries work around the whole software-development cycle, with a person
 only where a person should decide:
 
 ```
@@ -242,7 +242,7 @@ project shell, which every VS Code terminal opens in; see
 ```sh
 make cluster gitea seed   # a Kind cluster with Gitea and the tagged templates
 make deploy sample        # the operator, and the webshop story
-kubectl get theos -n webshop # the story as the operator sees it
+kubectl get thopus -n webshop # the story as the operator sees it
 make session              # a test Session: a pod working on orders-api
 make ui ui-forward        # the UI on http://localhost:8080
 make e2e                  # all of the above, then check the whole loop
@@ -254,7 +254,7 @@ FastAPI, Kubernetes manifests and a devcontainer with Postgres, pushed as one co
 in, `make gitea-admin` prints the admin password, which `make gitea` generates for
 each cluster.
 
-To use theos on your own cluster, install a release: apply Agent
+To use thopus on your own cluster, install a release: apply Agent
 Sandbox, make the project namespaces, then `helm install` the chart with
 `gitea.projects`, which brings the operator, the UI and a seeded Gitea with its
 CI runners. The chart and images are published to GHCR by a version tag.
@@ -266,7 +266,7 @@ values and how to pull private images.
 
 ## A device without the cluster
 
-A device here is a contributor's machine, not an install of theos. The test
+A device here is a contributor's machine, not an install of thopus. The test
 rig's Kind cluster wants about 32 GB of disk. A device with less can still work the
 factory's issues with the light setup, `./dev setup --lite`: Go, Node, git, the
 GitHub CLI and Claude Code, without Docker, Kind, kubectl or Helm, and with
@@ -318,13 +318,13 @@ changing it; they apply to humans and AI agents alike.
 
 ## History
 
-theos began as C4 Factory and keeps its history. Most issue and pull request
+thopus began as C4 Factory and keeps its history. Most issue and pull request
 numbers in the docs and plans (`#1094`) are from that project's repository,
 which stays private as the archive, so they are not links; numbers from
 2026-11 on are this repository's.
 
 ## License
 
-theos is licensed under the [Apache License 2.0](LICENSE). The applications
+thopus is licensed under the [Apache License 2.0](LICENSE). The applications
 it scaffolds are yours and carry the license their Project names
 (`spec.license`), or none.

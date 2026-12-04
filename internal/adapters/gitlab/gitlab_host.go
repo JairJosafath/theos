@@ -200,7 +200,7 @@ func (h *host) do(ctx context.Context, method, path string, body any) (answer, e
 	}
 	req.Header.Set("Authorization", "Bearer "+h.token)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "theos")
+	req.Header.Set("User-Agent", "thopus")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

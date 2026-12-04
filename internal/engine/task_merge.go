@@ -203,7 +203,7 @@ func (t *taskTick) instead(ctx context.Context, facts model.TaskFacts, step mode
 	return t.carry(ctx, facts, *instead)
 }
 
-// merged is what the engine files once merged, by theos or by a person: a
+// merged is what the engine files once merged, by thopus or by a person: a
 // spec's criteria go into its issue, which stays open, and it is ready;
 // any other issue gets what the review and the verification left, and
 // closes with it.

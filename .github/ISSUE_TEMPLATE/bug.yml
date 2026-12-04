@@ -1,5 +1,5 @@
 name: Bug
-description: Something theos does wrong
+description: Something thopus does wrong
 labels: [kind/bug]
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: theos version
+      label: thopus version
       description: The chart's version (`helm list -A`), or the commit when built from source
       placeholder: 0.31.0
     validations:

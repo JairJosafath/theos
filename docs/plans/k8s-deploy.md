@@ -78,7 +78,7 @@ the rollout itself is the one tier only Kind shows.
      or not Argo CD is installed, as it names Agent Sandbox's.
 
 2. **`Ship` writes one `Application`; nothing is written to the
-   repository.** Server-side apply, field manager `theos`, in
+   repository.** Server-side apply, field manager `thopus`, in
    `argoCD.namespace`, named `<container namespace>-<container name>`,
    labeled `factory.thopus.io/namespace` and `factory.thopus.io/container`, with
    Argo CD's `resources-finalizer` so a person deleting the Application

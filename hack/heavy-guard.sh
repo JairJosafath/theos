@@ -16,7 +16,7 @@
 # make check is their gate, and Kind is a tier only a human runs. For a human
 # it reads the lease of the Kind cluster the command targets
 # (hack/lib/github.sh cluster): KIND_CLUSTER= in the command, else
-# KIND_CLUSTER, else the one this checkout leased, else theos. While
+# KIND_CLUSTER, else the one this checkout leased, else thopus. While
 # another checkout holds a live lease on it, it denies the command and tells
 # the human to lease one (THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster
 # acquire); without a holder the command goes on to the memory check, as before.
@@ -67,7 +67,7 @@ if [[ $unquoted =~ $sep$cluster$end ]]; then
   # On $cmd, not $unquoted: the quotes of KIND_CLUSTER="thopus-2" are taken off there with the name.
   [[ $cmd =~ (^|[[:space:]])KIND_CLUSTER=[\"\']?([^\"\'[:space:]\;\&\|]+) ]] && kc=${BASH_REMATCH[2]}
   [ -n "$kc" ] || kc=$(gh_cluster name 2>/dev/null)
-  kc=${kc:-theos}
+  kc=${kc:-thopus}
   if holder=$(gh_lease_holder "$kc" 2>/dev/null); then
     msg="The Kind cluster $kc is in use: $holder holds its lease, so \`make $job\` would change or stop it under that session. Lease one first, \`THOPUS_HUMAN_CLUSTER=1 hack/lib/github.sh cluster acquire\`: it leases a free cluster of the pool to this checkout (or waits up to 30m), and make here then uses that one; exit 4 means every cluster is held."
     jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $m}}'
@@ -103,7 +103,7 @@ top=$(ps -eo rss=,args= 2>/dev/null | awk '
   END { for (c in sum) printf "%d\t%s\t%d\n", sum[c], c, n[c] }' |
   sort -rn | head -5 | awk -F'\t' '
   { printf "%s%s%s %.1f GiB", (NR > 1 ? ", " : ""), $2, ($3 > 1 ? " (" $3 ")" : ""), $1 / 1048576 }')
-node="${kc:-${KIND_CLUSTER:-theos}}-control-plane"
+node="${kc:-${KIND_CLUSTER:-thopus}}-control-plane"
 kind=
 if command -v docker >/dev/null; then
   use=$(timeout 5 docker stats --no-stream --format '{{.MemUsage}}' "$node" 2>/dev/null) &&

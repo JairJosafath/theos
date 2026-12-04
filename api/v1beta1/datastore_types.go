@@ -57,7 +57,7 @@ type DataStoreStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:scope=Namespaced,categories=theos
+// +kubebuilder:resource:scope=Namespaced,categories=thopus
 // +kubebuilder:storageversion
 // +kubebuilder:printcolumn:name="Connector",type=string,JSONPath=".spec.connectorRef.name"
 // +kubebuilder:printcolumn:name="Resolved",type=string,JSONPath=".status.conditions[?(@.type=='ReferencesResolved')].status"

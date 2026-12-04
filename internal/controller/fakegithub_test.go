@@ -315,7 +315,7 @@ func (f *fakeGitHub) serve(w http.ResponseWriter, req *http.Request) {
 	}
 	if req.URL.Path == "/user" && req.Method == http.MethodGet {
 		// Every repository's token is the factory's account.
-		reply(w, http.StatusOK, map[string]string{"login": "theos-bot"})
+		reply(w, http.StatusOK, map[string]string{"login": "thopus-bot"})
 		return
 	}
 	if token, ok := strings.CutPrefix(req.URL.Path, "/app/installations/"); ok {

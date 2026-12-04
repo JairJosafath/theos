@@ -503,7 +503,7 @@ func TestPullRequests(t *testing.T) {
 // A context that ends while a merge's retry waits on Gitea keeps Gitea's last
 // answer in the error, as one that ends in the pause does: under load,
 // TestPullRequests' one-second context ran out mid-request and the error said
-// only "context deadline exceeded" (theos#29).
+// only "context deadline exceeded" (thopus#29).
 func TestMergeKeepsGiteasAnswerWhenTheContextEndsInARetry(t *testing.T) {
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

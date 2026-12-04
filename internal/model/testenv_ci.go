@@ -38,7 +38,7 @@ import (
 // RemoteRunnerDir is where a remote environment's machine keeps the CI
 // runner's files and runs it: the CI adapter's registration names its
 // paths under it.
-const RemoteRunnerDir = "/var/lib/theos-runner"
+const RemoteRunnerDir = "/var/lib/thopus-runner"
 
 // CIStartGrace is how long a CI lease's machine may take to start its
 // runner while a job waits: boot, download the runner and thopus-env, and

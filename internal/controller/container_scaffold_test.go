@@ -441,7 +441,7 @@ var _ = Describe("Container scaffolding", func() {
 		cond := condition(container.Status.Conditions, c4v1beta1.ConditionScaffolded)
 		Expect(cond).NotTo(BeNil())
 		Expect(cond.Reason).To(Equal(c4v1beta1.ReasonForeignCommits))
-		Expect(cond.Message).To(ContainSubstring("has commits theos didn't make"))
+		Expect(cond.Message).To(ContainSubstring("has commits thopus didn't make"))
 
 		By("not trying again on its own")
 		reads := settledHistoryCount(ns)

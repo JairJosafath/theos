@@ -93,7 +93,7 @@ var _ = Describe("A GitProvider of provider gitlab (#299)", func() {
 		}).Should(ContainElement(ports.DefaultBranch))
 	})
 
-	It("adopts in place a project theos scaffolded on GitLab without a cluster, pushing nothing", func() {
+	It("adopts in place a project thopus scaffolded on GitLab without a cluster, pushing nothing", func() {
 		ns := newProjectNamespace()
 		provider := gitlabProvider(ns)
 		service := c4v1beta1.ContainerTypeService

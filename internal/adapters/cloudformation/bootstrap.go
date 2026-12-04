@@ -105,7 +105,7 @@ const (
 	toolkitStack            = "CDKToolkit"
 	defaultBootstrapParam   = "/cdk-bootstrap/hnb659fds/version"
 	executionPoliciesParam  = "CloudFormationExecutionPolicies"
-	bootstrapChangeSetStart = "theos-bootstrap-v"
+	bootstrapChangeSetStart = "thopus-bootstrap-v"
 )
 
 // bootstrap makes sure the account and the target's region run the CDK
@@ -148,7 +148,7 @@ func (d *Deployer) bootstrap(ctx context.Context, ses *session, a model.CDKAssem
 		ChangeSetName: aws.String(bootstrapChangeSetStart + strconv.Itoa(version)),
 		ChangeSetType: types.ChangeSetTypeCreate, TemplateBody: aws.String(body),
 		Capabilities: []types.Capability{types.CapabilityCapabilityIam, types.CapabilityCapabilityNamedIam},
-		Description:  aws.String(fmt.Sprintf("theos bootstraps CDK version %d", version))}
+		Description:  aws.String(fmt.Sprintf("thopus bootstraps CDK version %d", version))}
 	policies := true
 	if st != nil {
 		status := string(st.StackStatus)

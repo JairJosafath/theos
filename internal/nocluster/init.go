@@ -39,7 +39,7 @@ import (
 // cluster reads it; a cluster the model moves to holds the credential there.
 const CredentialsSecret = "git-credentials"
 
-// chartDir is where the theos repository keeps the chart whose values list
+// chartDir is where the thopus repository keeps the chart whose values list
 // the catalog: its entries and Bundles.
 const chartDir = "dist/chart"
 
@@ -55,7 +55,7 @@ type InitOptions struct {
 	Provider string
 	// Ask asks the person a question and returns the answer.
 	Ask func(question string) (string, error)
-	// ThopusURL is the theos repository, whose templates the catalog entries
+	// ThopusURL is the thopus repository, whose templates the catalog entries
 	// name, and Ref the release's tag they are pinned to.
 	ThopusURL string
 	Ref       string
@@ -76,7 +76,7 @@ func CheckProject(name string) error {
 
 // Init returns the model files of a new project, by path: the Project; the
 // GitProvider of the remote's host, its provider always written, and the
-// catalog of the chart at the release (each entry naming the theos
+// catalog of the chart at the release (each entry naming the thopus
 // repository at the release's tag, with its template.path); and the
 // settings with their defaults spelled out. The files decode (Decode).
 func Init(ctx context.Context, fetcher modelfacts.TemplateFetcher, opts InitOptions) (map[string][]byte, error) {
@@ -342,7 +342,7 @@ func parseRemote(remote string) (scheme, hostname, owner string, err error) {
 	// The errors leave the remote out: its address may carry a credential.
 	u, err := url.Parse(remote)
 	if err != nil {
-		return "", "", "", errors.New("the remote is no address theos reads")
+		return "", "", "", errors.New("the remote is no address thopus reads")
 	}
 	owner, _, _ = strings.Cut(strings.TrimPrefix(u.Path, "/"), "/")
 	if u.Host == "" || owner == "" {

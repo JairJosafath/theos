@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package features holds the devcontainer features theos ships. They are
+// Package features holds the devcontainer features thopus ships. They are
 // embedded so the operator can write them into the repositories it scaffolds.
 package features
 

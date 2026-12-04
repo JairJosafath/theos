@@ -407,7 +407,7 @@ func ScaffoldHistory(commits int, initialFor, container string, adopt bool) Exis
 }
 
 // ScaffoldedHistory is ScaffoldHistory for a reader that has only the
-// repository to say whether a Container was scaffolded: theos without a
+// repository to say whether a Container was scaffolded: thopus without a
 // cluster keeps no status, so the history is its record. commits is how
 // many commits the history read holds; scaffoldFor is the Container named
 // by the scaffold commit found in it, empty when it holds none. The

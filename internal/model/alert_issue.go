@@ -109,7 +109,7 @@ func isAlertOpening(line string) bool {
 // AlertMarker is the line that ties an issue to the alert key of the
 // AlertSource source.
 func AlertMarker(source, key string) string {
-	return "<!-- theos-alert: " + source + " " + key + " -->"
+	return "<!-- thopus-alert: " + source + " " + key + " -->"
 }
 
 // HasAlertMarker reports whether body carries the marker on a line of its

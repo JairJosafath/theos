@@ -563,7 +563,7 @@ func TestCheckErrors(t *testing.T) {
 			&meta.NoKindMatchError{GroupKind: AppProjectGVK.GroupKind(), SearchedVersions: []string{"v1alpha1"}},
 			ports.ErrCredentialRefused, "Argo CD isn't installed (no argoproj.io/v1alpha1 in the cluster)"},
 		{"Forbidden names the verb",
-			apierrors.NewForbidden(projects, "default", errors.New("User \"system:serviceaccount:theos:operator\" cannot get resource")),
+			apierrors.NewForbidden(projects, "default", errors.New("User \"system:serviceaccount:thopus:operator\" cannot get resource")),
 			ports.ErrCredentialRefused, "can't get appprojects in namespace argocd"},
 		{"Unauthorized refuses the credential", apierrors.NewUnauthorized("bad token"),
 			ports.ErrCredentialRefused, "can't get appprojects in namespace argocd"},

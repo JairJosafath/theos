@@ -10,7 +10,7 @@ metadata:
   name: gitea-runner-base
   namespace: gitea
   labels:
-    app.kubernetes.io/part-of: theos-testenv
+    app.kubernetes.io/part-of: thopus-testenv
 spec:
   replicas: 1
   strategy:
@@ -22,7 +22,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: gitea-runner-base
-        app.kubernetes.io/part-of: theos-testenv
+        app.kubernetes.io/part-of: thopus-testenv
         # The CI fence selects it: config/runner/network-policy.yaml.
         app.kubernetes.io/component: ci-runner
     spec:

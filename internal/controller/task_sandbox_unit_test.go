@@ -92,7 +92,7 @@ func TestBuildSandboxGoCache(t *testing.T) {
 		cache string
 	}{
 		{name: "none by default"},
-		{name: "the node's shared cache when set", cache: "/var/cache/theos/go/sandbox"},
+		{name: "the node's shared cache when set", cache: "/var/cache/thopus/go/sandbox"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			agent := &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "claude")}

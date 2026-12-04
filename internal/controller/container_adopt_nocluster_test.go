@@ -45,7 +45,7 @@ import (
 )
 
 // suiteHosts gives each GitProvider its view of the suite's fake host, as
-// the theos binary's adapters would.
+// the thopus binary's adapters would.
 type suiteHosts struct{}
 
 func (suiteHosts) GitHost(cfg ports.Config) (ports.GitHost, error) {
@@ -108,11 +108,11 @@ func applyStream(stream []byte) map[string]*unstructured.Unstructured {
 
 // #295 (docs/plans/no-cluster.md, step 7): a project worked without a
 // cluster moves to one unchanged. thopus scaffold renders orders-api on the
-// suite's fake host from the model files, as the operator would; theos
+// suite's fake host from the model files, as the operator would; thopus
 // export gives the Container adopt: true; applied, the operator adopts the
 // repository as it is: Ready on its Standard, nothing pushed, no pull
 // request opened.
-var _ = Describe("Container adoption of a repository theos scaffolded without a cluster", func() {
+var _ = Describe("Container adoption of a repository thopus scaffolded without a cluster", func() {
 	It("adopts it with its Standard, pushing nothing and opening no pull request (#295)", func() {
 		ns := newProjectNamespace()
 		token := rand.Text()

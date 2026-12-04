@@ -65,7 +65,7 @@ Annotations:
 
 Repeats of this alert are counted in comments here. Closing this issue doesn't silence the alert: silence it where it comes from.
 
-<!-- theos-alert: prometheus ` + alerts[0].Key + ` -->
+<!-- thopus-alert: prometheus ` + alerts[0].Key + ` -->
 `
 	if body != want {
 		t.Errorf("body:\n%s\nwant:\n%s", body, want)

@@ -26,7 +26,7 @@ import (
 )
 
 // A claim on the Git host (#267; docs/plans/no-cluster.md, decision 8, with
-// docs/plans/lead-runtime.md, decisions 5 and 10). theos makes the lock: the
+// docs/plans/lead-runtime.md, decisions 5 and 10). thopus makes the lock: the
 // engine creates a Task's branch, task/<container>-<issue>, and posts an
 // offer marker on its issue. A session never creates a branch; it claims
 // the offer. The lease is the issue's marker comments, each a new comment
@@ -71,13 +71,13 @@ const (
 )
 
 // markerPrefix starts every marker line; a marker kind follows it.
-const markerPrefix = "<!-- theos:"
+const markerPrefix = "<!-- thopus:"
 
 var (
 	markerKinds = []string{MarkerOffer, MarkerClaim, MarkerRenew, MarkerRelease, MarkerDone, MarkerBlocked,
 		MarkerNothing, MarkerEnded, MarkerProgress}
 	// markerLine is a whole marker line: its kind and its key=value words.
-	markerLine = regexp.MustCompile(`^<!-- theos:([a-z]+)((?: [a-z][a-zA-Z]*=[^\s=]+)*) -->$`)
+	markerLine = regexp.MustCompile(`^<!-- thopus:([a-z]+)((?: [a-z][a-zA-Z]*=[^\s=]+)*) -->$`)
 	// markerKey is a key of a marker line's key=value words.
 	markerKey = regexp.MustCompile(`^[a-z][a-zA-Z]*$`)
 	// markerWord is a session's name or any other value in a marker line.
@@ -150,7 +150,7 @@ func CheckSessionName(session string) error {
 
 // ParseMarker reads c as a marker. A marker is a whole comment that begins
 // with its marker line; a comment that quotes one after other text, or
-// names a kind theos doesn't know, is none.
+// names a kind thopus doesn't know, is none.
 func ParseMarker(c HostComment) (Marker, bool) {
 	first, _, _ := strings.Cut(strings.TrimRight(c.Body, "\r\n"), "\n")
 	g := markerLine.FindStringSubmatch(strings.TrimRight(first, " \r"))
@@ -177,7 +177,7 @@ type ClaimRules struct {
 	Claimants []string
 	// Engine are the accounts whose offer and ended markers count: the
 	// operator's login for an outside agent. Empty, as in the lead runtime,
-	// where theos and the sessions share one account, it is Claimants, and an
+	// where thopus and the sessions share one account, it is Claimants, and an
 	// offer or an ended counts by its kind.
 	Engine []string
 }
@@ -267,7 +267,7 @@ const (
 
 // NextStart is the engine's next step in starting a Task: from whether its
 // branch exists, whether a counted offer is on its issue, and whether a
-// pull request is open from the branch. A task/ branch is theos's alone, so
+// pull request is open from the branch. A task/ branch is thopus's alone, so
 // one with no offer and no pull request is always its own start, never a
 // lock for a person to clear.
 func NextStart(branch, offered, pullRequest bool) StartStep {
@@ -281,7 +281,7 @@ func NextStart(branch, offered, pullRequest bool) StartStep {
 	}
 }
 
-// ClaimStep is what a session's claim, or any later theos call of the
+// ClaimStep is what a session's claim, or any later thopus call of the
 // holder's, does.
 type ClaimStep string
 

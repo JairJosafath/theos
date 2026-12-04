@@ -113,7 +113,7 @@ func (t *taskTurn) Merge(ctx context.Context, _ model.TaskFacts, pr ports.PullRe
 // waits for CI on the reviewed commit.
 const reasonWaitingForChecks = "WaitingForChecks"
 
-// Merged records what the merge of pr leaves, by theos (squashed) or by a
+// Merged records what the merge of pr leaves, by thopus (squashed) or by a
 // person, as merge does: the merge commit, and the head's checks carried
 // onto it where its push run was skipped; the pull request's size and its
 // person commits; and a spec's criteria copied into its issue, or the

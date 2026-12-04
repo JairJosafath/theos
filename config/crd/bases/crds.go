@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 // Package bases embeds the CRDs make manifests writes beside this file, so
-// the theos binary defaults a model's objects from the same schemas the API
+// the thopus binary defaults a model's objects from the same schemas the API
 // server does (docs/plans/no-cluster.md, decision 2). This file is not
 // generated: make manifests rewrites only the YAML here.
 package bases

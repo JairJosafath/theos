@@ -105,7 +105,7 @@ func TestBuildPodIsFenced(t *testing.T) {
 // thopus-env comes from the tools image, read-only to the environment, and
 // serves on the environment's image, not privileged, with the lease's token
 // from its own Secret alone (T4, T5).
-func TestBuildPodRunsTheosEnv(t *testing.T) {
+func TestBuildPodRunsThopusEnv(t *testing.T) {
 	req, pod := leasePod(t)
 	spec := pod.Spec
 	if len(spec.InitContainers) != 1 || spec.InitContainers[0].Image != toolsImage ||

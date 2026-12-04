@@ -223,7 +223,7 @@ func (s *session) allocateHost(ctx context.Context, req ports.LeaseRequest, zone
 // environment used with other tags is refused.
 func hostToken(uid, id string) string {
 	sum := sha256.Sum256([]byte(uid + "/" + id))
-	return "theos-" + hex.EncodeToString(sum[:16])
+	return "thopus-" + hex.EncodeToString(sum[:16])
 }
 
 // hosts are the environment's hosts EC2 bills, oldest first.

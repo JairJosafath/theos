@@ -79,7 +79,7 @@ func TestPinnedImageProblemGrammar284(t *testing.T) {
 		{"a tag starting with a dot", "go:.1", "not an image reference"},
 		{"a 129-character tag", "go:" + strings.Repeat("a", 129), "not an image reference"},
 		{"an uppercase repository", "ghcr.io/JairJosafath/thopus/go:1.2.3", "not lowercase"},
-		{"an uppercase repository with no host", "Theos/go:1.2.3", "not lowercase"},
+		{"an uppercase repository with no host", "Thopus/go:1.2.3", "not lowercase"},
 		{"the moving tag latest", "ghcr.io/x/go:latest", "which moves"},
 		{"the moving tag stable", "ghcr.io/x/go:stable", "which moves"},
 		{"the moving tag nightly", "ghcr.io/x/go:nightly", "which moves"},

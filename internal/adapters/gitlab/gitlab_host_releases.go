@@ -105,7 +105,7 @@ func (h *host) download(ctx context.Context, method, address string) (*http.Resp
 	if h.onInstance(address) {
 		req.Header.Set("Authorization", "Bearer "+h.token)
 	}
-	req.Header.Set("User-Agent", "theos")
+	req.Header.Set("User-Agent", "thopus")
 	resp, err := h.http.Do(req) //nolint:gosec // a release's link, the token only to the instance
 	if err != nil {
 		return nil, fmt.Errorf("gitlab: %s %s: %w", method, address, err)
@@ -182,7 +182,7 @@ func (h *host) ReadSource(ctx context.Context, repo ports.Repository, ref string
 		return fmt.Errorf("gitlab: reading the source of %s/%s at %s: HTTP %d", repo.Owner, repo.Name, ref,
 			resp.StatusCode)
 	}
-	spool, err := os.CreateTemp("", "theos-gitlab-source-*.zip")
+	spool, err := os.CreateTemp("", "thopus-gitlab-source-*.zip")
 	if err != nil {
 		return err
 	}

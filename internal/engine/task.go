@@ -92,7 +92,7 @@ type TaskInput struct {
 	// which no record field holds (#336); nil keeps them nowhere but in the
 	// record's summary and the Task's end.
 	Outcome func(ctx context.Context, o Outcome) error
-	// Ours reports whether a pull request review's user is one of theos's
+	// Ours reports whether a pull request review's user is one of thopus's
 	// own accounts (model.ClaimRules.Ours): a person's review is anyone
 	// else's. nil counts every reviewer a person.
 	Ours func(user string) bool
@@ -933,7 +933,7 @@ func (t *taskTick) end(ctx context.Context, role string, e model.TaskEnd) error 
 // commentRound says on the pull request why the round was not accepted: a
 // reviewer's request for changes as a review, any other reason as a
 // comment. A host that refuses the review, as one does of an account's own
-// pull request where theos and the sessions share one account
+// pull request where thopus and the sessions share one account
 // (docs/plans/lead-runtime.md, decision 10), gets the verdict as a comment.
 func (t *taskTick) commentRound(ctx context.Context, facts model.TaskFacts, step model.TaskStep) {
 	if t.rec.PullRequest == 0 {

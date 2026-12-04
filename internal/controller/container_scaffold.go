@@ -157,7 +157,7 @@ func (r *ContainerReconciler) scaffold(ctx context.Context, container *c4v1beta1
 			"Found the initial commit from an earlier attempt")
 	case model.HistoryForeign:
 		return r.fail(ctx, container, status, c4v1beta1.ConditionScaffolded, c4v1beta1.ReasonForeignCommits,
-			fmt.Sprintf("Repository %s has commits theos didn't make; it only scaffolds into a new, empty repository",
+			fmt.Sprintf("Repository %s has commits thopus didn't make; it only scaffolds into a new, empty repository",
 				repo.WebURL))
 	}
 

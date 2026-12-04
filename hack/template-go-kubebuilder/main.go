@@ -346,7 +346,7 @@ const readmeTemplate = `# {{ if .DisplayName }}{{ .DisplayName }}{{ else }}{{ .C
 {{ .Description }}
 {{ end }}
 The ` + "`{{ .Container }}`" + ` Kubernetes operator of {{ .SoftwareSystem }}, in project
-{{ .Project }}: a kubebuilder ` + "`go/v4`" + ` project, scaffolded by theos. It
+{{ .Project }}: a kubebuilder ` + "`go/v4`" + ` project, scaffolded by thopus. It
 needs Go GOVERSION or later (` + "`go.mod`" + `'s ` + "`go`" + ` line); the devcontainer has it,
 with kubebuilder, controller-gen, kustomize and the envtest binaries.
 

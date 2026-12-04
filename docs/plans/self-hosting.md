@@ -24,7 +24,7 @@ existing roles run the plan, plus one new one, the verifier watch.
 | Relay workers and maintainer | `hack/relay.sh`, as today | Work steps 1 to 7, one per session. The maintainer closes what finishes, decides escalations and keeps main green. Step 8 retires them. |
 | Verifier watch | [`self-hosting/verifier-watch.sh`](self-hosting/verifier-watch.sh), a systemd user timer that `start.sh` installs | Hourly: starts one verifier session when a `Verifier:` step has every `Depends on` closed. Turns itself off when the parent is closed. |
 | Verifier sessions | the sessions the watch starts, with `THOPUS_HUMAN_CLUSTER=1` | Steps 8 to 10. The only agents that touch a cluster, Gitea's admin API or the GitHub repository's settings. |
-| The factory's Crew | Agents in cluster `theos-self` | From step 8 on, works the factory's own issues in Gitea. |
+| The factory's Crew | Agents in cluster `thopus-self` | From step 8 on, works the factory's own issues in Gitea. |
 
 The rules:
 
@@ -75,9 +75,9 @@ The factory develops itself:
 
 Done when:
 - **Steps 1 to 7** are merged on GitHub's main, and release N carries them.
-- **The cluster:** `theos-self` runs release N and step 8's fence check
+- **The cluster:** `thopus-self` runs release N and step 8's fence check
   passed.
-- **The Container:** `theos` is `Ready` through adoption, with main
+- **The Container:** `thopus` is `Ready` through adoption, with main
   protected and `factory-self`'s paths protected.
 - **The mirror:** GitHub's main is Gitea's main within minutes of every merge.
 - **The relay:** the watch is uninstalled and no relay session runs.
@@ -85,7 +85,7 @@ Done when:
   comment gives per Task the outcome, rounds, cost, minutes, and what stopped
   it if it failed.
 - **Promotion:** release N+1 passed its check on a fresh pool cluster and runs
-  in `theos-self` (step 10).
+  in `thopus-self` (step 10).
 
 ## Where we stand (main 658111d)
 
@@ -157,7 +157,7 @@ Done when:
 
 3. **Kind on this device: not k3s, and not EKS yet.**
    - k3s needs root to install, and everything here already runs on Kind.
-   - The cluster is `theos-self`, made with `make cluster` outside the
+   - The cluster is `thopus-self`, made with `make cluster` outside the
      pool, so no `cluster acquire --fresh` ever recreates it.
    - Step 8 checks the fence on it, and switches to Calico if kindnet
      doesn't enforce it.
@@ -202,10 +202,10 @@ Done when:
 
 6. **How the factory models itself:**
    - Project `factory`, which is also the namespace and the Gitea org.
-   - SoftwareSystem `theos`.
-   - Container `theos`: type `operator`, `adopt: true`, Framework
+   - SoftwareSystem `thopus`.
+   - Container `thopus`: type `operator`, `adopt: true`, Framework
      `go-kubebuilder`, Standard `factory-self`, GitProvider `gitea`.
-   - Crew `theos`: the chart's `implementer` and `reviewer` Agents,
+   - Crew `thopus`: the chart's `implementer` and `reviewer` Agents,
      `parallel: 1`, `taskBudgetUSD: 30`.
    - The Agents get `timeoutMinutes: 120`, because one `make check` is about
      14 minutes.
@@ -452,7 +452,7 @@ passes.
      its maintainer are retired, and what this file says about them is
      history."*
    - **`.thopus.yaml`**, as step 1 documents it, for project `factory`,
-     SoftwareSystem `theos`, Container `theos`, type `operator`.
+     SoftwareSystem `thopus`, Container `thopus`, type `operator`.
    - **`.gitea/workflows/check.yaml`**, byte for byte `factory-self`'s file.
    - **Delete** `.claude/skills/handoff`, `maintainer` and `triage`.
 4. **Cut release N** with `hack/release.sh minor`, and wait for the *Release*
@@ -461,7 +461,7 @@ passes.
    (`hack/lib/github.sh cluster pool`), run `make down KIND_CLUSTER=<name>`.
    `make up` brings one back later.
 6. **Build the cluster and install the release.**
-   1. Run `make cluster KIND_CLUSTER=theos-self`.
+   1. Run `make cluster KIND_CLUSTER=thopus-self`.
    2. Install release N as [getting-started.md](../getting-started.md)
       section 1 says, with:
       - `gitea.projects` set to `[factory]`;
@@ -473,7 +473,7 @@ passes.
    If the device's GitHub token lacks `read:packages`, use this instead of
    the pull secret: build the release's images from tag `vN` as
    `release.yml` does, and `kind load docker-image` them into
-   `theos-self`.
+   `thopus-self`.
 7. **Check the fence** with a pod in namespace `factory` labelled
    `factory.thopus.io/agent-sandbox=true`.
    - It must fail to reach the Kind node's address on port 6443, and the
@@ -492,7 +492,7 @@ passes.
       - `clone_addr` `https://github.com/JairJosafath/thopus.git`;
       - `auth_token`: the device's GitHub token, the one `gh_token` in
         `hack/lib/github.sh` reads from the git credential helper;
-      - `repo_owner: factory`, `repo_name: theos`, `private: true`;
+      - `repo_owner: factory`, `repo_name: thopus`, `private: true`;
       - issues, labels, milestones, pull requests and releases on;
       - `mirror` off.
 
@@ -500,7 +500,7 @@ passes.
    stops growing. Then check that #1876 is a pull request and #1870 an
    issue, with their GitHub titles.
 9. **Set up the mirror.**
-   1. Add a push mirror on `factory/theos` to
+   1. Add a push mirror on `factory/thopus` to
       `https://github.com/JairJosafath/thopus.git`, with the same token,
       `sync_on_commit: true` and an interval of 8 hours.
    2. On GitHub, `gh workflow disable` every workflow except `release.yml`.
@@ -568,10 +568,10 @@ passes.
       to the first app's scaffold and an `Idle` Crew, on the `stand-in`
       Agent, with no token.
    3. Release the lease.
-4. **Promote.** Run `helm upgrade` on `theos-self` to `vX.Y.Z`, with the
+4. **Promote.** Run `helm upgrade` on `thopus-self` to `vX.Y.Z`, with the
    same values. Within 30 minutes:
    - the operator is `Ready`;
-   - Container `theos` is `Ready`;
+   - Container `thopus` is `Ready`;
    - the Crew isn't `Failed`;
    - no Task failed for an operator reason.
 
@@ -581,7 +581,7 @@ passes.
 6. **Close everything.**
    1. Comment the results and close step 10.
    2. Close the parent (every step is closed).
-   3. Run `systemctl --user disable --now theos-verifier.timer`.
+   3. Run `systemctl --user disable --now thopus-verifier.timer`.
 
 ## The one command
 
@@ -591,7 +591,7 @@ check the device, start, leave it. Run it from a plain shell in the main
 checkout, on main, on the device that runs the relay:
 
 ```bash
-cd ~/theos && git pull --ff-only origin main && docs/plans/self-hosting/start.sh
+cd ~/thopus && git pull --ff-only origin main && docs/plans/self-hosting/start.sh
 ```
 
 First it checks what the plan uses and can't make itself, and starts nothing
@@ -612,7 +612,7 @@ skipping any that are already done:
 
 `start.sh --check` only checks. The watch logs to
 `.dev/self-hosting-verifier.log`. To stop it at any time:
-`systemctl --user disable --now theos-verifier.timer`.
+`systemctl --user disable --now thopus-verifier.timer`.
 
 ## What can still reach the owner
 

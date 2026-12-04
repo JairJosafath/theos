@@ -220,12 +220,12 @@ func TestCredentialHost268(t *testing.T) {
 			code: 1, says: []string{"git.example.org", host, nocluster.HostVar + "=http://" + host}},
 		"#268 THOPUS_GIT_HOST with a scheme of one slash": {vars: map[string]string{nocluster.HostVar: "http:/" + host},
 			code: 1, says: []string{nocluster.HostVar + " names no host"}},
-		"#268 THOPUS_GIT_TOKEN with no THOPUS_GIT_HOST": {origin: "http://" + host + "/acme/theos-shop.git", code: 1,
+		"#268 THOPUS_GIT_TOKEN with no THOPUS_GIT_HOST": {origin: "http://" + host + "/acme/thopus-shop.git", code: 1,
 			says: []string{nocluster.TokenVar + " is sent only to " + nocluster.HostVar}},
-		"#268 the origin remote on another host": {origin: "https://git.example.org/acme/theos-shop.git",
+		"#268 the origin remote on another host": {origin: "https://git.example.org/acme/thopus-shop.git",
 			helper: true, code: 1,
 			says: []string{"git.example.org", host, nocluster.HostVar, "from the origin remote of " + dir}},
-		"#268 the origin remote on the model's host": {origin: "http://" + host + "/acme/theos-shop.git",
+		"#268 the origin remote on the model's host": {origin: "http://" + host + "/acme/thopus-shop.git",
 			helper: true},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -348,7 +348,7 @@ func TestTemplateURLIsHTTPSOrHTTP268(t *testing.T) {
 func TestInit268(t *testing.T) {
 	d, stdout, stderr := testDeps(t, map[string]string{nocluster.TokenVar: rand.Text()})
 	dir := t.TempDir()
-	args := []string{"init", "-C", dir, "-project", "shop", "-remote", "https://github.com/acme/theos-shop.git"}
+	args := []string{"init", "-C", dir, "-project", "shop", "-remote", "https://github.com/acme/thopus-shop.git"}
 	if code := run(context.Background(), append(args, "-ref", ""), d); code != 1 ||
 		!strings.Contains(stderr.String(), "-ref") {
 		t.Errorf("init with no release exited %d:\n%s", code, stderr)
@@ -375,7 +375,7 @@ func TestInit268(t *testing.T) {
 		stderr.Reset()
 		d.stdin = strings.NewReader(answer)
 		code := run(context.Background(), []string{"init", "-C", t.TempDir(), "-project", "shop", "-remote",
-			"https://git.example.com/acme/theos-shop.git", "-ref", "v0.9.0"}, d)
+			"https://git.example.com/acme/thopus-shop.git", "-ref", "v0.9.0"}, d)
 		if code != 1 || !strings.Contains(stderr.String(), "no answer (pass -provider)") ||
 			strings.Contains(stderr.String(), "%!") {
 			t.Errorf("#268 init with the answer %q exited %d:\n%s", answer, code, stderr)

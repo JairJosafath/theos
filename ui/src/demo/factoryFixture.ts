@@ -117,7 +117,7 @@ export function demoFactory(now: number): FactoryData {
 
 /** The webshop's Chat on the in-cluster homeserver, its six rooms made. */
 function demoChat(created: string): Chat {
-  const server = 'theos.internal'
+  const server = 'thopus.internal'
   const purposes = ['updates', 'general', 'triage', 'specs', 'reviews', 'alerts'] as const
   return {
     metadata: { name: 'webshop', namespace: 'webshop', uid: 'demo-chat-webshop', creationTimestamp: created },
@@ -132,11 +132,11 @@ function demoChat(created: string): Chat {
     status: {
       homeserver: 'http://thopus-matrix.thopus-system.svc:8008',
       bot: `@thopus:${server}`,
-      space: { id: `!webshop-space:${server}`, alias: `#theos-webshop:${server}` },
+      space: { id: `!webshop-space:${server}`, alias: `#thopus-webshop:${server}` },
       rooms: purposes.map((purpose) => ({
         purpose,
         id: `!webshop-${purpose}:${server}`,
-        alias: `#theos-webshop-${purpose}:${server}`,
+        alias: `#thopus-webshop-${purpose}:${server}`,
       })),
       invited: [`@ada:${server}`],
       refused: [{ id: `@ghost:${server}`, code: 'M_NOT_FOUND', rooms: [`!webshop-general:${server}`] }],
@@ -190,7 +190,7 @@ function demoSlackChat(created: string): Chat {
       rooms: purposes.map((purpose) => ({
         purpose,
         id: `C0DEMO${purpose.toUpperCase().slice(0, 4)}`,
-        alias: `#theos-webshop-slack-${purpose}`,
+        alias: `#thopus-webshop-slack-${purpose}`,
       })),
       invited: ['U0DEMOADA01', 'U0DEMOBOB02'],
       refused: [{ id: 'U0DEMOGHO03', code: 'user_not_found', rooms: ['C0DEMOSPEC'] }],

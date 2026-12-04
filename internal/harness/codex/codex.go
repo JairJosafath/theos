@@ -17,7 +17,7 @@ limitations under the License.
 // Package codex is OpenAI's Codex as a harness of the lead runtime at
 // level 1 (docs/harness-authoring.md, #338): the lead's playbook in
 // AGENTS.md, which Codex reads from the project root; a custom agent in
-// .codex/agents/theos-<agent>.toml for each Agent a Crew names, on its
+// .codex/agents/thopus-<agent>.toml for each Agent a Crew names, on its
 // Agent's model, its role's boundaries its developer instructions; and
 // thopus mcp in .codex/config.toml, which Codex loads for a trusted project.
 // Written from Codex's documentation of 2026-11 (learn.chatgpt.com/docs:
@@ -94,9 +94,9 @@ func agentFile(r harness.Roles) (harness.File, error) {
 		return harness.File{}, fmt.Errorf("the Agent %s: its instructions can't be a TOML literal string", a.Name)
 	}
 	name := method.SubagentName(a.Name)
-	description := fmt.Sprintf("theos's %s: takes one work order of theos's lead, word for word.", role)
+	description := fmt.Sprintf("thopus's %s: takes one work order of thopus's lead, word for word.", role)
 	if a.Description != "" {
-		description = fmt.Sprintf("theos's %s, Agent %s: %s Takes one work order of theos's lead, word for word.",
+		description = fmt.Sprintf("thopus's %s, Agent %s: %s Takes one work order of thopus's lead, word for word.",
 			role, a.Name, strings.TrimSpace(a.Description))
 	}
 	var b strings.Builder

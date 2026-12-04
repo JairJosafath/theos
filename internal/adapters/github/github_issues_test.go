@@ -146,7 +146,7 @@ func (f *fakeGitHubIssues) serve(w http.ResponseWriter, r *http.Request) {
 		// Another repository: none the token can see.
 		writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
 	case path == "/user" && r.Method == http.MethodGet:
-		writeJSON(w, http.StatusOK, githubUser{Login: "Theos-Bot"})
+		writeJSON(w, http.StatusOK, githubUser{Login: "Thopus-Bot"})
 	case path == issues && r.Method == http.MethodGet:
 		f.list(w, r)
 	case strings.HasPrefix(path, issues+"/"):
@@ -167,7 +167,7 @@ func (f *fakeGitHubIssues) serve(w http.ResponseWriter, r *http.Request) {
 			var in struct{ Body string }
 			_ = json.NewDecoder(r.Body).Decode(&in)
 			f.nextID++
-			c := githubComment{ID: f.nextID, Body: in.Body, User: githubUser{Login: "theos-bot"},
+			c := githubComment{ID: f.nextID, Body: in.Body, User: githubUser{Login: "thopus-bot"},
 				HTMLURL: fmt.Sprintf("https://github.com/%s/issues/%d#issuecomment-%d", fakeGitHubRepo, n, f.nextID)}
 			f.comments[n] = append(f.comments[n], c)
 			writeJSON(w, http.StatusCreated, c)
@@ -428,7 +428,7 @@ func TestGitHubIssuesCommentAndClose(t *testing.T) {
 	f, g := newFakeGitHubIssues(t)
 	ctx := context.Background()
 	n := f.open("dark mode", "ada", false)
-	const marker = "<!-- theos:request brief=shop stage=planned -->"
+	const marker = "<!-- thopus:request brief=shop stage=planned -->"
 
 	found, err := g.FindComment(ctx, n, marker)
 	if err != nil || found != nil {
@@ -448,7 +448,7 @@ func TestGitHubIssuesCommentAndClose(t *testing.T) {
 		t.Errorf("Comment() has the ID %q and the page %s; want the ID the page ends in", posted.ID, posted.URL)
 	}
 	found, err = g.FindComment(ctx, n, marker)
-	if err != nil || found == nil || found.ID != posted.ID || found.Author != "theos-bot" {
+	if err != nil || found == nil || found.ID != posted.ID || found.Author != "thopus-bot" {
 		t.Errorf("FindComment() = %+v, %v; want comment %s", found, err, posted.ID)
 	}
 	if calls := f.takeCalls(); !slices.Contains(calls, "GET /user") {
@@ -460,7 +460,7 @@ func TestGitHubIssuesCommentAndClose(t *testing.T) {
 	if calls := f.takeCalls(); slices.Contains(calls, "GET /user") {
 		t.Errorf("a second FindComment() read the token's account again: %q", calls)
 	}
-	if found, err := g.FindComment(ctx, n, "<!-- theos:request brief=shop stage=released -->"); err != nil || found != nil {
+	if found, err := g.FindComment(ctx, n, "<!-- thopus:request brief=shop stage=released -->"); err != nil || found != nil {
 		t.Errorf("FindComment(another stage) = %+v, %v; want nil", found, err)
 	}
 
@@ -494,7 +494,7 @@ func TestGitHubIssuesFindCommentStranger(t *testing.T) {
 	f, g := newFakeGitHubIssues(t)
 	ctx := context.Background()
 	n := f.open("dark mode", "ada", false)
-	const marker = "<!-- theos:request brief=shop stage=declined -->"
+	const marker = "<!-- thopus:request brief=shop stage=declined -->"
 	f.mu.Lock()
 	f.comments[n] = []githubComment{{ID: 1, Body: "Declined.\n\n" + marker, User: githubUser{Login: "a-stranger"}}}
 	f.mu.Unlock()

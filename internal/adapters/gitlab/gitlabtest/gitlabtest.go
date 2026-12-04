@@ -336,7 +336,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case r.Method == http.MethodGet && len(seg) == 2 && seg[0] == "personal_access_tokens" && seg[1] == keySelf:
-		writeJSON(w, http.StatusOK, map[string]any{"id": token.ID, keyName: "theos", "revoked": false,
+		writeJSON(w, http.StatusOK, map[string]any{"id": token.ID, keyName: "thopus", "revoked": false,
 			"active": true, "scopes": token.Scopes})
 	case r.Method == http.MethodGet && len(seg) == 1 && seg[0] == "user":
 		writeJSON(w, http.StatusOK, map[string]any{"id": 1000 + token.ID,

@@ -229,8 +229,8 @@ func TestMCPTakesATaskToAPerson294(t *testing.T) {
 	}
 
 	o := checkOffer(model.RoleImplementer)
-	if o.Subagent != "theos-implementer" || o.Container != "orders-api" {
-		t.Errorf("offer %+v, want theos-implementer on orders-api", o)
+	if o.Subagent != "thopus-implementer" || o.Container != "orders-api" {
+		t.Errorf("offer %+v, want thopus-implementer on orders-api", o)
 	}
 	claimed(o.Task)
 	if len(runner.clones) != 1 || !slices.Contains(runner.clones[0], model.TaskBranch(o.Task)) {
@@ -421,7 +421,7 @@ func TestMerge292(t *testing.T) {
 }
 
 // #337: with a triager in its Crew, thopus next offers a proposed issue's
-// triage to theos-triager beside the ready issue's build; its claim clones
+// triage to thopus-triager beside the ready issue's build; its claim clones
 // main, as a Triage Task has no branch; its done carries the decision; and
 // the next thopus next applies it, after which the Crew builds the issue.
 func TestLeadTriages337(t *testing.T) {
@@ -447,7 +447,7 @@ func TestLeadTriages337(t *testing.T) {
 		t.Fatalf("thopus next = %+v, want the build's offer and the triager's", next)
 	}
 	o := next.Offers[i]
-	if o.Subagent != "theos-triager" || o.Issue != proposed || !strings.Contains(o.WorkOrder, "branch `main`") {
+	if o.Subagent != "thopus-triager" || o.Issue != proposed || !strings.Contains(o.WorkOrder, "branch `main`") {
 		t.Errorf("the triager's offer = %+v", o)
 	}
 	var c nocluster.ClaimResult

@@ -41,7 +41,7 @@ mtime back. envtest reserves each port it hands out as a file in
 `$XDG_CACHE_HOME/kubebuilder-envtest`, and `./dev` puts `XDG_CACHE_HOME` in
 `.dev/`, inside the module, where each envtest run changed a directory the
 other suites had read; `make test` gives the tests `TEST_CACHE_HOME` instead
-(`~/.cache/theos/test-cache`, one per device, outside any checkout, #1326) and keeps `GOCACHE`. A
+(`~/.cache/thopus/test-cache`, one per device, outside any checkout, #1326) and keeps `GOCACHE`. A
 result is not cached when a file the test read changed in the 2 seconds
 before; the next run caches it. Coverage is collected only when
 asked: `COVER=1 make test` writes `cover.out`, and CI's Tests workflow asks.
@@ -150,13 +150,13 @@ around the steps that touch it:
    (`thopus/operator:dev`). The toolchain base images
    (`thopus/go:1.26`, `thopus/base:dev`) stay shared: they change
    rarely and only from `hack/toolchain-*`.
-   `make gitea-forward` and `make test-gitea-kind` use port 3000 for `theos`
-   and 3000+K-1 for `theos-K` (`GITEA_PORT`), so two forwards don't
+   `make gitea-forward` and `make test-gitea-kind` use port 3000 for `thopus`
+   and 3000+K-1 for `thopus-K` (`GITEA_PORT`), so two forwards don't
    collide; the e2e tests pick a free one.
 4. `hack/lib/github.sh cluster release`.
 
 Each cluster's lease is a file in the git common dir (`.git/` of the main
-checkout): `c4-cluster.lease` for `theos`, `c4-cluster-<name>.lease` for
+checkout): `c4-cluster.lease` for `thopus`, `c4-cluster-<name>.lease` for
 the others, naming the cluster, agent, issue and worktree. A checkout holds
 at most one. `beat` (the heartbeat hook) refreshes it, and it is stale after
 `THOPUS_LEASE_TTL` (2h) or once its worktree is gone; `acquire` takes a stale one
@@ -167,7 +167,7 @@ hold none.
 `hack/heavy-guard.sh` denies `make deploy`, `sample`, `e2e`, `test-e2e`, `up`
 and `down` while another checkout holds the cluster the command targets
 (`KIND_CLUSTER=` in the command, else the checkout's lease, else
-`theos`). The memory gates below stay as they are.
+`thopus`). The memory gates below stay as they are.
 `hack/lib/github_test.sh` and `hack/heavy-guard_test.sh` test the leases.
 
 Raise `THOPUS_CLUSTERS` only after measuring: each idle cluster takes about 1.1
@@ -180,8 +180,8 @@ has the watch installed runs a script that is no longer there; remove it by
 hand. With systemd:
 
 ```bash
-systemctl --user disable --now theos-relay-watch
-rm -f ~/.config/systemd/user/theos-relay-watch.service
+systemctl --user disable --now thopus-relay-watch
+rm -f ~/.config/systemd/user/thopus-relay-watch.service
 systemctl --user daemon-reload
 ```
 
@@ -284,7 +284,7 @@ queue:
 - `make check` remembers a passing tree, device-wide (`hack/check-cache.sh`).
   A pass is recorded under the git tree hash of the working state as the
   check left it (tracked and untracked non-ignored files, after `manifests`,
-  `generate` and `fmt`) in `.dev/cache/theos/checks/<tree>`: when, which
+  `generate` and `fmt`) in `.dev/cache/thopus/checks/<tree>`: when, which
   checkout, which agent. A plain `make check` on a tree that already passed, in
   any checkout, prints `make check: passed on tree <hash> at <time> in
   <checkout> (cached); FORCE=1 to rerun` and exits 0 without a heavy slot. A
@@ -329,7 +329,7 @@ queue:
   The same lists of files select a tier and key its cache. `lint` keeps
   golangci-lint's own cache, and reads only the packages the change affects.
   Tier passes live in
-  `.dev/cache/theos/checks/tiers/<tier>-<key>`; a failing tier records
+  `.dev/cache/thopus/checks/tiers/<tier>-<key>`; a failing tier records
   nothing, `FORCE=1` runs every tier, and a dry run (`make -n check`)
   records nothing. So a `hack/`-only change runs the shell tests and skips
   the UI's check and `validate-yaml`; one under `ui/` runs only the UI's check.
@@ -460,19 +460,19 @@ Every workflow's `runs-on` uses the repository variable `RUNS_ON`, so switching
 needs no code change. On the device, with `gh` logged in to the repository:
 
 ```bash
-make gh-runner RUNNERS=3                    # build, register theos-<hostname>-1..3 once, start them
+make gh-runner RUNNERS=3                    # build, register thopus-<hostname>-1..3 once, start them
 gh variable set RUNS_ON --body self-hosted  # every job goes to them
 make gh-runner-status                       # whether Docker answers, their containers, whether GitHub sees them online
 gh variable delete RUNS_ON                  # back to ubuntu-latest
 make gh-runner-down                         # stop them all and remove them from GitHub
-docker logs -f theos-gh-runner-1        # what runner 1 is doing
+docker logs -f thopus-gh-runner-1        # what runner 1 is doing
 hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that are gone, every 2 minutes
 ```
 
-- Runner *i* is the container `theos-gh-runner-i`, registered as
-  `theos-<hostname>-i` with the labels `self-hosted`, `linux`, `x64` and
-  `theos`, with a token from the device's `gh` login. Its registration
-  lives on a volume of its own (`theos-gh-runner-i-config`), so `docker
+- Runner *i* is the container `thopus-gh-runner-i`, registered as
+  `thopus-<hostname>-i` with the labels `self-hosted`, `linux`, `x64` and
+  `thopus`, with a token from the device's `gh` login. Its registration
+  lives on a volume of its own (`thopus-gh-runner-i-config`), so `docker
   restart`, a reboot and a new image keep it. GitHub drops a runner that stays
   offline for 14 days; `make gh-runner` then registers it again. With
   `RUNS_ON` set and the runners down, jobs wait in the queue: nothing fails,
@@ -486,17 +486,17 @@ hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that a
   answering from this distro means starting Docker Desktop. A container down
   means running `make gh-runner RUNNERS=N`. A runner GitHub sees offline while
   its container is up has its reason in `docker logs --tail 50
-  theos-gh-runner-i`. It exits 1 unless every runner is online. Setting
+  thopus-gh-runner-i`. It exits 1 unless every runner is online. Setting
   `RUNS_ON` back is the owner's call.
 - **The keeper.** Docker Desktop on WSL loses its data disk now and then
   (2026-10-08, 10-09, 10-12, 10-15): it comes back without the containers,
   volumes and image, so `--restart unless-stopped` has nothing to restart,
   and jobs waited hours. `hack/gh-runner/gh-runner.sh install`, run once per
   device from the main checkout, installs a systemd user timer
-  (`theos-gh-runner-keep.timer`; without systemd, a crontab line) that
+  (`thopus-gh-runner-keep.timer`; without systemd, a crontab line) that
   runs `gh-runner.sh keep` every 2 minutes. `make gh-runner RUNNERS=N` records
   N, with the names, work directories and repository it used, in
-  `~/.local/state/theos/gh-runner/runners`; `keep` starts the recorded
+  `~/.local/state/thopus/gh-runner/runners`; `keep` starts the recorded
   runners whose container is gone or not up (building the image and
   registering them again when those went too), and nothing else:
   - it never recreates a container that is up, which would kill its job,
@@ -508,7 +508,7 @@ hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that a
     --shutdown`), and the relay watch's *Runners offline* note is the alarm;
   - it skips its turn while `make gh-runner` or `make gh-runner-down` runs.
 
-  Its log is `~/.local/state/theos/gh-runner/keep.log`, under `$HOME`
+  Its log is `~/.local/state/thopus/gh-runner/keep.log`, under `$HOME`
   since `./dev` points the XDG folders into `.dev/`. It runs without `./dev
   run`, with the installer's `PATH` and the device's `gh` login. The systemd
   user manager needs the `docker` group, and `install` warns when it lacks it
@@ -517,15 +517,15 @@ hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that a
   down. `gh-runner.sh uninstall` removes the keeper.
 - `make gh-runner RUNNERS=N` again with a smaller N removes the runners above
   N, from Docker and from GitHub; `RUNNERS` defaults to 1. A device that ran
-  the single runner from before (container `theos-gh-runner`, named
-  `theos-<hostname>`) has it removed and registered again as runner 1 on
+  the single runner from before (container `thopus-gh-runner`, named
+  `thopus-<hostname>`) has it removed and registered again as runner 1 on
   the first `make gh-runner`.
 - **One Kind job per device.** *Test Chart*, *E2E Tests* and *Verify Release*
   make Kind clusters with fixed names (`chart-test`, `ci-e2e`,
   `release-<check>`) and take several GB of the device's memory. Only runner 1
-  of a device carries the label `theos-kind`, and while `RUNS_ON` is
+  of a device carries the label `thopus-kind`, and while `RUNS_ON` is
   `self-hosted` those jobs ask for it (`runs-on: ${{ vars.RUNS_ON ==
-  'self-hosted' && fromJSON('["self-hosted", "theos-kind"]') || ... }}`),
+  'self-hosted' && fromJSON('["self-hosted", "thopus-kind"]') || ... }}`),
   so a device runs one of them at a time and two devices run one each. A
   label, not a `concurrency` group: a group spans the repository, not a
   device, and keeps only the newest pending run, cancelling the others; and
@@ -596,20 +596,20 @@ hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that a
   `docker build` and Kind work and a Kind cluster a job makes answers on
   127.0.0.1. The socket is root on the device, which is acceptable for a
   private repository with one owner. Runner *i*'s work directory
-  (`~/.cache/theos/gh-runner/work/i`) has the same path in the container,
+  (`~/.cache/thopus/gh-runner/work/i`) has the same path in the container,
   so a job's bind mounts resolve.
 - Each runner takes one job at a time. They run on the device's Docker
   outside the `HEAVY_JOBS` slots: a release builds eight images and *Tests*
   runs `make test` whatever the device's sessions are doing, so pick N for the
   device's memory.
 - The Go module, build and golangci-lint caches and the npm cache are one
-  volume the runners share (`theos-gh-runner-cache`): Go, golangci-lint and
+  volume the runners share (`thopus-gh-runner-cache`): Go, golangci-lint and
   npm lock what they write there. The Makefile's tools (controller-gen,
   golangci-lint, the envtest binaries, Gitea) are kept there too, in
   `~/.cache/make-bin` (`LOCALBIN`), since `actions/checkout` deletes the
   checkout's `.dev/` before each job; they install through a temporary
   directory, as when worktrees share `.dev/`. The tool cache setup-go and setup-node unpack
-  into is a volume per runner (`theos-gh-runner-i-toolcache`): two runners
+  into is a volume per runner (`thopus-gh-runner-i-toolcache`): two runners
   unpacking one Go version into it at once would race. The workflows skip
   GitHub's cache on self-hosted runners. `make gh-runner-down` keeps the caches.
 - **What a job leaves behind.** The containers live on, job after job, so the

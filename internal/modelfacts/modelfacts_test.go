@@ -366,7 +366,7 @@ func TestNoStandardNoRule(t *testing.T) {
 	}
 }
 
-// #268: modelfacts is what the operator and the theos binary both link
+// #268: modelfacts is what the operator and the thopus binary both link
 // (docs/plans/no-cluster.md, decision 4), so it stays the API's types,
 // apimachinery, the business rules and the ports, with nothing of
 // controller-runtime or client-go below it.
@@ -385,7 +385,7 @@ func TestImports(t *testing.T) {
 			p == module+"internal/ports", strings.HasPrefix(p, "k8s.io/apimachinery/"):
 		case strings.HasPrefix(p, module), strings.Contains(p, "k8s.io/"):
 			t.Errorf("internal/modelfacts imports %s: it reads the API's objects into the business rules' values, "+
-				"and the theos binary links it without the operator (docs/architecture.md)", p)
+				"and the thopus binary links it without the operator (docs/architecture.md)", p)
 		}
 	}
 	noClusterDeps(t, ".")

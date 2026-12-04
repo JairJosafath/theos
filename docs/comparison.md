@@ -12,14 +12,14 @@ monitoring, and a person steps in only where a person should decide. Warp's
 chief executive describes the path there as "agents in the cloud, then agents
 in the cloud on a timer, then a full loop".
 
-theos runs that loop, and one stage before it: it builds the repositories
+thopus runs that loop, and one stage before it: it builds the repositories
 themselves from a model of the software and pinned templates, and keeps them
 current. [README.md](../README.md#the-loop) draws the loop,
 [design.md](design.md) is the specification.
 
 ## The short answer
 
-- **Pick theos** when the code, the model credentials and the agents must
+- **Pick thopus** when the code, the model credentials and the agents must
   stay on machines you run, when you want to read and change every part of
   the factory, or when you are starting new software and want it scaffolded
   to a standard and kept there.
@@ -29,7 +29,7 @@ current. [README.md](../README.md#the-loop) draws the loop,
 
 ## Side by side
 
-| | theos | Warp (Oz, `oz-for-oss`, Warp Factories) |
+| | thopus | Warp (Oz, `oz-for-oss`, Warp Factories) |
 | --- | --- | --- |
 | What it is | a Kubernetes operator, a UI and a Helm chart you install | a hosted agent platform (Oz), GitHub Actions workflows that call it (`oz-for-oss`), and a managed factory on top (Warp Factories) |
 | Source | all of it in this repository, under the Apache License 2.0 | the Warp client is open source; the factory's workflows and skills are public; Oz and Warp Factories are a service |
@@ -56,7 +56,7 @@ current. [README.md](../README.md#the-loop) draws the loop,
 | First run | `hack/quickstart.sh`: one command to a local cluster where a token-free stand-in runs the whole loop; real agents and your own cluster take the guide | a workflow file and an API key |
 | Price | the software is free of charge; you pay your cluster and your model use | usage-based; early-access credits were reported |
 
-## Where theos is behind
+## Where thopus is behind
 
 Each has an issue under #46, and the order is in
 [plans/open-source-launch.md](plans/open-source-launch.md):
@@ -72,7 +72,7 @@ Each has an issue under #46, and the order is in
 5. It publishes no numbers about itself (#66). Warp runs its open-source repository with its own factory in
    public and quotes the share of pull requests merged with no person.
 
-## Where theos leads
+## Where thopus leads
 
 1. **It is yours.** Every part, the agents' sandboxes and the Git host
    included, runs where you install it, and the code that decides what an

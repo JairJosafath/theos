@@ -1,6 +1,6 @@
 # Contributing
 
-theos is built by people and by agents, under the same rules. This page takes
+thopus is built by people and by agents, under the same rules. This page takes
 you from an idea or a fork to a merged pull request. Everyone follows the
 [Code of Conduct](CODE_OF_CONDUCT.md); [GOVERNANCE.md](GOVERNANCE.md) says who
 decides what.
@@ -15,7 +15,7 @@ only when what you want is unclear, and the issue says what happens to it.
 
 Vulnerabilities go to [SECURITY.md](SECURITY.md), never to an issue.
 
-Not sure whether theos does what you need?
+Not sure whether thopus does what you need?
 [docs/comparison.md](docs/comparison.md) says what it does and doesn't do yet.
 
 ## Change something
@@ -100,7 +100,7 @@ fence.
 
 ## License
 
-theos is licensed under the [Apache License 2.0](LICENSE). What you
+thopus is licensed under the [Apache License 2.0](LICENSE). What you
 contribute is licensed the same way: inbound is outbound, as section 5 of
 the license says, and there is no contributor agreement to sign. Sign your
 commits off (`git commit -s`) to say you have the right to contribute them,

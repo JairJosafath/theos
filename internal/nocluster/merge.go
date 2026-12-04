@@ -44,7 +44,7 @@ var ErrMergeRefused = errors.New("the merge is refused")
 // Merge merges task's pull request for a person (docs/plans/lead-runtime.md,
 // decision 8; no-cluster decision 10): only once a counted approving
 // verdict on its head is another session's than its author's, the checks
-// main requires passed on it and it changes no protected path, which theos
+// main requires passed on it and it changes no protected path, which thopus
 // holds itself on every host. The host's merge holds what it holds besides:
 // under merge: rules (#298), the reviewing account's approval, for the
 // merging account the rule binds. The next tick sees the merge and ends the

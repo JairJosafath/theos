@@ -110,7 +110,7 @@ func (w *world) bump(t *testing.T, ref string) {
 	s.Spec.Template.Ref = ref
 }
 
-// #295: theos update plans what the operator's Standard update plans for
+// #295: thopus update plans what the operator's Standard update plans for
 // the same trees: the Standard rendered from the scaffold's own input at the
 // ref the scaffold pinned and at the new one, planned against main by
 // scaffold's one function, pushed on the operator's branch with its commit

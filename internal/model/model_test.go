@@ -268,8 +268,8 @@ func TestScaffoldHistory(t *testing.T) {
 
 // thopus scaffold and thopus status read a repository whose first commit is
 // the Container's scaffold as scaffolded however many commits followed it:
-// a Task's merged pull request or a theos update made them refuse it as
-// "has commits theos didn't make".
+// a Task's merged pull request or a thopus update made them refuse it as
+// "has commits thopus didn't make".
 func TestScaffoldedHistoryAfterAMerge(t *testing.T) {
 	const container = "shop/orders-api"
 	tests := []struct {

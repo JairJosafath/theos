@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The verifier watch of docs/plans/self-hosting.md. The owner installs it once,
-# with the plan's one command, as the systemd user timer theos-verifier,
+# with the plan's one command, as the systemd user timer thopus-verifier,
 # which runs it every hour inside the project environment (./dev run). Each
 # session it starts gets THOPUS_HUMAN_CLUSTER=1: the owner's opt-in for verifier
 # sessions (AGENTS.md, "Agents Never Touch a Cluster"), given by installing
@@ -50,7 +50,7 @@ state() { gh issue view "$1" -R "$repo" --json state -q .state; }
 
 if [ "$(state "$parent")" = CLOSED ]; then
   echo "$(date -Is) parent #$parent is closed; turning the timer off" >>"$log"
-  systemctl --user disable --now theos-verifier.timer >/dev/null 2>&1 || true
+  systemctl --user disable --now thopus-verifier.timer >/dev/null 2>&1 || true
   exit 0
 fi
 

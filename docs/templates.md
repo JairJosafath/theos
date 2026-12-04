@@ -34,7 +34,7 @@ their issues are `priority/2` in the milestone *Reference app: the webshop
 ships*, the others `priority/4`. One gap shared by many rows is one issue.
 
 Every template's version after the rename to thopus (#400) keeps its inputs
-under `.thopus/`, not `.theos/`, and names thopus where it named theos:
+under `.thopus/` and names thopus where it named the old name:
 `.thopus.yaml`, Go module paths under `thopus.local/`, the npm scope `@thopus`,
 uv's index `thopus`, the AWS tags `thopus:project`, `thopus:system` and
 `thopus:container`, and the toolchain image `thopus/go:1.26`. An operator from

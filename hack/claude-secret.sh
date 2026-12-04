@@ -36,5 +36,5 @@ fi
 
 printf '%s' "$token" | "${kubectl[@]}" -n "$ns" create secret generic claude-credentials \
   --from-file=CLAUDE_CODE_OAUTH_TOKEN=/dev/stdin --dry-run=client -o yaml |
-  "${kubectl[@]}" apply --server-side --field-manager=theos-testenv -f - >/dev/null
+  "${kubectl[@]}" apply --server-side --field-manager=thopus-testenv -f - >/dev/null
 echo "Stored Secret $ns/claude-credentials"

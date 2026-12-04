@@ -30,7 +30,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
-// UpdateOptions are theos update's flags.
+// UpdateOptions are thopus update's flags.
 type UpdateOptions struct {
 	// Container is the one Container to update; "" updates each.
 	Container string
@@ -79,7 +79,7 @@ func Update(ctx context.Context, env Env, m *Model, opts UpdateOptions) error {
 	return nil
 }
 
-// standardUpdate is one Container's Standard update as theos update works it.
+// standardUpdate is one Container's Standard update as thopus update works it.
 type standardUpdate struct {
 	env      Env
 	m        *Model

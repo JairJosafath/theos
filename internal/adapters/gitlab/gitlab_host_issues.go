@@ -41,7 +41,7 @@ import (
 //     issue's other labels of the scope off.
 //   - A dependency. GitLab's "blocks" links are a paid tier's, so an issue's
 //     dependencies are markers at the end of its description, one
-//     "<!-- theos:blocked-by group/project#3 -->" each, which GitLab renders
+//     "<!-- thopus:blocked-by group/project#3 -->" each, which GitLab renders
 //     as nothing. The adapter reads them off every issue it returns and
 //     keeps them through EditIssueBody, and CloseIssue refuses an issue one
 //     of whose dependencies is open, ErrOpenDependencies.
@@ -50,10 +50,10 @@ import (
 const exclusiveNote = " (one per issue)"
 
 // blockedBy is one dependency's marker, group/project#iid.
-var blockedBy = regexp.MustCompile(`<!-- theos:blocked-by ([^ #]+/[^ #]+)#([0-9]+) -->`)
+var blockedBy = regexp.MustCompile(`<!-- thopus:blocked-by ([^ #]+/[^ #]+)#([0-9]+) -->`)
 
 // markers is the run of dependency markers that ends a description.
-var markers = regexp.MustCompile(`(?:\n*<!-- theos:blocked-by [^ #]+/[^ #]+#[0-9]+ -->)+\n*\z`)
+var markers = regexp.MustCompile(`(?:\n*<!-- thopus:blocked-by [^ #]+/[^ #]+#[0-9]+ -->)+\n*\z`)
 
 // issueBody is an issue as GitLab's API has it.
 type issueBody struct {
@@ -464,7 +464,7 @@ func (h *host) AddIssueDependency(ctx context.Context, repo ports.Repository, nu
 		return nil
 	}
 	body, marks := own(i.Description)
-	mark := fmt.Sprintf("<!-- theos:blocked-by %s#%d -->", want.project, want.iid)
+	mark := fmt.Sprintf("<!-- thopus:blocked-by %s#%d -->", want.project, want.iid)
 	if marks != "" {
 		mark = marks + "\n" + mark
 	}

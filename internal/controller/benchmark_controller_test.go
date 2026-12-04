@@ -181,7 +181,7 @@ var _ = Describe("Benchmark", func() {
 		}
 		b := newBenchmark(ns, "fixed", base)
 		mustCreate(b)
-		// #26 (theos): the reconciler writes the Benchmark meanwhile, so an
+		// #26 (thopus): the reconciler writes the Benchmark meanwhile, so an
 		// Update of the object read at create could fail on its stale
 		// resourceVersion instead; a merge patch carries none, so only the
 		// CEL rule can refuse it.

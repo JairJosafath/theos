@@ -53,7 +53,7 @@ const (
 // the scheme's default port left out. A URL's userinfo, path and query are
 // not part of its host. A host outside ASCII, as written or
 // percent-encoded, is refused: its lower case and the name a resolver
-// dials can differ, so theos compares only the xn-- form. A value naming
+// dials can differ, so thopus compares only the xn-- form. A value naming
 // no host is an error, which never quotes the value: it may carry a
 // credential.
 func Host(raw string) (string, error) {
@@ -140,7 +140,7 @@ func CredentialHost(ctx context.Context, getenv func(string) string, run Runner,
 	out, err := run.Run(ctx, "", "git", "-C", dir, "remote", "get-url", "origin")
 	if err != nil || strings.TrimSpace(string(out)) == "" {
 		return Bound{}, fmt.Errorf("no Git host to send the credential to: set %s to the host the model is on, or "+
-			"run theos in a project repository whose origin remote is on it", HostVar)
+			"run thopus in a project repository whose origin remote is on it", HostVar)
 	}
 	scheme, hostname, _, err := parseRemote(strings.TrimSpace(string(out)))
 	if err != nil {
@@ -177,7 +177,7 @@ func (b Bound) Check(hostURL string) error {
 		return errors.New("its url names no host")
 	}
 	if u.User != nil {
-		return errors.New("its url holds a user or password; theos reads the credential from " + TokenVar +
+		return errors.New("its url holds a user or password; thopus reads the credential from " + TokenVar +
 			" or git credential fill, never from a model file")
 	}
 	got, err := Host(hostURL)
@@ -190,7 +190,7 @@ func (b Bound) Check(hostURL string) error {
 		if scheme == schemeHTTP {
 			set = schemeHTTP + "://" + got
 		}
-		return fmt.Errorf("its url is on %s, and the credential is for %s, from %s; theos sends the credential "+
+		return fmt.Errorf("its url is on %s, and the credential is for %s, from %s; thopus sends the credential "+
 			"only to the host it is for. If the model is on %s, set %s=%s", got, b.Host, b.From, got, HostVar, set)
 	}
 	switch {
@@ -200,7 +200,7 @@ func (b Bound) Check(hostURL string) error {
 		return fmt.Errorf("its url is on http, and the credential goes to %s over https only unless %s says "+
 			"http; if %s serves http only, set %s=http://%s", b.Host, HostVar, b.Host, HostVar, b.Host)
 	default:
-		return fmt.Errorf("its url's scheme is %s; theos reaches a Git host over https, or http where %s says so",
+		return fmt.Errorf("its url's scheme is %s; thopus reaches a Git host over https, or http where %s says so",
 			scheme, HostVar)
 	}
 }

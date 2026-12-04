@@ -35,7 +35,7 @@ func TestBuildRunnerPod(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", gitURL: "http://gitea.gitea.svc.cluster.local:3000",
 		tokenSecret: ciRunnerTokenSecret("gitea"),
 		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 1, GoCache: true},
-		goCacheRoot: "/var/cache/theos/go/ci"}
+		goCacheRoot: "/var/cache/thopus/go/ci"}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-gitea-go-" || pod.Namespace != "shop" {
 		t.Errorf("named %q in %q, want ci-gitea-go- in shop", pod.GenerateName, pod.Namespace)
@@ -84,12 +84,12 @@ func TestBuildRunnerPod(t *testing.T) {
 func TestBuildRunnerPodGoCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
 		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", GoCache: true},
-		goCacheRoot: "/var/cache/theos/go/ci"}
+		goCacheRoot: "/var/cache/thopus/go/ci"}
 	pod := buildRunnerPod(in)
 	for _, v := range pod.Spec.Volumes {
 		switch v.Name {
 		case goCacheVolume:
-			if v.HostPath == nil || v.HostPath.Path != "/var/cache/theos/go/ci/shop" {
+			if v.HostPath == nil || v.HostPath.Path != "/var/cache/thopus/go/ci/shop" {
 				t.Errorf("go-cache volume %+v, want the project's directory under the root", v.VolumeSource)
 			}
 		case "work", "tmp":
@@ -142,7 +142,7 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
 		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/gitea-runner-go:dev", FreshGoCache: true},
-		goCacheRoot: "/var/cache/theos/go/projects"}
+		goCacheRoot: "/var/cache/thopus/go/projects"}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-gitea-go-release-" || pod.Labels[LabelCILabel] != "go-release" {
 		t.Errorf("named %q, label %q: want ci-gitea-go-release- and go-release", pod.GenerateName, pod.Labels[LabelCILabel])

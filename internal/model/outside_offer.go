@@ -25,7 +25,7 @@ import (
 
 // An operator's offer to an outside agent (#310; docs/plans/external-agents.md,
 // decision 14). The operator schedules and an outside agent only answers:
-// theos, told the operator's login, counts an offer only from it, and only
+// thopus, told the operator's login, counts an offer only from it, and only
 // one whose marker line names the agent's own account. The offer's line
 // carries the lease and the grace the Agent's spec gives, in minutes, so
 // the client reads them from the offer and not from its own settings.

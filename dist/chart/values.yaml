@@ -43,10 +43,10 @@ manager:
     - --leader-elect
     - --sandbox-workspace-memory=3Gi
     - --max-agent-sandboxes=4
-    - --sandbox-go-cache=/var/cache/theos/go/sandbox
+    - --sandbox-go-cache=/var/cache/thopus/go/sandbox
     # Each project's CI runner pool mounts its own directory under this one, a
     # sibling of the shared runners' cache (runners.go.goCache).
-    - --ci-go-cache=/var/cache/theos/go/projects
+    - --ci-go-cache=/var/cache/thopus/go/projects
 
   ## Health probes.
   ## The manager serves the liveness (/healthz) and readiness (/readyz) endpoints on this port.
@@ -716,7 +716,7 @@ runners:
       limits: {cpu: "4", memory: 6Gi}
     workSize: 2Gi
     tmpSize: 1Gi
-    goCache: /var/cache/theos/go/ci
+    goCache: /var/cache/thopus/go/ci
     pool:
       size: 1
   ## The gitea-release Deployment's release job (runs-on: go-release), on the
@@ -1310,7 +1310,7 @@ chat:
     ## The server name in every user and room ID (@thopus:<serverName>). Set it
     ## before the first install: it can't change without wiping the volume.
     ##
-    serverName: theos.internal
+    serverName: thopus.internal
     persistence:
       ## Empty: the cluster's default StorageClass.
       storageClassName: ""

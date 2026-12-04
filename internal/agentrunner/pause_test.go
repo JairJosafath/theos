@@ -444,7 +444,7 @@ func TestUnavailableDuringTheCheckFixTellsTheResumedFix(t *testing.T) {
 	if resumed.Error != "" || resumed.Commit == "" || resumed.ResumedFrom != CheckpointClean {
 		t.Fatalf("Run() = %+v, want a pushed commit, resumed from the clean checkpoint", resumed)
 	}
-	// The fix is a fresh session: the round's prompt comes first (#25 theos).
+	// The fix is a fresh session: the round's prompt comes first (#25 thopus).
 	_, fix, _ := strings.Cut(strings.Join(fixer.prompts, ""), "\n\n---\n\n")
 	if len(fixer.prompts) != 1 || !strings.HasPrefix(fixer.prompts[0], "You are the implementer") ||
 		!strings.Contains(fix, "The agent's service was unavailable (") ||

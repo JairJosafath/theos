@@ -164,7 +164,7 @@ func TestStatusNamesWhatIsNotHonoured333(t *testing.T) {
 func TestInitWritesAgents333(t *testing.T) {
 	const thopusURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: thopusURL, ref: tag},
-		nocluster.InitOptions{Project: "shop", Remote: "git@github.com:acme/theos-shop.git", ThopusURL: thopusURL,
+		nocluster.InitOptions{Project: "shop", Remote: "git@github.com:acme/thopus-shop.git", ThopusURL: thopusURL,
 			Ref: tag})
 	if err != nil {
 		t.Fatal(err)
@@ -221,13 +221,13 @@ func TestAgents266(t *testing.T) {
 	if err := nocluster.Agents(&out, m, "", os.DirFS(dir), write); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{"CLAUDE.md", "AGENTS.md", ".claude/agents/theos-implementer.md",
-		".claude/agents/theos-reviewer.md", ".mcp.json"} {
+	for _, path := range []string{"CLAUDE.md", "AGENTS.md", ".claude/agents/thopus-implementer.md",
+		".claude/agents/thopus-reviewer.md", ".mcp.json"} {
 		if !strings.Contains(out.String(), path+": written\n") {
 			t.Errorf("thopus agents did not write %s:\n%s", path, out.String())
 		}
 	}
-	impl, err := os.ReadFile(filepath.Join(dir, ".claude", "agents", "theos-implementer.md"))
+	impl, err := os.ReadFile(filepath.Join(dir, ".claude", "agents", "thopus-implementer.md"))
 	if err != nil || !strings.Contains(string(impl), "model: claude-sonnet-5-5\n") {
 		t.Errorf("the implementer's subagent = %q, %v; want its Agent's model", impl, err)
 	}
@@ -287,8 +287,8 @@ func TestAgentsCodex338(t *testing.T) {
 	if err := nocluster.Agents(&out, m, "codex", os.DirFS(dir), write); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{"AGENTS.md", ".codex/config.toml", ".codex/agents/theos-implementer.toml",
-		".codex/agents/theos-reviewer.toml"} {
+	for _, path := range []string{"AGENTS.md", ".codex/config.toml", ".codex/agents/thopus-implementer.toml",
+		".codex/agents/thopus-reviewer.toml"} {
 		if !strings.Contains(out.String(), path+": written\n") {
 			t.Errorf("thopus agents -harness codex did not write %s:\n%s", path, out.String())
 		}
@@ -362,14 +362,14 @@ func TestAgentsForEveryRole337(t *testing.T) {
 	for _, f := range files {
 		got[f.Path] = string(f.Data)
 	}
-	impl := got[".claude/agents/theos-implementer.md"]
+	impl := got[".claude/agents/thopus-implementer.md"]
 	if !strings.Contains(impl, method.Boundaries(model.RoleImplementer)) ||
 		!strings.Contains(impl, method.Boundaries(method.RoleSpecWriter)) {
 		t.Errorf("the implementer's subagent lacks a role's boundaries:\n%s", impl)
 	}
 	for path, tools := range map[string]string{
-		".claude/agents/theos-triager.md":  "tools: Read, Grep, Glob, mcp__thopus__*\n",
-		".claude/agents/theos-verifier.md": "tools: Read, Grep, Glob, Bash, mcp__thopus__*\n",
+		".claude/agents/thopus-triager.md":  "tools: Read, Grep, Glob, mcp__thopus__*\n",
+		".claude/agents/thopus-verifier.md": "tools: Read, Grep, Glob, Bash, mcp__thopus__*\n",
 	} {
 		if !strings.Contains(got[path], tools) || !strings.Contains(got[path], "model: claude-haiku-5-5\n") {
 			t.Errorf("%s = %q, want %q on its model", path, got[path], tools)

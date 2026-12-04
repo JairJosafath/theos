@@ -306,7 +306,7 @@ func issueWebhookCert(old map[string][]byte, host string, now time.Time) (map[st
 			return nil, err
 		}
 		tmpl := &x509.Certificate{
-			Subject:               pkix.Name{CommonName: "theos webhook CA"},
+			Subject:               pkix.Name{CommonName: "thopus webhook CA"},
 			NotBefore:             now.Add(-time.Hour),
 			NotAfter:              now.Add(webhookCALifetime),
 			IsCA:                  true,

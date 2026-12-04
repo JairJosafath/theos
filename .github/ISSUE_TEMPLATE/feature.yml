@@ -1,5 +1,5 @@
 name: Feature or improvement
-description: Something theos should do, or do better
+description: Something thopus should do, or do better
 labels: [kind/feature]
 body:
   - type: markdown

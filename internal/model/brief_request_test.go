@@ -146,63 +146,63 @@ func TestRequestComments(t *testing.T) {
 		want string
 	}{
 		{"planned in a release", PlannedComment("cel-lens", []PlannedIssue{{Title: "Add a dark theme"}}, "v0.3.0"),
-			"<!-- theos:request brief=cel-lens stage=planned -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=planned -->\n" +
 				"Planned as \"Add a dark theme\", in release v0.3.0.\n"},
 		{"planned as several issues", PlannedComment("cel-lens",
 			[]PlannedIssue{{Title: "Add a theme setting"}, {Title: "Theme the panel"}, {Title: "Theme the hover"}},
 			"v0.3.0"),
-			"<!-- theos:request brief=cel-lens stage=planned -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=planned -->\n" +
 				"Planned as \"Add a theme setting\", \"Theme the panel\" and \"Theme the hover\", in release v0.3.0.\n"},
 		{"planned in no release", PlannedComment("cel-lens", []PlannedIssue{{Title: "Add a dark theme"}}, ""),
-			"<!-- theos:request brief=cel-lens stage=planned -->\nPlanned as \"Add a dark theme\".\n"},
+			"<!-- thopus:request brief=cel-lens stage=planned -->\nPlanned as \"Add a dark theme\".\n"},
 		{"planned, each issue with its link (#161)", PlannedComment("cel-lens", []PlannedIssue{
 			{Title: "Add a theme setting", URL: "https://git.test/cel-lens/linter/issues/4"},
 			{Title: "Theme the panel", URL: "https://git.test/cel-lens/server/issues/2"}}, "v0.3.0"),
-			"<!-- theos:request brief=cel-lens stage=planned -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=planned -->\n" +
 				"Planned as \"Add a theme setting\" (https://git.test/cel-lens/linter/issues/4) and \"Theme the panel\" " +
 				"(https://git.test/cel-lens/server/issues/2), in release v0.3.0.\n"},
 		{"skipped", SkippedComment("cel-lens", "  The app\nalready has a dark theme. "),
-			"<!-- theos:request brief=cel-lens stage=planned -->\nNot planned: The app already has a dark theme.\n"},
+			"<!-- thopus:request brief=cel-lens stage=planned -->\nNot planned: The app already has a dark theme.\n"},
 		{"skipped with no why", SkippedComment("cel-lens", ""),
-			"<!-- theos:request brief=cel-lens stage=planned -->\nNot planned.\n"},
+			"<!-- thopus:request brief=cel-lens stage=planned -->\nNot planned.\n"},
 		{"declined", DeclinedComment("cel-lens"),
-			"<!-- theos:request brief=cel-lens stage=declined -->\nNot taken by the app's owners.\n"},
+			"<!-- thopus:request brief=cel-lens stage=declined -->\nNot taken by the app's owners.\n"},
 		{"released", ReleasedComment("cel-lens", []Shipped{
 			{Tag: "v0.3.0", URL: "https://github.com/ada/cel-lens/releases/tag/v0.3.0"}}, nil),
-			"<!-- theos:request brief=cel-lens stage=released -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=released -->\n" +
 				"Shipped in v0.3.0: https://github.com/ada/cel-lens/releases/tag/v0.3.0\n"},
 		{"released in two", ReleasedComment("cel-lens", []Shipped{{Tag: "v0.3.0", URL: "https://x/v0.3.0"},
 			{Tag: "v1.0.0"}}, nil),
-			"<!-- theos:request brief=cel-lens stage=released -->\nShipped in v0.3.0: https://x/v0.3.0 and v1.0.0\n"},
+			"<!-- thopus:request brief=cel-lens stage=released -->\nShipped in v0.3.0: https://x/v0.3.0 and v1.0.0\n"},
 		{"done where nothing publishes", ReleasedComment("cel-lens", []Shipped{
 			{URL: "http://gitea/cel-lens/linter/issues/4"}}, nil),
-			"<!-- theos:request brief=cel-lens stage=released -->\nDone in http://gitea/cel-lens/linter/issues/4.\n"},
+			"<!-- thopus:request brief=cel-lens stage=released -->\nDone in http://gitea/cel-lens/linter/issues/4.\n"},
 		{"done in two issues", ReleasedComment("cel-lens", []Shipped{{URL: "http://gitea/cel-lens/linter/issues/4"},
 			{URL: "http://gitea/cel-lens/linter/issues/5"}}, nil),
-			"<!-- theos:request brief=cel-lens stage=released -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=released -->\n" +
 				"Done in http://gitea/cel-lens/linter/issues/4 and http://gitea/cel-lens/linter/issues/5.\n"},
 		{"shipped and done", ReleasedComment("cel-lens", []Shipped{{Tag: "v0.3.0", URL: "https://x/v0.3.0"},
 			{URL: "http://gitea/cel-lens/server/issues/2"}}, nil),
-			"<!-- theos:request brief=cel-lens stage=released -->\n" +
+			"<!-- thopus:request brief=cel-lens stage=released -->\n" +
 				"Shipped in v0.3.0: https://x/v0.3.0\nDone in http://gitea/cel-lens/server/issues/2.\n"},
 		{"released, with the merged pull request of each issue that has one (#161)", ReleasedComment("cel-lens",
 			[]Shipped{{Tag: "v0.3.0", URL: "https://x/v0.3.0"}}, []Merged{
 				{Issue: "https://git.test/cel-lens/linter/issues/4", Pull: "https://git.test/cel-lens/linter/pulls/9"},
 				{Issue: "https://git.test/cel-lens/linter/issues/5"},
 				{Issue: "https://git.test/cel-lens/server/issues/2", Pull: "https://git.test/cel-lens/server/pulls/3"}}),
-			"<!-- theos:request brief=cel-lens stage=released -->\nShipped in v0.3.0: https://x/v0.3.0\n" +
+			"<!-- thopus:request brief=cel-lens stage=released -->\nShipped in v0.3.0: https://x/v0.3.0\n" +
 				"Merged in https://git.test/cel-lens/linter/pulls/9 for https://git.test/cel-lens/linter/issues/4 and " +
 				"https://git.test/cel-lens/server/pulls/3 for https://git.test/cel-lens/server/issues/2.\n"},
 		{"a tracker's comment, markers last (#161)", MarkersLast(PlannedComment("cel-lens",
 			[]PlannedIssue{{Title: "Add a dark theme", URL: "https://git.test/cel-lens/linter/issues/4"}}, "v0.3.0") +
 			RequestRoundMarker("cel-lens", 2) + "\n"),
 			"Planned as \"Add a dark theme\" (https://git.test/cel-lens/linter/issues/4), in release v0.3.0.\n" +
-				"<!-- theos:request brief=cel-lens round=2 -->\n<!-- theos:request brief=cel-lens stage=planned -->\n"},
+				"<!-- thopus:request brief=cel-lens round=2 -->\n<!-- thopus:request brief=cel-lens stage=planned -->\n"},
 		{"a declined one on a tracker (#161)", MarkersLast(DeclinedComment("cel-lens")),
-			"Not taken by the app's owners.\n<!-- theos:request brief=cel-lens stage=declined -->\n"},
+			"Not taken by the app's owners.\n<!-- thopus:request brief=cel-lens stage=declined -->\n"},
 		{"markers last leaves a comment with no marker first", MarkersLast("Thanks!\n" +
 			RequestMarker("cel-lens", CommentPlanned) + "\n"),
-			"Thanks!\n<!-- theos:request brief=cel-lens stage=planned -->\n"},
+			"Thanks!\n<!-- thopus:request brief=cel-lens stage=planned -->\n"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -767,7 +767,7 @@ the PyPI package `cel-lens-core` to the Git host's index (`<index>`), and the
 line would read:
 
 ```
-Uses PyPI package cel-lens-core 0.1.0 from the theos index <index>: uv add cel-lens-core==0.1.0, pinned to that index as AGENTS.md says.
+Uses PyPI package cel-lens-core 0.1.0 from the thopus index <index>: uv add cel-lens-core==0.1.0, pinned to that index as AGENTS.md says.
 ```
 
 `plan/releases.yaml`, releasing the web shop, which the example's issue is

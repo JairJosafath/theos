@@ -14,10 +14,10 @@ const webshop: Chat = {
   spec: { credentialsSecretRef: { name: 'matrix-bot' }, rooms: { general: 'lobby' } },
   status: {
     homeserver: 'http://thopus-matrix.thopus-system.svc:8008',
-    space: { id: '!s:theos.internal', alias: '#theos-webshop:theos.internal' },
+    space: { id: '!s:thopus.internal', alias: '#thopus-webshop:thopus.internal' },
     rooms: [
-      { purpose: 'updates', id: '!u:theos.internal', alias: '#theos-webshop-updates:theos.internal' },
-      { purpose: 'general', id: '!g:theos.internal', alias: '#theos-webshop-general:theos.internal' },
+      { purpose: 'updates', id: '!u:thopus.internal', alias: '#thopus-webshop-updates:thopus.internal' },
+      { purpose: 'general', id: '!g:thopus.internal', alias: '#thopus-webshop-general:thopus.internal' },
     ],
     conditions: [{ type: 'Ready', status: 'True', reason: 'Ready', message: 'The Space and its 6 rooms are there' }],
   },
@@ -41,8 +41,8 @@ describe('the Chat panel', () => {
     const html = render(webshop)
     expect(html).toContain('http://thopus-matrix.thopus-system.svc:8008')
     expect(html).toContain('Yes: The Space and its 6 rooms are there')
-    expect(html).toContain('href="https://matrix.to/#/%23theos-webshop%3Atheos.internal"')
-    expect(html).toContain('href="https://matrix.to/#/%23theos-webshop-general%3Atheos.internal"')
+    expect(html).toContain('href="https://matrix.to/#/%23thopus-webshop%3Athopus.internal"')
+    expect(html).toContain('href="https://matrix.to/#/%23thopus-webshop-general%3Athopus.internal"')
     expect(html).toMatch(/>lobby <svg[^]*?<\/a><span class="muted small"> general<\/span>/)
     // Rooms the operator hasn't made yet have no link.
     expect(html).toContain('<span>alerts</span><span class="muted small"> not made yet</span>')
@@ -70,19 +70,19 @@ describe('the Chat panel', () => {
       status: {
         ...webshop.status,
         refused: [
-          { id: '@ghost:theos.internal', code: 'M_NOT_FOUND', rooms: ['!s:theos.internal', '!g:theos.internal'] },
-          { id: '@nocode:theos.internal', rooms: ['!unknown:theos.internal'] },
+          { id: '@ghost:thopus.internal', code: 'M_NOT_FOUND', rooms: ['!s:thopus.internal', '!g:thopus.internal'] },
+          { id: '@nocode:thopus.internal', rooms: ['!unknown:thopus.internal'] },
         ],
         conditions: [
           { type: 'Ready', status: 'True', reason: 'Ready', message: 'The Space and its 6 rooms are there' },
-          { type: 'Invited', status: 'False', reason: 'InviteRefused', message: '@ghost:theos.internal: M_NOT_FOUND' },
+          { type: 'Invited', status: 'False', reason: 'InviteRefused', message: '@ghost:thopus.internal: M_NOT_FOUND' },
         ],
       },
     })
     expect(html).toContain(
-      'The host refused the invite for @ghost:theos.internal: M_NOT_FOUND (rooms: the Space, lobby).',
+      'The host refused the invite for @ghost:thopus.internal: M_NOT_FOUND (rooms: the Space, lobby).',
     )
-    expect(html).toContain('The host refused the invite for @nocode:theos.internal (rooms: !unknown:theos.internal).')
+    expect(html).toContain('The host refused the invite for @nocode:thopus.internal (rooms: !unknown:thopus.internal).')
     expect(html).toContain('The Chat keeps working for everyone else.')
     expect(html).toContain(
       'The operator asks the host again about those rooms; check the ID in the Chat&#x27;s people.',
@@ -94,7 +94,7 @@ describe('the Chat panel', () => {
   })
 
   it('#253: shows no refusal when Invited is True, or when the last pass did not reach the invites', () => {
-    const refused = [{ id: '@ghost:theos.internal', code: 'M_NOT_FOUND', rooms: ['!g:theos.internal'] }]
+    const refused = [{ id: '@ghost:thopus.internal', code: 'M_NOT_FOUND', rooms: ['!g:thopus.internal'] }]
     const ready = {
       type: 'Ready',
       status: 'True' as const,
@@ -123,7 +123,7 @@ describe('the Chat panel', () => {
       status: {
         ...webshop.status,
         refused: [
-          { id: '@ghost:theos.internal', code: 'M_NOT_FOUND', rooms: ['!s:theos.internal', '!g:theos.internal'] },
+          { id: '@ghost:thopus.internal', code: 'M_NOT_FOUND', rooms: ['!s:thopus.internal', '!g:thopus.internal'] },
         ],
         conditions: [
           { type: 'Ready', status: 'True', reason: 'Ready', message: 'The Space and its 6 rooms are there' },
@@ -141,7 +141,7 @@ describe('the Chat panel', () => {
       '<dd>http://thopus-matrix.thopus-system.svc:8008</dd>',
       '<dt>Space</dt>',
       '<dd>',
-      '<a href="https://matrix.to/#/%23theos-webshop%3Atheos.internal" target="_blank" rel="noreferrer">#theos-webshop:theos.internal <svg/>',
+      '<a href="https://matrix.to/#/%23thopus-webshop%3Athopus.internal" target="_blank" rel="noreferrer">#thopus-webshop:thopus.internal <svg/>',
       '</a>',
       '</dd>',
       '<dt>Ready</dt>',
@@ -150,17 +150,17 @@ describe('the Chat panel', () => {
       '<div class="chat-refused" role="note" aria-label="Refused invites">',
       '<p class="chat-refused-title">Refused invites</p>',
       '<ul>',
-      '<li>The host refused the invite for @ghost:theos.internal: M_NOT_FOUND (rooms: the Space, lobby).</li>',
+      '<li>The host refused the invite for @ghost:thopus.internal: M_NOT_FOUND (rooms: the Space, lobby).</li>',
       '</ul>',
       '<p class="muted small">The Chat keeps working for everyone else. The operator asks the host again about those rooms; check the ID in the Chat&#x27;s people.</p>',
       '</div>',
       '<ul class="chat-rooms" aria-label="Rooms">',
       '<li>',
-      '<a href="https://matrix.to/#/%23theos-webshop-updates%3Atheos.internal" target="_blank" rel="noreferrer">updates <svg/>',
+      '<a href="https://matrix.to/#/%23thopus-webshop-updates%3Athopus.internal" target="_blank" rel="noreferrer">updates <svg/>',
       '</a>',
       '</li>',
       '<li>',
-      '<a href="https://matrix.to/#/%23theos-webshop-general%3Atheos.internal" target="_blank" rel="noreferrer">lobby <svg/>',
+      '<a href="https://matrix.to/#/%23thopus-webshop-general%3Athopus.internal" target="_blank" rel="noreferrer">lobby <svg/>',
       '</a>',
       '<span class="muted small"> general</span>',
       '</li>',
@@ -244,7 +244,7 @@ describe('the Chat panel', () => {
 
     it('names the channels after the namespace when the Chat names no aliasPrefix', () => {
       const html = render({ ...slack, spec: { ...slack.spec, aliasPrefix: undefined }, status: undefined })
-      expect(html).toContain('<span>#theos-webshop-slack-general</span>')
+      expect(html).toContain('<span>#thopus-webshop-slack-general</span>')
       expect(html).toContain('Unknown: The operator has not reported on it yet.')
     })
 
@@ -301,7 +301,7 @@ describe('the Chat panel', () => {
       expect(render(matrix)).toContain('Homeserver')
       const html = render(onSlack)
       expect(html).toContain('<dt>Host</dt><dd>Slack</dd>')
-      expect(html).toContain('#theos-webshop-slack-alerts')
+      expect(html).toContain('#thopus-webshop-slack-alerts')
       expect(html).toContain('U0DEMOADA01')
       expect(html).not.toContain('Homeserver')
       // All six channels are made, as the operator reports Ready only then (#162); one person is refused.

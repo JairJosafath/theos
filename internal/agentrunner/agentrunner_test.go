@@ -1962,7 +1962,7 @@ func TestRunImplementSendBackCarriesTheIssue(t *testing.T) {
 	}
 }
 
-// #25 (theos): each fix attempt is a fresh session too; its prompt carries the
+// #25 (thopus): each fix attempt is a fresh session too; its prompt carries the
 // round's prompt, the issue and its rules, ahead of the failure, whether the
 // check fails on the branch alone or on the base too.
 func TestRunImplementFixPromptCarriesTheIssue(t *testing.T) {

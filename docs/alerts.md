@@ -1,6 +1,6 @@
 # Alerts from a running app
 
-theos monitors no app itself: it scrapes nothing and holds no alert rules.
+thopus monitors no app itself: it scrapes nothing and holds no alert rules.
 It listens to the tools that do. An alert from Alertmanager, an issue alert
 from Sentry, or a small JSON body from any other tool becomes one `kind/bug`,
 `source/monitor`, `status/proposed` issue in the repository of the Container
@@ -103,7 +103,7 @@ taken unchecked, and no setting turns the check off.
 | --- | --- | --- |
 | `alertmanager` | `Authorization: Bearer <token>` | `token` |
 | `sentry` | `Sentry-Hook-Signature`: the hex HMAC-SHA256 of the body, keyed with the integration's client secret | `secret` |
-| `generic` | `X-Theos-Signature: sha256=<hex HMAC-SHA256 of the body>` when the Secret has `secret`; else `Authorization: Bearer <token>` | `secret`, else `token` |
+| `generic` | `X-Thopus-Signature: sha256=<hex HMAC-SHA256 of the body>` when the Secret has `secret`; else `Authorization: Bearer <token>` | `secret`, else `token` |
 
 Make the Secret in the cluster, so the token is in no file and no history:
 
@@ -164,13 +164,13 @@ give it a receiver and a route:
 route:
   receiver: default
   routes:
-    - receiver: theos
+    - receiver: thopus
       matchers:
         - thopus_container=~".+"
       continue: true
 receivers:
   - name: default
-  - name: theos
+  - name: thopus
     webhook_configs:
       - url: http://thopus-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
         send_resolved: true
@@ -187,16 +187,16 @@ holds a copy of the Secret:
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: AlertmanagerConfig
 metadata:
-  name: theos
+  name: thopus
 spec:
   route:
-    receiver: theos
+    receiver: thopus
     matchers:
       - name: thopus_container
         matchType: =~
         value: .+
   receivers:
-    - name: theos
+    - name: thopus
       webhookConfigs:
         - url: http://thopus-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
           sendResolved: true
@@ -213,7 +213,7 @@ namespace>` matcher to every route, so this config only takes alerts labelled
 with its own namespace. For alerts from other namespaces, set
 `alertmanagerConfigMatcherStrategy: None` on the Alertmanager resource.
 
-The route sends theos the alerts that name a Container. To send alerts by
+The route sends thopus the alerts that name a Container. To send alerts by
 the namespace their app runs in instead, match on that label (for example
 `namespace="orders"`) and let a route of the AlertSource, or the Container
 that deploys there, take them. An alert rule names its Container with a
@@ -245,7 +245,7 @@ Sentry delivers from its cloud, so it needs `alerts.ingress`. In Sentry:
 3. **Alert Rule Action:** on. It makes the integration an action of
    issue alert rules.
 4. **Permissions:** Issue & Event, Read. **Webhooks:** `issue`, so that a
-   Sentry issue resolved tells the alert's issue so; without it theos hears
+   Sentry issue resolved tells the alert's issue so; without it thopus hears
    only firings.
 5. Save, and copy the integration's **Client Secret** into a file only you
    can read, say `./sentry-client-secret` (`chmod 600`). Then:
@@ -314,7 +314,7 @@ body='{"title":"Checkout probe fails","key":"checkout-probe","container":"orders
 sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$key" -r | cut -d' ' -f1)
 curl -sS -i https://alerts.example.com/alerts/webshop/probe \
   -H 'Content-Type: application/json' \
-  -H "X-Theos-Signature: sha256=$sig" \
+  -H "X-Thopus-Signature: sha256=$sig" \
   --data-binary "$body"
 ```
 

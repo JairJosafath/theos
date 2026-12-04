@@ -75,13 +75,13 @@ func TestChatRouteFor(t *testing.T) {
 }
 
 func TestChatNames(t *testing.T) {
-	if got := ChatAliasPrefix("webshop", ""); got != "theos-webshop" {
+	if got := ChatAliasPrefix("webshop", ""); got != "thopus-webshop" {
 		t.Errorf("ChatAliasPrefix = %q", got)
 	}
 	if got := ChatAliasPrefix("webshop", "acme-shop"); got != "acme-shop" {
 		t.Errorf("ChatAliasPrefix with a prefix = %q", got)
 	}
-	if got := ChatRoomAlias("theos-webshop", ChatSpecs); got != "theos-webshop-specs" {
+	if got := ChatRoomAlias("thopus-webshop", ChatSpecs); got != "thopus-webshop-specs" {
 		t.Errorf("ChatRoomAlias = %q", got)
 	}
 	for _, tt := range []struct{ space, project, want string }{
@@ -96,16 +96,16 @@ func TestChatNames(t *testing.T) {
 }
 
 func TestChatReadyMessage(t *testing.T) {
-	c := ChatCheck{Chat: "chat", Secret: "matrix-bot", Homeserver: "https://matrix.example", Space: "#theos-shop:example",
-		Alias: "#theos-shop-general:example", Rooms: 6, People: 1, Other: "first", Detail: "M_UNKNOWN_TOKEN"}
+	c := ChatCheck{Chat: "chat", Secret: "matrix-bot", Homeserver: "https://matrix.example", Space: "#thopus-shop:example",
+		Alias: "#thopus-shop-general:example", Rooms: 6, People: 1, Other: "first", Detail: "M_UNKNOWN_TOKEN"}
 	for reason, want := range map[string]string{
-		ChatReady:             "Space #theos-shop:example and its 6 rooms are ready on https://matrix.example; 1 person invited",
+		ChatReady:             "Space #thopus-shop:example and its 6 rooms are ready on https://matrix.example; 1 person invited",
 		ChatSecretMissing:     "Secret matrix-bot is missing; whoever owns Chat chat creates it with the bot's access token under accessToken",
 		ChatSecretIncomplete:  "Secret matrix-bot has no accessToken; it holds the bot's access token there",
 		ChatHomeserverUnset:   "Chat chat names no homeserver and the operator has none (--chat-homeserver)",
 		ChatCredentialRefused: "https://matrix.example refused the bot's token in Secret matrix-bot: M_UNKNOWN_TOKEN",
 		ChatUnreachable:       "Could not reach the rooms on https://matrix.example: M_UNKNOWN_TOKEN",
-		ChatAliasTaken:        "Alias #theos-shop-general:example on https://matrix.example belongs to a room the bot is not in",
+		ChatAliasTaken:        "Alias #thopus-shop-general:example on https://matrix.example belongs to a room the bot is not in",
 		ChatDuplicate:         "Chat first already serves this namespace",
 	} {
 		if got := ChatReadyMessage(reason, c); !strings.HasPrefix(got, want) {
@@ -116,7 +116,7 @@ func TestChatReadyMessage(t *testing.T) {
 	// #159: a Slack Chat's messages speak of no Space and of its two tokens,
 	// and a missing scope names the scope.
 	slack := ChatCheck{Chat: "chat", Secret: "slack-bot", Homeserver: "https://slack.example/api", Host: ChatSlack,
-		Rooms: 6, People: 2, Key: ChatSlackAppTokenKey, Scope: "groups:write", Alias: "#theos-shop-triage"}
+		Rooms: 6, People: 2, Key: ChatSlackAppTokenKey, Scope: "groups:write", Alias: "#thopus-shop-triage"}
 	for reason, want := range map[string]string{
 		ChatReady: "The 6 rooms are ready on https://slack.example/api, with no Space; 2 people invited",
 		ChatSecretMissing: "Secret slack-bot is missing; whoever owns Chat chat creates it with the bot token under " +
@@ -127,7 +127,7 @@ func TestChatReadyMessage(t *testing.T) {
 			"no host",
 		ChatScopeMissing: "The bot's token in Secret slack-bot lacks the scope groups:write, which " +
 			"https://slack.example/api says a call needs",
-		ChatAliasTaken: "Alias #theos-shop-triage on https://slack.example/api belongs to a room the bot is not in",
+		ChatAliasTaken: "Alias #thopus-shop-triage on https://slack.example/api belongs to a room the bot is not in",
 		// #158: a Chat on a host the operator runs no adapter for, as an
 		// operator built without Slack's would say.
 		ChatHostNotSupported: "Chat chat is on slack, a chat host this operator runs no adapter for; " +

@@ -60,7 +60,7 @@ SHARED_LABEL=factory.thopus.io/shared-secrets
 CATALOG=${CATALOG:-}
 if [[ -n $CREDENTIALS_DIR ]]; then CATALOG=""; fi
 
-export GIT_AUTHOR_NAME="theos seed" GIT_AUTHOR_EMAIL="seed@factory.thopus.io"
+export GIT_AUTHOR_NAME="thopus seed" GIT_AUTHOR_EMAIL="seed@factory.thopus.io"
 export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 export GIT_TERMINAL_PROMPT=0
 
@@ -155,7 +155,7 @@ seed_template() {
   api GET "/repos/$repo"
   if [[ $STATUS == 404 ]]; then
     api POST "/orgs/$TEMPLATE_ORG/repos" "$(jq -nc --arg n "$name" \
-      '{name: $n, description: "theos template \($n)", private: false, default_branch: "main"}')"
+      '{name: $n, description: "thopus template \($n)", private: false, default_branch: "main"}')"
     expect "Creating repository $repo" 201
     log "Created repository $repo"
   else
@@ -206,10 +206,10 @@ token_works() {
     curl -s -o /dev/null -w '%{http_code}' -H @- "$GITEA_URL/api/v1/user") == 200 ]]
 }
 
-# new_token PROJECT FILE: a new admin token theos-PROJECT with TOKEN_SCOPES,
+# new_token PROJECT FILE: a new admin token thopus-PROJECT with TOKEN_SCOPES,
 # written to FILE (mode 0600), replacing the previous one.
 new_token() {
-  local token_name="theos-$1" file=$2
+  local token_name="thopus-$1" file=$2
   # Token names are unique per user, so drop our previous token first.
   api DELETE "/users/$GITEA_USERNAME/tokens/$token_name"
   expect "Deleting old token $token_name" 204 404
@@ -279,7 +279,7 @@ ensure_credentials() {
   kubectl -n "$ns" create secret generic "$secret" --from-file="$creds" \
     --dry-run=client -o yaml |
     kubectl annotate --local -f - "factory.thopus.io/token-scopes=$TOKEN_SCOPES" -o yaml |
-    kubectl apply --server-side --field-manager=theos-seed --force-conflicts -f - >/dev/null
+    kubectl apply --server-side --field-manager=thopus-seed --force-conflicts -f - >/dev/null
   log "Stored the token as Secret $ns/$secret (keys username, token)"
 }
 
@@ -310,7 +310,7 @@ ensure_runner_token() {
   kubectl -n "$ns" create secret generic "$secret" --from-file=token="$file" \
     --dry-run=client -o yaml |
     kubectl annotate --local -f - "factory.thopus.io/token-owner=$owner" -o yaml |
-    kubectl apply --server-side --field-manager=theos-seed --force-conflicts -f - >/dev/null
+    kubectl apply --server-side --field-manager=thopus-seed --force-conflicts -f - >/dev/null
   log "Stored organization $TEMPLATE_ORG's runner registration token as Secret $ns/$secret"
 }
 
@@ -349,7 +349,7 @@ ensure_shared_label() {
 
 main() {
   wait_for_gitea
-  ensure_org "$TEMPLATE_ORG" "Template repositories for the theos catalog"
+  ensure_org "$TEMPLATE_ORG" "Template repositories for the thopus catalog"
   local project
   for project in $PROJECTS; do
     ensure_org "$project" "Container repositories of project $project"

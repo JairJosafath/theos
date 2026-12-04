@@ -74,7 +74,7 @@ func clone(ctx context.Context, job Job, dir string) (*repo, error) {
 		}
 		if job.Role == RoleTriage || job.Role == RoleScore {
 			// A triage and a judge push nothing: a push from the clone fails.
-			if _, err := r.git(ctx, dir, "remote", "set-url", "--push", "origin", "theos-"+job.Role+"-pushes-nothing"); err != nil {
+			if _, err := r.git(ctx, dir, "remote", "set-url", "--push", "origin", "thopus-"+job.Role+"-pushes-nothing"); err != nil {
 				return nil, err
 			}
 		}
@@ -99,7 +99,7 @@ func clone(ctx context.Context, job Job, dir string) (*repo, error) {
 		}
 		if job.Role == RoleVerify {
 			// The verification pushes nothing: a push from the clone fails.
-			if _, err := r.git(ctx, dir, "remote", "set-url", "--push", "origin", "theos-verify-pushes-nothing"); err != nil {
+			if _, err := r.git(ctx, dir, "remote", "set-url", "--push", "origin", "thopus-verify-pushes-nothing"); err != nil {
 				return nil, err
 			}
 		}

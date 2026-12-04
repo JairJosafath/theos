@@ -91,7 +91,7 @@ var _ = Describe("Chat", func() {
 		Expect(chat.Spec.DigestMinutes).To(Equal(int32(10)))
 
 		cond := chatReady(chat, metav1.ConditionTrue, model.ChatReady)
-		prefix := "#theos-" + ns
+		prefix := "#thopus-" + ns
 		Expect(cond.Message).To(Equal("Space " + prefix + ":" + matrixtest.ServerName + " and its 6 rooms are ready on " +
 			chatFake.URL() + "; 1 person invited"))
 		Expect(chat.Status.Homeserver).To(Equal(chatFake.URL()))
@@ -209,11 +209,11 @@ var _ = Describe("Chat", func() {
 		ns := newProjectNamespace()
 		chatBot(ns)
 		mallory, _ := chatFake.NewUser("mallory-" + ns)
-		chatFake.CreateRoomAs(mallory, "theos-"+ns+"-triage")
+		chatFake.CreateRoomAs(mallory, "thopus-"+ns+"-triage")
 		chat := newChat(ns, "chat", "matrix-bot")
 		mustCreate(chat)
 		cond := chatReady(chat, metav1.ConditionFalse, model.ChatAliasTaken)
-		Expect(cond.Message).To(ContainSubstring("Alias #theos-" + ns + "-triage:" + matrixtest.ServerName))
+		Expect(cond.Message).To(ContainSubstring("Alias #thopus-" + ns + "-triage:" + matrixtest.ServerName))
 		Expect(cond.Message).To(ContainSubstring("spec.aliasPrefix"))
 		// What it made before the taken alias is kept in status.
 		Expect(chat.Status.Space).NotTo(BeNil())
@@ -377,7 +377,7 @@ var _ = Describe("Chat", func() {
 		ids := make([]string, 0, len(model.ChatPurposes))
 		for i, purpose := range model.ChatPurposes {
 			status := chat.Status.Rooms[i]
-			name := "theos-" + ns + "-" + string(purpose)
+			name := "thopus-" + ns + "-" + string(purpose)
 			Expect(status.Purpose).To(Equal(c4v1beta1.ChatPurpose(purpose)))
 			Expect(status.Alias).To(Equal(name))
 			channel, ok := chatSlackFake.Room(status.ID)

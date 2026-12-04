@@ -350,14 +350,14 @@ func TestCadenceSlot(t *testing.T) {
 func TestCutMarker(t *testing.T) {
 	cut := nov(6, 18, 0, 30)
 	marker := CutMarker("orders-api", cut)
-	if marker != "<!-- theos-crew: orders-api/cut 2026-11-06T18:00:30Z -->" {
+	if marker != "<!-- thopus-crew: orders-api/cut 2026-11-06T18:00:30Z -->" {
 		t.Errorf("CutMarker() = %q", marker)
 	}
 	description := AddMarker("The work Brief shop's round 3 filed.", marker)
 	if got, ok := CutMarkTime(description); !ok || !got.Equal(cut) {
 		t.Errorf("CutMarkTime(%q) = %v, %v; want %v", description, got, ok, cut)
 	}
-	for _, d := range []string{"", "no marker", "<!-- theos-crew: orders-api/cut yesterday -->",
+	for _, d := range []string{"", "no marker", "<!-- thopus-crew: orders-api/cut yesterday -->",
 		CarryMarker("orders-api", "v0.15.0"), "text " + marker} {
 		if _, ok := CutMarkTime(d); ok {
 			t.Errorf("CutMarkTime(%q) found a cut", d)
@@ -373,7 +373,7 @@ func TestCutMarker(t *testing.T) {
 
 func TestCarryMarker(t *testing.T) {
 	description := CarryMilestoneDescription("orders-api", "v0.15.0")
-	if !strings.HasSuffix(description, "<!-- theos-crew: orders-api/carry v0.15.0 -->\n") ||
+	if !strings.HasSuffix(description, "<!-- thopus-crew: orders-api/carry v0.15.0 -->\n") ||
 		!HasCarryMarker(description, "orders-api", "v0.15.0") {
 		t.Errorf("CarryMilestoneDescription() = %q, want it to end with its marker", description)
 	}

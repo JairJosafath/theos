@@ -7,7 +7,7 @@ Nothing is scaffolded and nothing in the repository is rewritten.
 It follows [getting started](getting-started.md), steps 1 and 2: a factory
 that runs, a project (`webshop` there) with its GitProvider and Agents, and
 the agents' token. It takes a clone of the repository and Go, to run one
-command from a clone of theos at the release's tag.
+command from a clone of thopus at the release's tag.
 
 What an adopted repository gets, and what it doesn't:
 
@@ -26,7 +26,7 @@ in place is [planned](plans/github-host.md).
 
 ## 1. Ask the factory what it sees
 
-In a clone of theos, with the repository's clone at `~/src/invoices`:
+In a clone of thopus, with the repository's clone at `~/src/invoices`:
 
 ```bash
 go run ./cmd/thopus-session adopt --dir ~/src/invoices \
@@ -250,7 +250,7 @@ rule, an administrator of the repository.
 
 ## What is and isn't tested
 
-Each step above is held by a test that runs with every change to theos, on
+Each step above is held by a test that runs with every change to thopus, on
 a stand-in Git host: the command and its proposals
 (`cmd/thopus-session/adopt_test.go`, `internal/model/adopt_test.go`, and
 `make validate-yaml` on the proposals); the empty repository, the push and

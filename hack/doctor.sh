@@ -7,7 +7,7 @@
 # Exits 1 when a required part is broken; optional parts only warn.
 set -uo pipefail
 
-# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else theos.
+# Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else thopus.
 CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 NODE="${CLUSTER}-control-plane"
 KUBECTL=(kubectl --context "kind-${CLUSTER}" --request-timeout=10s)
@@ -64,9 +64,9 @@ fi
 pressure=$("${KUBECTL[@]}" get node "$NODE" -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type}{" "}{end}' 2>/dev/null | sed 's/Ready//')
 [[ -n "${pressure// /}" ]] && bad "Node reports:${pressure}"
 if "${KUBECTL[@]}" get crd tasks.factory.thopus.io >/dev/null 2>&1; then
-  ok "theos CRDs are installed"
+  ok "thopus CRDs are installed"
 else
-  bad "theos CRDs are missing"
+  bad "thopus CRDs are missing"
   hint "make deploy (a human only, on the cluster this checkout leased)"
 fi
 

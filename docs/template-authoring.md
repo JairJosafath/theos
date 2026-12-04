@@ -131,7 +131,7 @@ a stack; a Domain has no stack.
 `hack/render` renders layers from a folder the way the operator does, so you
 can run what comes out. It reads each layer from `<folder>/<name>`; a folder
 of links mixes your templates with the seeded ones. A Domain's folder is
-named `<name>-domain`. From a theos checkout:
+named `<name>-domain`. From a thopus checkout:
 
 ```bash
 mkdir -p ~/catalog

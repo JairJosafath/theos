@@ -1,4 +1,4 @@
-# theos project shell. Loaded through ZDOTDIR=.dev/zsh (VS Code terminals,
+# thopus project shell. Loaded through ZDOTDIR=.dev/zsh (VS Code terminals,
 # ./dev shell), so it never reads or changes your own ~/.zshrc, and everything it
 # writes (history, completion cache, plugins) stays in .dev/.
 
