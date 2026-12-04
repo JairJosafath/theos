@@ -150,9 +150,8 @@ type PyPIPackagesSpec struct {
 	CredentialsSecretRef *LocalRef `json:"credentialsSecretRef,omitempty"`
 }
 
-// CISpec picks the CI system, one member at a time: giteaActions for a gitea
-// provider, githubActions for a github one.
-// +kubebuilder:validation:XValidation:rule="!(has(self.giteaActions) && has(self.githubActions))",message="ci names one CI system: giteaActions or githubActions"
+// CISpec picks the CI system, one member at a time: the member of the
+// provider's own CI. A member of another provider's is not read.
 type CISpec struct {
 	// giteaActions is Gitea Actions on a pool of single-job runner pods the
 	// operator keeps in the project's namespace, registered to the GitProvider's

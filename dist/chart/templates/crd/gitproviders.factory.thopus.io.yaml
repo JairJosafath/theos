@@ -256,9 +256,6 @@ spec:
                         type: string
                     type: object
                 type: object
-                x-kubernetes-validations:
-                - message: 'ci names one CI system: giteaActions or githubActions'
-                  rule: '!(has(self.giteaActions) && has(self.githubActions))'
               credentialsSecretRef:
                 description: |-
                   credentialsSecretRef names a Secret with keys "username" and "token".
