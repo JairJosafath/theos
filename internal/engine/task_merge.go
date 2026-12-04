@@ -71,9 +71,10 @@ func (t *taskTick) endRole(ctx context.Context, facts model.TaskFacts) (string, 
 	return keeper.Kept(ctx, t.in.Task, facts.Round)
 }
 
-// updateBranch merges main into an approved change's branch, and waits for
-// the checks on the new head, their wait counted from now; a conflict sends
-// it back to its implementer. What it says on the pull request is the
+// updateBranch merges main into an approved change's branch, or one whose
+// review is about to start (step.BeforeReview, #303), and waits for the
+// checks on the new head, their wait counted from now; a conflict sends it
+// back to its implementer, in the same round. What it says on the pull request is the
 // runtime's (TaskInput.Ending) or the engine's comment. The judging run
 // (role's) is kept for the merge where the Workers keep one (ports.Keeper),
 // and ends here elsewhere.
@@ -87,6 +88,9 @@ func (t *taskTick) updateBranch(ctx context.Context, facts model.TaskFacts, step
 	}
 	if up.Conflict {
 		conflict := model.ConflictStep(facts.Round)
+		if step.BeforeReview {
+			conflict = model.ReviewConflictStep(facts.Round)
+		}
 		return t.carry(ctx, facts, conflict)
 	}
 	if up.Head == t.rec.Progress.Commit {
@@ -103,6 +107,9 @@ func (t *taskTick) updateBranch(ctx context.Context, facts model.TaskFacts, step
 	// The checks' wait starts again on the new head, also when main moved
 	// again while the Task already waited for checks.
 	t.rec.PhaseSince = t.in.Now
+	if step.BeforeReview {
+		return step, t.save(ctx, model.UpdatedForReview(t.rec.Progress, up.Head))
+	}
 	return step, t.save(ctx, model.UpdatedBranch(t.rec.Progress, up.Head))
 }
 

@@ -533,12 +533,22 @@ byte for byte.
   holds nothing of the site), what each of its four alarms means, the same
   account-level services and the domain's certificate and DNS record, and
   how to drill.
+  Since v1.32.0 (#276) `docs/runbook.md` names none of the stack's own
+  resources; `docs/runbook-resources.md`, rendered beside it for the same
+  Frameworks, holds what the stack keeps, the alarms table and the steps
+  particular to the scaffold's resources (the dead-letter queues, pausing
+  the job or the consumer, the traces, the network and what production
+  costs). It is the Container's: it is not in `protectedPaths`, and a
+  change that adds, renames or removes a resource or an alarm updates it
+  in the same pull request. A Standard update that changes it merges
+  three-way with the Container's edits, as for any unprotected file.
 - **Protect:** list `AGENTS.md`, `Makefile`, `eslint.config.mjs`, `.golangci.yml`,
   `ruff.toml`, `mypy.ini`,
   `.prettierrc.json`, `.prettierignore`, `.editorconfig`, `docs/style/`,
   `docs/agents/`, `.claude/agents/`, `.claude/`, `CLAUDE.md`, `.mcp.json` (which
   configure the agents that check a change, so no agent changes them, not even
-  through a Standard change, #259), `docs/well-architected.md`, `docs/runbook.md`,
+  through a Standard change, #259), `docs/well-architected.md`, `docs/runbook.md`
+  (never `docs/runbook-resources.md`, the Container's, #276),
   `infra/main.ts`, `infra/standard.ts` and `infra/standard.test.ts` in the
   catalog entry's
   `protectedPaths`, plus the

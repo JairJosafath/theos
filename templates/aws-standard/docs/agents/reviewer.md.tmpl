@@ -297,8 +297,12 @@ yourself; the full `make check` runs on the release's commit before its tag.
   without its alarms on the stack's topic, a context value read but `tier`,
   and a change to `infra/operations.ts` that its issue's change to the
   Container's `spec.operations` doesn't ask for. A change to what the stack
-  keeps, or how, without its `docs/runbook.md` steps in a Standard change is
-  blocking: the runbook is how the site comes back.
+  keeps or alarms on without its rows in `docs/runbook-resources.md`, in the
+  same pull request, is blocking: that file is the Container's, and how a
+  person finds the resource in an incident. A change to how the stack keeps
+  the site's files that `docs/runbook.md`'s steps don't cover, without
+  those steps in a Standard change, is blocking: the runbook is how the
+  site comes back.
 {{- end }}
 {{- else if $py -}}
 ## Python and AWS notes
@@ -333,8 +337,12 @@ yourself; the full `make check` runs on the release's commit before its tag.
   alarms on the stack's topic, a context value read but `tier`, and a
   change to `infra/operations.ts` that its issue's change to the
   Container's `spec.operations` doesn't ask for. A change
-  to what the stacks keep, or how, without its `docs/runbook.md` steps in
-  a Standard change is blocking: the runbook is how the data comes back.
+  to what the stacks keep or alarm on without its rows in
+  `docs/runbook-resources.md`, in the same pull request, is blocking: that
+  file is the Container's, and how a person finds the resource in an
+  incident. A change to how the stacks keep data that `docs/runbook.md`'s
+  steps don't cover, without those steps in a Standard change, is
+  blocking: the runbook is how the data comes back.
 {{- end }}
 - Behaviour only a real AWS account can show (IAM at run time, {{ if eq .Framework "aws-fargate-ts" }}the image
   build, health checks, scaling, the deployed URL){{ else if $site }}the

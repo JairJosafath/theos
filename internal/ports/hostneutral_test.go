@@ -37,7 +37,7 @@ var giteaAllowlist = map[string]int{
 	"api/v1beta1/brief_types.go":                                  1,
 	"api/v1beta1/deploytarget_types.go":                           1,
 	"api/v1beta1/framework_types.go":                              1,
-	"api/v1beta1/gitprovider_types.go":                            18, // #81: the runner pool by its member, moved out of the controllers
+	"api/v1beta1/gitprovider_types.go":                            17, // #81: the runner pool by its member, moved out of the controllers
 	"api/v1beta1/standard_types.go":                               1,
 	"api/v1beta1/zz_generated.deepcopy.go":                        10,
 	"cmd/main.go":                                                 3,

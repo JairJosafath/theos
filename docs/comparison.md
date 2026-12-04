@@ -48,8 +48,8 @@ current. [README.md](../README.md#the-loop) draws the loop,
 | Agent harness | Claude Code and OpenAI's Codex CLI, picked per Agent on one image, and a scripted stand-in for demos and tests; a Benchmark compares two on the same goals. **Codex is experimental until a real run is recorded; OpenCode and the Gemini CLI: not yet** | Warp Agent, Claude Code, Codex |
 | Models | Claude's and OpenAI's, and a model you host (Ollama, vLLM, LiteLLM) as an upstream of the model proxy; no key enters a sandbox whatever the vendor, and a cost is worked out from tokens where you give a model a price | any, per Warp, open-weight ones included |
 | The fence | no service account token and no model key in the sandbox, egress limited by NetworkPolicy, protected paths the agent's credential can't change, issue text handled as data | isolated cloud sandboxes |
-| Requests come from | Gitea issues, GitHub issues for a Brief, a Matrix room. **Slack, Linear, Jira: not yet (#61)** | GitHub, Linear, Jira, Slack, Teams |
-| Chat | Matrix: a room per kind of work, a thread per decision | Slack and Teams |
+| Requests come from | Gitea issues, GitHub issues, Linear and Jira items for a Brief ([Linear](requests-linear.md), [Jira](requests-jira.md)), a Matrix room or a Slack channel. **Teams: not yet** | GitHub, Linear, Jira, Slack, Teams |
+| Chat | Matrix or [Slack](chat-slack.md): a room per kind of work, a thread per decision. **Teams: not yet** | Slack and Teams |
 | Work on a timer | a Crew's `schedules`: a cron expression and a goal file an issue the loop works | yes |
 | Numbers | the UI's *How well it works*: merged, share with no person's code, time per stage, cost per merged Task by size, Agent and model; the same as Prometheus series, with a Grafana dashboard and alerts the chart installs ([monitoring.md](monitoring.md)) | cost, throughput and code quality in the factory app |
 | Comparing configurations | Benchmarks run the same goals under two to four Agent setups and report each rate with its 95% interval; Scorers judge finished work against criteria you write | evaluation and benchmarking tools in Warp Factories |
@@ -68,7 +68,9 @@ Each has an issue under #46, and the order is in
 3. A repository you already have must move to the factory's Git host to
    be adopted (#57 again), and the one-command first run is a local demo,
    not yet your own code.
-4. Requests and chat reach it from fewer places (#61).
+4. Requests and chat reach it from fewer places: Slack, Linear and Jira are
+   in (#61), Teams is not, and none of the three is yet checked against the
+   real service (#227, #254, #368).
 5. It publishes no numbers about itself (#66). Warp runs its open-source repository with its own factory in
    public and quotes the share of pull requests merged with no person.
 

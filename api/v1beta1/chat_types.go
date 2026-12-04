@@ -36,7 +36,7 @@ const (
 	ChatPurposeAlerts  ChatPurpose = "alerts"
 )
 
-// ChatHost names the chat app a Chat is on (docs/plans/requests-and-chat.md,
+// ChatHost names the chat app a Chat is on (docs/plans/done/requests-and-chat.md,
 // decision 1).
 // +kubebuilder:validation:Enum=matrix;slack
 type ChatHost string
@@ -51,7 +51,7 @@ const (
 // Matrix one Space, named after the Project, with a room per kind of work,
 // and the people who may speak to it (docs/plans/done/chat-matrix.md); on
 // Slack the same rooms as channels, and the people of spec.slack
-// (docs/plans/requests-and-chat.md, decisions 1 to 3). Each rule below that
+// (docs/plans/done/requests-and-chat.md, decisions 1 to 3). Each rule below that
 // names host passes every Chat written before the field.
 // +kubebuilder:validation:XValidation:rule="has(self.aliasPrefix) == has(oldSelf.aliasPrefix)",message="aliasPrefix can't be set or unset once the Chat exists: the rooms carry its aliases"
 // +kubebuilder:validation:XValidation:rule="!has(self.slack) || (has(self.host) && self.host == 'slack')",message="slack is only for a Chat with host: slack"
@@ -139,7 +139,7 @@ type ChatSpec struct {
 	Slack *ChatSlack `json:"slack,omitempty"`
 }
 
-// ChatSlack is a Slack Chat's own settings (docs/plans/requests-and-chat.md,
+// ChatSlack is a Slack Chat's own settings (docs/plans/done/requests-and-chat.md,
 // decision 2).
 type ChatSlack struct {
 	// people may speak to the factory, each by their Slack member ID: each

@@ -1,0 +1,548 @@
+{{- /* The stack's own resources, alarms and the steps particular to them (#276): the Container's file, next to the Standard's docs/runbook.md. Only a Framework version with infra/operations.ts has them (#1249). */ -}}
+{{- if has .FrameworkFiles "infra/operations.ts" -}}
+{{ if eq .Framework "aws-lambda-ts" "aws-lambda-py" "aws-lambda-go" "aws-queue-ts" "aws-schedule-ts" "aws-event-ts" -}}
+{{- $ops := .Operations -}}
+{{- /* Powertools' idempotency records: none in Go, which has no Powertools. */ -}}
+{{- $idempotency := ne .Framework "aws-lambda-go" -}}
+{{- $deploy := "cdk deploy -c tier=production --all" -}}
+{{- /* A queue consumer: an SQS queue and its dead-letter queue, no API. */ -}}
+{{- $queue := eq .Framework "aws-queue-ts" -}}
+{{- /* A scheduled job: an EventBridge Scheduler schedule, its function and its dead-letter queue. */ -}}
+{{- $schedule := eq .Framework "aws-schedule-ts" -}}
+{{- /* An event consumer: an EventBridge rule on the default bus, its function and its dead-letter queue. */ -}}
+{{- $event := eq .Framework "aws-event-ts" -}}
+# The stack's resources
+
+What `{{ .Container }}`'s stacks hold, the alarms they raise and the steps
+particular to them, as the Framework scaffolded them.
+[docs/runbook.md](runbook.md) holds the steps every stack on the Standard
+shares: restoring the data, rolling a deployment back, what the account
+provides and the drills, and names no resource of these stacks.
+
+This file is the Container's, not the Standard's: a change that adds,
+renames or removes a resource, an alarm or a step particular to one updates
+it in the same change, in an ordinary pull request. A table below that no
+longer matches the stack is a bug in the change that made it so.
+
+## What the stack keeps
+
+{{ if $queue -}}
+| Resource                | Holds                                        | When the stack is deleted         |
+| ----------------------- | -------------------------------------------- | --------------------------------- |
+| `Items` table           | the items                                    | kept; deletion protection is on   |
+| `Idempotency` table     | the messages consumed, for an hour each      | kept; deletion protection is on   |
+| `Messages` queue        | the messages not yet consumed, up to 4 days  | kept                              |
+| `DeadLetters` queue     | the messages that failed five times, 14 days | kept                              |
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key    | the daily backups                            | kept, with every backup in it     |
+{{- end }}
+| log groups              | the function's logs                          | deleted; kept one year until then |
+| alarm topic and its key | nothing                                      | deleted                           |
+
+{{ else if $schedule -}}
+| Resource                | Holds                                     | When the stack is deleted         |
+| ----------------------- | ----------------------------------------- | --------------------------------- |
+| `Runs` table            | a record of each run that finished        | kept; deletion protection is on   |
+| `Idempotency` table     | the runs done, for a day each             | kept; deletion protection is on   |
+| `DeadLetters` queue     | the runs that failed every retry, 14 days | kept                              |
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key    | the daily backups                         | kept, with every backup in it     |
+{{- end }}
+| log groups              | the function's logs                       | deleted; kept one year until then |
+| alarm topic and its key | nothing                                   | deleted                           |
+| schedule and its group  | nothing                                   | deleted                           |
+
+{{ else if $event -}}
+| Resource                | Holds                                       | When the stack is deleted         |
+| ----------------------- | ------------------------------------------- | --------------------------------- |
+| `Items` table           | the items                                   | kept; deletion protection is on   |
+| `Idempotency` table     | the events consumed, for a day each         | kept; deletion protection is on   |
+| `DeadLetters` queue     | the events that failed every retry, 14 days | kept                              |
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key    | the daily backups                           | kept, with every backup in it     |
+{{- end }}
+| log groups              | the function's logs                         | deleted; kept one year until then |
+| alarm topic and its key | nothing                                     | deleted                           |
+| `Events` rule           | nothing                                     | deleted                           |
+
+{{ else -}}
+| Resource                | Holds                                         | When the stack is deleted         |
+| ----------------------- | --------------------------------------------- | --------------------------------- |
+| `Items` table           | the items                                     | kept; deletion protection is on   |
+{{- if $idempotency }}
+| `Idempotency` table     | the answers to `PUT`s, for an hour each       | kept; deletion protection is on   |
+{{- end }}
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key    | the daily backups                             | kept, with every backup in it     |
+{{- end }}
+| log groups              | the function's logs and the API's access logs | deleted; kept one year until then |
+| alarm topic and its key | nothing                                       | deleted                           |
+
+{{ end -}}
+The physical names are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`.
+Every table that holds data is restored as
+[docs/runbook.md](runbook.md#restore-a-table-to-a-point-in-time) says.
+{{- if $idempotency }}
+The `Idempotency` table needs no restore: its records expire within the
+{{ if or $schedule $event }}day{{ else }}hour{{ end }}, and an empty one only means {{ if $event }}an event delivered again is stored again, which
+puts the same item{{ else if $queue }}a message delivered again is stored again, which
+puts the same item{{ else if $schedule }}a run delivered again runs again, which
+puts the same record{{ else }}a repeated `PUT` runs again{{ end }}. Brought back under its own name
+(see [The table is gone](runbook.md#the-table-is-gone)), it needs its time to
+live (`expiration`) set again.
+{{- end }}{{ if $queue }} The queues are not backed up: a message lives
+days, not months, and its producer holds what it sent.{{ else if $schedule }} The dead-letter queue is not backed up: a run
+waits there 14 days at most, and its scheduled time is all it holds.{{ else if $event }} The dead-letter queue is not backed up: an event
+waits there 14 days at most, and its producer holds what it put.{{ end }}
+{{- if $queue }}
+
+## Send dead-lettered messages back
+
+When: the `Messages-DLQ-Queue-Message-Count-Max-Critical` alarm fired, and
+the cause is found. A message reaches the dead-letter queue after five
+deliveries that failed; it waits there 14 days, then SQS deletes it.
+
+1. Read why it failed: the function's logs say
+   `A message failed; SQS delivers it again.` with the `messageId` and the
+   error, five times per message. A `Malformed` error is the producer's: fix what it sends, and
+   leave or delete the message. Any other error is the worker's or
+   DynamoDB's: fix and deploy first.
+2. Look at the messages without consuming them:
+   `aws sqs receive-message --queue-url <dead-letter queue URL> --max-number-of-messages 10 --visibility-timeout 0`.
+3. Move them back to the queue they came from, which the worker consumes:
+   `aws sqs start-message-move-task --source-arn <dead-letter queue ARN>`
+   (with no destination it returns each message to its source queue), and
+   follow it with `aws sqs list-message-move-tasks --source-arn <dead-letter queue ARN>`.
+   A message sent back is stored as it is: it puts its whole item under its
+   id, over whatever later messages stored there. Before moving one back,
+   check the item's newest state (`aws dynamodb get-item`) and delete the
+   messages an item has since moved past.
+4. A message no fix can save: delete it
+   (`aws sqs delete-message` with its receipt handle) and write down what it
+   held.
+
+The queue URLs and ARNs are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`
+(`Messages`, `DeadLetters`), and the stack's `EntryPoint` and `QueueArn`
+outputs name the queue the worker consumes.
+{{- end }}
+{{- if $schedule }}
+
+## Run dead-lettered runs again
+
+When: the `DeadLetters-Queue-Message-Count-Max-Critical` alarm fired, and
+the cause is found. A run reaches the dead-letter queue when it threw on
+its first invocation and on Lambda's two retries within the hour, or when
+the schedule could not invoke the function in 10 attempts within the hour.
+It waits there 14 days, then SQS deletes it.
+
+1. Read why it failed: the function's logs say
+   `The run failed; Lambda retries it.` with the event and the error, three
+   times per run. A `Malformed` error means the schedule's input was
+   changed, or someone invoked the function by hand: fix the input, and
+   delete the message. Any other error is the job's or DynamoDB's: fix and
+   deploy first. A message the schedule sent says why in its attributes
+   (`ERROR_CODE`, `ERROR_MESSAGE`).
+2. Read the messages without consuming them:
+   `aws sqs receive-message --queue-url <dead-letter queue URL> --max-number-of-messages 10 --visibility-timeout 0 --message-attribute-names All`.
+   Each body is the event of one run:
+   `{"scheduledTime": "...", "attemptNumber": "..."}`.
+3. Run each again: invoke the function (the stack's `FunctionName` output)
+   with the run's own scheduled time, as its first attempt:
+   `aws lambda invoke --function-name <FunctionName> --invocation-type Event --cli-binary-format raw-in-base64-out --payload '{"scheduledTime": "<its scheduledTime>", "attemptNumber": "1"}' response.json`.
+   It runs as the schedule's invocation would, retries and dead-letter
+   queue included; the function's logs say `The run finished.` when it did.
+4. Delete the message (`aws sqs delete-message` with its receipt handle)
+   once the run finished, or when no fix can save it; write down what it
+   held.
+
+A run already done is not run again: Powertools' Idempotency keeps the
+record of each run that finished, by its scheduled time, for a day, and a
+run delivered again in that day does nothing. A dead-lettered event whose
+error is `IdempotencyAlreadyInProgressError` came while the run was still
+going: look for its record in the `Runs` table before running it again. A
+run invoked later runs again and puts its record again, under the same
+scheduled time. A run that failed keeps no record, so running it again
+always runs it.
+
+The queue's URL and ARN are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`
+(`DeadLetters`).
+
+## Runs the Scheduler lost
+
+When: the `Schedule-InvocationDroppedCount-Critical` or
+`Schedule-InvocationsFailedToBeSentToDeadLetterCount-Critical` alarm fired.
+The Scheduler dropped a run, or could not send a run it gave up on to the
+dead-letter queue: the run is in neither the function's logs nor the queue.
+
+1. Find why: the schedule's role (`lambda:InvokeFunction` on the function,
+   `sqs:SendMessage` on the dead-letter queue) and the dead-letter queue's
+   policy and encryption, which a change outside the stack may have broken;
+   `aws cloudformation detect-stack-drift --stack-name {{ .Container }}` finds such a
+   change. Fix it and deploy.
+2. Find the scheduled time the run was meant for: the schedule's
+   expression (`SCHEDULE` in `infra/job_stack.ts`) and the alarm's time.
+3. Run that scheduled time by hand, as in step 3 of
+   [Run dead-lettered runs again](#run-dead-lettered-runs-again).
+
+## Pause the job
+
+To stop the runs for a while (a broken dependency, a migration), disable
+the schedule; nothing else changes, and enabling it again resumes at the
+next scheduled time. The runs it skips are not run later.
+
+- By hand:
+  `aws scheduler update-schedule --name <schedule> --group-name <group> --state DISABLED`,
+  with the schedule's whole definition again (its expression, time zone,
+  flexible time window and target, as `aws scheduler get-schedule` gives
+  them): the update replaces the schedule, and what it leaves out is
+  reset. `--state ENABLED` resumes. A deploy that changes the schedule
+  sets it back to what the stack says, enabled.
+- Through the stack: set the schedule's `enabled: false` in
+  `infra/job_stack.ts` and run `{{ $deploy }}`; the change
+  is reviewed like any other.
+{{- end }}
+{{- if $event }}
+
+## Run dead-lettered events again
+
+When: the `DeadLetters-Queue-Message-Count-Max-Critical` alarm fired, and
+the cause is found. An event reaches the `DeadLetters` queue when it threw
+on its first invocation and on Lambda's two retries within the hour, or
+when the rule could not invoke the function in 10 attempts within the hour.
+It waits there 14 days, then SQS deletes it.
+
+1. Read why it failed: the function's logs say
+   `The event failed; Lambda retries it.` with the event's id and the
+   error, three times per event (the event's `detail` is in the
+   dead-lettered message's body, not in the logs). A `Malformed` error is the producer's: its
+   `detail` is no item, or the function was invoked by hand with something
+   that is no EventBridge event; fix what it sends, and delete the message.
+   Any other error is the consumer's or DynamoDB's: fix and deploy first. A
+   message the rule sent says why in its attributes (`ERROR_CODE`,
+   `ERROR_MESSAGE`, `RETRY_ATTEMPTS`); one Lambda sent, in `ErrorCode` and
+   `ErrorMessage`.
+2. Read the messages without consuming them:
+   `aws sqs receive-message --queue-url <DeadLetters queue URL> --max-number-of-messages 10 --visibility-timeout 0 --message-attribute-names All`.
+   Each body is one event as the rule matched it:
+   `{"id": "...", "source": "{{ .Container }}", "detail-type": "ItemSubmitted", "detail": {...}, ...}`.
+3. Run each again: save the message body to `event.json`, unchanged, and
+   invoke the function (the stack's `FunctionName` output) with it:
+   `aws lambda invoke --function-name <FunctionName> --invocation-type Event --cli-binary-format raw-in-base64-out --payload file://event.json response.json`.
+   It runs as the rule's invocation would, retries and dead-letter queue
+   included; the function's logs say `The event was consumed.` with its
+   `eventId` when it was.
+4. Delete the message (`aws sqs delete-message` with its receipt handle)
+   once the event was consumed, or when no fix can save it; write down what
+   it held.
+
+An event already consumed is not stored again: Powertools' Idempotency
+keeps the record of each event consumed, by its `id`, for a day, and an
+event delivered again in that day does nothing. Keep the body's `id` as it
+is: an event given a new id is a new event. A dead-lettered event whose
+error is `IdempotencyAlreadyInProgressError` came while the same event was
+still being consumed: look for its item in the `Items` table before running
+it again. An event that failed keeps no record, so running it again always
+runs it. Running an event again puts its whole item under its id, over
+whatever later events stored there: check the item's newest state
+(`aws dynamodb get-item`) first.
+
+The queue's URL and ARN are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`
+(`DeadLetters`).
+
+## Events the rule lost
+
+When: the `Rule-InvocationsFailedToBeSentToDlq-Critical` alarm fired, or
+`Rule-FailedInvocations-Critical` fired with nothing new in the
+`DeadLetters` queue. The rule gave up on an event and could not send it to
+the dead-letter queue: the event is in neither the function's logs nor the
+queue.
+
+1. Find why: the function's resource policy (`lambda:InvokeFunction` for
+   `events.amazonaws.com`, its `SourceArn` the rule) and the dead-letter
+   queue's policy and encryption, which a change outside the stack may have
+   broken; `aws cloudformation detect-stack-drift --stack-name {{ .Container }}` finds such
+   a change. Fix it and deploy.
+2. Find the events lost: the producer's own logs of what it put
+   (`PutEvents` answers each entry with its `EventId`) around the alarm's
+   time. EventBridge keeps no copy of an event it delivered or gave up on.
+3. Ask the producer to put them again (a new event, a new id), or invoke
+   the function with each, as in step 3 of
+   [Run dead-lettered events again](#run-dead-lettered-events-again).
+
+## Pause the consumer
+
+To stop consuming for a while (a broken dependency, a migration), disable
+the rule; nothing else changes, and enabling it again resumes with the next
+event put. The events put while it is disabled match nothing and are not
+delivered later: pause the producers too, or have them put those events
+again.
+
+- By hand: `aws events disable-rule --name <rule>`, and
+  `aws events enable-rule --name <rule>` to resume. A deploy that changes
+  the rule sets it back to what the stack says, enabled.
+- Through the stack: set the rule's `enabled: false` in
+  `infra/event_stack.ts` and run `{{ $deploy }}`; the change
+  is reviewed like any other.
+{{- end }}
+
+## Alarms
+
+Each alarm's name is the stack's, `{{ .Container }}-`, then the name below;
+[docs/runbook.md](runbook.md#alarms) says where they notify and how they fire.
+
+{{ if $queue -}}
+| Alarm                                             | Means                                                                                     | First                                                                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Messages-DLQ-Queue-Message-Count-Max-Critical`   | a message failed five deliveries and waits in the dead-letter queue                       | read why in the function's logs, then [send it back](#send-dead-lettered-messages-back)                    |
+| `Messages-Queue-Message-Age-Max-Warning`          | a message has waited over 15 minutes: the worker is behind or not consuming               | check the function's errors and throttles on the dashboard, and that its event source mapping is `Enabled` |
+| `Handler-Fault-Count-Critical`                    | an invocation failed: every message of a batch failed, or the function threw or timed out | read the function's logs around the time; an error at start-up (a missing variable) means a broken deploy  |
+| `Handler-Throttled-Count-Critical`                | Lambda refused calls: the account's or function's concurrency is used up                  | check the account's concurrent executions; the queue holds the messages meanwhile                          |
+| `Handler-Latency-P99-Warning`                     | the slowest batches take over 24 of their 30 seconds                                      | check DynamoDB's latency on the dashboard and the function's duration in its logs; a timeout is next       |
+| `Items-Read-Throttled-Events-Critical`, `-Write-` | DynamoDB throttled reads or writes: a hot key or a burst past on-demand's limits          | find the key in the logs; on-demand adapts within minutes, a hot key needs a change to the key design      |
+| `Items-SystemError-Count-Critical`                | DynamoDB failed requests on its side                                                      | check the AWS Health Dashboard for DynamoDB in the region; the messages are delivered again                |
+| `Idempotency-...`                                 | the same, for the idempotency records                                                     | as for `Items`; while it lasts, messages may fail and be delivered again                                   |
+{{- else if $schedule -}}
+| Alarm                                                          | Means                                                                                     | First                                                                                                     |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `Schedule-InvocationDroppedCount-Critical`                     | the Scheduler dropped a run, which reached neither the function nor the dead-letter queue | see [Runs the Scheduler lost](#runs-the-scheduler-lost), then run that scheduled time by hand             |
+| `Schedule-InvocationsFailedToBeSentToDeadLetterCount-Critical` | the Scheduler gave up on a run and could not send it to the dead-letter queue             | check the dead-letter queue's policy and encryption and the schedule's role, as in the same section       |
+| `DeadLetters-Queue-Message-Count-Max-Critical`                 | a run failed every retry and waits in the dead-letter queue                               | read why in the function's logs, then [run it again](#run-dead-lettered-runs-again)                       |
+| `Handler-Fault-Count-Critical`                                 | a run failed: the function threw or timed out; Lambda retries it twice                    | read the function's logs around the time; an error at start-up (a missing variable) means a broken deploy |
+| `Handler-Throttled-Count-Critical`                             | Lambda refused calls: the account's or function's concurrency is used up                  | check the account's concurrent executions; Lambda keeps the run and tries again within the hour           |
+| `Handler-Latency-P99-Warning`                                  | a run took over 4 of its 5 minutes                                                        | check DynamoDB's latency on the dashboard and the run's duration in its logs; a timeout is next           |
+| `Runs-Read-Throttled-Events-Critical`, `-Write-`               | DynamoDB throttled reads or writes: a burst past on-demand's limits                       | on-demand adapts within minutes; the run fails and Lambda retries it                                      |
+| `Runs-SystemError-Count-Critical`                              | DynamoDB failed requests on its side                                                      | check the AWS Health Dashboard for DynamoDB in the region; the run fails and Lambda retries it            |
+| `Idempotency-...`                                              | the same, for the idempotency records                                                     | as for `Runs`; while it lasts, runs may fail and be retried                                               |
+{{- else if $event -}}
+| Alarm                                             | Means                                                                                | First                                                                                                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Rule-FailedInvocations-Critical`                 | the rule gave up handing an event to the function, after 10 attempts within the hour | look for the event in the `DeadLetters` queue and [run it again](#run-dead-lettered-events-again); if it is not there, see [Events the rule lost](#events-the-rule-lost) |
+| `Rule-InvocationsFailedToBeSentToDlq-Critical`    | the rule gave up on an event and could not send it to the dead-letter queue          | see [Events the rule lost](#events-the-rule-lost): the event is in neither the function's logs nor the queue                                                             |
+| `DeadLetters-Queue-Message-Count-Max-Critical`    | an event failed every retry and waits in the `DeadLetters` queue                     | read why in the function's logs, then [run it again](#run-dead-lettered-events-again)                                                                                    |
+| `Handler-Fault-Count-Critical`                    | an event failed: the function threw or timed out; Lambda retries it twice            | read the function's logs around the time; an error at start-up (a missing variable) means a broken deploy                                                                |
+| `Handler-Throttled-Count-Critical`                | Lambda refused calls: the account's or function's concurrency is used up             | check the account's concurrent executions; the rule and Lambda keep the event and try again within the hour                                                              |
+| `Handler-Latency-P99-Warning`                     | an event took over 24 of its 30 seconds                                              | check DynamoDB's latency on the dashboard and the function's duration in its logs; a timeout is next                                                                     |
+| `Items-Read-Throttled-Events-Critical`, `-Write-` | DynamoDB throttled reads or writes: a hot key or a burst past on-demand's limits     | find the key in the logs; on-demand adapts within minutes; the event fails and Lambda retries it                                                                         |
+| `Items-SystemError-Count-Critical`                | DynamoDB failed requests on its side                                                 | check the AWS Health Dashboard for DynamoDB in the region; the event fails and Lambda retries it                                                                         |
+| `Idempotency-...`                                 | the same, for the idempotency records                                                | as for `Items`; while it lasts, events may fail and be retried                                                                                                           |
+{{- else -}}
+| Alarm                                             | Means                                                                            | First                                                                                                           |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Api-Fault-Count-Critical`                        | the API answered 5xx: the function failed or timed out                           | read the function's logs for `The request failed.` and the request id; roll back if a deploy just went out      |
+| `Handler-Fault-Count-Critical`                    | the function failed or timed out, outside `answer`'s handling                    | read the function's logs around the time; an error at start-up (a missing variable) means a broken deploy       |
+| `Handler-Throttled-Count-Critical`                | Lambda refused calls: the account's or function's concurrency is used up         | check the account's concurrent executions; a burst from one client is the stage's throttle's to stop            |
+| `Handler-Latency-P99-Warning`                     | the slowest calls take over 8 of their 10 seconds                                | check DynamoDB's latency on the dashboard and the function's duration in its logs; a timeout is next            |
+| `Items-Read-Throttled-Events-Critical`, `-Write-` | DynamoDB throttled reads or writes: a hot key or a burst past on-demand's limits | find the key in the logs; on-demand adapts within minutes, a hot key needs a change to the key design           |
+| `Items-SystemError-Count-Critical`                | DynamoDB failed requests on its side                                             | check the AWS Health Dashboard for DynamoDB in the region; the SDK retries, so watch whether clients see errors |
+{{- if $idempotency }}
+| `Idempotency-...`                                 | the same, for the idempotency records                                            | as for `Items`; while it lasts, repeated `PUT`s may run again                                                   |
+{{- end }}
+{{- end }}
+{{- else if eq .Framework "aws-fargate-ts" -}}
+{{- $ops := .Operations -}}
+# The stack's resources
+
+What `{{ .Container }}`'s stacks hold, the alarms they raise and the steps
+particular to them, as the Framework scaffolded them.
+[docs/runbook.md](runbook.md) holds the steps every stack on the Standard
+shares: restoring the data, rolling a deployment back, what the account
+provides and the drills, and names no resource of these stacks.
+
+This file is the Container's, not the Standard's: a change that adds,
+renames or removes a resource, an alarm or a step particular to one updates
+it in the same change, in an ordinary pull request. A table below that no
+longer matches the stack is a bug in the change that made it so.
+
+## What the stack keeps
+
+| Resource                                 | Holds                                                     | When the stack is deleted            |
+| ---------------------------------------- | --------------------------------------------------------- | ------------------------------------ |
+| `Items` table                            | the items                                                 | kept; deletion protection is on      |
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key                     | the daily backups                                         | kept, with every backup in it        |
+{{- end }}
+| load balancer's log bucket               | its access logs, a year each                              | kept, emptying itself as they expire |
+| log groups                               | the app's, the collector's and the VPC's rejected traffic | deleted; kept one year until then    |
+| alarm topic and its key                  | nothing                                                   | deleted                              |
+| the VPC, cluster, service, load balancer | nothing                                                   | deleted                              |
+
+The physical names are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`.
+A development stack's log bucket is kept too, as CloudFormation can't
+delete a bucket that holds objects: it empties itself within a month, and
+then `aws s3 rb` removes it.
+
+## Alarms
+
+[docs/runbook.md](runbook.md#alarms) says where the alarms notify. Each
+alarm fires on one bad five-minute period and clears itself when the next
+one is good, but the three a deployment rolls back on (the service's
+deployment alarms, which [Roll a deployment back](runbook.md#roll-a-deployment-back)
+describes): `LoadBalancer-5xx-Rate-Critical` and `Service-5xx-Rate-Critical`
+fire on over 5 % of the answers 5xx, three one-minute periods in a row (a
+stray 5xx only sets off the `-5xx-Warning` alarms, which roll nothing back),
+and `Service-Unhealthy-Tasks-Critical` on a task failing its health check in
+two minutes of three. An alarm's name is the
+stack's, `{{ .Container }}-`, then the name below. The load balancer reports nothing
+while no requests come, which its alarms count as good; Container Insights
+reporting no running tasks counts as too few.
+
+| Alarm                                             | Means                                                                                                                                                                    | First                                                                                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LoadBalancer-5xx-Rate-Critical`                  | over 5 % of the requests got a 5xx from the load balancer itself, three minutes in a row: no healthy task to send them to (503), or none answered (502) or in time (504) | look at the running and unhealthy tasks on the dashboard, then the app's logs for an error at start-up; a deployment that just went out rolls back by itself |
+| `LoadBalancer-5xx-Warning`                        | the load balancer answered a 5xx itself, once or more in five minutes                                                                                                    | if it comes back, as for `LoadBalancer-5xx-Rate-Critical`; a lone 502 can be a task stopping mid-request                                                     |
+| `Service-5xx-Rate-Critical`                       | over 5 % of the app's answers were 5xx, three minutes in a row: requests fail, most often at the table                                                                   | read the app's logs for `The request failed.` and the request id; check the table's alarms; a deployment that just went out rolls back by itself             |
+| `Service-5xx-Warning`                             | the app answered a 5xx, once or more in five minutes                                                                                                                     | read the app's logs for `The request failed.` and the request id: each one is a bug or a failing dependency                                                  |
+| `Service-Latency-P99-Warning`                     | the slowest answers take over a second                                                                                                                                   | check the table's latency and the tasks' CPU on the dashboard; a slow request's trace in X-Ray shows where the time went                                     |
+| `Service-Unhealthy-Tasks-Critical`                | a task failed the health check on `/health`, in two minutes of three                                                                                                     | read that task's logs (stream `app/App/<task id>`); ECS replaces it, and a deployment rolls back                                                             |
+| `Service-CPU-Usage-Warning`                       | the tasks use over 90 % of their CPU: scaling is at its four tasks, or can't keep up                                                                                     | check the request count; raise the most tasks or the task's CPU in `infra/service_stack.ts`                                                                  |
+| `Service-Memory-Usage-Warning`                    | the tasks use over 90 % of their memory: a leak, or a task too small                                                                                                     | watch whether memory only grows between deploys (a leak); otherwise raise the task's memory                                                                  |
+| `Service-Running-Tasks-Critical`                  | fewer than two tasks run: tasks stop, or new ones can't start                                                                                                            | read the service's events and a stopped task's `stoppedReason` (`aws ecs describe-tasks`); an image that can't be pulled points at a NAT gateway or ECR      |
+| `Items-Read-Throttled-Events-Critical`, `-Write-` | DynamoDB throttled reads or writes: a hot key or a burst past on-demand's limits                                                                                         | find the key in the logs; on-demand adapts within minutes, a hot key needs a change to the key design                                                        |
+| `Items-SystemError-Count-Critical`                | DynamoDB failed requests on its side                                                                                                                                     | check the AWS Health Dashboard for DynamoDB in the region; the SDK retries, so watch whether `Service-5xx` fires too                                         |
+
+## Traces
+
+In production every request but the health checks is traced: the app sends
+its spans to the AWS Distro for OpenTelemetry collector beside it in the
+task, which sends them to X-Ray, under the service name `{{ .Container }}`. A
+trace shows the request and each call it made to DynamoDB. With no traces in
+X-Ray, read the collector's log group (`CollectorLogs` in the stack): the
+collector is not essential, so when it fails the app goes on, untraced. It
+has 0.25 vCPU of its own and at most 512 MiB, past which it is stopped, not
+the app. A task that stops sends the spans it still holds; when it can't, the
+app's log says `The last spans were not sent.` Development traces nothing.
+
+## The network
+
+The tasks reach ECR, CloudWatch Logs and X-Ray through NAT gateways, and
+DynamoDB through a gateway endpoint that needs none. Production has a NAT
+gateway in each of its two zones: when one zone fails, the tasks in the
+other keep their way out, and the load balancer sends every request to
+them. Development has one: when its zone fails, no task can pull its image
+or write its logs.
+
+## What production costs over development
+
+Every hour, production pays for a second NAT gateway (each charges by the
+hour and by the gigabyte it carries) and for tasks twice the size, 0.5 vCPU
+and 1 GB instead of 0.25 vCPU and 0.5 GB: the collector beside the app gets
+half, so the app has in production what it has in development. X-Ray
+charges per trace past its free tier, and every request but the health
+checks is traced. Then
+point-in-time recovery{{ if ne $ops.Backups.RetentionDays 0 }} and AWS Backup's storage{{ end }} by the table's size{{ if and (ne $ops.Backups.RetentionDays 0) $ops.Backups.CopyToRegion }}, the
+copies' transfer to {{ $ops.Backups.CopyToRegion }} and their storage there{{ end }}{{ if ne $ops.Backups.RetentionDays 0 }}, a KMS key per vault{{ end }},
+and a year of logs instead of a month. The load balancer, the alarms and
+the dashboard cost the same in both tiers.
+{{- else if eq .Framework "aws-static-site-ts" -}}
+# The stack's resources
+
+What `{{ .Container }}`'s stacks hold, the alarms they raise and the steps
+particular to them, as the Framework scaffolded them.
+[docs/runbook.md](runbook.md) holds the steps every stack on the Standard
+shares: restoring the data, rolling a deployment back, what the account
+provides and the drills, and names no resource of these stacks.
+
+This file is the Container's, not the Standard's: a change that adds,
+renames or removes a resource, an alarm or a step particular to one updates
+it in the same change, in an ordinary pull request. A table below that no
+longer matches the stack is a bug in the change that made it so.
+
+## What the stack keeps
+
+| Resource                | Holds                                                 | When the stack is deleted               |
+| ----------------------- | ----------------------------------------------------- | --------------------------------------- |
+| `Site` bucket           | the site's files and their earlier versions           | kept, with every version in it          |
+| `Logs` bucket           | the access logs of the distribution and of `Site`     | kept; empties itself as its logs expire |
+| `Distribution`          | nothing: it serves `Site`'s files from its edge cache | deleted                                 |
+| `Firewall` web ACL      | nothing: it screens the requests                      | deleted                                 |
+| `DeployLogs` log group  | the logs of the function that copies the site         | deleted; kept one year until then       |
+| alarm topic and its key | nothing                                               | deleted                                 |
+
+The physical names, and the distribution's id, are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`. The
+`Logs` bucket keeps each log a year (`cloudfront/` for the distribution,
+`s3/` for the `Site` bucket); the distribution delivers its logs within the
+hour.
+
+## Alarms
+
+[docs/runbook.md](runbook.md#alarms) says where the alarms notify. The dashboard `{{ .Container }}` shows each alarm's metric, and in
+production the firewall's allowed and blocked requests, which have no
+alarm. Each alarm fires on one bad five-minute period and clears itself when
+the next one is good. An alarm's name is the stack's, `{{ .Container }}-`, then the name
+below.
+
+| Alarm                             | Means                                                                    | First                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Site-Fault-Rate-Critical`        | over 1% of the distribution's answers were 5xx: it couldn't serve a file | check the AWS Health Dashboard for CloudFront and S3; read the distribution's logs (`cloudfront/`) for the edge's result type |
+| `Deploy-Fault-Count-Critical`     | the function that copies the build into the bucket failed on a deploy    | read `DeployLogs` for the error; the deploy rolls back, so check the site serves the earlier build                            |
+| `Deploy-Throttled-Count-Critical` | Lambda refused to run the copying function: no concurrency was left      | check the account's concurrent executions, then deploy again                                                                  |
+| `Deploy-Latency-P99-Warning`      | the copy took over 12 of its 15 minutes                                  | check the build's size (`npm run build`, then `dist/`); a copy past 15 minutes fails the deploy                               |
+{{- else if eq .Framework "aws-ec2-ts" -}}
+{{- $ops := .Operations -}}
+# The stack's resources
+
+What `{{ .Container }}`'s stacks hold, the alarms they raise and the steps
+particular to them, as the Framework scaffolded them.
+[docs/runbook.md](runbook.md) holds the steps every stack on the Standard
+shares: restoring the data, rolling a deployment back, what the account
+provides and the drills, and names no resource of these stacks.
+
+This file is the Container's, not the Standard's: a change that adds,
+renames or removes a resource, an alarm or a step particular to one updates
+it in the same change, in an ordinary pull request. A table below that no
+longer matches the stack is a bug in the change that made it so.
+
+## What the stack keeps
+
+| Resource                                         | Holds                                              | When the stack is deleted            |
+| ------------------------------------------------ | -------------------------------------------------- | ------------------------------------ |
+| `Items` table                                    | the items                                          | kept; deletion protection is on      |
+{{- if ne $ops.Backups.RetentionDays 0 }}
+| backup vault and key                             | the daily backups of the table                     | kept, with every backup in it        |
+{{- end }}
+| load balancer's log bucket                       | its access logs, a year each                       | kept, emptying itself as they expire |
+| log groups                                       | the server's logs and the VPC's rejected traffic   | deleted; kept one year until then    |
+| alarm topic and its key                          | nothing                                            | deleted                              |
+| the VPC, instances, their volumes, load balancer | nothing: an instance's disk is the system and code | deleted                              |
+
+The physical names are in the stack:
+`aws cloudformation describe-stack-resources --stack-name {{ .Container }}`.
+A development stack's log bucket is kept too, as CloudFormation can't
+delete a bucket that holds objects: it empties itself within a month, and
+then `aws s3 rb` removes it.
+
+## Alarms
+
+[docs/runbook.md](runbook.md#alarms) says where the alarms notify. The group's scaling events (an instance launched or
+terminated, or failing to) go to the same topic. The dashboard `{{ .Container }}`
+shows each alarm's metric. Each alarm fires on one bad five-minute period
+and clears itself when the next one is good. An alarm's name is the
+stack's, `{{ .Container }}-`, then the name below. The load balancer reports nothing
+while no requests come, which its alarms count as good.
+
+| Alarm                                             | Means                                                                                                                      | First                                                                                                                                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LoadBalancer-5xx-Critical`                       | the load balancer answered 5xx itself: no healthy instance to send a request to (502, 503), or none answered in time (504) | look at the unhealthy and in-service instances on the dashboard, then the server's logs for an error at start-up; a deployment that just went out may have rolled back  |
+| `Service-5xx-Critical`                            | the server answered 5xx: a request failed, most often at the table                                                         | read the server's logs for `The request failed.` and the request id; check the table's alarms; roll back if a deploy just went out                                      |
+| `Service-Latency-P99-Warning`                     | the slowest answers take over a second                                                                                     | check the table's latency and the instances' CPU on the dashboard; the access logs in the bucket say which requests were slow                                           |
+| `Service-Unhealthy-Instances-Critical`            | an instance fails the health check on `/health`                                                                            | read that instance's server log (stream `<instance id>`); the group replaces it                                                                                         |
+| `Instances-CPU-Usage-Warning`                     | the instances use over 90 % of their CPU: scaling is at its four instances, or can't keep up                               | check the request count; raise the most instances or the instance type in `infra/service_stack.ts`                                                                      |
+| `Instances-In-Service-Critical`                   | fewer than two instances are in service: instances fail, or new ones can't start                                           | read the group's activity (`aws autoscaling describe-scaling-activities`) and the scaling notifications on the topic; a launch that fails points at the launch template |
+| `Items-Read-Throttled-Events-Critical`, `-Write-` | DynamoDB throttled reads or writes: a hot key or a burst past on-demand's limits                                           | find the key in the logs; on-demand adapts within minutes, a hot key needs a change to the key design                                                                   |
+| `Items-SystemError-Count-Critical`                | DynamoDB failed requests on its side                                                                                       | check the AWS Health Dashboard for DynamoDB in the region; the SDK retries, so watch whether `Service-5xx` fires too                                                    |
+
+## What production costs over development
+
+Point-in-time recovery{{ if ne $ops.Backups.RetentionDays 0 }} and AWS Backup's storage{{ end }} by the table's size{{ if and (ne $ops.Backups.RetentionDays 0) $ops.Backups.CopyToRegion }}, the
+copies' transfer to {{ $ops.Backups.CopyToRegion }} and their storage there{{ end }}{{ if ne $ops.Backups.RetentionDays 0 }}, a KMS key per vault{{ end }},
+and a year of logs and access logs instead of a month. The two instances,
+the load balancer, the VPC endpoints, the alarms and the dashboard cost the
+same in both tiers.
+{{- end }}
+{{- end }}

@@ -212,7 +212,13 @@ you, so the cluster's RBAC decides. The chart turns it on with
 `chat.enabled`, with an in-cluster homeserver or your own
 ([dist/chart/README.md](dist/chart/README.md#chat)); you add yourself to the
 Chat's `people`. [docs/plans/done/chat-matrix.md](docs/plans/done/chat-matrix.md)
-has the design.
+has the design. The same rooms can be private channels in your Slack
+workspace instead: [docs/chat-slack.md](docs/chat-slack.md).
+
+Requests reach the factory from where a team already tracks work, too: a
+Brief reads the labelled items of a Linear team or a Jira project, plans
+them and answers on each ([docs/requests-linear.md](docs/requests-linear.md),
+[docs/requests-jira.md](docs/requests-jira.md)).
 
 ## Status
 
@@ -236,9 +242,11 @@ means.
 
 ## Develop the factory
 
-Clone the repository on Linux or WSL and open it in VS Code: `./dev setup` downloads
-Go, kubebuilder, Kind, kubectl, Helm, uv and Node into `.dev/`, and Kind runs on
-your Docker (Docker Desktop with WSL integration). Run the commands below in the
+Clone the repository on Linux, WSL or macOS and open it in VS Code: `./dev setup`
+downloads Go, kubebuilder, Kind, kubectl, Helm, uv and Node into `.dev/` (on macOS
+it installs bash, GNU make and the GNU userland with Homebrew first), and Kind runs
+on your Docker (Docker Desktop with WSL integration, or on macOS Docker Desktop or
+Colima). DEVELOPMENT.md lists the supported systems. Run the commands below in the
 project shell, which every VS Code terminal opens in; see
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
@@ -287,7 +295,7 @@ issue.
 
 To set one up:
 
-1. Clone `JairJosafath/thopus` on Linux or WSL and run `./dev setup --lite` in
+1. Clone `JairJosafath/thopus` on Linux, WSL or macOS and run `./dev setup --lite` in
    it; the choice is remembered, and VS Code runs `./dev setup` on every open
    after that. Run `gh auth login` and then `gh auth setup-git`: the git
    credential helper gives `hack/lib/github.sh` its token.
