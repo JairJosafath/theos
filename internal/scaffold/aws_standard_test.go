@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -347,6 +348,90 @@ func TestAWSStandardRunsServerlessChecks(t *testing.T) {
 				"`LambdaDefaultMemorySize`: by hand", "`EventBusDLQ`: by hand"} {
 				if strings.Contains(doc, n) {
 					t.Errorf("docs/well-architected.md for %s says %q, which a Serverless rule now checks", fw.Name, n)
+				}
+			}
+		})
+	}
+}
+
+// staleFileRule is where aws-standard's one rule on a file a change makes
+// stale starts and ends, in AGENTS.md and both role guides (#282).
+const (
+	staleFileRuleStart = "**A file the change makes stale.**"
+	staleFileRuleEnd   = "is blocking when it isn't."
+)
+
+// staleFileRule returns the rule in doc, on one line, or "" without it.
+func staleFileRule(doc string) string {
+	start := strings.Index(doc, staleFileRuleStart)
+	if start < 0 {
+		return ""
+	}
+	end := strings.Index(doc[start:], staleFileRuleEnd)
+	if end < 0 {
+		return ""
+	}
+	return strings.Join(strings.Fields(doc[start:start+end+len(staleFileRuleEnd)]), " ")
+}
+
+// aws-standard's AGENTS.md, implementer guide and reviewer guide say one rule
+// on what a change does with a file it makes stale, word for word: a
+// protected one goes to a Standard change and never blocks a normal pull
+// request, one the Container owns is updated in the same pull request. The
+// reviewer guide no longer calls a stale Standard file blocking, says which
+// checks count as CI, and names the review steps the MCP Customs reviews
+// were missing (#282).
+func TestAWSStandardGuidesAgreeOnStaleFiles282(t *testing.T) {
+	reviewerSays := []string{
+		"## The diff you review", "git diff origin/<base>...HEAD", "stacked pull",
+		"## Which checks count", "workflows/check.yaml", "GitGuardian", "docs/project-notes.md",
+		"rotates it", "No network in tests wins",
+		"## Code the checklist doesn't cover", "/proc/<pid>/environ", "setsid", "Supply chain",
+		"An IAM policy", "A container image", "An SDK client", "`cdk.out/`",
+		"## Running what was built", "GOPROXY=file://", "--find-links",
+		"`git stash`", "A test that passes either way", "the document says it",
+		"Across rounds", "may describe what the Task it serves adds",
+	}
+	for _, f := range awsFrameworks {
+		t.Run(f.Name, func(t *testing.T) {
+			r := renderAWS(t, f.Side, f.Name)
+			var want string
+			for _, path := range []string{"AGENTS.md", "docs/agents/implementer.md", "docs/agents/reviewer.md"} {
+				rule := staleFileRule(string(r.Files[path].Data))
+				switch {
+				case rule == "":
+					t.Errorf("%s has no rule on a file the change makes stale", path)
+				case want == "":
+					want = rule
+				case rule != want:
+					t.Errorf("%s's rule on stale files differs from AGENTS.md's:\n%s\nwant\n%s", path, rule, want)
+				}
+			}
+			_, resources := r.Files[runbookResources]
+			if strings.Contains(want, runbookResources) != resources {
+				t.Errorf("the rule names %s: %t, but the Standard writes it: %t", runbookResources, !resources, resources)
+			}
+			reviewer := string(r.Files["docs/agents/reviewer.md"].Data)
+			oneLine := strings.Join(strings.Fields(reviewer), " ")
+			for _, w := range reviewerSays {
+				if !strings.Contains(oneLine, w) {
+					t.Errorf("docs/agents/reviewer.md lacks %q", w)
+				}
+			}
+			for _, never := range []string{"in a Standard change is blocking", "in a Standard change, is blocking"} {
+				if strings.Contains(oneLine, never) {
+					t.Errorf("docs/agents/reviewer.md still blocks on a stale Standard file: %q", never)
+				}
+			}
+			durable := !slices.Contains([]string{"aws-fargate-ts", "aws-ec2-ts", "aws-static-site-ts"}, f.Name)
+			if got := strings.Contains(reviewer, "Lambda durable functions"); got != durable {
+				t.Errorf("docs/agents/reviewer.md names Lambda durable functions: %t, want %t", got, durable)
+			}
+			if f.Name == "aws-lambda-go" {
+				for _, path := range []string{"AGENTS.md", "docs/agents/reviewer.md"} {
+					if !strings.Contains(string(r.Files[path].Data), `"cannot find main module"`) {
+						t.Errorf("%s doesn't say Go runs in src/", path)
+					}
 				}
 			}
 		})
