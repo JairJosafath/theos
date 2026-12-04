@@ -164,7 +164,7 @@ var _ = Describe("Container deploys to Argo CD", func() {
 		Expect(app.Object).To(HaveKeyWithValue("spec", SatisfyAll(
 			HaveKeyWithValue("project", model.ArgoCDDefaultProject),
 			HaveKeyWithValue("source", SatisfyAll(
-				HaveKeyWithValue("repoURL", "http://gitea.gitea.svc.cluster.local:3000/"+ns+"/orders-api.git"),
+				HaveKeyWithValue("repoURL", "http://forge.forge.svc.cluster.local:3000/"+ns+"/orders-api.git"),
 				HaveKeyWithValue("targetRevision", "v0.1.0"))),
 			HaveKeyWithValue("destination", SatisfyAll(
 				HaveKeyWithValue("server", model.ArgoCDDefaultServer),

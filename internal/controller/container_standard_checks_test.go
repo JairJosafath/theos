@@ -33,7 +33,7 @@ import (
 
 // checkWorkflow is the CI workflow of a Standard that follows the Container's
 // checks.
-const checkWorkflow = ".gitea/workflows/check.yaml"
+var checkWorkflow = defaultCI().Dir() + "workflows/check.yaml"
 
 // checksRefs are standardRefs with a CI workflow that runs make check-light on
 // each change and a full job on release-check/** with checks BeforeRelease,

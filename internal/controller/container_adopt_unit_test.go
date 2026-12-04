@@ -37,7 +37,7 @@ func TestAdoptingAContainerKeepsAStatusWrittenSinceTheRead(t *testing.T) {
 	system.Spec.Location = c4v1beta1.SystemExternal // the reconcile writes Pending and stops
 	container := &c4v1beta1.Container{ObjectMeta: objectMeta("apps", "orders-api"),
 		Spec: c4v1beta1.ContainerSpec{SoftwareSystemRef: c4v1beta1.LocalRef{Name: system.Name}}}
-	const url = "http://gitea/apps/orders-api.git"
+	const url = "http://forge/apps/orders-api.git"
 	written := false
 	c := fake.NewClientBuilder().WithScheme(scheme).WithStatusSubresource(&c4v1beta1.Container{}).
 		WithObjects(system, container).

@@ -74,7 +74,7 @@ var _ = Describe("A GitHub organization's Actions (#418)", func() {
 	It("refuses ci.githubActions on a provider that is no github one", func() {
 		ns := newProjectNamespace()
 		gp := &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "forge"), Spec: c4v1beta1.GitProviderSpec{
-			URL: "http://git.example.com", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "x"},
+			URL: "http://forge.example.com", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "x"},
 			CI: &c4v1beta1.CISpec{GitHubActions: &c4v1beta1.GitHubActionsSpec{RunsOn: "x"}}}}
 		Expect(k8sClient.Create(ctx, gp)).To(MatchError(ContainSubstring("ci.githubActions is for a github provider")))
 	})

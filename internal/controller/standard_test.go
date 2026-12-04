@@ -157,7 +157,7 @@ var _ = Describe("Agent network fence", func() {
 		Expect(policy.Spec.Ingress).To(BeEmpty())
 		Expect(policy.Spec.Egress[1].To[0].IPBlock.Except).To(ContainElement("10.0.0.0/8"))
 		Expect(policy.Spec.Egress[2].To[0].NamespaceSelector.MatchLabels).
-			To(HaveKeyWithValue("kubernetes.io/metadata.name", "gitea"))
+			To(HaveKeyWithValue("kubernetes.io/metadata.name", "forge"))
 		// The project's own test environment pods, on thopus-env's port
 		// (docs/plans/done/test-environments.md, T5).
 		envs := policy.Spec.Egress[3]

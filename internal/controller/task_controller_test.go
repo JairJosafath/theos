@@ -162,9 +162,9 @@ var _ = Describe("Task", func() {
 			map[string]any{"name": "THOPUS_ROLE", "value": "implement"},
 		))
 		Expect(env).To(ContainElement(map[string]any{"name": "THOPUS_PROTECTED_PATHS",
-			"value": ".devcontainer/,.gitea/,.thopus.yaml,Makefile,ruff.toml"}))
+			"value": ".devcontainer/," + defaultCI().Dir() + ",.thopus.yaml,Makefile,ruff.toml"}))
 		rule, tags := gitFake.BranchRule(ns, "orders-api")
-		Expect(rule.ProtectedPaths).To(Equal([]string{".devcontainer/", ".gitea/", ".thopus.yaml", "Makefile", "ruff.toml"}),
+		Expect(rule.ProtectedPaths).To(Equal([]string{".devcontainer/", defaultCI().Dir(), ".thopus.yaml", "Makefile", "ruff.toml"}),
 			"the Git host refuses changes to the Standard's and the platform's files")
 		Expect(tags).To(Equal([]string{"v*"}), "only the operator tags releases")
 		Expect(sandbox.GetOwnerReferences()).To(ContainElement(HaveField("Kind", "Task")))
@@ -173,7 +173,7 @@ var _ = Describe("Task", func() {
 		Expect(string(secret.Data["username"])).To(Equal(ns + "-orders-api-agent"))
 		Expect(string(secret.Data["scopes"])).To(Equal(ports.AgentTokenScopes))
 		Expect(env).To(ContainElements(
-			map[string]any{"name": "THOPUS_GO_REGISTRY", "value": "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/go"},
+			map[string]any{"name": "THOPUS_GO_REGISTRY", "value": "http://forge.forge.svc.cluster.local:3000/api/packages/" + ns + "/go"},
 			map[string]any{"name": "GOPROXY", "value": "http://127.0.0.1:3127,direct"},
 			map[string]any{"name": "GONOSUMDB", "value": "thopus.local"},
 		), "the agent fetches the owner's released Go modules from the Git host, through thopus-agent's proxy only")
@@ -321,7 +321,7 @@ var _ = Describe("Task", func() {
 		Expect(strings.SplitN(merge.Message, "\n", 2)[0]).To(HaveSuffix(" [skip ci]"), "the title carries the marker")
 		Expect(gitFake.CommitStatusesWritten(ns, "orders-api", merge.Hash)).To(ConsistOf(ports.CommitStatus{
 			Context: "check / check (pull_request)", State: ports.CheckSuccess,
-			TargetURL:   "http://gitea/" + ns + "/orders-api/actions/runs/1",
+			TargetURL:   "http://forge/" + ns + "/orders-api/actions/runs/1",
 			Description: "same tree as #1 head " + head,
 		}), "main's head carries the head's result")
 		checks, err := gitFake.CombinedStatus(ctx, ports.Repository{Owner: ns, Name: "orders-api"}, merge.Hash)
@@ -1120,9 +1120,9 @@ var _ = Describe("Task with an interrupted run", func() {
 		readyContainer(ns)
 		mustCreate(newAgent(ns, 3), newTask(ns, "add-crop", "Add crop"))
 		Eventually(func(g Gomega) { sandboxExists(g, ns, "add-crop-r1-implement") }, "20s").Should(Succeed())
-		// Gitea restarting through every retry of the clone, as thopus-agent reports it.
+		// The Git host restarting through every retry of the clone, as thopus-agent reports it.
 		unreachable := &agentrunner.Result{Role: "implement", Interrupted: true, Error: "the Git host stayed " +
-			"unreachable: git clone: exit status 128: fatal: unable to access 'http://gitea/apps/x.git/': " +
+			"unreachable: git clone: exit status 128: fatal: unable to access 'http://forge/apps/x.git/': " +
 			"Couldn't connect to server"}
 		finishSandbox(ns, "add-crop-r1-implement", "add-crop", unreachable, "")
 		playSuspension(ns, "add-crop-r1-implement")

@@ -51,7 +51,7 @@ var _ = Describe("Task allowedProtectedPaths", func() {
 			t.Spec.AllowedProtectedPaths = paths
 			return t
 		}
-		Expect(k8sClient.Create(ctx, gated("ok", "Makefile", ".gitea/workflows/release.yaml"))).To(Succeed())
+		Expect(k8sClient.Create(ctx, gated("ok", "Makefile", defaultCI().Dir()+"workflows/release.yaml"))).To(Succeed())
 		for _, never := range model.AgentNeverPaths {
 			err := k8sClient.Create(ctx, gated("never", never))
 			Expect(err).To(MatchError(ContainSubstring("may not include AGENTS.md")), never)
@@ -987,8 +987,8 @@ func TestGatedMergeMergesNothingItCouldNotCheck(t *testing.T) {
 			provider: gateProvider{checks: "success", filesErr: fmt.Errorf("pull request 1 changes 1000 files or more: %w",
 				ports.ErrTooManyFiles)}, refusal: "1000 files or more"},
 		{name: "refuses a protected path outside the allowance", review: approved,
-			provider: gateProvider{checks: "success", files: []string{"Makefile", ".gitea/workflows/check.yaml"}},
-			refusal:  ".gitea/workflows/check.yaml"},
+			provider: gateProvider{checks: "success", files: []string{"Makefile", defaultCI().Dir() + "workflows/check.yaml"}},
+			refusal:  defaultCI().Dir() + "workflows/check.yaml"},
 		{name: "refuses without the reviewer's approval", provider: gateProvider{checks: "success", files: makefile},
 			refusal: "verdict"},
 	} {
@@ -1001,10 +1001,10 @@ func TestGatedMergeMergesNothingItCouldNotCheck(t *testing.T) {
 				t.Fatal(err)
 			}
 			c := fake.NewClientBuilder().WithScheme(scheme).WithObjects(&c4v1beta1.GitProvider{
-				ObjectMeta: objectMeta("apps", "gitea"), Spec: c4v1beta1.GitProviderSpec{Provider: c4v1beta1.GitProviderGitea}}).
+				ObjectMeta: objectMeta("apps", "forge"), Spec: c4v1beta1.GitProviderSpec{Provider: c4v1beta1.GitProviderDefault}}).
 				Build()
 			container := &c4v1beta1.Container{ObjectMeta: objectMeta("apps", "orders-api"),
-				Spec: c4v1beta1.ContainerSpec{GitProviderRef: c4v1beta1.LocalRef{Name: "gitea"}}}
+				Spec: c4v1beta1.ContainerSpec{GitProviderRef: c4v1beta1.LocalRef{Name: "forge"}}}
 			refusal, err := (&TaskReconciler{Client: c}).gatedMerge(context.Background(), &p, ports.Repository{},
 				task, status, container, nil)
 			if p.merges != 0 {

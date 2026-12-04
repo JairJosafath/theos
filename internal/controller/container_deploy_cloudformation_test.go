@@ -35,11 +35,11 @@ func readyCloudFormationTarget(ns, name string) {
 }
 
 // selfDeploying makes orders-api's Framework one that deploys itself and its
-// Deployment gitea-release, what a cloudFormation target needs.
+// Deployment DeploymentHostRelease, what a cloudFormation target needs.
 func selfDeploying(ns string) {
 	GinkgoHelper()
-	mustCreate(&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentGiteaRelease),
-		Spec: newCatalogSpec(templatesURL+model.DeploymentGiteaRelease, "v1.0.0", c4v1beta1.ContainerTypeService)})
+	mustCreate(&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentHostRelease),
+		Spec: newCatalogSpec(templatesURL+model.DeploymentHostRelease, "v1.0.0", c4v1beta1.ContainerTypeService)})
 	Eventually(func(g Gomega) {
 		framework := &c4v1beta1.Framework{}
 		g.Expect(k8sClient.Get(ctx, key(ns, "python-fastapi"), framework)).To(Succeed())
@@ -50,7 +50,7 @@ func selfDeploying(ns string) {
 		container := &c4v1beta1.Container{}
 		g.Expect(k8sClient.Get(ctx, key(ns, "orders-api"), container)).To(Succeed())
 		container.Spec.ComputeRef = nil
-		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentGiteaRelease}
+		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentHostRelease}
 		g.Expect(k8sClient.Update(ctx, container)).To(Succeed())
 	}).Should(Succeed())
 }
@@ -95,7 +95,7 @@ var _ = Describe("Container deploys to a cloudFormation target (#1609)", func() 
 		d := deployIs(ns, "prod", model.DeployPhaseWaiting, model.DeployIncompatible, "", model.DeployIncompatible)
 		Expect(d.Message).To(ContainSubstring("Container orders-api can't ship to DeployTarget prod: it lacks " +
 			"a Framework that deploys itself"))
-		Expect(d.Message).To(ContainSubstring("the gitea-release Deployment"))
+		Expect(d.Message).To(ContainSubstring("the " + model.DeploymentHostRelease + " Deployment"))
 		Expect(deployFake.Deploys(targetName(ns, "prod"), ns+"/orders-api")).To(BeZero())
 	})
 })

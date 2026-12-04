@@ -31,8 +31,8 @@ import (
 )
 
 // readyCLIContainer makes Ready cli Container orders-cli in ns, on Framework
-// go-cli, and its Crew, then points it at Deployment gitea-release, as
-// selfDeploying does: the fake Gitea holds no gitea-release template to
+// go-cli, and its Crew, then points it at Deployment DeploymentHostRelease, as
+// selfDeploying does: the fake Git host holds no such template to
 // scaffold from, and a Container is scaffolded once.
 func readyCLIContainer(ns string) {
 	GinkgoHelper()
@@ -45,8 +45,8 @@ func readyCLIContainer(ns string) {
 	mustCreate(
 		&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "go-cli"),
 			Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.2.0", c4v1beta1.ContainerTypeCLI)},
-		&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentGiteaRelease),
-			Spec: newCatalogSpec(templatesURL+model.DeploymentGiteaRelease, "v1.0.0", c4v1beta1.ContainerTypeCLI)},
+		&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentHostRelease),
+			Spec: newCatalogSpec(templatesURL+model.DeploymentHostRelease, "v1.0.0", c4v1beta1.ContainerTypeCLI)},
 		newSystem(ns, "webshop-core"), container, crew)
 	Eventually(func(g Gomega) {
 		g.Expect(k8sClient.Get(ctx, key(ns, "orders-cli"), container)).To(Succeed())
@@ -54,7 +54,7 @@ func readyCLIContainer(ns string) {
 	}).Should(Succeed())
 	Eventually(func(g Gomega) {
 		g.Expect(k8sClient.Get(ctx, key(ns, "orders-cli"), container)).To(Succeed())
-		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentGiteaRelease}
+		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentHostRelease}
 		g.Expect(k8sClient.Update(ctx, container)).To(Succeed())
 	}).Should(Succeed())
 }

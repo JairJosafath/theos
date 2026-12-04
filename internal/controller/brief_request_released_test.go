@@ -66,7 +66,7 @@ func takeAll(ns string, tr *specTracker, numbers []int, plan scaffold.Tree) map[
 	return became
 }
 
-// closeFiled closes, in Gitea, the issues named container#number.
+// closeFiled closes, on the Git host, the issues named container#number.
 func closeFiled(ns string, issues ...string) {
 	GinkgoHelper()
 	for _, name := range issues {
@@ -211,7 +211,7 @@ var _ = Describe("Brief requests shipped", func() {
 			g.Expect(issue.Closed).To(BeTrue())
 			g.Expect(issue.Reason).To(Equal(ports.CloseCompleted))
 			g.Expect(comments).To(HaveLen(2))
-			g.Expect(comments[1]).To(ContainSubstring(fmt.Sprintf("Shipped in v0.2.0: %s\nDone in http://gitea/%s/server/issues/%s.\n",
+			g.Expect(comments[1]).To(ContainSubstring(fmt.Sprintf("Shipped in v0.2.0: %s\nDone in http://forge/%s/server/issues/%s.\n",
 				url, ns, server)))
 			g.Expect(getBrief(g, ns).Status.Requests).To(BeEmpty())
 		}).Should(Succeed())
@@ -250,7 +250,7 @@ var _ = Describe("Brief requests shipped", func() {
 			g.Expect(issue.Reason).To(Equal(ports.CloseCompleted))
 			g.Expect(comments).To(HaveLen(2))
 			g.Expect(comments[1]).To(HavePrefix(model.RequestMarker("cel-lens", model.CommentReleased) +
-				fmt.Sprintf("\nDone in http://gitea/%s/linter/issues/%s.\n", ns, number)))
+				fmt.Sprintf("\nDone in http://forge/%s/linter/issues/%s.\n", ns, number)))
 			g.Expect(getBrief(g, ns).Status.Requests).To(BeEmpty())
 		}).Should(Succeed())
 	})

@@ -47,7 +47,7 @@ func skewCrewClock(d time.Duration) {
 // conclusion.
 func releaseRun(ns, status, conclusion string) {
 	gitFake.SetRuns(ns, "orders-api", "v0.1.0", "5a-merge", ports.WorkflowRun{ID: 5, Workflow: "release.yaml",
-		Status: status, Conclusion: conclusion, URL: "http://gitea/" + ns + "/orders-api/actions/runs/5"})
+		Status: status, Conclusion: conclusion, URL: "http://forge/" + ns + "/orders-api/actions/runs/5"})
 }
 
 // bundlerContainer creates a Container named name in orders-api's system and

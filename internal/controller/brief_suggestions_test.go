@@ -48,7 +48,7 @@ spec:
   softwareSystemRef: {name: cel-lens}
   displayName: Editor extension
   type: service
-  gitProviderRef: {name: gitea}
+  gitProviderRef: {name: forge}
   frameworkRef: {name: python-fastapi}
   computeRef: {name: small}
   deploymentRef: {name: k8s-manifests}
@@ -78,7 +78,7 @@ func fileSuggestions(ns, name string, numbers []int) {
 		}
 		Expect(gitFake.AddIssue(ns, name, fmt.Sprintf("Suggestion %d", n), model.FollowUpIssue(model.FollowUp{
 			Body: "A reviewer's idea.", Criteria: []string{fmt.Sprintf("Suggestion %d is done", n)}},
-			"Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"), []string{model.LabelProposed})).To(Equal(n))
+			"Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"), []string{model.LabelProposed})).To(Equal(n))
 	}
 }
 
@@ -100,10 +100,10 @@ var _ = Describe("Brief suggestions", func() {
 		By("listing the suggestions a reviewer filed, and not a person's proposed issue")
 		safety := gitFake.AddIssue(ns, "linter", "Reject control characters", model.FollowUpIssue(model.FollowUp{
 			Body: "A rule's text takes them.", Criteria: []string{"A rule with a control character is refused"}},
-			"Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
+			"Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
 		gitFake.PutInMilestone(ns, "linter", safety, model.FollowUpMilestone)
 		caching := gitFake.AddIssue(ns, "linter", "Think about caching", model.FollowUpIssue(model.FollowUp{
-			Body: "Rules are read often."}, "Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"),
+			Body: "Rules are read often."}, "Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"),
 			[]string{model.LabelProposed})
 		gitFake.AddIssue(ns, "linter", "A person's idea", "Dark mode.", []string{model.LabelProposed})
 		Eventually(func(g Gomega) {
@@ -176,7 +176,7 @@ var _ = Describe("Brief suggestions", func() {
 			g.Expect(getBrief(g, ns).Status.Phase).To(Equal(c4v1beta1.BriefPlanned))
 		}).Should(Succeed())
 		caching := gitFake.AddIssue(ns, "linter", "Think about caching", model.FollowUpIssue(model.FollowUp{
-			Body: "Rules are read often."}, "Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"),
+			Body: "Rules are read often."}, "Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"),
 			[]string{model.LabelProposed})
 		Eventually(func(g Gomega) {
 			g.Expect(getBrief(g, ns).Status.Suggestions).To(ConsistOf(HaveField("Number", int32(caching))))
@@ -235,7 +235,7 @@ var _ = Describe("Brief suggestions a prompt names that don't wait", func() {
 		suggestion := func(n int) string {
 			return model.FollowUpIssue(model.FollowUp{Body: "A reviewer's idea.",
 				Criteria: []string{fmt.Sprintf("Suggestion %d is done", n)}}, "Agent `reviewer`",
-				"http://gitea/pulls/2", 1, "linter-1")
+				"http://forge/pulls/2", 1, "linter-1")
 		}
 		waiting := gitFake.AddIssue(ns, "linter", "Waiting", suggestion(1), []string{model.LabelProposed})
 		closed := gitFake.AddIssue(ns, "linter", "Closed", suggestion(2), []string{model.LabelProposed})

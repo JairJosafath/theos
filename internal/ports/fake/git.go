@@ -601,7 +601,7 @@ func (g *Git) SetCheckContexts(owner, name, ref, state string, contexts map[stri
 	g.s.mu.Lock()
 	defer g.s.mu.Unlock()
 	g.s.agentState().checks[owner+"/"+name+"@"+ref] = ports.CheckStatus{
-		Commit: ref, State: state, URL: "http://gitea/" + owner + "/" + name + "/actions/runs/1", Contexts: contexts,
+		Commit: ref, State: state, URL: "http://forge/" + owner + "/" + name + "/actions/runs/1", Contexts: contexts,
 	}
 	g.s.deliver(ports.Repository{Owner: owner, Name: name}, EventStatus, 0)
 }

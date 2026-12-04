@@ -167,7 +167,7 @@ var _ = Describe("Brief failed issues", func() {
 			g.Expect(getBrief(g, ns).Status.Phase).To(Equal(c4v1beta1.BriefPlanned))
 		}).Should(Succeed())
 
-		title, body := model.ByHandIssue("Lint rule 1", 1, "http://gitea/pulls/2", "linter-1", "Agent `reviewer`",
+		title, body := model.ByHandIssue("Lint rule 1", 1, "http://forge/pulls/2", "linter-1", "Agent `reviewer`",
 			[]model.OpenCriterion{{Criterion: "The README has a screenshot of the editor", Why: "No desktop editor."}}, nil)
 		n := gitFake.AddIssue(ns, "linter", title, body, []string{model.LabelByHand, model.LabelNeedsHuman})
 		Eventually(func(g Gomega) {
@@ -200,7 +200,7 @@ var _ = Describe("Brief failed issues", func() {
 		}).Should(Succeed())
 	})
 
-	// #976: Gitea won't close an issue while one it depends on is open, so a
+	// #976: the Git host won't close an issue while one it depends on is open, so a
 	// round closes the issues it closes in dependency order, whatever order
 	// the plan lists them in, and one that still waits on an issue the round
 	// doesn't close is reported once, not retried forever.
@@ -222,7 +222,7 @@ var _ = Describe("Brief failed issues", func() {
 			return gitFake.AddIssue(ns, "linter", title, body, []string{model.LabelStandardChange, model.LabelNeedsHuman})
 		}
 		byHand := func(rule int, blocker int) int {
-			title, body := model.ByHandIssue(fmt.Sprintf("Lint rule %d", rule), rule, "http://gitea/pulls/2",
+			title, body := model.ByHandIssue(fmt.Sprintf("Lint rule %d", rule), rule, "http://forge/pulls/2",
 				"linter-1", "Agent `reviewer`", []model.OpenCriterion{{Criterion: "A screenshot", Why: "No editor."}}, nil)
 			return gitFake.AddIssue(ns, "linter", title, body, []string{model.LabelByHand, model.LabelNeedsHuman},
 				fmt.Sprintf("#%d", blocker))

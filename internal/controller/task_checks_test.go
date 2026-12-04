@@ -62,7 +62,7 @@ func setRunJobs(owner, name string, id int64, online []int64, jobs ...ports.Work
 	DeferCleanup(func() { gitFake.MarkRunnersOffline(online...) })
 }
 
-// heldPoolPod gives ns's provider gitea a CI pool of one go runner and returns
+// heldPoolPod gives ns's provider forge a CI pool of one go runner and returns
 // a pod of it, held by a test finalizer so the pool's record of its fate
 // outlives the spec's reads (the pool drops its own after
 // testRunnerRecordKept).
@@ -70,10 +70,10 @@ func heldPoolPod(ns string) *corev1.Pod {
 	GinkgoHelper()
 	const held = "factory.thopus.io/test-held"
 	var provider c4v1beta1.GitProvider
-	Expect(k8sClient.Get(ctx, key(ns, "gitea"), &provider)).To(Succeed())
-	provider.Spec.CI = &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-		{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 1},
-	}}}
+	Expect(k8sClient.Get(ctx, key(ns, "forge"), &provider)).To(Succeed())
+	provider.Spec.CI = c4v1beta1.RunnerPoolCI(c4v1beta1.RunnerPoolSpec{Runners: []c4v1beta1.CIRunnerSpec{
+		{Label: "go", Image: "thopus/runner-go:dev", Size: 1},
+	}})
 	Expect(k8sClient.Update(ctx, &provider)).To(Succeed())
 	var pod corev1.Pod
 	Eventually(func(g Gomega) {
@@ -104,7 +104,7 @@ var _ = Describe("A Task's checks", func() {
 		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r1")
 		gitFake.SetChecks(ns, "orders-api", "sha-r1", ports.CheckPending)
 		gitFake.SetCommitRuns(ns, "orders-api", "sha-r1", ports.WorkflowRun{ID: 7, Workflow: "check.yaml",
-			Event: "pull_request", Status: "queued", URL: "http://gitea/" + ns + "/orders-api/actions/runs/7"})
+			Event: "pull_request", Status: "queued", URL: "http://forge/" + ns + "/orders-api/actions/runs/7"})
 		setRunnersOnline(1)
 		finishSandbox(ns, "add-crop-r1-implement", "add-crop",
 			&agentrunner.Result{Role: "implement", Commit: "sha-r1", Summary: "Added crop."}, "")
@@ -214,7 +214,7 @@ var _ = Describe("A Task's checks", func() {
 			at = task.Status.ChecksRerunAt.Time
 		}).Should(Succeed())
 
-		By("running them again when the rerun's runner dies with no word, and Gitea fails the job")
+		By("running them again when the rerun's runner dies with no word, and the Git host fails the job")
 		gitFake.SetCheckLog("2026-10-15T12:30:00.1234567Z go test ./...\n2026-10-15T12:30:01.1234567Z === RUN   TestCrop\n")
 		gitFake.SetCommitRuns(ns, "orders-api", "sha-r1", killedRun(ns, at.Add(time.Second)))
 		Eventually(func(g Gomega) {
@@ -243,7 +243,7 @@ var _ = Describe("A Task's checks", func() {
 		mustCreate(newAgent(ns, 3), newTask(ns, "add-crop", "Add crop"))
 		Eventually(func(g Gomega) { sandboxExists(g, ns, "add-crop-r1-implement") }).Should(Succeed())
 		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r1")
-		// A person cancels the run in Gitea: its runner stays online, taking the
+		// A person cancels the run on the Git host: its runner stays online, taking the
 		// next job, and leaves the log a runner's own cancel would.
 		cancelled := killedRun(ns, time.Now().Add(-20*time.Minute))
 		cancelled.Conclusion = "cancelled"
@@ -323,7 +323,7 @@ var _ = Describe("A Task's checks", func() {
 		gitFake.PushBranchHead(ns, "orders-api", "task/add-crop", "sha-r1")
 		pod := heldPoolPod(ns)
 		// A person cancels the run: the runner ends its one job and the pod
-		// exits on its own, and Gitea deletes the ephemeral runner, so it is
+		// exits on its own, and the Git host deletes the ephemeral runner, so it is
 		// offline, as a runner told to stop would be.
 		cancelled := killedRun(ns, time.Now().Add(-20*time.Minute))
 		cancelled.Conclusion = "cancelled"
@@ -378,7 +378,7 @@ var _ = Describe("A Task's checks", func() {
 	It("waits for the commit's other runs to end before running the killed jobs again", func() {
 		ns := newProjectNamespace()
 		lint := ports.WorkflowRun{ID: 963, Workflow: "lint.yaml", Event: "pull_request", Status: "in_progress",
-			Started: time.Now().Add(-10 * time.Minute), URL: "http://gitea/" + ns + "/orders-api/actions/runs/963"}
+			Started: time.Now().Add(-10 * time.Minute), URL: "http://forge/" + ns + "/orders-api/actions/runs/963"}
 		killedChecks(ns, lint, killedRun(ns, time.Now().Add(-20*time.Minute)))
 		Eventually(func(g Gomega) {
 			task := getTask(g, ns, "add-crop")
@@ -470,5 +470,5 @@ var _ = Describe("A Task's checks", func() {
 // killedRun is CI run 962 at sha-r1, failed after starting at started.
 func killedRun(ns string, started time.Time) ports.WorkflowRun {
 	return ports.WorkflowRun{ID: 962, Workflow: "check.yaml", Event: "pull_request", Status: "completed",
-		Conclusion: "failure", Started: started, URL: "http://gitea/" + ns + "/orders-api/actions/runs/962"}
+		Conclusion: "failure", Started: started, URL: "http://forge/" + ns + "/orders-api/actions/runs/962"}
 }

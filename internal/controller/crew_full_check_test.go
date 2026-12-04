@@ -66,7 +66,7 @@ func beforeReleaseContainer(ns string) {
 // branch at 5a-merge started.
 func fullCheckRun(ns string, id int64, status, conclusion string) ports.WorkflowRun {
 	return ports.WorkflowRun{ID: id, Workflow: "check.yaml", Event: "push", Ref: "refs/heads/" + checkBranch,
-		Status: status, Conclusion: conclusion, URL: "http://gitea/" + ns + "/orders-api/actions/runs/7"}
+		Status: status, Conclusion: conclusion, URL: "http://forge/" + ns + "/orders-api/actions/runs/7"}
 }
 
 // fullCheckIssues lists the issues of orders-api, open or closed, titled as
@@ -118,7 +118,7 @@ var _ = Describe("Crew release full checks", func() {
 		mainRun := ports.WorkflowRun{ID: 3, Workflow: "check.yaml", Event: "push", Ref: "refs/heads/main",
 			Status: "completed", Conclusion: "failure"}
 		gitFake.SetCommitRuns(ns, "orders-api", "5a-merge", fullCheckRun(ns, 7, "in_progress", ""), mainRun)
-		runURL := "http://gitea/" + ns + "/orders-api/actions/runs/7"
+		runURL := "http://forge/" + ns + "/orders-api/actions/runs/7"
 		Eventually(func(g Gomega) {
 			cond := releasedCondition(g, ns, model.FullCheckRunning)
 			g.Expect(cond.Message).To(HaveSuffix(": " + runURL))
@@ -170,7 +170,7 @@ var _ = Describe("Crew release full checks", func() {
 		crew.Spec.TagReleases = true
 		mustCreate(crew)
 
-		runURL := "http://gitea/" + ns + "/orders-api/actions/runs/7"
+		runURL := "http://forge/" + ns + "/orders-api/actions/runs/7"
 		var filed fake.Issue
 		Eventually(func(g Gomega) {
 			issues := fullCheckIssues(ns)
@@ -305,7 +305,7 @@ var _ = Describe("Crew release full checks", func() {
 		gitFake.SetIssueRelease(ns, "orders-api", prepare, "v0.1.0", releaseDue)
 		Expect(gitFake.CloseIssueByHand(ns, "orders-api", prepare)).To(Succeed())
 		mergedTask(ns, "orders-api-prepare", prepare, "5a-prepare", time.Now().Add(-time.Hour))
-		_, body := model.FullCheckIssue("v0.1.0", "5a-prepare", model.ReleaseRun{URL: "http://gitea/runs/7"}, false, 0)
+		_, body := model.FullCheckIssue("v0.1.0", "5a-prepare", model.ReleaseRun{URL: "http://forge/runs/7"}, false, 0)
 		fix := gitFake.AddIssue(ns, "orders-api", "Full check fails for v0.1.0", body, []string{model.LabelBug})
 		gitFake.SetIssueRelease(ns, "orders-api", fix, "v0.1.0", releaseDue)
 		Expect(gitFake.CloseIssueByHand(ns, "orders-api", fix)).To(Succeed())

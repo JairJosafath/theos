@@ -231,7 +231,7 @@ var _ = Describe("Container scaffolding", func() {
 		createWebshop(ns)
 
 		container := eventuallyOrdersAPI(ns, c4v1beta1.ContainerReady)
-		Expect(container.Status.RepositoryURL).To(Equal("http://gitea.gitea.svc.cluster.local:3000/" + ns + "/orders-api"))
+		Expect(container.Status.RepositoryURL).To(Equal("http://forge.forge.svc.cluster.local:3000/" + ns + "/orders-api"))
 		Expect(container.Status.ScaffoldedFrom).To(Equal(ordersAPIScaffoldedFrom))
 		Expect(container.Status.AppliedRelationships).To(ConsistOf("orders-api-to-orders-db"))
 		for _, t := range []string{c4v1beta1.ConditionReferencesResolved, c4v1beta1.ConditionChoicesValid,
@@ -780,7 +780,7 @@ var _ = Describe("Container scaffolding", func() {
 		cond := condition(container.Status.Conditions, c4v1beta1.ConditionScaffolded)
 		Expect(cond).NotTo(BeNil())
 		Expect(cond.Reason).To(Equal(c4v1beta1.ReasonUnsupportedCI))
-		Expect(cond.Message).To(Equal("gitlab-only doesn't support giteaActions; it supports gitlabCI"))
+		Expect(cond.Message).To(Equal("gitlab-only doesn't support " + defaultCI().Name + "; it supports gitlabCI"))
 	})
 
 	It("fails a template pinned to a branch", func() {
@@ -802,7 +802,7 @@ var _ = Describe("Container scaffolding", func() {
 	It("waits for the GitProvider's credentials", func() {
 		ns := newProjectNamespace()
 		createFactory(ns)
-		Expect(k8sClient.Delete(ctx, &corev1.Secret{ObjectMeta: objectMeta(ns, "gitea-credentials")})).To(Succeed())
+		Expect(k8sClient.Delete(ctx, &corev1.Secret{ObjectMeta: objectMeta(ns, "forge-credentials")})).To(Succeed())
 		mustCreate(newSystem(ns, "webshop-core"),
 			newContainer(ns, "orders-api", "webshop-core", c4v1beta1.ContainerTypeService))
 		Eventually(func(g Gomega) {
@@ -810,12 +810,12 @@ var _ = Describe("Container scaffolding", func() {
 			g.Expect(k8sClient.Get(ctx, key(ns, "orders-api"), &container)).To(Succeed())
 			g.Expect(container.Status.Phase).To(Equal(c4v1beta1.ContainerPending))
 			g.Expect(condition(container.Status.Conditions, c4v1beta1.ConditionReferencesResolved)).
-				To(HaveField("Message", "Secret gitea-credentials not found"))
+				To(HaveField("Message", "Secret forge-credentials not found"))
 		}).Should(Succeed())
 
 		By("scaffolding once the Secret appears, though Secrets aren't watched")
 		mustCreate(&corev1.Secret{
-			ObjectMeta: objectMeta(ns, "gitea-credentials"),
+			ObjectMeta: objectMeta(ns, "forge-credentials"),
 			StringData: map[string]string{"username": "c4admin", "token": rand.Text()},
 		})
 		Eventually(func(g Gomega) {

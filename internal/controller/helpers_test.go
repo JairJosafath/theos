@@ -103,7 +103,7 @@ func newContainer(ns, name, system string, typ c4v1beta1.ContainerType) *c4v1bet
 		Spec: c4v1beta1.ContainerSpec{
 			SoftwareSystemRef: c4v1beta1.LocalRef{Name: system},
 			Type:              typ,
-			GitProviderRef:    c4v1beta1.LocalRef{Name: "gitea"},
+			GitProviderRef:    c4v1beta1.LocalRef{Name: "forge"},
 			FrameworkRef:      c4v1beta1.LocalRef{Name: "python-fastapi"},
 			ComputeRef:        &c4v1beta1.LocalRef{Name: "small"},
 			DeploymentRef:     &c4v1beta1.LocalRef{Name: "k8s-manifests"},

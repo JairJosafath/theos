@@ -610,7 +610,7 @@ var _ = Describe("Container Standard update", func() {
 			container := getContainer(g, ns)
 			cond := standardCondition(g, container)
 			g.Expect(cond.Reason).To(Equal(c4v1beta1.ReasonChecksFailed))
-			g.Expect(cond.Message).To(Equal("CI is failure on http://gitea/" + ns + "/orders-api/actions/runs/1; " +
+			g.Expect(cond.Message).To(Equal("CI is failure on http://forge/" + ns + "/orders-api/actions/runs/1; " +
 				"the update merges once a re-run passes, or close " + update.PullRequestURL + " to drop it"))
 			g.Expect(container.Status.Standard.Update).To(PointTo(HaveField("Stopped", BeEmpty())))
 		}).Should(Succeed())
@@ -671,7 +671,7 @@ var _ = Describe("Container Standard update", func() {
 
 		// The pass that drops the update stops right after it closes the pull
 		// request: the branch can't be deleted, so the update isn't forgotten.
-		gitFake.FailBranchDeletes(ns, "orders-api", errors.New("gitea: no answer"))
+		gitFake.FailBranchDeletes(ns, "orders-api", errors.New("host: no answer"))
 		gitFake.CommitToMain(ns, "orders-api", scaffold.Tree{"src/app.py": {Data: []byte("fixed = True\n")}})
 		closedFirst := MatchFields(IgnoreExtras, Fields{
 			"Number": BeEquivalentTo(first.PullRequest), "State": Equal("closed"), "Merged": BeFalse()})
