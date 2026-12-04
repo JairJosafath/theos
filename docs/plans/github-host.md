@@ -189,6 +189,65 @@ token-only provider scaffolds and starts no Task
   again. None of them stops a Container from being scaffolded, adopted or
   worked on GitHub.
 
+## What step 8b found
+
+Step 8b (#418) is a stack of pull requests, one part each.
+
+### Part a: the organization's Actions
+
+- **The GitHub adapter is a `ports.OwnerActions`** (`github_host_actions.go`):
+  an organization's variables (`PATCH`, else `POST`) and secrets, each
+  visible to all its repositories. GitHub takes a secret only sealed with
+  the organization's public key, a libsodium sealed box
+  (`golang.org/x/crypto/nacl/box`'s `SealAnonymous`), and never shows it
+  again, so the operator's memory of what it applied is all there is to
+  compare; a restart sends it once more, as for Gitea. The fake GitHub
+  serves the six calls (`githubtest/orgactions.go`) and opens each secret
+  with its private key, so a test reads back what a workflow would get.
+- **A personal account has no Actions of its own**, only its
+  repositories do. GitHub answers 404 there, as it does for an
+  organization whose Actions the token may not manage; the adapter asks
+  who the token is, as for webhooks, and says `ports.ErrNoOwnerActions`
+  for the token's own account, else what the token needs (`admin:org`, or
+  the organization's Variables and Secrets permissions). The Project
+  reconciler leaves such an owner alone, logs it once and sends nothing
+  again until the spec changes. Its repositories' workflows run on their
+  own defaults (`ubuntu-latest`, the image they were rendered with,
+  GitHub's registries).
+- **`spec.ci.githubActions` names what the jobs run on:** `runsOn`
+  (`THOPUS_CI_RUNS_ON`) and `images.go` and `images.base`
+  (`THOPUS_CI_IMAGE_GO`, `THOPUS_CI_IMAGE_BASE`). A CEL rule keeps it to a
+  github provider; a github provider's `giteaActions` is not read, as
+  before. The operator keeps the three
+  variables only while the block is there: a field left empty deletes its
+  variable, and without the block the variables are the organization's
+  own, which a person may set by hand and the operator never deletes. That
+  is the one difference from the package registries' variables, which the
+  operator always owns: a runner label or an image is a setting people had
+  before thopus set it. An image that isn't pinned
+  (`model.PinnedImageProblem`, the rule of `--ci-image-go`) is left out and
+  its variable deleted, so the workflow's own pinned image applies, and the
+  log says why; a CEL rule can't read that grammar. **Not the operator's
+  `--ci-image-*` flags:** setting the organization's variable from them
+  would move every repository's image with an operator release, which #284
+  ruled out (the images a repository renders with are recorded); the
+  GitProvider's images are a choice a person makes for the organization.
+- **Its own registries reach a job.** Nothing new was needed beyond the
+  adapter: `ensurePackagesActions` already set `THOPUS_NPM_*`,
+  `THOPUS_PYPI_INDEX` and the two token secrets on any host that is a
+  `ports.OwnerActions`, and the Standards' GitHub check reads them
+  (step 7). The envtest spec (`project_actions_github_test.go`) sets a
+  GitProvider's npm registry on the fake GitHub and finds its `readToken`
+  sealed as the organization's `THOPUS_NPM_TOKEN`.
+
+The fake encodes `actions/variables` and `actions/secrets` for an
+organization (`visibility` required, `all`, `private` or `selected`; a
+name kept in upper case, never `GITHUB_*`; `POST` 409 for a name taken,
+`PATCH` and `DELETE` 404 without one; a secret's `PUT` 201 made, 204
+replaced; the public key's `key_id` and base64 key; 404 for an owner that
+is no organization). Not verified against github.com: that a 404, not a
+403, answers a classic token without `admin:org`.
+
 ## What step 1 found
 
 - The fake serves Git with Git's own `git-http-backend` through
