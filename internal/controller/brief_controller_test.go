@@ -44,7 +44,9 @@ func newBrief(ns, name string, prompts ...string) *c4v1beta1.Brief {
 			// A release per round, as before cadences: the specs written
 			// then hold to it unchanged; the cadence's specs set their own
 			// (docs/plans/done/release-cadence.md, step 5).
-			ReleaseCadence: &c4v1beta1.ReleaseCadence{Every: model.CadenceRelease}},
+			ReleaseCadence: &c4v1beta1.ReleaseCadence{Every: model.CadenceRelease},
+			// The suite's GitProvider; the default is tested on its own.
+			GitProviderRef: c4v1beta1.LocalRef{Name: "forge"}},
 	}
 }
 
@@ -55,6 +57,7 @@ var _ = Describe("Brief", func() {
 	It("waits for its planner Agent, with the default Agents and GitProvider", func() {
 		createFactory(ns)
 		brief := newBrief(ns, "cel-lens")
+		brief.Spec.GitProviderRef = c4v1beta1.LocalRef{}
 		mustCreate(brief)
 		Expect(brief.Spec.Agents).To(Equal(c4v1beta1.BriefAgents{
 			Planner:     c4v1beta1.LocalRef{Name: "planner"},
@@ -62,7 +65,8 @@ var _ = Describe("Brief", func() {
 			Reviewer:    c4v1beta1.LocalRef{Name: "reviewer"},
 			Designer:    c4v1beta1.LocalRef{Name: "designer"},
 		}))
-		Expect(brief.Spec.GitProviderRef.Name).To(Equal("forge"))
+		// The default GitProvider is named after the default kind, as the chart names it.
+		Expect(brief.Spec.GitProviderRef.Name).To(Equal(string(c4v1beta1.GitProviderDefault)))
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
 			g.Expect(brief.Status.Phase).To(Equal(c4v1beta1.BriefNeedsInput))

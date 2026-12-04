@@ -166,7 +166,7 @@ func (g *Git) AddIssue(owner, name, title, body string, labels []string, blocker
 	key := owner + "/" + name
 	n := len(s.issues[key]) + 1
 	s.issues[key] = append(s.issues[key], &Issue{Issue: ports.Issue{Number: n, Title: title, Body: body,
-		State: stateOpen, Labels: labels, URL: fmt.Sprintf("http://gitea/%s/issues/%d", key, n)}, Blockers: blockers})
+		State: stateOpen, Labels: labels, URL: fmt.Sprintf("http://forge/%s/issues/%d", key, n)}, Blockers: blockers})
 	g.s.deliver(ports.Repository{Owner: owner, Name: name}, EventIssue, n)
 	return n
 }
