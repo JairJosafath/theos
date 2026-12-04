@@ -214,7 +214,7 @@ func (u *standardUpdate) input(ctx context.Context, from, to model.StandardVersi
 		return scaffold.Input{}, err
 	}
 	in := modelfacts.ScaffoldInput(u.c.view, ci, connectorsOf(u.info.Relationships), sortedUnique(u.info.Domains),
-		to.Checks, u.settings.CIImages.OrDefault(), modelfacts.Operations(u.c.obj), u.repo.NpmScope, license)
+		to.Checks, u.settings.CIImages.OrDefault(), modelfacts.Operations(u.c.obj), u.repo, license)
 	framework := u.c.view.Choices().Framework
 	ref := model.ScaffoldedRef(u.info.ScaffoldedFrom, framework)
 	if ref == "" {

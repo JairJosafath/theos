@@ -147,7 +147,7 @@ func TestTransform(t *testing.T) {
 			path:         "go.mod",
 			in:           "module thopus.local/placeholder-project/placeholder-container\n",
 			wantPath:     "go.mod.tmpl",
-			wantSrc:      "module thopus.local/{{ .Project }}/{{ .Container }}\n",
+			wantSrc:      "module {{ .GoModule }}\n",
 			wantRendered: "module thopus.local/webshop/backup-op\n",
 		},
 		{

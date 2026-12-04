@@ -131,6 +131,13 @@ type Input struct {
 	// {{ .NpmScope }}/{{ .Container }}; the name is set at scaffold time and
 	// never again. The controller fills it: an empty scope is a bug there.
 	NpmScope string
+	// GoModule is the module path a Framework that is a Go module declares,
+	// {{ .GoModule }}: the repository's own on a host that serves modules
+	// from repositories, such as github.com/<owner>/<name>, else
+	// thopus.local/<project>/<container> (model.GoModulePath, #418). Like
+	// the npm name it is set at scaffold time and never again. The
+	// controller fills it; empty renders as the thopus.local/ path.
+	GoModule string
 	// CIImages are the toolchain images a CI job falls back to when the CI
 	// system names none, such as a Standard's GitHub check whose Actions
 	// variable is empty (#263): {{ .CIImages.Go }} and {{ .CIImages.Base }}.
@@ -457,6 +464,9 @@ func renderFiles(in Input, layer Layer) (Tree, error) {
 		return nil, err
 	}
 	in.CIImages = in.CIImages.OrDefault()
+	if in.GoModule == "" {
+		in.GoModule = model.GoModulePath("", in.Project, in.Container, in.Container)
+	}
 	ownCI := ciDir + in.CI.Name + "/"
 	out := Tree{}
 	for _, p := range layer.Files.Paths() {
