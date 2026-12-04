@@ -122,7 +122,7 @@ var replacements = []struct {
 	re  *regexp.Regexp
 	new string
 }{
-	{regexp.MustCompile(regexp.QuoteMeta(placeholderRepo)), "thopus.local/{{ .Project }}/{{ .Container }}"},
+	{regexp.MustCompile(regexp.QuoteMeta(placeholderRepo)), "{{ .GoModule }}"},
 	{
 		regexp.MustCompile(`[0-9a-f]{8}\.` + regexp.QuoteMeta(placeholderDomain)),
 		"{{ .Container }}.{{ .Project }}.thopus.local",

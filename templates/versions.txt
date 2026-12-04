@@ -4,8 +4,8 @@ k8s-manifests v1.12.0
 postgres v1.4.0
 dynamodb v1.5.0
 rds v1.1.0
-go-cli v1.1.0
-go-kubebuilder v1.4.0
+go-cli v1.2.0
+go-kubebuilder v1.5.0
 go-standard v1.13.0
 go-operator-standard v1.10.0
 factory-self v1.3.0

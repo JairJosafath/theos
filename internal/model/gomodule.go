@@ -29,6 +29,29 @@ import (
 // public Go proxy.
 const FactoryModulePrefix = "thopus.local/"
 
+// GoModulePath is the module path a Framework declares for the Container
+// container of project, whose repository is repository: on a host that
+// serves a module from its repository, whose owner's modules are the paths
+// below goPrivate (ports.Repository.GoPrivate, such as github.com/acme), the
+// repository's own path, which is the only place go looks (#418); on any
+// other host thopus.local/<project>/<container>, which the host's Go
+// package registry serves.
+func GoModulePath(goPrivate, project, container, repository string) string {
+	if goPrivate != "" {
+		return strings.TrimSuffix(goPrivate, "/") + "/" + repository
+	}
+	return FactoryModulePrefix + project + "/" + container
+}
+
+// underModulePrefix says whether path is prefix or a path below it. Module
+// paths compare without case here: a host such as GitHub names a
+// repository without it.
+func underModulePrefix(path, prefix string) bool {
+	prefix = strings.TrimSuffix(prefix, "/")
+	return prefix != "" && len(path) >= len(prefix) && strings.EqualFold(path[:len(prefix)], prefix) &&
+		(len(path) == len(prefix) || path[len(prefix)] == '/')
+}
+
 // ModuleCheckEvery is how often the Go proxy is asked about a version it
 // hasn't confirmed yet.
 const ModuleCheckEvery = 5 * time.Minute
@@ -114,6 +137,12 @@ type ModuleFacts struct {
 	// when it is False.
 	PublishedReason, PublishedMessage string
 
+	// GoPrivate is the prefix of the owner's module paths on a host that
+	// serves a module from its repository (ports.Repository.GoPrivate), ""
+	// on a host with a Go package registry. A path below it is published by
+	// its tag, which the host checked before Registry said Uploaded.
+	GoPrivate string
+
 	// Proxy is the Go proxy's URL, "" when none is asked.
 	Proxy string
 	// Answer and AnswerDetail are the proxy's last answer, Checked when it
@@ -159,7 +188,9 @@ type ModuleDecision struct {
 
 // DecideModule says whether go get <path>@<version> finds a release's Go
 // module where its path is read. A thopus.local/ path is read from the
-// registry, so the upload is the publish. Any other path is read through the
+// registry, so the upload is the publish. A path below GoPrivate is read
+// from its repository at the tag, which the host found, so the tag is the
+// publish (#418). Any other path is read through the
 // Go proxy: the Crew's own GitHub source folder waits for its source tag, then
 // the proxy is asked, at most every ModuleCheckEvery until it finds the
 // version; with no proxy, or a private target, the source tag is the answer,
@@ -179,6 +210,11 @@ func DecideModule(f ModuleFacts) ModuleDecision {
 	published := fmt.Sprintf("Published %s %s", f.Path, f.Version)
 	if strings.HasPrefix(f.Path, FactoryModulePrefix) {
 		return ModuleDecision{State: ModuleStatePublished, Fetchable: true, Reason: ModuleReasonPublished, Message: published}
+	}
+	if underModulePrefix(f.Path, f.GoPrivate) {
+		return ModuleDecision{State: ModuleStatePublished, Fetchable: true, Reason: ModuleReasonPublished,
+			Message: fmt.Sprintf("%s: go reads it from its repository at the tag, fetched with GOPRIVATE=%s",
+				published, f.GoPrivate)}
 	}
 	uploaded := fmt.Sprintf("Uploaded %s %s to the registry, which go get reads only for %s paths", f.Path, f.Version,
 		FactoryModulePrefix)
@@ -242,9 +278,7 @@ func (f ModuleFacts) needs() string {
 		return fmt.Sprintf("go get looks for the tag %s in %s", tag, f.Repository)
 	}
 	if f.Repository != "" && f.Source != nil {
-		repo := "github.com/" + f.Repository
-		if len(f.Path) >= len(repo) && strings.EqualFold(f.Path[:len(repo)], repo) &&
-			(len(f.Path) == len(repo) || f.Path[len(repo)] == '/') {
+		if underModulePrefix(f.Path, "github.com/"+f.Repository) {
 			return GoInstallProblem(f.Repository, f.Source.Path, f.Path, SourceTag(*f.Source, f.Version))
 		}
 	}

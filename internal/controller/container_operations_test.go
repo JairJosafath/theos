@@ -201,7 +201,7 @@ var _ = Describe("Container operations", func() {
 		container.Spec.Operations = &c4v1beta1.OperationsSpec{Alerts: &c4v1beta1.OperationsAlerts{Email: "ops@example.com"}}
 		mustCreate(
 			&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "go-cli"),
-				Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.1.0", c4v1beta1.ContainerTypeCLI)},
+				Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.2.0", c4v1beta1.ContainerTypeCLI)},
 			newSystem(ns, "webshop-core"), container)
 
 		container = eventuallyOperationsApplied(ns, metav1.ConditionFalse, c4v1beta1.ReasonNotReadByFramework)

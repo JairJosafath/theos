@@ -126,7 +126,7 @@ func render(t *testing.T, m *nocluster.Model, name, token string, now time.Time)
 	}
 	// The repository's npm scope is the GitProvider's, the host's own default
 	// when it names none (ports.Repository.NpmScope).
-	out, err := modelfacts.Build(view, res, layers, ci, modelfacts.Packages(res.Provider).NpmScope,
+	out, err := modelfacts.Build(view, res, layers, ci, ports.Repository{NpmScope: modelfacts.Packages(res.Provider).NpmScope},
 		modelfacts.License(container, objs.Project, now), settings)
 	if err != nil {
 		t.Fatal(err)

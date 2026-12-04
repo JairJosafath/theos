@@ -58,6 +58,19 @@ func TestDecideModule(t *testing.T) {
 			Version: "v1.2.0", Registry: RegistryUploaded, Proxy: "https://proxy.golang.org", Now: now},
 			state: ModuleStatePublished, ok: true, reason: ModuleReasonPublished,
 			said: []string{"Published thopus.local/shop/api v1.2.0"}},
+		{name: "#418 a path the host serves from its repository is published by its tag, no proxy asked",
+			facts: ModuleFacts{Path: "github.com/Acme/orders-api", Version: "v1.2.0", Registry: RegistryUploaded,
+				GoPrivate: "github.com/acme", Proxy: "https://proxy.golang.org", Now: now},
+			state: ModuleStatePublished, ok: true, reason: ModuleReasonPublished,
+			said: []string{"Published github.com/Acme/orders-api v1.2.0", "GOPRIVATE=github.com/acme"}},
+		{name: "#418 a path beside the owner's prefix is not the host's", facts: ModuleFacts{
+			Path: "github.com/acme-other/api", Version: "v1.2.0", Registry: RegistryUploaded,
+			GoPrivate: "github.com/acme", Now: now},
+			state: ModuleStateNotFetchable, reason: ModuleReasonNotFetchable},
+		{name: "#418 a path the host serves that Go can't take is still invalid", facts: ModuleFacts{
+			Path: "github.com/acme/api", Version: "v2.0.0", Registry: RegistryInvalid,
+			RegistryDetail: "module path lacks /v2", GoPrivate: "github.com/acme"},
+			state: ModuleStateInvalid, reason: ModuleReasonInvalid},
 		{name: "the issue's case: no source tag, Published refused",
 			facts: celLens(func(f *ModuleFacts) {
 				f.PublishedReason, f.PublishedMessage = "Unauthorized", "GitHub refused the token"
@@ -231,5 +244,20 @@ func TestModuleProxyURL(t *testing.T) {
 	}
 	if _, err := ModuleProxyURL("https://proxy.golang.org", "bad path!", "v1.0.0"); err == nil {
 		t.Error("a bad path, want an error")
+	}
+}
+
+// TestGoModulePath418 covers #418: a Framework's module path is the
+// repository's own on a host that serves modules from repositories, and
+// thopus.local/<project>/<container> on one with a Go package registry.
+func TestGoModulePath418(t *testing.T) {
+	for _, tc := range []struct{ goPrivate, want string }{
+		{"", "thopus.local/shop/orders-api"},
+		{"github.com/acme", "github.com/acme/orders-api"},
+		{"ghe.example.com/acme/", "ghe.example.com/acme/orders-api"},
+	} {
+		if got := GoModulePath(tc.goPrivate, "shop", "orders-api", "orders-api"); got != tc.want {
+			t.Errorf("GoModulePath(%q) = %q, want %q", tc.goPrivate, got, tc.want)
+		}
 	}
 }
