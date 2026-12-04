@@ -221,7 +221,17 @@ jobs:
             chmod +x ./kind
             sudo mv ./kind /usr/local/bin/kind
           fi
-          command -v helm >/dev/null || curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+          # The Helm the Makefile pins, checked against its sha256, never an
+          # install script piped into a shell (Scorecard Pinned-Dependencies).
+          if ! command -v helm >/dev/null; then
+            version=$(sed -n 's/^HELM_VERSION ?= //p' guide/Makefile)
+            sum=$(sed -n 's/^HELM_SHA256_linux-amd64 = //p' guide/Makefile)
+            curl -fsSL -o "$RUNNER_TEMP/helm.tgz" "https://get.helm.sh/helm-$version-linux-amd64.tar.gz"
+            echo "$sum  $RUNNER_TEMP/helm.tgz" | sha256sum -c -
+            tar -xzOf "$RUNNER_TEMP/helm.tgz" linux-amd64/helm >"$RUNNER_TEMP/helm"
+            sudo install -m 0755 "$RUNNER_TEMP/helm" /usr/local/bin/helm
+            rm -f "$RUNNER_TEMP/helm.tgz" "$RUNNER_TEMP/helm"
+          fi
           kind version
           helm version
 
