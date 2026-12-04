@@ -35,11 +35,11 @@ const CredentialsEvery = 30 * time.Second
 // mounts the agent Git Secret; ok is false when either is missing or
 // empty, as in a Secret the kubelet is midway through updating.
 func ReadCredentials(dir string) (username, token string, ok bool) {
-	user, err := os.ReadFile(filepath.Join(dir, "username"))
+	user, err := os.ReadFile(filepath.Join(dir, "username")) //nolint:gosec // the folder the sandbox mounts the Secret at
 	if err != nil {
 		return "", "", false
 	}
-	tok, err := os.ReadFile(filepath.Join(dir, "token"))
+	tok, err := os.ReadFile(filepath.Join(dir, "token")) //nolint:gosec // the folder the sandbox mounts the Secret at
 	if err != nil {
 		return "", "", false
 	}

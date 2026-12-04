@@ -18,18 +18,93 @@ package agentrunner
 
 import (
 	"context"
+	"net/http"
+	"net/http/cgi" //nolint:gosec // a test server on Go 1.26, long past the 1.6.3 Httpoxy fix
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
-
-	"github.com/JairJosafath/thopus/internal/adapters/github"
-	"github.com/JairJosafath/thopus/internal/adapters/github/githubtest"
-	"github.com/JairJosafath/thopus/internal/ports"
-	"github.com/JairJosafath/thopus/internal/scaffold"
 )
+
+// gitHost is Git's smart HTTP over httptest, from bare repositories under
+// a temporary folder, that takes a request whose basic-auth password is one
+// of its tokens: what a run reaches its Git host with, as far as git sees.
+type gitHost struct {
+	url    string
+	root   string
+	mu     sync.Mutex
+	tokens map[string]bool
+}
+
+// newGitHost starts a gitHost; the test skips where git has no
+// git-http-backend.
+func newGitHost(t *testing.T) *gitHost {
+	t.Helper()
+	out, err := exec.Command("git", "--exec-path").Output()
+	if err != nil {
+		t.Skipf("no git: %v", err)
+	}
+	backend := filepath.Join(strings.TrimSpace(string(out)), "git-http-backend")
+	if _, err := os.Stat(backend); err != nil {
+		t.Skipf("git has no git-http-backend: %v", err)
+	}
+	h := &gitHost{root: t.TempDir(), tokens: map[string]bool{}}
+	git := &cgi.Handler{Path: backend, Env: []string{"GIT_PROJECT_ROOT=" + h.root, "GIT_HTTP_EXPORT_ALL=1"}}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, password, ok := r.BasicAuth()
+		h.mu.Lock()
+		known := ok && h.tokens[password]
+		h.mu.Unlock()
+		if !known {
+			w.Header().Set("WWW-Authenticate", `Basic realm="git"`)
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		r.Header.Set("Remote-User", "agent")
+		git.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	h.url = srv.URL
+	return h
+}
+
+// take and forget make token one the host takes, or no longer.
+func (h *gitHost) take(token string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.tokens[token] = true
+}
+
+func (h *gitHost) forget(token string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.tokens, token)
+}
+
+// repository makes owner/name with one commit on main, and returns its
+// clone URL.
+func (h *gitHost) repository(t *testing.T, owner, name string) string {
+	t.Helper()
+	bare := filepath.Join(h.root, owner, name+".git")
+	work := t.TempDir()
+	for _, args := range [][]string{
+		{"init", "-q", "--bare", "-b", "main", bare},
+		{"-C", bare, "config", "http.receivepack", "true"},
+		{"init", "-q", "-b", "main", work},
+		{"-C", work, "-c", "user.name=thopus", "-c", "user.email=thopus@example.com", "commit", "-q",
+			"--allow-empty", "-m", "Scaffold"},
+		{"-C", work, "push", "-q", bare, "main"},
+	} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+		}
+	}
+	return h.url + "/" + owner + "/" + name + ".git"
+}
 
 // writeCredentials writes the files the sandbox mounts the agent Git
 // Secret as.
@@ -48,29 +123,16 @@ func writeCredentials(t *testing.T, dir, username, token string) {
 // mounted Secret has now there; once the first token is gone, git still
 // fetches and pushes with the second.
 func TestWatchCredentials418(t *testing.T) {
-	gh := githubtest.New(t, "ada", "admin-token")
-	gh.AddOrg("acme")
+	gh := newGitHost(t)
 	ctx := context.Background()
-	h, err := github.Client{}.Host(ports.Config{URL: gh.URL(), Owner: "acme",
-		Credentials: ports.Credentials{Token: "admin-token"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	repo, err := h.EnsureRepository(ctx, "shop", "The shop")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := h.PushInitialCommit(ctx, repo, scaffold.Tree{"README.md": {Data: []byte("hello\n")}}, "Scaffold\n",
-		ports.Signature{Name: "thopus", Email: "thopus@example.com"}); err != nil {
-		t.Fatal(err)
-	}
-	gh.AddUser("shop-agent", "first-token")
+	shop := gh.repository(t, "acme", "shop")
+	gh.take("first-token")
 
 	home, creds := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	writeCredentials(t, creds, "shop-agent", "first-token")
-	job := Job{Role: RoleImplement, RepoURL: repo.CloneURL, Branch: "thopus/task-1", Base: "main",
+	job := Job{Role: RoleImplement, RepoURL: shop, Branch: "thopus/task-1", Base: "main",
 		Username: "shop-agent", Token: "first-token", CredentialsDir: creds}
 	if err := WriteNetrc(home, job); err != nil {
 		t.Fatal(err)
@@ -90,7 +152,7 @@ func TestWatchCredentials418(t *testing.T) {
 		WatchCredentials(watchCtx, job, home, 10*time.Millisecond)
 		close(done)
 	}()
-	gh.AddUser("shop-agent", "second-token")
+	gh.take("second-token")
 	writeCredentials(t, creds, "shop-agent", "second-token")
 	deadline := time.Now().Add(10 * time.Second)
 	for {
@@ -105,7 +167,7 @@ func TestWatchCredentials418(t *testing.T) {
 	}
 	stop()
 	<-done
-	gh.ForgetToken("first-token")
+	gh.forget("first-token")
 
 	if err := os.WriteFile(filepath.Join(dir, "change.txt"), []byte("x\n"), 0o600); err != nil {
 		t.Fatal(err)
