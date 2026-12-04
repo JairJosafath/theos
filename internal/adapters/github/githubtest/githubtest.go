@@ -227,6 +227,31 @@ var (
 	refPath    = regexp.MustCompile(`^/git/refs/(.+)$`)
 )
 
+// What the fake lets reach git or a path on disk: a request is untrusted
+// input, even in a test (#398, CodeQL's command and path injection alerts).
+var (
+	// safeName is an account's or a repository's name as GitHub spells one:
+	// letters, digits, '.', '_' and '-', never "." or "..".
+	safeName = regexp.MustCompile(`^\.?[A-Za-z0-9_-][A-Za-z0-9._-]*$`)
+	// safeRef is a branch, tag, ref or object a request names: it never
+	// starts like an option, and validRef refuses ".." in it too.
+	safeRef = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._/+@-]*$`)
+	// gitOption is each option gitIn passes, all spelled by the fake.
+	gitOption = regexp.MustCompile(`^(-[Mdemp]|--(verify|quiet|contains|is-ancestor|left-right|name-status|` +
+		`numstat|write-tree|reverse|count(=[0-9]+)?|format=[^\x00\n]*))$`)
+	// gitValue is any other argument of gitIn's but -m's: a ref, an object,
+	// a range or a path, which never starts like an option.
+	gitValue = regexp.MustCompile(`^[A-Za-z0-9_][^\x00\n]*$`)
+	// gitMessage is -m's value, a commit message: git never reads it as an
+	// option, so anything but NUL.
+	gitMessage = regexp.MustCompile(`^[^\x00]*$`)
+)
+
+// validRef says whether ref is a ref or an object a request may name.
+func validRef(ref string) bool {
+	return safeRef.MatchString(ref) && !strings.Contains(ref, "..") && !strings.HasSuffix(ref, "/")
+}
+
 func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	if s.serveRegistries(w, r) {
 		return
@@ -411,12 +436,49 @@ func (s *Server) repoJSON(owner, name string) repository {
 		CloneURL: at + ".git", HTMLURL: at, DefaultBranch: "main", Private: true}
 }
 
-func (s *Server) dir(owner, name string) string { return filepath.Join(s.root, owner, name+".git") }
+// dir is a repository's directory under the fake's root. No route reaches it
+// with a name safeName refuses (createRepo refuses one, and a repository's
+// routes find none by it); such a name gets a directory that is no
+// repository, inside the root.
+func (s *Server) dir(owner, name string) string {
+	invalid := filepath.Join(s.root, "invalid", "invalid.git")
+	if !safeName.MatchString(owner) {
+		return invalid
+	}
+	if !safeName.MatchString(name) {
+		return invalid
+	}
+	rel := filepath.Join(owner, name+".git")
+	if !filepath.IsLocal(rel) {
+		return invalid
+	}
+	return filepath.Join(s.root, rel)
+}
 
 // git runs git in a repository's directory and returns its trimmed output.
+// Each argument is one of the fake's options, a value that can't start like
+// one, or -m's message; it refuses anything else.
 func (s *Server) gitIn(owner, name string, args ...string) (string, error) {
-	//nolint:gosec // a test fake running git on its own temporary repositories
-	cmd := exec.Command("git", append([]string{"-C", s.dir(owner, name)}, args...)...)
+	argv := make([]string, 0, len(args))
+	prev := ""
+	for _, a := range args {
+		if prev == "-m" {
+			if !gitMessage.MatchString(a) {
+				return "", fmt.Errorf("githubtest: git message %q refused", a)
+			}
+			argv = append(argv, a)
+		} else if gitOption.MatchString(a) {
+			argv = append(argv, a)
+		} else if gitValue.MatchString(a) {
+			argv = append(argv, a)
+		} else {
+			return "", fmt.Errorf("githubtest: git argument %q refused", a)
+		}
+		prev = a
+	}
+	//nolint:gosec // a test fake running git on its own temporary repositories, its arguments checked above
+	cmd := exec.Command("git", argv...)
+	cmd.Dir = s.dir(owner, name)
 	cmd.Env = append(os.Environ(), "GIT_COMMITTER_NAME=github", "GIT_COMMITTER_EMAIL=noreply@github.test",
 		"GIT_AUTHOR_NAME=github", "GIT_AUTHOR_EMAIL=noreply@github.test",
 		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null")
@@ -436,6 +498,10 @@ func (s *Server) createRepo(w http.ResponseWriter, r *http.Request, owner string
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Name == "" {
 		reply(w, http.StatusUnprocessableEntity, message("Validation Failed"))
+		return
+	}
+	if !safeName.MatchString(owner) || !safeName.MatchString(body.Name) {
+		reply(w, http.StatusUnprocessableEntity, message("Validation Failed: name"))
 		return
 	}
 	key := owner + "/" + body.Name
@@ -529,6 +595,10 @@ func (s *Server) repo(w http.ResponseWriter, r *http.Request, owner, name, rest 
 }
 
 func (s *Server) getBranch(w http.ResponseWriter, owner, name, branch string) {
+	if !validRef(branch) {
+		reply(w, http.StatusNotFound, message("Branch not found"))
+		return
+	}
 	sha, _, ok := s.commit(owner, name, "refs/heads/"+branch)
 	if !ok {
 		reply(w, http.StatusNotFound, message("Branch not found"))
@@ -541,6 +611,10 @@ func (s *Server) getBranch(w http.ResponseWriter, owner, name, branch string) {
 }
 
 func (s *Server) getCommit(w http.ResponseWriter, owner, name, ref string) {
+	if !validRef(ref) {
+		reply(w, http.StatusUnprocessableEntity, message("No commit found for SHA: "+ref))
+		return
+	}
 	if s.empty(owner, name) {
 		reply(w, http.StatusConflict, message("Git Repository is empty."))
 		return
@@ -568,6 +642,10 @@ func (s *Server) createRef(w http.ResponseWriter, r *http.Request, owner, name s
 		reply(w, http.StatusUnprocessableEntity, message("Reference name must start with 'refs/'"))
 		return
 	}
+	if !validRef(body.Ref) || !validRef(body.SHA) {
+		reply(w, http.StatusUnprocessableEntity, message("Invalid request: ref or sha"))
+		return
+	}
 	if _, err := s.gitIn(owner, name, "rev-parse", "--verify", "--quiet", body.Ref); err == nil {
 		reply(w, http.StatusUnprocessableEntity, message("Reference already exists"))
 		return
@@ -588,6 +666,10 @@ func (s *Server) createRef(w http.ResponseWriter, r *http.Request, owner, name s
 }
 
 func (s *Server) deleteRef(w http.ResponseWriter, owner, name, ref string) {
+	if !validRef(ref) {
+		reply(w, http.StatusUnprocessableEntity, message("Reference does not exist"))
+		return
+	}
 	was, err := s.gitIn(owner, name, "rev-parse", "--verify", "--quiet", ref)
 	if err != nil {
 		reply(w, http.StatusUnprocessableEntity, message("Reference does not exist"))
@@ -613,7 +695,8 @@ func (s *Server) createTag(w http.ResponseWriter, r *http.Request, owner, name s
 		Object  string `json:"object"`
 		Type    string `json:"type"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Tag == "" || body.Type != "commit" {
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Tag == "" || body.Type != "commit" ||
+		!validRef(body.Tag) || !validRef(body.Object) {
 		reply(w, http.StatusUnprocessableEntity, message("Validation Failed"))
 		return
 	}
