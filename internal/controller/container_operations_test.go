@@ -322,7 +322,7 @@ var _ = Describe("Container operations", func() {
 		gitFake.SetChecks(ns, "orders-api", update.Commit, "failure")
 		container := eventuallyOperationsApplied(ns, metav1.ConditionFalse, c4v1beta1.ReasonChecksFailed)
 		Expect(condition(container.Status.Conditions, c4v1beta1.ConditionOperationsApplied).Message).To(Equal(
-			"CI is failure on http://gitea/" + ns + "/orders-api/actions/runs/1; the update merges once a re-run " +
+			"CI is failure on http://forge/" + ns + "/orders-api/actions/runs/1; the update merges once a re-run " +
 				"passes, or close " + update.PullRequestURL + " to drop it"))
 		Expect(container.Status.Operations.Recovery.RPO).To(Equal("1h"))
 		Expect(gitFake.ForcedMerges(ns, "orders-api")).To(BeEmpty())

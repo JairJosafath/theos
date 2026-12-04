@@ -236,7 +236,7 @@ var _ = Describe("Git events", func() {
 		crewAgents(ns, 2)
 		mustCreate(newCrew(ns))
 		var gp c4v1beta1.GitProvider
-		Expect(k8sClient.Get(ctx, key(ns, "gitea"), &gp)).To(Succeed())
+		Expect(k8sClient.Get(ctx, key(ns, "forge"), &gp)).To(Succeed())
 		secret := registeredSecret(&gp)
 		var container c4v1beta1.Container
 		Expect(k8sClient.Get(ctx, key(ns, "orders-api"), &container)).To(Succeed())

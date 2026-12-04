@@ -62,7 +62,7 @@ var _ = Describe("Brief", func() {
 			Reviewer:    c4v1beta1.LocalRef{Name: "reviewer"},
 			Designer:    c4v1beta1.LocalRef{Name: "designer"},
 		}))
-		Expect(brief.Spec.GitProviderRef.Name).To(Equal("gitea"))
+		Expect(brief.Spec.GitProviderRef.Name).To(Equal("forge"))
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
 			g.Expect(brief.Status.Phase).To(Equal(c4v1beta1.BriefNeedsInput))
@@ -93,7 +93,7 @@ var _ = Describe("Brief", func() {
 			Eventually(func(g Gomega) {
 				g.Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
 				g.Expect(brief.Status.RepositoryURL).To(Equal(
-					"http://gitea.gitea.svc.cluster.local:3000/" + ns + "/" + repo))
+					"http://forge.forge.svc.cluster.local:3000/" + ns + "/" + repo))
 			}).Should(Succeed())
 			Expect(brief.Status.Phase).To(Equal(c4v1beta1.BriefNeedsInput), "it has no planner Agent")
 			Expect(condition(brief.Status.Conditions, c4v1beta1.ConditionNeedsInput)).
@@ -109,7 +109,7 @@ var _ = Describe("Brief", func() {
 			Expect(file(model.WorkspaceCatalogFile)).To(And(
 				ContainSubstring("- name: python-fastapi"), ContainSubstring("- name: python-strict")))
 			Expect(file(model.WorkspaceContainersFile)).To(And(
-				ContainSubstring("- name: orders-api\n  repository: http://gitea.gitea.svc.cluster.local:3000/"+ns+"/orders-api"),
+				ContainSubstring("- name: orders-api\n  repository: http://forge.forge.svc.cluster.local:3000/"+ns+"/orders-api"),
 				ContainSubstring("'#1 Add a health check'")))
 
 			By("letting only the operator push main, and the bot write the repository")
@@ -127,7 +127,7 @@ var _ = Describe("Brief", func() {
 			token := string(secret.Data["token"])
 			reads := gitFake.HistoryCount(ns, repo)
 			mustCreate(&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "another"), Spec: c4v1beta1.GitProviderSpec{
-				URL: "http://gitea.invalid", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "none"}}})
+				URL: "http://forge.invalid", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "none"}}})
 			Eventually(func() int { return gitFake.HistoryCount(ns, repo) }).Should(BeNumerically(">", reads),
 				"the Brief was not reconciled again")
 			Consistently(func() int { return gitFake.CommitCount(ns, repo) }, "1s").Should(Equal(1))
@@ -148,8 +148,8 @@ var _ = Describe("Brief", func() {
 
 			moved := ns + "-moved"
 			mustCreate(&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "moved"), Spec: c4v1beta1.GitProviderSpec{
-				URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: moved,
-				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"}}})
+				URL: "http://forge.forge.svc.cluster.local:3000", Owner: moved,
+				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "forge-credentials"}}})
 			Expect(patch(brief, func() { brief.Spec.GitProviderRef.Name = "moved" })).To(Succeed())
 			Eventually(func(g Gomega) {
 				g.Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
@@ -200,11 +200,11 @@ var _ = Describe("Brief", func() {
 			mustCreate(brief)
 			Eventually(func() string { return gitFake.AgentUser(ns, repo) }).ShouldNot(BeEmpty())
 
-			Expect(k8sClient.Delete(ctx, &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "gitea")})).To(Succeed())
+			Expect(k8sClient.Delete(ctx, &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "forge")})).To(Succeed())
 			// The reconciler reads GitProviders from the cache, which may lag the
 			// delete; with the GitProvider still in view, deleting the bot is right (#1300).
 			Eventually(func() bool {
-				return apierrors.IsNotFound(managerClient.Get(ctx, key(ns, "gitea"), &c4v1beta1.GitProvider{}))
+				return apierrors.IsNotFound(managerClient.Get(ctx, key(ns, "forge"), &c4v1beta1.GitProvider{}))
 			}).Should(BeTrue(), "the cache still holds the GitProvider")
 			Expect(k8sClient.Delete(ctx, brief)).To(Succeed())
 			Eventually(func() bool {

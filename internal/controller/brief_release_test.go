@@ -253,7 +253,7 @@ var _ = Describe("Brief releases", func() {
 		}).Should(Succeed())
 		safety := gitFake.AddIssue(ns, "linter", "Reject control characters", model.FollowUpIssue(model.FollowUp{
 			Body: "A rule's text takes them.", Criteria: []string{"A rule with a control character is refused"}},
-			"Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
+			"Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
 		gitFake.PutInMilestone(ns, "linter", safety, model.FollowUpMilestone)
 		Eventually(func(g Gomega) {
 			g.Expect(getBrief(g, ns).Status.SuggestionsWaiting).To(Equal(int32(1)))
@@ -323,11 +323,11 @@ var _ = Describe("Brief releases", func() {
 		}).Should(Succeed())
 		safety := gitFake.AddIssue(ns, "linter", "Reject control characters", model.FollowUpIssue(model.FollowUp{
 			Body: "A rule's text takes them.", Criteria: []string{"A rule with a control character is refused"}},
-			"Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
+			"Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
 		gitFake.PutInMilestone(ns, "linter", safety, model.FollowUpMilestone)
 		flaky := gitFake.AddIssue(ns, "linter", "Test the empty rule", model.FollowUpIssue(model.FollowUp{
 			Body: "No test covers it.", Criteria: []string{"A test lints the empty rule"}},
-			"Agent `reviewer`", "http://gitea/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
+			"Agent `reviewer`", "http://forge/pulls/2", 1, "linter-1"), []string{model.LabelProposed})
 		gitFake.PutInMilestone(ns, "linter", flaky, model.FollowUpMilestone)
 		Eventually(func(g Gomega) {
 			g.Expect(getBrief(g, ns).Status.SuggestionsWaiting).To(Equal(int32(2)))
@@ -873,7 +873,7 @@ var _ = Describe("Brief apps", func() {
 			repoURL = c.Status.RepositoryURL
 			g.Expect(repoURL).NotTo(BeEmpty())
 		}).Should(Succeed())
-		// A busy Gitea: the Crew's poll still publishes a release's module when
+		// A busy Git host: the Crew's poll still publishes a release's module when
 		// the spec moves on (#1202).
 		gitFake.SlowModulePublishes(ns, "linter", time.Second)
 		setLinterRelease(ns, "v0.1.0")

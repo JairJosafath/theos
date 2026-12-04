@@ -26,21 +26,22 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The pool's pod (#1140): registration in an init container that alone holds the
 // token, no ServiceAccount token, never restarted, named after the pod so the
 // job's runner_name finds it, the project's own Go cache when the label has one.
 func TestBuildRunnerPod(t *testing.T) {
-	in := runnerPodInput{namespace: "shop", provider: "gitea", gitURL: "http://gitea.gitea.svc.cluster.local:3000",
-		tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 1, GoCache: true},
+	in := runnerPodInput{namespace: "shop", provider: "forge", gitURL: "http://forge.forge.svc.cluster.local:3000",
+		tokenSecret: ciRunnerTokenSecret("forge"),
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/runner-go:dev", Size: 1, GoCache: true},
 		goCacheRoot: "/var/cache/thopus/go/ci"}
 	pod := buildRunnerPod(in)
-	if pod.GenerateName != "ci-gitea-go-" || pod.Namespace != "shop" {
-		t.Errorf("named %q in %q, want ci-gitea-go- in shop", pod.GenerateName, pod.Namespace)
+	if pod.GenerateName != "ci-forge-go-" || pod.Namespace != "shop" {
+		t.Errorf("named %q in %q, want ci-forge-go- in shop", pod.GenerateName, pod.Namespace)
 	}
-	for k, v := range map[string]string{LabelCIRunner: ciRunnerValue, LabelCIGitProvider: "gitea", LabelCILabel: "go",
+	for k, v := range map[string]string{LabelCIRunner: ciRunnerValue, LabelCIGitProvider: "forge", LabelCILabel: "go",
 		c4v1beta1.LabelProject: "shop"} {
 		if pod.Labels[k] != v {
 			t.Errorf("label %s = %q, want %q", k, pod.Labels[k], v)
@@ -60,7 +61,7 @@ func TestBuildRunnerPod(t *testing.T) {
 				t.Errorf("container %s holds RUNNER_TOKEN; only the init container may", c.Name)
 			}
 		}
-		if c.Name == ciRunnerContainer && !hasMount(c, "/etc/gitea-runner/job.env") {
+		if c.Name == ciRunnerContainer && !hasMount(c, model.RunnerJobEnvPath) {
 			t.Error("the runner doesn't mount job.env, so jobs wouldn't use the cache")
 		}
 	}
@@ -70,8 +71,8 @@ func TestBuildRunnerPod(t *testing.T) {
 	for _, e := range pod.Spec.InitContainers[0].Env {
 		env[e.Name] = e
 	}
-	if env["RUNNER_TOKEN"].ValueFrom == nil || env["RUNNER_TOKEN"].ValueFrom.SecretKeyRef.Name != "c4-ci-runner-gitea" {
-		t.Errorf("RUNNER_TOKEN %+v, want from Secret c4-ci-runner-gitea", env["RUNNER_TOKEN"])
+	if env["RUNNER_TOKEN"].ValueFrom == nil || env["RUNNER_TOKEN"].ValueFrom.SecretKeyRef.Name != "c4-ci-runner-forge" {
+		t.Errorf("RUNNER_TOKEN %+v, want from Secret c4-ci-runner-forge", env["RUNNER_TOKEN"])
 	}
 	if env["RUNNER_EPHEMERAL"].Value != "1" || env["RUNNER_LABELS"].Value != "go:host" ||
 		env["RUNNER_NAME"].ValueFrom == nil || env["RUNNER_NAME"].ValueFrom.FieldRef.FieldPath != "metadata.name" {
@@ -82,8 +83,8 @@ func TestBuildRunnerPod(t *testing.T) {
 // The Go cache is the project's own directory under --ci-go-cache; without the
 // flag or the label's goCache, no cache and no job.env.
 func TestBuildRunnerPodGoCache(t *testing.T) {
-	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", GoCache: true},
+	in := runnerPodInput{namespace: "shop", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/runner-go:dev", GoCache: true},
 		goCacheRoot: "/var/cache/thopus/go/ci"}
 	pod := buildRunnerPod(in)
 	for _, v := range pod.Spec.Volumes {
@@ -125,8 +126,8 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 			want: []corev1.LocalObjectReference{{Name: "ghcr"}, {Name: "quay"}}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			in := runnerPodInput{namespace: "cel-lens", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-				runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "ghcr.io/jairjosafath/thopus/gitea-runner-go:0.30.0"},
+			in := runnerPodInput{namespace: "cel-lens", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
+				runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "ghcr.io/jairjosafath/thopus/runner-go:0.30.0"},
 				pullSecrets: tt.secrets}
 			if got := buildRunnerPod(in).Spec.ImagePullSecrets; len(got)+len(tt.want) > 0 && !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("imagePullSecrets %v, want %v", got, tt.want)
@@ -140,12 +141,12 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 // an emptyDir of its own, seeded from the image's warm cache, which the jobs
 // reach through the same job.env as the go pods'.
 func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
-	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/gitea-runner-go:dev", FreshGoCache: true},
+	in := runnerPodInput{namespace: "shop", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/runner-go:dev", FreshGoCache: true},
 		goCacheRoot: "/var/cache/thopus/go/projects"}
 	pod := buildRunnerPod(in)
-	if pod.GenerateName != "ci-gitea-go-release-" || pod.Labels[LabelCILabel] != "go-release" {
-		t.Errorf("named %q, label %q: want ci-gitea-go-release- and go-release", pod.GenerateName, pod.Labels[LabelCILabel])
+	if pod.GenerateName != "ci-forge-go-release-" || pod.Labels[LabelCILabel] != "go-release" {
+		t.Errorf("named %q, label %q: want ci-forge-go-release- and go-release", pod.GenerateName, pod.Labels[LabelCILabel])
 	}
 	var cache *corev1.Volume
 	for i, v := range pod.Spec.Volumes {
@@ -160,7 +161,7 @@ func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 		t.Fatalf("go-cache volume %+v, want an emptyDir on the node's disk", cache)
 	}
 	runner := pod.Spec.Containers[0]
-	if !hasMount(runner, ciGoCacheMount) || !hasMount(runner, "/etc/gitea-runner/job.env") {
+	if !hasMount(runner, ciGoCacheMount) || !hasMount(runner, model.RunnerJobEnvPath) {
 		t.Errorf("runner mounts %v, want the cache at %s and job.env", runner.VolumeMounts, ciGoCacheMount)
 	}
 	if len(pod.Spec.InitContainers) != 2 || pod.Spec.InitContainers[1].Name != goCacheVolume ||
@@ -299,13 +300,13 @@ func TestCIPoolBackoff(t *testing.T) {
 
 // Both fences share one egress: DNS, the Git hosts' namespaces, public HTTPS.
 func TestFenceEgress(t *testing.T) {
-	egress := fenceEgress(nil, []string{"gitea", "gitlab"})
+	egress := fenceEgress(nil, []string{"forge", "gitlab"})
 	if len(egress) != 4 {
 		t.Fatalf("%d rules, want DNS, public HTTPS and one per Git namespace", len(egress))
 	}
-	if egress[2].To[0].NamespaceSelector.MatchLabels[corev1.LabelMetadataName] != "gitea" ||
+	if egress[2].To[0].NamespaceSelector.MatchLabels[corev1.LabelMetadataName] != "forge" ||
 		egress[3].To[0].NamespaceSelector.MatchLabels[corev1.LabelMetadataName] != "gitlab" {
-		t.Errorf("Git rules %+v, want gitea then gitlab", egress[2:])
+		t.Errorf("Git rules %+v, want forge then gitlab", egress[2:])
 	}
 	if spec := fencePolicySpec(map[string]string{LabelCIRunner: ciRunnerValue}, fenceEgress(nil, nil)); len(spec.PolicyTypes) != 2 ||
 		len(spec.Egress) != 2 || spec.PodSelector.MatchLabels[LabelCIRunner] != ciRunnerValue {

@@ -40,7 +40,7 @@ var (
 		File: ordersWheel.Name}
 )
 
-// packagedRelease readies orders-api, merges its issue and makes the Gitea
+// packagedRelease readies orders-api, merges its issue and makes the Git host's
 // release of v0.1.0 with files, holding packages, its release run ended with
 // conclusion; then creates the Crew that tags it.
 func packagedRelease(ns, status, conclusion string, files []fake.ReleaseFile, packages ...fake.Package) {
@@ -69,7 +69,7 @@ func setNpmScope(ns, scope string) {
 	// conflict reads it again.
 	Eventually(func(g Gomega) {
 		provider := &c4v1beta1.GitProvider{}
-		g.Expect(k8sClient.Get(ctx, key(ns, "gitea"), provider)).To(Succeed())
+		g.Expect(k8sClient.Get(ctx, key(ns, "forge"), provider)).To(Succeed())
 		provider.Spec.Packages = &c4v1beta1.PackagesSpec{NPM: &c4v1beta1.NpmPackagesSpec{Scope: scope}}
 		g.Expect(k8sClient.Update(ctx, provider)).To(Succeed())
 	}).Should(Succeed())
@@ -207,7 +207,7 @@ var _ = Describe("Crew release packages", func() {
 
 		Eventually(func(g Gomega) {
 			packages := releasePackages(g, ns, "Failed", metav1.ConditionFalse, "GitHostUnavailable")
-			g.Expect(packages.Message).To(Equal("Could not publish the packages of v0.1.0: gitea unavailable"))
+			g.Expect(packages.Message).To(Equal("Could not publish the packages of v0.1.0: the host is unavailable"))
 		}).Should(Succeed())
 		gitFake.FailPackagePublishes(ns, "orders-api", 0)
 		Eventually(func(g Gomega) {
@@ -250,7 +250,7 @@ var _ = Describe("Crew release packages", func() {
 		Expect(k8sClient.Create(ctx, &corev1.Secret{ObjectMeta: objectMeta(ns, "acme-pypi"),
 			Data: map[string][]byte{"readToken": []byte("pypi-read")}})).To(Succeed())
 		provider := &c4v1beta1.GitProvider{}
-		Expect(k8sClient.Get(ctx, key(ns, "gitea"), provider)).To(Succeed())
+		Expect(k8sClient.Get(ctx, key(ns, "forge"), provider)).To(Succeed())
 		provider.Spec.Packages = &c4v1beta1.PackagesSpec{
 			NPM: &c4v1beta1.NpmPackagesSpec{Scope: "@thopus", Registry: "https://npm.example.com/",
 				CredentialsSecretRef: &c4v1beta1.LocalRef{Name: "acme-npm"}},

@@ -152,7 +152,7 @@ var _ = Describe("Crew spec", func() {
 		g.Expect(issue.State).To(Equal("open"), "the issue stays open to be built")
 		g.Expect(issue.Labels).To(readyOrTaken)
 		g.Expect(issue.Body).To(Equal("Orders as CSV.\n\n## Acceptance criteria\n\nFrom the spec " +
-			"[docs/specs/1.md](http://gitea.gitea.svc.cluster.local:3000/" + ns +
+			"[docs/specs/1.md](http://forge.forge.svc.cluster.local:3000/" + ns +
 			"/orders-api/src/branch/main/docs/specs/1.md).\n\n" +
 			"- [ ] GET /orders.csv lists every order\n- [ ] A test covers an empty shop\n"))
 		g.Expect(issue.Comments).To(ContainElement(ContainSubstring("Its 2 acceptance criteria are now in the description")))

@@ -258,7 +258,7 @@ func failTryNoCI(ns string) int {
 	gitFake.PushBranchHead(ns, "orders-api", "task/orders-api-1", "sha-try1")
 	gitFake.SetChecks(ns, "orders-api", "sha-try1", ports.CheckPending)
 	gitFake.SetCommitRuns(ns, "orders-api", "sha-try1", ports.WorkflowRun{ID: 7, Workflow: "check.yaml",
-		Event: "pull_request", Status: "queued", URL: "http://gitea/" + ns + "/orders-api/actions/runs/7"})
+		Event: "pull_request", Status: "queued", URL: "http://forge/" + ns + "/orders-api/actions/runs/7"})
 	setRunnersOnline(0)
 	finishSandbox(ns, "orders-api-1-r1-implement", "orders-api-1",
 		&agentrunner.Result{Role: "implement", Commit: "sha-try1", Summary: "Added crop."}, "")

@@ -35,6 +35,9 @@ const (
 	GitProviderGitea  GitProviderKind = "gitea"
 	GitProviderGitLab GitProviderKind = "gitlab"
 	GitProviderGitHub GitProviderKind = "github"
+	// GitProviderDefault is the kind a GitProvider without spec.provider is:
+	// the chart's in-cluster host.
+	GitProviderDefault = GitProviderGitea
 )
 
 // GitProviderSpec defines where Container repositories are created.
@@ -235,6 +238,12 @@ type GiteaActionsSpec struct {
 // RunnerPoolSpec is a pool of the project's own CI runners, whichever
 // member of spec.ci keeps it: the controllers name it so, not by its member.
 type RunnerPoolSpec = GiteaActionsSpec
+
+// RunnerPoolCI is the ci block that keeps pool, in the member that keeps
+// a pool of runners.
+func RunnerPoolCI(pool RunnerPoolSpec) *CISpec {
+	return &CISpec{GiteaActions: &pool}
+}
 
 // RunnerPool is the pool of runners spec.ci keeps, its one member's; nil
 // when it keeps none.

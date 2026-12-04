@@ -85,7 +85,7 @@ spec:
   softwareSystemRef: {name: cel-lens}
   displayName: Linter
   type: service
-  gitProviderRef: {name: gitea}
+  gitProviderRef: {name: forge}
   frameworkRef: {name: python-fastapi}
   computeRef: {name: small}
   deploymentRef: {name: k8s-manifests}
@@ -538,13 +538,13 @@ spec:
 
 		By("showing the operator's own wait over the question, then the question again")
 		provider := &c4v1beta1.GitProvider{}
-		Expect(k8sClient.Get(ctx, key(ns, "gitea"), provider)).To(Succeed())
+		Expect(k8sClient.Get(ctx, key(ns, "forge"), provider)).To(Succeed())
 		Expect(k8sClient.Delete(ctx, provider)).To(Succeed())
 		Eventually(func(g Gomega) {
 			g.Expect(condition(getBrief(g, ns).Status.Conditions, c4v1beta1.ConditionNeedsInput)).To(And(
-				HaveField("Reason", c4v1beta1.ReasonNotFound), HaveField("Message", HavePrefix("GitProvider gitea"))))
+				HaveField("Reason", c4v1beta1.ReasonNotFound), HaveField("Message", HavePrefix("GitProvider forge"))))
 		}).Should(Succeed())
-		mustCreate(&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "gitea"), Spec: provider.Spec})
+		mustCreate(&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "forge"), Spec: provider.Spec})
 		Eventually(func(g Gomega) {
 			g.Expect(condition(getBrief(g, ns).Status.Conditions, c4v1beta1.ConditionNeedsInput)).To(And(
 				HaveField("Status", metav1.ConditionTrue), HaveField("Reason", model.ReasonPlannerNeedsInput),
@@ -724,7 +724,7 @@ metadata:
 spec:
   softwareSystemRef: {name: cel-lens}
   type: service
-  gitProviderRef: {name: gitea}
+  gitProviderRef: {name: forge}
   frameworkRef: {name: broken}
 `)...)}
 		planRound(ns, 1, 1, plan)

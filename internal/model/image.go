@@ -54,6 +54,10 @@ const DeploymentK8sManifests = "k8s-manifests"
 // itself takes, its release carrying the cloud assembly.
 const DeploymentGiteaRelease = "gitea-release"
 
+// DeploymentHostRelease names that Deployment by what it does, for code that
+// names no host: it releases to the Git host's own releases.
+const DeploymentHostRelease = DeploymentGiteaRelease
+
 // FrameworkAWSFargate is the catalog Framework that deploys a service to
 // ECS on Fargate; its release builds the service's image, which its stack
 // takes by digest (docs/plans/aws-deploy.md, decision 8).

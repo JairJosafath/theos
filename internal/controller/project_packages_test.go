@@ -29,15 +29,15 @@ var _ = Describe("Package registry Actions", func() {
 	It("sets the owner's Actions variables and secrets for a spec.packages of its own, and deletes them for the default (#1230)", func() {
 		ns := newProjectNamespace()
 		mustCreate(
-			&corev1.Secret{ObjectMeta: objectMeta(ns, "gitea-credentials"),
+			&corev1.Secret{ObjectMeta: objectMeta(ns, "forge-credentials"),
 				StringData: map[string]string{"username": "c4admin", "token": "admin-token"}},
 			&corev1.Secret{ObjectMeta: objectMeta(ns, "acme-npm"),
 				StringData: map[string]string{"token": "npm-publish", "readToken": "npm-read"}},
 			&corev1.Secret{ObjectMeta: objectMeta(ns, "acme-pypi"), StringData: map[string]string{"token": "pypi-publish"}},
 		)
-		provider := &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "gitea"), Spec: c4v1beta1.GitProviderSpec{
-			URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: ns,
-			CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
+		provider := &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "forge"), Spec: c4v1beta1.GitProviderSpec{
+			URL: "http://forge.forge.svc.cluster.local:3000", Owner: ns,
+			CredentialsSecretRef: c4v1beta1.LocalRef{Name: "forge-credentials"},
 			Packages: &c4v1beta1.PackagesSpec{
 				NPM: &c4v1beta1.NpmPackagesSpec{Scope: "@acme", Registry: "https://npm.example.com/registry/",
 					CredentialsSecretRef: &c4v1beta1.LocalRef{Name: "acme-npm"}},
@@ -50,7 +50,7 @@ var _ = Describe("Package registry Actions", func() {
 		Eventually(func() map[string]string { return gitFake.ActionsVariables(ns) }).Should(Equal(map[string]string{
 			ActionsVarNpmScope:    "@acme",
 			ActionsVarNpmRegistry: "https://npm.example.com/registry/",
-			ActionsVarPyPIIndex:   "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/pypi/simple",
+			ActionsVarPyPIIndex:   "http://forge.forge.svc.cluster.local:3000/api/packages/" + ns + "/pypi/simple",
 		}))
 		Expect(gitFake.ActionsSecrets(ns)).To(Equal(map[string]string{ActionsSecretNpmToken: "npm-read"}))
 

@@ -42,7 +42,7 @@ var _ = Describe("Domain", func() {
 		domain := newDomain(ns, "webshop")
 		domain.Spec.Template.Ref = ""
 		Expect(k8sClient.Create(ctx, domain)).To(MatchError(ContainSubstring("spec.template.ref")))
-		domain.Spec.Template = c4v1beta1.TemplateSource{URL: "gitea/templates/webshop-domain", Ref: "v1.0.0"}
+		domain.Spec.Template = c4v1beta1.TemplateSource{URL: "forge/templates/webshop-domain", Ref: "v1.0.0"}
 		Expect(k8sClient.Create(ctx, domain)).To(MatchError(ContainSubstring("spec.template.url")))
 		mustCreate(newDomain(ns, "webshop"))
 	})

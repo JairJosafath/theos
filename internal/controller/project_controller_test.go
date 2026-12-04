@@ -46,19 +46,19 @@ var _ = Describe("Project", func() {
 		person := newPerson(ns, "customer")
 		system := newSystem(ns, "webshop-core")
 		provider := &c4v1beta1.GitProvider{
-			ObjectMeta: objectMeta(ns, "gitea"),
+			ObjectMeta: objectMeta(ns, "forge"),
 			Spec: c4v1beta1.GitProviderSpec{
-				URL: "http://gitea:3000", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "creds"},
+				URL: "http://forge:3000", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "creds"},
 			},
 		}
 		framework := &c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
-			Spec: newFrameworkSpec("http://gitea:3000/templates/python-fastapi", "v1.6.0", c4v1beta1.ContainerTypeService)}
+			Spec: newFrameworkSpec("http://forge:3000/templates/python-fastapi", "v1.6.0", c4v1beta1.ContainerTypeService)}
 		compute := &c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
-			Spec: newCatalogSpec("http://gitea:3000/templates/small", "v1.0.1", c4v1beta1.ContainerTypeService)}
+			Spec: newCatalogSpec("http://forge:3000/templates/small", "v1.0.1", c4v1beta1.ContainerTypeService)}
 		deployment := &c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-			Spec: newCatalogSpec("http://gitea:3000/templates/k8s-manifests", "v1.2.1", c4v1beta1.ContainerTypeService)}
+			Spec: newCatalogSpec("http://forge:3000/templates/k8s-manifests", "v1.2.1", c4v1beta1.ContainerTypeService)}
 		connector := &c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres"),
-			Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec("http://gitea:3000/templates/postgres", "v1.1.0", c4v1beta1.ContainerTypeService)}}
+			Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec("http://forge:3000/templates/postgres", "v1.1.0", c4v1beta1.ContainerTypeService)}}
 		domain := newDomain(ns, "webshop")
 		bundle := &c4v1beta1.Bundle{ObjectMeta: objectMeta(ns, "python-service"),
 			Spec: c4v1beta1.BundleSpec{FrameworkRef: c4v1beta1.LocalRef{Name: "python-fastapi"}}}

@@ -25,8 +25,19 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
+
+// defaultCI is the CI system of a GitProvider of the default kind, the one
+// the suite's GitProvider forge is.
+func defaultCI() model.CI {
+	ci, err := model.HostCI(string(c4v1beta1.GitProviderDefault))
+	if err != nil {
+		panic(err)
+	}
+	return ci
+}
 
 const templatesURL = fake.TemplatesURL
 
@@ -45,15 +56,15 @@ func createFactoryAt(ns, frameworkRef string) {
 	operator := c4v1beta1.ContainerTypeOperator
 	mustCreate(
 		&corev1.Secret{
-			ObjectMeta: objectMeta(ns, "gitea-credentials"),
+			ObjectMeta: objectMeta(ns, "forge-credentials"),
 			StringData: map[string]string{"username": "c4admin", "token": rand.Text()},
 		},
 		&c4v1beta1.GitProvider{
-			ObjectMeta: objectMeta(ns, "gitea"),
+			ObjectMeta: objectMeta(ns, "forge"),
 			Spec: c4v1beta1.GitProviderSpec{
-				URL:                  "http://gitea.gitea.svc.cluster.local:3000",
+				URL:                  "http://forge.forge.svc.cluster.local:3000",
 				Owner:                ns,
-				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
+				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "forge-credentials"},
 			},
 		},
 		&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
@@ -81,7 +92,7 @@ var _ = Describe("Container catalog choices", func() {
 			cond := condition(container.Status.Conditions, c4v1beta1.ConditionReferencesResolved)
 			g.Expect(cond).NotTo(BeNil())
 			g.Expect(cond.Message).To(Equal(
-				"GitProvider gitea, Framework python-fastapi, Compute small, Deployment k8s-manifests not found"))
+				"GitProvider forge, Framework python-fastapi, Compute small, Deployment k8s-manifests not found"))
 		}).Should(Succeed())
 
 		createFactory(ns)
@@ -136,7 +147,7 @@ var _ = Describe("Container catalog choices", func() {
 			g.Expect(cond.Reason).To(Equal(c4v1beta1.ReasonDeploysItself))
 			g.Expect(cond.Message).To(Equal("aws-fargate-ts deploys itself: its template's app (on AWS, its CDK app) " +
 				"is the Container's deployment, so it takes no Compute and no Deployment " +
-				"but gitea-release, which ships its cloud assembly; " +
+				"but " + model.DeploymentHostRelease + ", which ships its cloud assembly; " +
 				"remove computeRef small and deploymentRef k8s-manifests"))
 
 			g.Expect(k8sClient.Get(ctx, key(ns, "orders-ecs"), own)).To(Succeed())

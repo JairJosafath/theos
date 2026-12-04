@@ -41,7 +41,7 @@ spec:
   softwareSystemRef: {name: cel-lens}
   displayName: %s
   type: service
-  gitProviderRef: {name: gitea}
+  gitProviderRef: {name: forge}
   frameworkRef: {name: python-fastapi}
   computeRef: {name: small}
   deploymentRef: {name: k8s-manifests}
@@ -131,7 +131,7 @@ var _ = Describe("Brief issue order", func() {
 		briefAgents(ns, 3)
 		release := gitFake.Hang(ns, "core")
 		DeferCleanup(release)
-		gitFake.FailDependencies(ns, "cli", errors.New("gitea: dependencies are down"))
+		gitFake.FailDependencies(ns, "cli", errors.New("host: dependencies are down"))
 		DeferCleanup(func() { gitFake.FailDependencies(ns, "cli", nil) })
 		mustCreate(newBrief(ns, "cel-lens"))
 		planRound(ns, 1, 1, orderedPlan(ns))

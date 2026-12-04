@@ -26,10 +26,10 @@ import (
 	"testing"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
-	"github.com/JairJosafath/thopus/internal/adapters/gitea"
 	"github.com/JairJosafath/thopus/internal/model"
 	"github.com/JairJosafath/thopus/internal/modelfacts"
 	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
@@ -85,7 +85,7 @@ func TestScaffoldInput(t *testing.T) {
 			},
 		},
 	}
-	ci, err := model.HostCI("gitea")
+	ci, err := model.HostCI(string(c4v1beta1.GitProviderDefault))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,14 +235,11 @@ func TestNoLightCheck(t *testing.T) {
 // passed them: the bump pull request's files name the same Domains the
 // repository's docs/agents/domain/ holds (#1757, #1935).
 func TestStandardUpdateRendersWithScaffoldedDomains(t *testing.T) {
-	ci, err := model.HostCI("gitea")
+	ci, err := model.HostCI(string(c4v1beta1.GitProviderDefault))
 	if err != nil {
 		t.Fatal(err)
 	}
-	provider, err := gitea.Client{}.Provider(ports.Config{URL: "http://gitea", Owner: "apps"})
-	if err != nil {
-		t.Fatal(err)
-	}
+	provider := fake.New().For(ports.Config{URL: "http://forge", Owner: "apps"})
 	container := &c4v1beta1.Container{
 		ObjectMeta: objectMeta("webshop", "orders-api"),
 		Spec: c4v1beta1.ContainerSpec{
@@ -273,11 +270,11 @@ func TestStandardUpdateRendersWithScaffoldedDomains(t *testing.T) {
 				// render needs no Git.
 				licenseRead: true, frameworkRead: true,
 			}
-			git := &gitAccess{gitProvider: &c4v1beta1.GitProvider{Spec: c4v1beta1.GitProviderSpec{URL: "http://gitea"}},
+			git := &gitAccess{gitProvider: &c4v1beta1.GitProvider{Spec: c4v1beta1.GitProviderSpec{URL: "http://forge"}},
 				provider: provider, ci: ci}
 			standard := &c4v1beta1.Standard{ObjectMeta: objectMeta("webshop", "python-strict"),
 				Spec: c4v1beta1.StandardSpec{CatalogEntrySpec: c4v1beta1.CatalogEntrySpec{
-					Template: c4v1beta1.TemplateSource{URL: "http://gitea/templates/python-standard"}}}}
+					Template: c4v1beta1.TemplateSource{URL: "http://forge/templates/python-standard"}}}}
 			renders, err := u.renders(t.Context(), t.Context(), git, standard)
 			if err != nil {
 				t.Fatalf("renders() = %v", err)

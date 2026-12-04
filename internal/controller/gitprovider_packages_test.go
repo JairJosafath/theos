@@ -26,7 +26,7 @@ import (
 var _ = Describe("GitProvider packages", func() {
 	packagesProvider := func(ns string, packages *c4v1beta1.PackagesSpec) *c4v1beta1.GitProvider {
 		return &c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "packaged"), Spec: c4v1beta1.GitProviderSpec{
-			URL: "http://gitea.invalid", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "none"},
+			URL: "http://forge.invalid", Owner: ns, CredentialsSecretRef: c4v1beta1.LocalRef{Name: "none"},
 			Packages: packages}}
 	}
 

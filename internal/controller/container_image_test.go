@@ -33,7 +33,7 @@ import (
 const testDigest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 // imageRegistry is the host of the test Git provider's registry.
-const imageRegistry = "gitea.gitea.svc.cluster.local:3000/"
+const imageRegistry = "forge.forge.svc.cluster.local:3000/"
 
 // imageIs waits for orders-api's status.image to have tag and state, and the
 // condition ImagePublished to match it.
@@ -216,7 +216,7 @@ var _ = Describe("Container images", func() {
 			g.Expect(cond.Reason).To(Equal(model.DeployDeploying))
 			g.Expect(d.Phase).To(Equal(model.DeployPhaseWaiting))
 			g.Expect(d.Reason).To(Equal(model.DeployGitHostUnreachable))
-			g.Expect(d.Message).To(ContainSubstring("the image of v0.1.0 is not published yet: gitea unavailable"))
+			g.Expect(d.Message).To(ContainSubstring("the image of v0.1.0 is not published yet: the host is unavailable"))
 		}).Should(Succeed())
 		Expect(shippedImages(ns, "staging")).To(BeEmpty())
 
@@ -312,13 +312,13 @@ var _ = Describe("Container images", func() {
 		fargate := &c4v1beta1.Framework{ObjectMeta: objectMeta(ns, model.FrameworkAWSFargate),
 			Spec: newFrameworkSpec(templatesURL+model.FrameworkAWSFargate, "v1.3.0", c4v1beta1.ContainerTypeService)}
 		fargate.Spec.DeploysItself = true
-		giteaRelease := &c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentGiteaRelease),
-			Spec: newCatalogSpec(templatesURL+model.DeploymentGiteaRelease, "v1.13.0", c4v1beta1.ContainerTypeService)}
+		hostRelease := &c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentHostRelease),
+			Spec: newCatalogSpec(templatesURL+model.DeploymentHostRelease, "v1.13.0", c4v1beta1.ContainerTypeService)}
 		container := newContainer(ns, "orders-api", "webshop-core", c4v1beta1.ContainerTypeService)
 		container.Spec.FrameworkRef.Name = model.FrameworkAWSFargate
 		container.Spec.ComputeRef = nil
-		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentGiteaRelease}
-		mustCreate(newSystem(ns, "webshop-core"), fargate, giteaRelease, container, newCrew(ns))
+		container.Spec.DeploymentRef = &c4v1beta1.LocalRef{Name: model.DeploymentHostRelease}
+		mustCreate(newSystem(ns, "webshop-core"), fargate, hostRelease, container, newCrew(ns))
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "orders-api"), container)).To(Succeed())
 			g.Expect(container.Status.Phase).To(Equal(c4v1beta1.ContainerReady))

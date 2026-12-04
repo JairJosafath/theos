@@ -87,24 +87,24 @@ func failRegistration(pod *corev1.Pod) {
 	Expect(k8sClient.Status().Update(ctx, pod)).To(Succeed())
 }
 
-// newCIProvider is a Gitea GitProvider for ns, with credentials, whose ci block
+// newCIProvider is a GitProvider of the default kind for ns, with credentials, whose ci block
 // asks for a pool of two go runners with the Go cache, and the more runners
 // given.
 func newCIProvider(ns string, more ...c4v1beta1.CIRunnerSpec) *c4v1beta1.GitProvider {
 	GinkgoHelper()
 	mustCreate(&corev1.Secret{
-		ObjectMeta: objectMeta(ns, "gitea-credentials"),
+		ObjectMeta: objectMeta(ns, "forge-credentials"),
 		StringData: map[string]string{"username": "c4admin", "token": rand.Text()},
 	})
 	provider := &c4v1beta1.GitProvider{
-		ObjectMeta: objectMeta(ns, "gitea"),
+		ObjectMeta: objectMeta(ns, "forge"),
 		Spec: c4v1beta1.GitProviderSpec{
-			URL:                  "http://gitea.gitea.svc.cluster.local:3000",
+			URL:                  "http://forge.forge.svc.cluster.local:3000",
 			Owner:                ns,
-			CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
-			CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: append([]c4v1beta1.CIRunnerSpec{
-				{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 2, GoCache: true},
-			}, more...)}},
+			CredentialsSecretRef: c4v1beta1.LocalRef{Name: "forge-credentials"},
+			CI: c4v1beta1.RunnerPoolCI(c4v1beta1.RunnerPoolSpec{Runners: append([]c4v1beta1.CIRunnerSpec{
+				{Label: "go", Image: "thopus/runner-go:dev", Size: 2, GoCache: true},
+			}, more...)}),
 		},
 	}
 	mustCreate(provider)
@@ -115,17 +115,17 @@ var _ = Describe("CI runner pool", func() {
 	It("refuses a runner with both goCache and freshGoCache (#1141)", func() {
 		ns := newProjectNamespace()
 		both := &c4v1beta1.GitProvider{
-			ObjectMeta: objectMeta(ns, "gitea"),
+			ObjectMeta: objectMeta(ns, "forge"),
 			Spec: c4v1beta1.GitProviderSpec{
-				URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: ns,
-				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "gitea-credentials"},
-				CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-					{Label: "go-release", Image: "thopus/gitea-runner-go:dev", GoCache: true, FreshGoCache: true},
-				}}},
+				URL: "http://forge.forge.svc.cluster.local:3000", Owner: ns,
+				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "forge-credentials"},
+				CI: c4v1beta1.RunnerPoolCI(c4v1beta1.RunnerPoolSpec{Runners: []c4v1beta1.CIRunnerSpec{
+					{Label: "go-release", Image: "thopus/runner-go:dev", GoCache: true, FreshGoCache: true},
+				}}),
 			},
 		}
 		Expect(k8sClient.Create(ctx, both)).To(MatchError(ContainSubstring("goCache and freshGoCache exclude each other")))
-		both.Spec.CI.GiteaActions.Runners[0].GoCache = false
+		both.Spec.RunnerPool().Runners[0].GoCache = false
 		Expect(k8sClient.Create(ctx, both, client.DryRunAll)).To(Succeed())
 	})
 
@@ -140,7 +140,7 @@ var _ = Describe("CI runner pool", func() {
 		for _, pod := range livePoolPods(ns) {
 			Expect(controlledBy(&pod, &project)).To(BeTrue())
 			Expect(pod.Finalizers).To(ConsistOf(CIRunnerRecordFinalizer))
-			Expect(pod.Labels).To(HaveKeyWithValue(LabelCIGitProvider, "gitea"))
+			Expect(pod.Labels).To(HaveKeyWithValue(LabelCIGitProvider, "forge"))
 			Expect(pod.Labels).To(HaveKeyWithValue(LabelCILabel, "go"))
 			Expect(pod.Spec.RestartPolicy).To(Equal(corev1.RestartPolicyNever))
 			Expect(pod.Spec.AutomountServiceAccountToken).To(HaveValue(BeFalse()))
@@ -148,11 +148,11 @@ var _ = Describe("CI runner pool", func() {
 			Expect(pod.Spec.ImagePullSecrets).To(Equal([]corev1.LocalObjectReference{{Name: sharedPullSecret}}))
 			Expect(pod.Spec.InitContainers[0].Env).To(ContainElement(corev1.EnvVar{
 				Name: "RUNNER_TOKEN", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{Name: "c4-ci-runner-gitea"}, Key: "token"}}}))
+					LocalObjectReference: corev1.LocalObjectReference{Name: "c4-ci-runner-forge"}, Key: "token"}}}))
 			Expect(pod.Spec.Volumes).To(ContainElement(HaveField("HostPath.Path", path.Join(testCIGoCache, ns))))
 		}
 		var token corev1.Secret
-		Expect(k8sClient.Get(ctx, key(ns, "c4-ci-runner-gitea"), &token)).To(Succeed())
+		Expect(k8sClient.Get(ctx, key(ns, "c4-ci-runner-forge"), &token)).To(Succeed())
 		Expect(controlledBy(&token, &project)).To(BeTrue())
 		Expect(string(token.Data["token"])).To(Equal(fake.RunnerTokenPrefix + ns))
 
@@ -163,7 +163,7 @@ var _ = Describe("CI runner pool", func() {
 		var policy networkingv1.NetworkPolicy
 		Expect(k8sClient.Get(ctx, key(ns, CINetworkPolicyName), &policy)).To(Succeed())
 		Expect(controlledBy(&policy, &project)).To(BeTrue())
-		Expect(policy.Spec).To(Equal(fencePolicySpec(map[string]string{LabelCIRunner: ciRunnerValue}, fenceEgress(nil, []string{"gitea"}))))
+		Expect(policy.Spec).To(Equal(fencePolicySpec(map[string]string{LabelCIRunner: ciRunnerValue}, fenceEgress(nil, []string{"forge"}))))
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, ns), &project)).To(Succeed())
 			g.Expect(condition(project.Status.Conditions, ConditionCIRunners)).To(And(
@@ -236,14 +236,14 @@ var _ = Describe("CI runner pool", func() {
 		}
 
 		By("growing the pool to a raised size")
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Size = 3 })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.RunnerPool().Runners[0].Size = 3 })).To(Succeed())
 		Eventually(func() []corev1.Pod { return livePoolPods(ns) }).Should(HaveLen(3))
 		before := livePoolPods(ns)
 		busy := before[0]
 		busyPod(busy)
 
 		By("trimming idle pods above a lowered size, the busy one kept")
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Size = 1 })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.RunnerPool().Runners[0].Size = 1 })).To(Succeed())
 		// The pool records a pod lost before it deletes it, so a pod is out of
 		// livePoolPods a moment before it is deleting: wait for both (#1886).
 		Eventually(func(g Gomega) {
@@ -266,12 +266,12 @@ var _ = Describe("CI runner pool", func() {
 		}).Should(Succeed())
 
 		By("rolling the idle pods to a new image, the busy one only once it ends")
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Size = 2 })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.RunnerPool().Runners[0].Size = 2 })).To(Succeed())
 		Eventually(func() []corev1.Pod { return livePoolPods(ns) }).Should(HaveLen(2))
 		old := livePoolPods(ns)
 		busy = old[0]
 		busyPod(busy)
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "thopus/gitea-runner-go:next" })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.RunnerPool().Runners[0].Image = "thopus/runner-go:next" })).To(Succeed())
 		Eventually(func(g Gomega) {
 			live := livePoolPods(ns)
 			g.Expect(live).To(HaveLen(2))
@@ -279,8 +279,8 @@ var _ = Describe("CI runner pool", func() {
 			g.Expect(names(live)).NotTo(ContainElement(old[1].Name))
 			for _, pod := range live {
 				if pod.Name != busy.Name {
-					g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
-					g.Expect(pod.Spec.InitContainers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
+					g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/runner-go:next"))
+					g.Expect(pod.Spec.InitContainers[0].Image).To(Equal("thopus/runner-go:next"))
 				}
 			}
 		}).Should(Succeed())
@@ -291,7 +291,7 @@ var _ = Describe("CI runner pool", func() {
 			live := livePoolPods(ns)
 			g.Expect(live).To(HaveLen(2))
 			for _, pod := range live {
-				g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/gitea-runner-go:next"))
+				g.Expect(pod.Spec.Containers[0].Image).To(Equal("thopus/runner-go:next"))
 				g.Expect(pod.Annotations).To(HaveKey(AnnotationRunnerSpec))
 			}
 		}).Should(Succeed())
@@ -300,7 +300,7 @@ var _ = Describe("CI runner pool", func() {
 		Expect(patch(provider, func() { provider.Spec.CI = nil })).To(Succeed())
 		Eventually(func(g Gomega) {
 			g.Expect(livePoolPods(ns)).To(BeEmpty())
-			g.Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, "c4-ci-runner-gitea"), &corev1.Secret{}))).To(BeTrue())
+			g.Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, "c4-ci-runner-forge"), &corev1.Secret{}))).To(BeTrue())
 			g.Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, CIJobEnvConfigMap), &corev1.ConfigMap{}))).To(BeTrue())
 			g.Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, CINetworkPolicyName), &networkingv1.NetworkPolicy{}))).To(BeTrue())
 			g.Expect(k8sClient.Get(ctx, key(ns, ns), &project)).To(Succeed())
@@ -334,13 +334,13 @@ var _ = Describe("CI runner pool", func() {
 	It("reports a provider whose credentials it cannot read instead of a pool", func() {
 		ns := newProjectNamespace()
 		mustCreate(&c4v1beta1.GitProvider{
-			ObjectMeta: objectMeta(ns, "gitea"),
+			ObjectMeta: objectMeta(ns, "forge"),
 			Spec: c4v1beta1.GitProviderSpec{
-				URL: "http://gitea.gitea.svc.cluster.local:3000", Owner: ns,
+				URL: "http://forge.forge.svc.cluster.local:3000", Owner: ns,
 				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "missing"},
-				CI: &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-					{Label: "go", Image: "thopus/gitea-runner-go:dev"},
-				}}},
+				CI: c4v1beta1.RunnerPoolCI(c4v1beta1.RunnerPoolSpec{Runners: []c4v1beta1.CIRunnerSpec{
+					{Label: "go", Image: "thopus/runner-go:dev"},
+				}}),
 			},
 		})
 		Eventually(func(g Gomega) {
@@ -348,7 +348,7 @@ var _ = Describe("CI runner pool", func() {
 			g.Expect(k8sClient.Get(ctx, key(ns, ns), &project)).To(Succeed())
 			g.Expect(condition(project.Status.Conditions, ConditionCIRunners)).To(And(
 				HaveField("Status", metav1.ConditionFalse), HaveField("Reason", "ProviderUnavailable"),
-				HaveField("Message", "gitea: secret missing of GitProvider gitea not found")))
+				HaveField("Message", "forge: secret missing of GitProvider forge not found")))
 		}).Should(Succeed())
 		Expect(poolPods(ns)).To(BeEmpty())
 	})
@@ -420,14 +420,14 @@ var _ = Describe("CI runner pool", func() {
 		Eventually(func(g Gomega) {
 			g.Expect(ciRunners(g)).To(And(
 				HaveField("Status", metav1.ConditionFalse), HaveField("Reason", "ProviderUnavailable"),
-				HaveField("Message", "gitea: runner registration token: 403 Forbidden")))
+				HaveField("Message", "forge: runner registration token: 403 Forbidden")))
 			g.Expect(livePoolPods(ns)).To(HaveLen(1))
 		}).Should(Succeed())
 		Consistently(func() []corev1.Pod { return livePoolPods(ns) }, 500*time.Millisecond).Should(HaveLen(1))
 
 		By("keeping a pod of an old image, since the host says no runner's job")
 		kept := livePoolPods(ns)[0]
-		Expect(patch(provider, func() { provider.Spec.CI.GiteaActions.Runners[0].Image = "thopus/gitea-runner-go:next" })).To(Succeed())
+		Expect(patch(provider, func() { provider.Spec.RunnerPool().Runners[0].Image = "thopus/runner-go:next" })).To(Succeed())
 		Consistently(func() []string {
 			names := make([]string, 0, 1)
 			for _, pod := range livePoolPods(ns) {

@@ -107,7 +107,7 @@ func TestOperationsInFlight(t *testing.T) {
 	}
 	open := func(edit func(*c4v1beta1.OperationsUpdateStatus)) *c4v1beta1.OperationsUpdateStatus {
 		u := &c4v1beta1.OperationsUpdateStatus{Operations: block("5m"), Branch: "operations-update/1",
-			Commit: "c0ffee", PullRequest: 7, PullRequestURL: "http://gitea/shop/api/pulls/7"}
+			Commit: "c0ffee", PullRequest: 7, PullRequestURL: "http://forge/shop/api/pulls/7"}
 		if edit != nil {
 			edit(u)
 		}

@@ -174,7 +174,7 @@ var _ = Describe("Plan Task run", func() {
 			map[string]any{"name": "THOPUS_BRANCH", "value": "plan/2"},
 			map[string]any{"name": "THOPUS_BRIEF", "value": "cel-lens"},
 			map[string]any{"name": "THOPUS_REPO_URL",
-				"value": "http://gitea.gitea.svc.cluster.local:3000/" + ns + "/brief-cel-lens.git"},
+				"value": "http://forge.forge.svc.cluster.local:3000/" + ns + "/brief-cel-lens.git"},
 			HaveKeyWithValue("valueFrom", HaveKeyWithValue("secretKeyRef",
 				HaveKeyWithValue("name", "brief-cel-lens-git"))),
 		))

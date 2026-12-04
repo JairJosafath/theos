@@ -33,10 +33,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
-	"github.com/JairJosafath/thopus/internal/adapters/gitea"
 	"github.com/JairJosafath/thopus/internal/agentrunner"
 	"github.com/JairJosafath/thopus/internal/model"
 	"github.com/JairJosafath/thopus/internal/ports"
+	portsfake "github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 func TestBuildSandboxWorkspace(t *testing.T) {
@@ -453,7 +453,7 @@ func TestBuildSandboxStandardChangeEnv(t *testing.T) {
 	if err := c4v1beta1.AddToScheme(scheme); err != nil {
 		t.Fatal(err)
 	}
-	gated := []string{"Makefile", ".gitea/"}
+	gated := []string{"Makefile", ".ci/"}
 	for _, tt := range []struct {
 		name    string
 		role    string
@@ -462,9 +462,9 @@ func TestBuildSandboxStandardChangeEnv(t *testing.T) {
 		want    map[string]string // name to value; "" means absent
 	}{
 		{name: "a gated implementer", role: "implement", allowed: gated,
-			want: map[string]string{agentrunner.EnvAllowedPaths: "Makefile,.gitea/", agentrunner.EnvResumed: ""}},
+			want: map[string]string{agentrunner.EnvAllowedPaths: "Makefile,.ci/", agentrunner.EnvResumed: ""}},
 		{name: "a gated reviewer", role: "review", allowed: gated,
-			want: map[string]string{agentrunner.EnvAllowedPaths: "Makefile,.gitea/", agentrunner.EnvResumed: ""}},
+			want: map[string]string{agentrunner.EnvAllowedPaths: "Makefile,.ci/", agentrunner.EnvResumed: ""}},
 		{name: "a resumed implementer", role: "implement", resumed: true,
 			want: map[string]string{agentrunner.EnvAllowedPaths: "", agentrunner.EnvResumed: "true"}},
 		{name: "neither", role: "implement",
@@ -597,12 +597,12 @@ func TestBuildSandboxGoProxy(t *testing.T) {
 		own       []corev1.EnvVar
 		want      []corev1.EnvVar
 	}{
-		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
-			{Name: "THOPUS_GO_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/go"},
+		{name: "an in-cluster host", url: "http://forge.forge.svc.cluster.local:3000", want: []corev1.EnvVar{
+			{Name: "THOPUS_GO_REGISTRY", Value: "http://forge.forge.svc.cluster.local:3000/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 			{Name: "GONOSUMDB", Value: "thopus.local"},
 		}},
-		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
+		{name: "an external host", url: "https://git.example.com/", want: []corev1.EnvVar{
 			{Name: "THOPUS_GO_REGISTRY", Value: "https://git.example.com/api/packages/apps/go"},
 			{Name: "GOPROXY", Value: "http://127.0.0.1:3127,direct"},
 			{Name: "GONOSUMDB", Value: "thopus.local"},
@@ -616,11 +616,9 @@ func TestBuildSandboxGoProxy(t *testing.T) {
 			}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			provider, err := gitea.Client{}.Provider(ports.Config{URL: tt.url, Owner: "apps",
+			// The fake host lays out its registries as the in-cluster host does.
+			provider := portsfake.New().For(ports.Config{URL: tt.url, Owner: "apps",
 				Credentials: ports.Credentials{Token: "t"}})
-			if err != nil {
-				t.Fatal(err)
-			}
 			repo := provider.Repository("image-shrink")
 			agent := &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "claude")}
 			agent.Spec.Env = tt.own
@@ -718,18 +716,18 @@ func TestBuildSandboxPackages(t *testing.T) {
 		npmSecret, pySecret string
 		want                []corev1.EnvVar
 	}{
-		{name: "an in-cluster Gitea", url: "http://gitea.gitea.svc.cluster.local:3000", want: []corev1.EnvVar{
+		{name: "an in-cluster host", url: "http://forge.forge.svc.cluster.local:3000", want: []corev1.EnvVar{
 			{Name: "THOPUS_NPM_SCOPE", Value: "@thopus"},
-			{Name: "THOPUS_NPM_REGISTRY", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/npm/"},
-			{Name: "THOPUS_PYPI_INDEX", Value: "http://gitea.gitea.svc.cluster.local:3000/api/packages/apps/pypi/simple"},
+			{Name: "THOPUS_NPM_REGISTRY", Value: "http://forge.forge.svc.cluster.local:3000/api/packages/apps/npm/"},
+			{Name: "THOPUS_PYPI_INDEX", Value: "http://forge.forge.svc.cluster.local:3000/api/packages/apps/pypi/simple"},
 		}},
-		{name: "an external Gitea", url: "https://git.example.com/", want: []corev1.EnvVar{
+		{name: "an external host", url: "https://git.example.com/", want: []corev1.EnvVar{
 			{Name: "THOPUS_NPM_SCOPE", Value: "@thopus"},
 			{Name: "THOPUS_NPM_REGISTRY", Value: "https://git.example.com/api/packages/apps/npm/"},
 			{Name: "THOPUS_PYPI_INDEX", Value: "https://git.example.com/api/packages/apps/pypi/simple"},
 		}},
 		{name: "a spec.packages of its own", url: "https://git.example.com",
-			packages: ports.Packages{NpmScope: "@acme", NpmRegistry: "https://npm.example.com/registry",
+			packages: ports.Packages{NpmScope: "@acme", NpmRegistry: "https://npm.example.com/registry/",
 				PyPIIndex: "https://pypi.example.com/simple", PyPIUpload: "https://pypi.example.com/upload"},
 			npmSecret: "acme-npm", pySecret: "acme-pypi",
 			want: []corev1.EnvVar{
@@ -741,11 +739,8 @@ func TestBuildSandboxPackages(t *testing.T) {
 			}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			provider, err := gitea.Client{}.Provider(ports.Config{URL: tt.url, Owner: "apps",
+			provider := portsfake.New().For(ports.Config{URL: tt.url, Owner: "apps",
 				Credentials: ports.Credentials{Token: "t"}, Packages: tt.packages})
-			if err != nil {
-				t.Fatal(err)
-			}
 			repo := provider.Repository("image-shrink")
 			for _, role := range []string{model.RoleImplementer, model.RoleReviewer} {
 				sandbox, err := buildSandbox(sandboxRun{
@@ -781,7 +776,7 @@ func TestBuildSandboxPackages(t *testing.T) {
 			status: &c4v1beta1.TaskStatus{Round: 1, Branch: "plan/4"},
 			agent:  &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "planner")},
 			name:   "cel-lens-plan-4-r1-plan", role: model.RolePlanner,
-			repoURL: "http://gitea/apps/brief-cel-lens.git", gitSecret: "brief-cel-lens-git",
+			repoURL: "http://forge/apps/brief-cel-lens.git", gitSecret: "brief-cel-lens-git",
 			brief: "cel-lens", briefRound: 4,
 		}, scheme, time.Now())
 		if err != nil {
@@ -809,7 +804,7 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 	}{
 		{name: "a first try", want: []corev1.EnvVar{
 			{Name: "THOPUS_ROLE", Value: "plan"},
-			{Name: "THOPUS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
+			{Name: "THOPUS_REPO_URL", Value: "http://forge/apps/brief-cel-lens.git"},
 			{Name: "THOPUS_BRANCH", Value: "plan/4"},
 			{Name: "THOPUS_BASE", Value: "main"},
 			{Name: "THOPUS_BRIEF", Value: "cel-lens"},
@@ -828,7 +823,7 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 		{name: "a try after a refusal, with a goal", goal: "Keep it small.", feedback: "The Brief refused the plan:\nx",
 			want: []corev1.EnvVar{
 				{Name: "THOPUS_ROLE", Value: "plan"},
-				{Name: "THOPUS_REPO_URL", Value: "http://gitea/apps/brief-cel-lens.git"},
+				{Name: "THOPUS_REPO_URL", Value: "http://forge/apps/brief-cel-lens.git"},
 				{Name: "THOPUS_BRANCH", Value: "plan/4"},
 				{Name: "THOPUS_BASE", Value: "main"},
 				{Name: "THOPUS_BRIEF", Value: "cel-lens"},
@@ -857,7 +852,7 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 				task:   task,
 				status: &c4v1beta1.TaskStatus{Round: 2, Branch: "plan/4", Feedback: tt.feedback},
 				agent:  agent, name: "cel-lens-plan-4-r2-plan", role: model.RolePlanner,
-				repoURL: "http://gitea/apps/brief-cel-lens.git", gitSecret: "brief-cel-lens-git", goal: tt.goal,
+				repoURL: "http://forge/apps/brief-cel-lens.git", gitSecret: "brief-cel-lens-git", goal: tt.goal,
 				maxRounds: 3, brief: "cel-lens", briefRound: 4,
 			}, scheme, time.Now())
 			if err != nil {

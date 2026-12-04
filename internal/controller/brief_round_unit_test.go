@@ -421,7 +421,7 @@ func issueRound(t *testing.T, funcs interceptor.Funcs) (c client.Client, r *Brie
 			&corev1.Secret{ObjectMeta: objectMeta(ns, "git-credentials"),
 				Data: map[string][]byte{"username": []byte("thopus"), "token": []byte("t")}},
 			&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, "git"), Spec: c4v1beta1.GitProviderSpec{
-				Provider: c4v1beta1.GitProviderGitea, URL: "http://git.example:3000", Owner: ns,
+				Provider: c4v1beta1.GitProviderDefault, URL: "http://git.example:3000", Owner: ns,
 				CredentialsSecretRef: c4v1beta1.LocalRef{Name: "git-credentials"}}}).
 		WithInterceptorFuncs(funcs).Build()
 	git = portsfake.New()

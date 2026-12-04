@@ -44,7 +44,7 @@ func appSource(module string) (all []fake.SourceFile, app map[string]string) {
 		{Path: "README.md", Mode: ports.SourcePlain, Data: "# orders-api\n"},
 		{Path: "AGENTS.md", Mode: ports.SourcePlain, Data: "# Agents\n"},
 		{Path: ".thopus.yaml", Mode: ports.SourcePlain, Data: "container: orders-api\n"},
-		{Path: ".gitea/workflows/ci.yaml", Mode: ports.SourcePlain, Data: "on: push\n"},
+		{Path: defaultCI().Dir() + "workflows/ci.yaml", Mode: ports.SourcePlain, Data: "on: push\n"},
 		{Path: "docs/agents/review.md", Mode: ports.SourcePlain, Data: "Review well.\n"},
 	}
 	app = map[string]string{}
@@ -64,7 +64,7 @@ func leakedSource(module string) ([]fake.SourceFile, string) {
 		token
 }
 
-// sourceCrew makes publishingCrew's release, with module's source in Gitea,
+// sourceCrew makes publishingCrew's release, with module's source on the Git host,
 // and a Crew that publishes it to repository with its source in folder path,
 // the release tagged path-v0.1.0 there. With no Secret, it waits for one.
 func sourceCrew(ns, repository, path, module string) map[string]string {

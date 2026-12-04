@@ -114,8 +114,8 @@ func TestAgentNetworkFence(t *testing.T) {
 		return &c4v1beta1.GitProvider{ObjectMeta: objectMeta("apps", name), Spec: c4v1beta1.GitProviderSpec{URL: url}}
 	}
 	c := fake.NewClientBuilder().WithScheme(scheme).WithObjects(project,
-		provider("gitea", "http://gitea-http.gitea.svc.cluster.local:3000"),
-		provider("gitea-again", "http://gitea.gitea.svc:3000"),
+		provider("forge", "http://forge-http.forge.svc.cluster.local:3000"),
+		provider("forge-again", "http://forge.forge.svc:3000"),
 		provider("forgejo", "http://forgejo.forge.svc.cluster.local"),
 		provider("github", "https://github.com"),
 	).Build()
@@ -157,7 +157,7 @@ func TestAgentNetworkFence(t *testing.T) {
 				Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &https}},
 			},
 			{To: []networkingv1.NetworkPolicyPeer{{NamespaceSelector: namespace("forge")}}},
-			{To: []networkingv1.NetworkPolicyPeer{{NamespaceSelector: namespace("gitea")}}},
+			{To: []networkingv1.NetworkPolicyPeer{{NamespaceSelector: namespace("forge")}}},
 			// The project's own test environment pods, on thopus-env's port,
 			// and nothing else of the namespace (docs/plans/done/test-environments.md, T5).
 			{

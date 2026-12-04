@@ -98,7 +98,7 @@ func coreModule(ns string) string {
 
 // releaseCore sets the core Crew's latest release, v0.1.0, as tagging it would, its
 // release runs succeeded; the Crew then publishes its Go module, if it has
-// one, and the packages the Gitea release holds.
+// one, and the packages the Git host's release holds.
 func releaseCore(ns string) {
 	GinkgoHelper()
 	releaseCoreRun(ns, "v0.1.0", model.RunSucceeded)
@@ -118,13 +118,13 @@ func releaseCoreRun(ns, tag, run string) {
 // coreReleaseRun sets the core's release run of v0.1.0 to status and conclusion.
 func coreReleaseRun(ns, status, conclusion string) {
 	gitFake.SetRuns(ns, "core", "v0.1.0", "abc123", ports.WorkflowRun{ID: 5, Workflow: "release.yaml",
-		Status: status, Conclusion: conclusion, URL: "http://gitea/" + ns + "/core/actions/runs/5"})
+		Status: status, Conclusion: conclusion, URL: "http://forge/" + ns + "/core/actions/runs/5"})
 }
 
 // corePyPIIndex is the PyPI index the core's packages are installed from, the
 // fake GitProvider's.
 func corePyPIIndex(ns string) string {
-	return "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/pypi/simple"
+	return "http://forge.forge.svc.cluster.local:3000/api/packages/" + ns + "/pypi/simple"
 }
 
 // cliTaskStarted reports whether the CLI's Crew took its issue 1, which it

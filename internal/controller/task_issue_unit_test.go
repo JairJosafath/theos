@@ -42,7 +42,7 @@ func TestCloseIssueAfterALateAnswer(t *testing.T) {
 	r := &TaskReconciler{GitTimeout: 50 * time.Millisecond}
 	task := &c4v1beta1.Task{ObjectMeta: objectMeta("tools", "vscode-extension-19"),
 		Spec: c4v1beta1.TaskSpec{Issue: int32(n)}}
-	status := &c4v1beta1.TaskStatus{Round: 3, PullRequestURL: "http://gitea/tools/vscode-extension/pulls/35"}
+	status := &c4v1beta1.TaskStatus{Round: 3, PullRequestURL: "http://forge/tools/vscode-extension/pulls/35"}
 	reviewer := &c4v1beta1.Agent{ObjectMeta: objectMeta("tools", "claude-reviewer")}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
@@ -82,7 +82,7 @@ func TestCloseIssueFilesByHandOnce(t *testing.T) {
 	}
 
 	status := &c4v1beta1.TaskStatus{Round: 1, IssueTitle: "README shows the hover",
-		PullRequestURL: "http://gitea/tools/cel-lens/pulls/2"}
+		PullRequestURL: "http://forge/tools/cel-lens/pulls/2"}
 	r.closeIssue(context.Background(), provider, repo, task, status, reviewer, agentName(reviewer), nil, open)
 	filed := byHand()
 	if len(filed) != 1 || status.ByHand != filed[0].URL {

@@ -340,7 +340,7 @@ var _ = Describe("Crew releases", func() {
 			g.Expect(release.Run).To(Equal("Waiting"))
 		}).Should(Succeed())
 
-		runURL := "http://gitea/" + ns + "/orders-api/actions/runs/5"
+		runURL := "http://forge/" + ns + "/orders-api/actions/runs/5"
 		run := ports.WorkflowRun{ID: 5, Workflow: "release.yaml", Status: "in_progress", URL: runURL}
 		gitFake.SetRuns(ns, "orders-api", "v0.1.0", "5a-merge", run)
 		Eventually(func(g Gomega) {
@@ -391,7 +391,7 @@ var _ = Describe("Crew releases", func() {
 			g.Expect(getCrew(g, ns).Status.LastRelease).NotTo(BeNil())
 		}).Should(Succeed())
 
-		runURL := "http://gitea/" + ns + "/orders-api/actions/runs/5"
+		runURL := "http://forge/" + ns + "/orders-api/actions/runs/5"
 		passed := ports.WorkflowRun{ID: 4, Workflow: "notes.yaml", Status: "completed", Conclusion: "success"}
 		run := ports.WorkflowRun{ID: 5, Workflow: "release.yaml", Status: "completed", Conclusion: "failure",
 			URL: runURL}
@@ -585,7 +585,7 @@ var _ = Describe("Crew releases", func() {
 		crew.Spec.TagReleases = true
 		mustCreate(crew)
 
-		runURL := "http://gitea/" + ns + "/orders-api/actions/runs/5"
+		runURL := "http://forge/" + ns + "/orders-api/actions/runs/5"
 		run := ports.WorkflowRun{ID: 5, Workflow: "release.yaml", Status: "queued", URL: runURL}
 		gitFake.SetRuns(ns, "orders-api", "v0.1.0", "5a-merge", run)
 		Eventually(func(g Gomega) {

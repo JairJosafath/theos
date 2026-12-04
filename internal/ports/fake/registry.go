@@ -18,6 +18,7 @@ package fake
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -58,7 +59,7 @@ func (g *Git) PublishGoModule(_ context.Context, repo ports.Repository, tag stri
 	s.modulePublishes[key+"@"+tag]++
 	if s.moduleFailures[key] > 0 {
 		s.moduleFailures[key]--
-		return out, fmt.Errorf("gitea unavailable")
+		return out, errors.New("the host is unavailable")
 	}
 	path, ok := s.goMods[key]
 	if !ok {
@@ -91,7 +92,7 @@ func (g *Git) PublishReleasePackages(_ context.Context, repo ports.Repository, t
 	s.packagePublishes[key+"@"+tag]++
 	if s.packageFailures[key] > 0 {
 		s.packageFailures[key]--
-		return out, fmt.Errorf("gitea unavailable")
+		return out, errors.New("the host is unavailable")
 	}
 	if s.published[key+"@"+tag] == nil {
 		return out, fmt.Errorf("%w: %s of %s", ports.ErrNoRelease, tag, key)
@@ -186,7 +187,7 @@ func (g *Git) PublishImage(ctx context.Context, repo ports.Repository, tag strin
 	out := ports.Image{Outcome: ports.ImageNone, Tag: tag, Repository: repo.ImageRepository()}
 	if s.imageFailures[key] > 0 {
 		s.imageFailures[key]--
-		return out, fmt.Errorf("gitea unavailable")
+		return out, errors.New("the host is unavailable")
 	}
 	img, ok := s.images[key+"@"+tag]
 	if !ok {

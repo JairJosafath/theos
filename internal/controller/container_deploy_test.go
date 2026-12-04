@@ -60,7 +60,7 @@ func deployingContainer(ns string) {
 	mustCreate(newCrew(ns))
 }
 
-// shipRelease puts release tag of orders-api in Gitea, with files when withFiles,
+// shipRelease puts release tag of orders-api on the Git host, with files when withFiles,
 // and makes it the Crew's last release, its runs succeeded.
 func shipRelease(ns, tag string, withFiles bool) {
 	GinkgoHelper()

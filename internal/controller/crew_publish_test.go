@@ -58,7 +58,7 @@ func (r secretReader) Get(ctx context.Context, key client.ObjectKey, obj client.
 }
 
 // publishingCrew makes a release v0.1.0 of orders-api whose runs succeeded,
-// with files in Gitea, and a Crew that tags it and publishes it to repository
+// with files on the Git host, and a Crew that tags it and publishes it to repository
 // with the token in Secret orders-api-github, changed by change when given. It
 // returns the files.
 func publishingCrew(ns, repository string, change ...func(*c4v1beta1.Crew)) []fake.ReleaseFile {
@@ -191,7 +191,7 @@ var _ = Describe("Crew publishing releases", func() {
 
 		rel := publishedTo(ns, repository, files)
 		Expect(gitFake.ReleaseBody(ns, "orders-api", "v0.1.0")).To(Equal("- Validate orders (#1)\n"),
-			"the notes are written on Gitea too")
+			"the notes are written on the Git host too")
 		Expect(rel.Name).To(Equal("orders-api v0.1.0"), "named after the Container, with no display name")
 		Expect(rel.makeLatest).To(Equal("true"))
 	})
