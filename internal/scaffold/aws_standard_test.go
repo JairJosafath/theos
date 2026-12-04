@@ -457,7 +457,7 @@ func guideSentences(doc string) []string {
 		}
 	}
 	item := regexp.MustCompile(`^(- |\* |\d+\. |#|\||<!--)`)
-	for _, line := range strings.Split(doc, "\n") {
+	for line := range strings.SplitSeq(doc, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || item.MatchString(line) {
 			flush()
@@ -468,7 +468,7 @@ func guideSentences(doc string) []string {
 	}
 	flush()
 	end := regexp.MustCompile(`[.!?]\s+`)
-	var sentences []string
+	sentences := make([]string, 0, len(blocks))
 	for _, b := range blocks {
 		sentences = append(sentences, end.Split(b, -1)...)
 	}
