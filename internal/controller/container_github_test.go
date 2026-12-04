@@ -104,11 +104,11 @@ func githubOrdersAPI(ns string, provider *c4v1beta1.GitProvider) {
 	container.Spec.StandardRef = &c4v1beta1.LocalRef{Name: "python-strict"}
 	mustCreate(provider, newStandard(ns, "python-strict", "python-fastapi"),
 		&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
-			Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.6.0", service)},
+			Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.7.0", service)},
 		&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
-			Spec: newCatalogSpec(templatesURL+"small", "v1.1.0", service)},
+			Spec: newCatalogSpec(templatesURL+"small", "v1.2.0", service)},
 		&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-			Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.11.0", service)},
+			Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.12.0", service)},
 		newSystem(ns, "webshop-core"), container)
 }
 
@@ -242,11 +242,11 @@ var _ = Describe("A GitProvider of provider github (#81)", func() {
 			newSystem(ns, "webshop-core"), container)
 		setup := modelFile(provider,
 			&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
-				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.6.0", service)},
+				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.7.0", service)},
 			&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
-				Spec: newCatalogSpec(templatesURL+"small", "v1.1.0", service)},
+				Spec: newCatalogSpec(templatesURL+"small", "v1.2.0", service)},
 			&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.11.0", service)},
+				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.12.0", service)},
 			newStandard(ns, "python-strict", "python-fastapi"))
 		m, err := nocluster.Decode(story, setup, nil)
 		Expect(err).NotTo(HaveOccurred())

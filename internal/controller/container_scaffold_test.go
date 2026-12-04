@@ -40,7 +40,7 @@ import (
 )
 
 var ordersAPIScaffoldedFrom = []string{
-	"python-fastapi@v1.6.0", "small@v1.1.0", "k8s-manifests@v1.11.0", "postgres@v1.3.0",
+	"python-fastapi@v1.7.0", "small@v1.2.0", "k8s-manifests@v1.12.0", "postgres@v1.4.0",
 }
 
 // createWebshop creates the sample story in ns: webshop-core with orders-api
@@ -362,7 +362,7 @@ var _ = Describe("Container scaffolding", func() {
 			newContainer(ns, "orders-api", "webshop-core", c4v1beta1.ContainerTypeService),
 		)
 		container := eventuallyOrdersAPI(ns, c4v1beta1.ContainerReady)
-		Expect(container.Status.ScaffoldedFrom).NotTo(ContainElement("postgres@v1.3.0"))
+		Expect(container.Status.ScaffoldedFrom).NotTo(ContainElement("postgres@v1.4.0"))
 
 		mustCreate(newRelationship(ns, "orders-api-to-orders-db",
 			element(c4v1beta1.ElementContainer, "orders-api"),

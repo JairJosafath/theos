@@ -54,7 +54,7 @@ func operationsFile(rpo, email string) string {
 func newOperationsFramework(ns string, renders bool) *c4v1beta1.Framework {
 	GinkgoHelper()
 	url := templatesURL + ns + "/" + opsFramework
-	tree := maps.Clone(gitFake.Template(templatesURL+"python-fastapi", "v1.6.0"))
+	tree := maps.Clone(gitFake.Template(templatesURL+"python-fastapi", "v1.7.0"))
 	Expect(tree).NotTo(BeEmpty())
 	if renders {
 		tree[model.OperationsFile+".tmpl"] = scaffold.File{Data: []byte(operationsTemplate)}
@@ -201,7 +201,7 @@ var _ = Describe("Container operations", func() {
 		container.Spec.Operations = &c4v1beta1.OperationsSpec{Alerts: &c4v1beta1.OperationsAlerts{Email: "ops@example.com"}}
 		mustCreate(
 			&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "go-cli"),
-				Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.0.0", c4v1beta1.ContainerTypeCLI)},
+				Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.1.0", c4v1beta1.ContainerTypeCLI)},
 			newSystem(ns, "webshop-core"), container)
 
 		container = eventuallyOperationsApplied(ns, metav1.ConditionFalse, c4v1beta1.ReasonNotReadByFramework)

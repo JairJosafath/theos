@@ -44,7 +44,7 @@ func readyCLIContainer(ns string) {
 	crew.Name, crew.Spec.ContainerRef.Name = "orders-cli", "orders-cli"
 	mustCreate(
 		&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "go-cli"),
-			Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.0.0", c4v1beta1.ContainerTypeCLI)},
+			Spec: newFrameworkSpec(templatesURL+"go-cli", "v1.1.0", c4v1beta1.ContainerTypeCLI)},
 		&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, model.DeploymentGiteaRelease),
 			Spec: newCatalogSpec(templatesURL+model.DeploymentGiteaRelease, "v1.0.0", c4v1beta1.ContainerTypeCLI)},
 		newSystem(ns, "webshop-core"), container, crew)

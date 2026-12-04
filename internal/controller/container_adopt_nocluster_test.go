@@ -136,13 +136,13 @@ var _ = Describe("Container adoption of a repository theos scaffolded without a 
 				Spec: c4v1beta1.GitProviderSpec{URL: host.Scheme + "://" + host.Host, Owner: ns,
 					CredentialsSecretRef: c4v1beta1.LocalRef{Name: "host-credentials"}}},
 			&c4v1beta1.Framework{ObjectMeta: objectMeta(ns, "python-fastapi"),
-				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.6.0", service)},
+				Spec: newFrameworkSpec(templatesURL+"python-fastapi", "v1.7.0", service)},
 			&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "small"),
-				Spec: newCatalogSpec(templatesURL+"small", "v1.1.0", service)},
+				Spec: newCatalogSpec(templatesURL+"small", "v1.2.0", service)},
 			&c4v1beta1.Deployment{ObjectMeta: objectMeta(ns, "k8s-manifests"),
-				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.11.0", service)},
+				Spec: newCatalogSpec(templatesURL+"k8s-manifests", "v1.12.0", service)},
 			&c4v1beta1.Connector{ObjectMeta: objectMeta(ns, "postgres"),
-				Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.3.0", service)}},
+				Spec: c4v1beta1.ConnectorSpec{CatalogEntrySpec: newCatalogSpec(templatesURL+"postgres", "v1.4.0", service)}},
 			newStandard(ns, "python-strict", "python-fastapi"))
 		m, err := nocluster.Decode(story, setup, nil)
 		Expect(err).NotTo(HaveOccurred())
