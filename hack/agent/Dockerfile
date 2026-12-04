@@ -7,7 +7,7 @@
 # (docs/plans/done/test-environments.md, T4).
 # Build from the repository root: docker build -f hack/agent/Dockerfile .
 ARG BASE=thopus/base:dev
-FROM golang:1.26.11@sha256:957952ae74dc010608717144399a59a2c6e82ea03d63be1c7ff6577c5a135f93 AS build
+FROM golang:1.26.11@sha256:dd1390438221f8eeb6ac8d2c298a22a55a7212a09d2e66bee100f6103e036d62 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 # go mod download retries (retry: 5 tries, 10 to 40 seconds apart), so one
