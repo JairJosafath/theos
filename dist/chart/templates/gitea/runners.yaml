@@ -47,6 +47,28 @@ spec:
 {{- if $r.enabled }}
 {{- $name := printf "gitea-runner-%s" $label }}
 {{- $image := printf "%s:%s" $r.image.repository ($r.image.tag | default $.Chart.AppVersion) }}
+{{- if and $r.goCache (not (kindIs "bool" $r.goCache)) }}
+{{- fail (printf "runners.%s.goCache is true or false since #120: the cache is no longer a node directory; goCache.storageClass gives it a claim" $label) }}
+{{- end }}
+{{- $claimed := and $r.goCache $.Values.goCache $.Values.goCache.storageClass }}
+{{- if $claimed }}
+---
+# The runner's Go build cache, a claim (goCache.storageClass), so it outlives
+# the pod and any node it ran on. Only this runner mounts it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-go-cache
+  namespace: {{ $ns }}
+  labels:
+    {{- include "thopus.giteaLabels" (dict "name" $name "context" $) | nindent 4 }}
+spec:
+  accessModes: [{{ $.Values.goCache.accessMode | default "ReadWriteMany" }}]
+  storageClassName: {{ $.Values.goCache.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $.Values.goCache.size | default "10Gi" }}
+{{- end }}
 {{- if $r.goCache }}
 ---
 apiVersion: v1
@@ -119,7 +141,7 @@ spec:
             - name: data
               mountPath: /data
       {{- if $r.goCache }}
-        # Seeds the node's Go build cache from the image's warm one.
+        # Seeds the Go build cache from the image's warm one.
         - name: go-cache
           image: {{ $image | quote }}
           imagePullPolicy: {{ $r.image.pullPolicy }}
@@ -190,11 +212,16 @@ spec:
           emptyDir: {medium: Memory, sizeLimit: {{ $r.tmpSize }}}
         {{- end }}
         {{- if $r.goCache }}
-        # The build cache on the node, so a job compiles only what changed.
-        # Only this runner mounts it: agent sandboxes, which run untrusted
-        # code, share a sibling of their own (the operator's --sandbox-go-cache).
+        # The build cache, so a job compiles only what changed: the pod's own
+        # for as long as it lives, or its claim (#120). Only this runner
+        # mounts it: agent sandboxes, which run untrusted code, have their
+        # projects' claims, never this one.
         - name: go-cache
-          hostPath: {path: {{ $r.goCache }}, type: DirectoryOrCreate}
+          {{- if $claimed }}
+          persistentVolumeClaim: {claimName: {{ $name }}-go-cache}
+          {{- else }}
+          emptyDir: {sizeLimit: 16Gi}
+          {{- end }}
         - name: job-env
           configMap: {name: {{ $name }}-env}
         {{- end }}

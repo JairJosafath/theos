@@ -89,10 +89,10 @@ func TestBuildSandboxGoCache(t *testing.T) {
 	}
 	for _, tt := range []struct {
 		name  string
-		cache string
+		cache bool
 	}{
 		{name: "none by default"},
-		{name: "the node's shared cache when set", cache: "/var/cache/thopus/go/sandbox"},
+		{name: "the project's sandbox claim when set (#120)", cache: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			agent := &c4v1beta1.Agent{ObjectMeta: objectMeta("apps", "claude")}
@@ -115,25 +115,32 @@ func TestBuildSandboxGoCache(t *testing.T) {
 			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(spec, &pod); err != nil {
 				t.Fatal(err)
 			}
-			var hostPaths []string
+			var claims []string
 			for _, v := range pod.Volumes {
 				if v.HostPath != nil {
-					hostPaths = append(hostPaths, v.HostPath.Path)
+					t.Errorf("volume %s mounts %s from the node (#120)", v.Name, v.HostPath.Path)
+				}
+				if v.PersistentVolumeClaim != nil {
+					claims = append(claims, v.PersistentVolumeClaim.ClaimName)
 				}
 			}
 			env := map[string][]string{}
 			for _, e := range pod.Containers[0].Env {
 				env[e.Name] = append(env[e.Name], e.Value)
 			}
-			if tt.cache == "" {
-				if len(hostPaths) != 0 || len(pod.InitContainers) != 0 || len(pod.Containers[0].VolumeMounts) != 3 {
-					t.Fatalf("host paths %v, init containers %d, mounts %v; want none", hostPaths,
+			if !tt.cache {
+				if len(claims) != 0 || len(pod.InitContainers) != 0 || len(pod.Containers[0].VolumeMounts) != 3 {
+					t.Fatalf("claims %v, init containers %d, mounts %v; want none", claims,
 						len(pod.InitContainers), pod.Containers[0].VolumeMounts)
+				}
+				if _, ok := env["GOCACHE"]; ok && len(env["GOCACHE"]) != 1 {
+					t.Errorf("GOCACHE %v without a cache, want only the Agent's own", env["GOCACHE"])
 				}
 				return
 			}
-			if !reflect.DeepEqual(hostPaths, []string{tt.cache}) {
-				t.Errorf("host paths %v, want only %q", hostPaths, tt.cache)
+			// Never CI's claim: Go trusts its cache, and agents run untrusted code.
+			if !reflect.DeepEqual(claims, []string{SandboxGoCacheClaim}) {
+				t.Errorf("claims %v, want only %q", claims, SandboxGoCacheClaim)
 			}
 			want := corev1.VolumeMount{Name: goCacheVolume, MountPath: goCacheMount}
 			if mounts := pod.Containers[0].VolumeMounts; len(mounts) != 4 || !reflect.DeepEqual(mounts[3], want) {

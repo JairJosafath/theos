@@ -78,9 +78,10 @@ type ProjectReconciler struct {
 	// Git makes the Provider of each GitProvider, for the CI runner pool's
 	// registration token.
 	Git GitClient
-	// CIGoCache is the node directory under which each project's CI Go cache
-	// lives (--ci-go-cache); empty, the pool pods mount no cache.
-	CIGoCache string
+	// GoCache is the claims of each project's Go build caches, one for its
+	// sandboxes and one for its CI pool (ensureGoCaches); with no StorageClass
+	// there are none, and pods build on their image's warm cache (#120).
+	GoCache GoCacheClaims
 	// ClusterDNS is where cluster DNS runs, the peers the agent and CI fences
 	// let port 53 out to (--cluster-dns, ClusterDNSPeers); nil means
 	// DefaultClusterDNS, kube-dns in kube-system (#1257).
@@ -106,6 +107,7 @@ type ProjectReconciler struct {
 // +kubebuilder:rbac:groups="",resources=configmaps,verbs=get;create;update;delete
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch
+// +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;create;delete
 // +kubebuilder:rbac:groups=networking.k8s.io,resources=networkpolicies,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=factory.thopus.io,resources=people;gitproviders;frameworks;standards;computes;deployments;connectors;domains;bundles;agents,verbs=get;list;watch;update;patch
 
@@ -153,6 +155,9 @@ func (r *ProjectReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 		return ctrl.Result{}, err
 	}
 	if err := r.ensureTestEnvironmentNetwork(ctx, &project); err != nil {
+		return ctrl.Result{}, err
+	}
+	if err := r.ensureGoCaches(ctx, &project); err != nil {
 		return ctrl.Result{}, err
 	}
 	ci, err := r.ensureCIRunners(ctx, &project, status)
