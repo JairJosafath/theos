@@ -31,7 +31,9 @@ CONTAINER_TOOL=${CONTAINER_TOOL:-docker}
 # through a hosts.toml that points it at the Service's fixed ClusterIP
 # (config/gitea/service.yaml; Kind's service range is 10.96.0.0/16, .1 is the
 # API server and .10 kube-dns). This is the test environment's shortcut: a
-# real cluster pulls from a registry with a real name and TLS.
+# real cluster pulls from a registry with a real name and TLS, which the
+# chart's gitea.externalURL and a DeployTarget's argoCD.imageRegistry give
+# (docs/getting-started.md, "Gitea outside the cluster", #121).
 GITEA_HOST=gitea.gitea.svc.cluster.local:3000
 GITEA_CLUSTER_IP=10.96.0.30
 

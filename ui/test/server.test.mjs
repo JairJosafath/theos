@@ -11,7 +11,7 @@ import path from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { DEFAULT_COMPONENTS } from '../health.mjs'
 import { identity, oidcFromEnv } from '../oidc.mjs'
-import { actionsFromEnv, allowedHostsFromEnv, createServer, resolveUpstream } from '../server.mjs'
+import { actionsFromEnv, allowedHostsFromEnv, createServer, gitLinksFromEnv, resolveUpstream } from '../server.mjs'
 import { fakeApi, listen as listenFake } from './fakeApi.mjs'
 
 // The SHA256SUMS ui/Dockerfile writes next to the Session client binaries, in
@@ -604,7 +604,60 @@ describe('server.mjs', () => {
     assert.equal(answer.mode, 'off')
     assert.equal(answer.user, null)
     assert.equal(answer.writes.length, 3)
+    assert.deepEqual(answer.gitLinks, [])
     assert.equal((await fetch(`${base}/ui/session`, { method: 'POST' })).status, 405)
+  })
+
+  // #121: the chart's Gitea at an address outside the cluster.
+  describe('GIT_PUBLIC_URLS, where the Git hosts open from a browser', () => {
+    it('reads in-cluster=public pairs, without trailing slashes', () => {
+      const logged = []
+      const links = gitLinksFromEnv(
+        {
+          GIT_PUBLIC_URLS:
+            ' http://gitea.gitea.svc.cluster.local:3000=https://git.example.com/ ,,http://git.lab:3000=http://10.0.0.5:30300',
+        },
+        (msg) => logged.push(msg),
+      )
+      assert.deepEqual(links, [
+        { from: 'http://gitea.gitea.svc.cluster.local:3000', to: 'https://git.example.com' },
+        { from: 'http://git.lab:3000', to: 'http://10.0.0.5:30300' },
+      ])
+      assert.deepEqual(logged, [])
+    })
+
+    it('leaves out, and says so, what is not two http(s) addresses', () => {
+      const logged = []
+      const links = gitLinksFromEnv(
+        {
+          GIT_PUBLIC_URLS:
+            'https://git.example.com,http://a:3000=javascript:alert(1),http://a:3000=https://b/path,http://a=https://b=https://c',
+        },
+        (msg) => logged.push(msg),
+      )
+      assert.deepEqual(links, [])
+      assert.equal(logged.length, 4)
+    })
+
+    it('is empty when unset', () => {
+      assert.deepEqual(gitLinksFromEnv({}), [])
+    })
+
+    it('is in the /ui/session answer', async () => {
+      const links = [{ from: 'http://gitea.gitea.svc.cluster.local:3000', to: 'https://git.example.com' }]
+      const linked = createServer({
+        distDir: dist,
+        upstream: resolveUpstream({ K8S_API: upstreamUrl }),
+        log: () => {},
+        gitLinks: links,
+      })
+      const linkedBase = await listen(linked)
+      try {
+        assert.deepEqual((await (await fetch(`${linkedBase}/ui/session`)).json()).gitLinks, links)
+      } finally {
+        await close(linked)
+      }
+    })
   })
 
   describe('the action table, over port-forward (UI_ACTIONS=service-account)', () => {

@@ -41,6 +41,13 @@ spec:
         # the release's.
         - name: FACTORY_COMPONENTS
           value: {{ include "thopus.uiComponents" . | quote }}
+        {{- if .Values.gitea.enabled }}
+        {{- with include "thopus.giteaExternalURL" . }}
+        # Repository links to the chart's Gitea open at gitea.externalURL (#121).
+        - name: GIT_PUBLIC_URLS
+          value: {{ printf "%s=%s" (include "thopus.giteaURL" $) . | quote }}
+        {{- end }}
+        {{- end }}
         {{- with .Values.ui.allowedHosts }}
         # Host names answered besides localhost (an Ingress's).
         - name: UI_ALLOWED_HOSTS
