@@ -18,6 +18,8 @@
 # fork's pull request run on a self-hosted runner, or a workflow on
 # pull_request_target (#49).
 # Tests leaving out hack/ without taking its Go packages back in fails (#281).
+# A job on macos-latest passes off vars.RUNS_ON, unless it makes a Kind
+# cluster (#54).
 # Run: hack/check-workflows_test.sh
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -52,6 +54,29 @@ $good
 out=$("$CHECK" "$T/wf" 2>&1)
 check "hosted runs-on fails" "$?" 1
 check "hosted runs-on names the job" "$(grep -c 'job b runs on ubuntu-latest' <<<"$out")" 1
+
+# #54: a job that must run on macOS runs on GitHub's hosted macOS runner, the
+# one exception to vars.RUNS_ON, and makes no Kind cluster there.
+wf mac "  a:
+    runs-on: macos-latest
+$timeout
+    steps:
+      - run: ./dev setup --lite"
+"$CHECK" "$T/wf" 2>/dev/null
+check "#54 macos-latest passes" "$?" 0
+wf mackind "  a:
+    runs-on: macos-latest
+$timeout
+    steps:
+      - run: kind create cluster"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "#54 a Kind cluster on macos-latest fails" "$?" 1
+check "#54 a Kind cluster on macos-latest says why" "$(grep -c 'job a makes a Kind cluster on macos-latest' <<<"$out")" 1
+wf notmac "  a:
+    runs-on: macos-latest-or-anything && 'self-hosted'
+$timeout"
+"$CHECK" "$T/wf" 2>/dev/null
+check "#54 an expression that only starts with macos- fails" "$?" 1
 
 wf none "  a:
 $timeout
@@ -136,7 +161,7 @@ check "issues and tag pushes need no group" "$?" 0
 # required-checks for NAME list) edited with the sed script SED.
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 real() {
-  rm -rf "$T/r" && mkdir -p "$T/r/wf" && cp "$REPO"/.github/workflows/{lint,ui,test,vulncheck,secrets,codeql}.yml "$T/r/wf/"
+  rm -rf "$T/r" && mkdir -p "$T/r/wf" && cp "$REPO"/.github/workflows/{lint,ui,test,vulncheck,secrets,codeql,macos}.yml "$T/r/wf/"
   cp "$REPO"/.github/required-checks "$T/r/"
   local f="$T/r/wf/$1.yml"
   [ "$1" = list ] && f=$T/r/required-checks

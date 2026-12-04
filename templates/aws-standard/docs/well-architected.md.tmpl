@@ -629,9 +629,12 @@ _Run and monitor the system, and improve it in small, reversible changes._
   sees the new tasks fail to start or pass the health check, or when a
   deployment alarm fires (the 5xx-share and unhealthy-task ones,
   `ROLLBACK_ON_ALARM`; a stray 5xx only notifies).
-- A runbook: `docs/runbook.md` says what each alarm means and what to do
-  first, how to restore the data and how a deployment rolls back. A change
-  to what the stacks keep updates it, as a Standard change.
+- A runbook: `docs/runbook.md` says how to restore the data and how a
+  deployment rolls back, and `docs/runbook-resources.md` what the stacks
+  keep, what each alarm means and what to do first. A change to what the
+  stacks keep or alarm on updates `docs/runbook-resources.md`, the
+  Container's; one to how they keep data, `docs/runbook.md`, as a Standard
+  change.
 - Tag everything so cost and ownership are traceable: every stack carries
   `thopus:project`, `thopus:system` and `thopus:container`
   (`infra/standard.ts`, tested).
@@ -946,9 +949,12 @@ _Run and monitor the system, and improve it in small, reversible changes._
   address to the topic, and an empty one none. The topic's ARN is the
   stack's `AlarmTopicArn` output and the load balancer's name `EntryPoint`,
   so a deploy target can subscribe its own channel and find the service.
-- A runbook: `docs/runbook.md` says what each alarm means and what to do
-  first, how to restore the data and how to roll a deployment back. A
-  change to what the stacks keep updates it, as a Standard change.
+- A runbook: `docs/runbook.md` says how to restore the data and how to
+  roll a deployment back, and `docs/runbook-resources.md` what the stacks
+  keep, what each alarm means and what to do first. A change to what the
+  stacks keep or alarm on updates `docs/runbook-resources.md`, the
+  Container's; one to how they keep data, `docs/runbook.md`, as a Standard
+  change.
 - Tag everything so cost and ownership are traceable: every stack carries
   `thopus:project`, `thopus:system` and `thopus:container`
   (`infra/standard.ts`, tested), and the Auto Scaling group passes them to
@@ -1265,9 +1271,12 @@ _Run and monitor the system, and improve it in small, reversible changes._
   channel, a producer knows what to put on the default bus, and a person
   can run a dead-lettered event again{{ else }}its URL `EntryPoint`, so a deploy
   target can subscribe its own channel and find the API{{ end }}.
-- A runbook: `docs/runbook.md` says what each alarm means and what to do
-  first, how to restore the data and how to roll a deployment back. A
-  change to what the stacks keep updates it, as a Standard change.
+- A runbook: `docs/runbook.md` says how to restore the data and how to
+  roll a deployment back, and `docs/runbook-resources.md` what the stacks
+  keep, what each alarm means and what to do first. A change to what the
+  stacks keep or alarm on updates `docs/runbook-resources.md`, the
+  Container's; one to how they keep data, `docs/runbook.md`, as a Standard
+  change.
 - Tag everything so cost and ownership are traceable: every stack carries
   `thopus:project`, `thopus:system` and `thopus:container`
   (`infra/standard.ts`, tested).
@@ -1385,8 +1394,8 @@ fails._
 {{- if $queue }}
   - The queue's redrive policy moves a message to the dead-letter queue
     after five deliveries (Serverless `SQSRedrivePolicy`), where it waits
-    14 days and its first message fires an alarm; `docs/runbook.md` sends
-    it back once the cause is fixed. `infra/standard.test.ts` checks every
+    14 days and its first message fires an alarm; `docs/runbook-resources.md`
+    sends it back once the cause is fixed. `infra/standard.test.ts` checks every
     dead-letter queue has that alarm.
   - Partial batch responses: the event source mapping reports
     `ReportBatchItemFailures`, and Powertools' batch processing answers the
@@ -1410,8 +1419,8 @@ fails._
     `DeadLetterConfig` name the same one (Serverless `LambdaDLQ`; the
     Standard acknowledges `LambdaAsyncFailureDestination`, as the queue
     already holds what a destination would), where it
-    waits 14 days and its first message fires an alarm; `docs/runbook.md`
-    runs it again once the cause is fixed.
+    waits 14 days and its first message fires an alarm;
+    `docs/runbook-resources.md` runs it again once the cause is fixed.
   - `infra/standard.test.ts` checks every schedule has a retry policy, a
     dead-letter queue and a group of its stack, and every dead-letter
     queue, found by a `RedrivePolicy`, a `DeadLetterConfig` or an
@@ -1426,7 +1435,8 @@ fails._
     dead-letter queue: the rule target's and the function's
     `DeadLetterConfig` name the same one (Serverless `LambdaDLQ`,
     `EventBusDLQ`), where it waits 14 days and its first message fires an
-    alarm; `docs/runbook.md` runs it again once the cause is fixed.
+    alarm; `docs/runbook-resources.md` runs it again once the cause is
+    fixed.
   - `infra/standard.test.ts` checks every rule's Lambda target has a retry
     policy and a dead-letter queue of its stack, and every dead-letter
     queue, found by a `RedrivePolicy`, a `DeadLetterConfig` or an
@@ -1687,10 +1697,12 @@ _Run and monitor the system, and improve it in small, reversible changes._
   address to the topic, and an empty one none. The topic's ARN is the
   stack's `AlarmTopicArn` output and the site's URL `EntryPoint`, so a
   deploy target can subscribe its own channel and find the site.
-- A runbook: `docs/runbook.md` says what each alarm means and what to do
-  first, how to bring a file's earlier version back and how to roll a
-  deployment back. A change to what the stack keeps updates it, as a
-  Standard change.
+- A runbook: `docs/runbook.md` says how to bring a file's earlier version
+  back and how to roll a deployment back, and `docs/runbook-resources.md`
+  what the stack keeps, what each alarm means and what to do first. A
+  change to what the stack keeps or alarms on updates
+  `docs/runbook-resources.md`, the Container's; one to how it keeps the
+  site's files, `docs/runbook.md`, as a Standard change.
 - Tag everything so cost and ownership are traceable: every stack carries
   `thopus:project`, `thopus:system` and `thopus:container`
   (`infra/standard.ts`, tested).

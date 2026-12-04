@@ -165,7 +165,7 @@ func TestChatHostContract(t *testing.T) {
 
 // TestChatHostContractWithoutSpaces covers #153: shaped as Slack is, with
 // no Space and a channel's one name, the fake skips the two subtests of
-// decision 22 in docs/plans/requests-and-chat.md and runs the rest.
+// decision 22 in docs/plans/done/requests-and-chat.md and runs the rest.
 func TestChatHostContractWithoutSpaces(t *testing.T) {
 	contract.ChatHost(t, contract.ChatHostEnv{
 		New: func(t *testing.T) contract.ChatServer {

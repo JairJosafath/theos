@@ -29,9 +29,14 @@
   renders `infra/operations.ts` from the Container's `spec.operations`:
   change it only when your issue changes that block, to what the block
   says, and never delete it.
-- A change to what the stacks keep, or how (a new table or bucket, a new
-  key, another backup), updates `docs/runbook.md`'s steps in the same work,
-  as a Standard change: the runbook is how the data comes back.
+- A change to what the stacks keep or the alarms they raise (a new table
+  or queue, a renamed resource, a new alarm) updates
+  `docs/runbook-resources.md` in the same work: that file is the
+  Container's, and its tables are how a person finds the resource in an
+  incident. A change to how the stacks keep data that `docs/runbook.md`'s
+  steps don't cover (a new kind of store, a new key, another backup) also
+  updates `docs/runbook.md`, as a Standard change: the runbook is how the
+  data comes back.
 {{- if has .Connectors "rds" }}
 - Relational data goes in the `rds` Connector's Aurora PostgreSQL
   cluster, which `infra/connector_rds.ts` scaffolds with its grants and its
@@ -281,9 +286,12 @@ Task that reviews and merges it. Then:
   renders `infra/operations.ts` from the Container's `spec.operations`:
   change it only when your issue changes that block, to what the block
   says, and never delete it.
-- A change to what the stack keeps, or how (another bucket, a new alarm,
-  versions kept longer), updates `docs/runbook.md`'s steps in the same
-  work, as a Standard change: the runbook is how the site comes back.
+- A change to what the stack keeps or the alarms it raises (another
+  bucket, a new alarm) updates `docs/runbook-resources.md` in the same
+  work: that file is the Container's. A change to how the stack keeps the
+  site's files that `docs/runbook.md`'s steps don't cover (versions kept
+  longer, another kind of store) also updates `docs/runbook.md`, as a
+  Standard change: the runbook is how the site comes back.
 {{- end }}
 {{- if $tiered }}{{ template "operations" . }}{{ end }}
 - When CDK Nag reports a finding, fix the resource. Acknowledge it only when

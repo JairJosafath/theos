@@ -353,6 +353,14 @@ rebinds its name to this address (DNS rebinding) sends a matching `Origin`, but
 its own name in `Host`, and gets 421. The Vite dev server mounts the same handler, so `npm run dev`
 behaves the same way.
 
+`GIT_PUBLIC_URLS` (the chart sets it from `gitea.externalURL`, #121) holds
+comma-separated `in-cluster=public` pairs of `scheme://host[:port]`, such as
+`http://gitea.gitea.svc.cluster.local:3000=https://git.example.com`. `GET
+ui/session` lists them as `gitLinks`, and the page shows every address in an
+object's `status` that starts with an in-cluster one at the public one
+(`src/lib/gitLinks.ts`): repositories, issues and pull requests open from any
+machine instead of through a port-forward.
+
 ### One connection for all watches
 
 A page watches about a dozen kinds, and browsers open at most six HTTP/1.1
