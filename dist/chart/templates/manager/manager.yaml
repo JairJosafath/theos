@@ -100,6 +100,13 @@ spec:
         {{- with .Values.checkpointStorageClass }}
         - --sandbox-checkpoint-storage-class={{ . }}
         {{- end }}
+        {{- with .Values.goCache }}
+        {{- if .storageClass }}
+        - --go-cache-storage-class={{ .storageClass }}
+        - --go-cache-size={{ .size | default "10Gi" }}
+        - --go-cache-access-mode={{ .accessMode | default "ReadWriteMany" }}
+        {{- end }}
+        {{- end }}
         {{- range .Values.clusterDNS }}
         - --cluster-dns={{ . }}
         {{- end }}

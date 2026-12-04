@@ -98,9 +98,9 @@ type sandboxRun struct {
 	// checkpointClass is the checkpoint volume's StorageClass: empty is the
 	// cluster's default, NoCheckpointClass no volume.
 	checkpointClass string
-	// goCache, when set, is the directory on the node of the Go build cache the
-	// sandboxes share.
-	goCache string
+	// goCache mounts the project's sandbox Go build cache, the claim
+	// SandboxGoCacheClaim the Project reconciler keeps (--go-cache-storage-class).
+	goCache bool
 	// checkCommand, when set, is the check of a repository the Container
 	// adopted with no Standard (its spec.checkCommand, #95); thopus-agent runs
 	// make check without it.
@@ -175,7 +175,7 @@ func (r *TaskReconciler) sandboxModelProxy(agent *c4v1beta1.Agent) string {
 	return ""
 }
 
-// Where a sandbox mounts the shared Go build cache, and the variables pointing
+// Where a sandbox mounts the project's Go build cache, and the variables pointing
 // Go and golangci-lint at it. c4-go-cache (hack/toolchain-go) lays it out.
 const (
 	goCacheMount     = "/cache/go"
@@ -230,7 +230,7 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	if run.checkCommand != "" {
 		env = append(env, corev1.EnvVar{Name: agentrunner.EnvCheckCommand, Value: run.checkCommand})
 	}
-	if run.goCache != "" {
+	if run.goCache {
 		env = append(env,
 			corev1.EnvVar{Name: "GOCACHE", Value: goCacheMount + "/build"},
 			corev1.EnvVar{Name: "GOLANGCI_LINT_CACHE", Value: goCacheMount + "/golangci-lint"})
@@ -315,15 +315,16 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	credMounts, credVolumes := credentialVolumes(run)
 	mounts, volumes = append(mounts, credMounts...), append(volumes, credVolumes...)
 	var initContainers []corev1.Container
-	if run.goCache != "" {
+	if run.goCache {
 		// Compiled packages outlive the pod, so the next round, reviewer and Task
-		// don't compile them again. CI keeps its own cache that no sandbox can
-		// reach: Go trusts what it reads from a cache, and agents run untrusted code.
-		dirOrCreate := corev1.HostPathDirectoryOrCreate
+		// don't compile them again, whichever node they land on: the claim is the
+		// project's own, so a deleted project takes it along (#120). CI keeps its
+		// own claim that no sandbox mounts: Go trusts what it reads from a cache,
+		// and agents run untrusted code.
 		mount := corev1.VolumeMount{Name: goCacheVolume, MountPath: goCacheMount}
 		mounts = append(mounts, mount)
 		volumes = append(volumes, corev1.Volume{Name: goCacheVolume, VolumeSource: corev1.VolumeSource{
-			HostPath: &corev1.HostPathVolumeSource{Path: run.goCache, Type: &dirOrCreate},
+			PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: SandboxGoCacheClaim},
 		}})
 		// Seeds the cache from the image's warm one and bounds its size; an image
 		// without Go has no c4-go-cache, and skips it.

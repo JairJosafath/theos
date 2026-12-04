@@ -18,7 +18,6 @@ package controller
 
 import (
 	"cmp"
-	"path"
 	"slices"
 	"time"
 
@@ -84,14 +83,14 @@ const CIJobEnv = "GOCACHE=" + ciGoCacheMount + "/build\nGOLANGCI_LINT_CACHE=" + 
 
 // runnerPodInput is what buildRunnerPod needs: the project's namespace, the
 // GitProvider's name and URL, the Secret holding its runner registration token,
-// the label's spec and the node directory under which projects' Go caches
-// live (the operator's --ci-go-cache), empty for none, and the shared pull
+// the label's spec, whether the project keeps a CI Go cache (the claim
+// CIGoCacheClaim, under the operator's --go-cache-storage-class), and the shared pull
 // Secrets the Project reconciler copies into the namespace
 // (--shared-pull-secret), listed as the sandbox pods list them (#2032).
 type runnerPodInput struct {
 	namespace, provider, gitURL, tokenSecret string
 	runner                                   c4v1beta1.CIRunnerSpec
-	goCacheRoot                              string
+	goCache                                  bool
 	pullSecrets                              []string
 	// env, when set, makes the pod one of a test environment's pool
 	// (buildEnvRunnerPod): runner.Image registers it, and the jobs run on
@@ -107,14 +106,14 @@ func ciRunnerTokenSecret(provider string) string { return "c4-ci-runner-" + prov
 // alone holds the registration token; the runner container, where the job runs,
 // has no ServiceAccount token and never restarts: it exits when its job ends and
 // the pool replaces the pod. Checkouts and /tmp are in memory; the Go cache,
-// when the label has one, is the project's own directory on the node, or,
+// when the label has one, is the project's own claim CIGoCacheClaim, or,
 // with freshGoCache, the pod's own emptyDir seeded from the image, so a
 // release links nothing an earlier job wrote (#1141).
 func buildRunnerPod(in runnerPodInput) *corev1.Pod {
 	if in.env != nil {
 		return buildEnvRunnerPod(in)
 	}
-	goCache := in.runner.GoCache && in.goCacheRoot != ""
+	goCache := in.runner.GoCache && in.goCache
 	registerEnv := []corev1.EnvVar{
 		{Name: model.RunnerInstanceEnv, Value: in.gitURL},
 		{Name: "RUNNER_TOKEN", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
@@ -153,15 +152,14 @@ func buildRunnerPod(in runnerPodInput) *corev1.Pod {
 		})
 		mounts = append(mounts, cache,
 			corev1.VolumeMount{Name: "job-env", MountPath: model.RunnerJobEnvPath, SubPath: "job.env"})
-		// The project's cache on the node, or, for a release label, an
+		// The project's CI claim, which no sandbox mounts, or, for a release label, an
 		// emptyDir on the node's disk that c4-go-cache seeds from the image's
 		// warm cache (about 3 GB) and the pod takes with it (#1141).
 		source := corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{
 			SizeLimit: new(resource.MustParse("16Gi"))}}
 		if goCache {
-			hostPathDir := corev1.HostPathDirectoryOrCreate
-			source = corev1.VolumeSource{HostPath: &corev1.HostPathVolumeSource{
-				Path: path.Join(in.goCacheRoot, in.namespace), Type: &hostPathDir}}
+			source = corev1.VolumeSource{PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
+				ClaimName: CIGoCacheClaim}}
 		}
 		volumes = append(volumes,
 			corev1.Volume{Name: goCacheVolume, VolumeSource: source},
