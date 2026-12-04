@@ -489,4 +489,38 @@ sed 's/^  workflow_dispatch:/  pull_request:\n    branches: [main]\n  workflow_d
 out=$("$CHECK" "$T/wf" 2>&1)
 check "scorecard.yml on pull requests on the hosted runner fails (#51)" "$(grep -c 'scorecard.yml: job analysis runs on ubuntu-latest' <<<"$out")" 1
 
+# Scorecard Pinned-Dependencies (alerts 34, 35, 46): an action by tag, or a
+# download piped into a shell, fails; an action by SHA and a local one pass.
+sha=3d3c42e5aac5ba805825da76410c181273ba90b1
+wf pinned "  a:
+$good
+    steps:
+      - uses: actions/checkout@$sha # v7.0.1
+      - uses: github/codeql-action/init@$sha
+      - uses: ./.github/actions/local
+      - run: curl -fsSL -o helm.tgz https://get.helm.sh/helm.tgz"
+"$CHECK" "$T/wf" 2>/dev/null
+check "actions by SHA and a local action pass" "$?" 0
+wf tagged "  a:
+$good
+    steps:
+      - uses: actions/checkout@v7"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "an action by tag fails" "$?" 1
+check "an action by tag names its line" "$(grep -c 'tagged.yml:10: an action not pinned to a commit SHA' <<<"$out")" 1
+wf shortsha "  a:
+$good
+    steps:
+      - uses: actions/checkout@3d3c42e"
+"$CHECK" "$T/wf" 2>/dev/null
+check "an action by a short SHA fails" "$?" 1
+for pipe in "| bash" "| sh" "| sudo bash" "|bash -s -- -v 1"; do
+  wf piped "  a:
+$good
+    steps:
+      - run: curl -fsSL https://example.com/get $pipe"
+  out=$("$CHECK" "$T/wf" 2>&1)
+  check "a download piped into a shell ($pipe) fails" "$(grep -c 'pipes a download into a shell' <<<"$out")" 1
+done
+
 exit $fail
