@@ -1079,7 +1079,7 @@ catalog:
     - kind: Domain
       name: webshop
       template: webshop-domain
-      ref: v1.0.0
+      ref: v1.1.0
       spec:
         displayName: Webshop
         description: "What a webshop is about, for the agents that build and review one: catalog and search, cart, checkout and orders, stock, payments, pricing and money, accounts and personal data, each with its practices, common mistakes, the controversies and the choice made in each, and sources."
