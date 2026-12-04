@@ -103,7 +103,7 @@ func TestClassifyFailsOnAnUnknownPath(t *testing.T) {
 var data = map[string]any{
 	"Project": "webshop", "SoftwareSystem": "shop", "Container": "backup-op",
 	"DisplayName": "Backup Operator", "Description": "Backs up the shop's databases nightly.",
-	"Standard": "go-operator-standard", "Compute": "",
+	"Standard": "go-operator-standard", "Compute": "", "GoModule": "thopus.local/webshop/backup-op",
 	"License": map[string]any{"ID": ""},
 }
 
