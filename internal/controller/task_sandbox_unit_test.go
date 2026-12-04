@@ -573,7 +573,7 @@ func TestBuildSandboxImplementEnv(t *testing.T) {
 	}
 	want := []string{"THOPUS_ROLE", "THOPUS_REPO_URL", "THOPUS_BRANCH", "THOPUS_BASE", "THOPUS_GOAL", "THOPUS_CONTEXT", "THOPUS_PROJECT",
 		"THOPUS_CONTAINER", "THOPUS_TASK", "THOPUS_ROUND", "THOPUS_MAX_ROUNDS", "THOPUS_HARNESS", "THOPUS_PROTECTED_PATHS",
-		"THOPUS_GIT_USERNAME", "THOPUS_GIT_TOKEN", "THOPUS_CHECKPOINT_DIR"}
+		"THOPUS_GIT_USERNAME", "THOPUS_GIT_TOKEN", "THOPUS_GIT_CREDENTIALS_DIR", "THOPUS_CHECKPOINT_DIR"}
 	if got := envNames(podOf(t, sandbox).Containers[0].Env); !reflect.DeepEqual(got, want) {
 		t.Errorf("env %v, want %v", got, want)
 	}
@@ -820,6 +820,7 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 			{Name: "THOPUS_HARNESS", Value: "stand-in"},
 			secretEnv("THOPUS_GIT_USERNAME", "brief-cel-lens-git", "username"),
 			secretEnv("THOPUS_GIT_TOKEN", "brief-cel-lens-git", "token"),
+			{Name: "THOPUS_GIT_CREDENTIALS_DIR", Value: "/etc/thopus-agent/git"},
 			{Name: "THOPUS_MODEL", Value: "opus"},
 			{Name: "THOPUS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
 			{Name: "THOPUS_CHECKPOINT_DIR", Value: "/checkpoint"},
@@ -839,6 +840,7 @@ func TestBuildSandboxPlanEnv(t *testing.T) {
 				{Name: "THOPUS_HARNESS", Value: "stand-in"},
 				secretEnv("THOPUS_GIT_USERNAME", "brief-cel-lens-git", "username"),
 				secretEnv("THOPUS_GIT_TOKEN", "brief-cel-lens-git", "token"),
+				{Name: "THOPUS_GIT_CREDENTIALS_DIR", Value: "/etc/thopus-agent/git"},
 				{Name: "THOPUS_MODEL", Value: "opus"},
 				{Name: "THOPUS_AGENT_SESSION_TOKEN_LIMIT", Value: "130000"},
 				{Name: "THOPUS_CHECKPOINT_DIR", Value: "/checkpoint"},
@@ -969,9 +971,17 @@ func TestBuildSandboxModelProxy(t *testing.T) {
 				}
 			}
 			for _, v := range pod.Volumes {
-				if v.Secret != nil {
-					t.Errorf("volume %s mounts Secret %s", v.Name, v.Secret.SecretName)
+				// #418: the Container's Git Secret is mounted, its username and
+				// token and no other key, so a token minted again reaches the run.
+				if v.Secret != nil && (v.Secret.SecretName != "image-shrink-agent-git" ||
+					!reflect.DeepEqual(v.Secret.Items, []corev1.KeyToPath{{Key: "username", Path: "username"},
+						{Key: "token", Path: "token"}})) {
+					t.Errorf("volume %s mounts Secret %s, keys %v", v.Name, v.Secret.SecretName, v.Secret.Items)
 				}
+			}
+			if env[agentrunner.EnvGitCredentialsDir] != agentrunner.GitCredentialsDir {
+				t.Errorf("%s = %q, want the mounted Git Secret's folder", agentrunner.EnvGitCredentialsDir,
+					env[agentrunner.EnvGitCredentialsDir])
 			}
 			var from []string
 			for _, f := range pod.Containers[0].EnvFrom {

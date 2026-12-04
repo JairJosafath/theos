@@ -82,6 +82,10 @@ func run(ctx context.Context, workdir string) agentrunner.Result {
 	if err := agentrunner.WriteNpmrc(home, job); err != nil {
 		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: .npmrc: " + err.Error()}
 	}
+	// A token the factory mints again during the run reaches .netrc (#418).
+	watchCtx, stopWatch := context.WithCancel(ctx)
+	defer stopWatch()
+	go agentrunner.WatchCredentials(watchCtx, job, home, agentrunner.CredentialsEvery)
 	stopProxy, err := serveGoProxy(job)
 	if err != nil {
 		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: Go module proxy: " + err.Error()}

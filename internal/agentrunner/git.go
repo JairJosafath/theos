@@ -41,8 +41,9 @@ type repo struct {
 }
 
 // clone checks out the job's branch, or starts it from the base when it doesn't
-// exist yet. The token is part of the remote URL; it can only reach this one
-// repository.
+// exist yet. The token is part of the remote URL it clones from; it can only
+// reach this one repository. With a CredentialsDir the remote keeps the
+// plain URL after the clone, and git reads the credential from .netrc.
 func clone(ctx context.Context, job Job, dir string) (*repo, error) {
 	remote, err := url.Parse(job.RepoURL)
 	if err != nil {
@@ -57,6 +58,14 @@ func clone(ctx context.Context, job Job, dir string) (*repo, error) {
 		return err
 	}); err != nil {
 		return nil, err
+	}
+	if job.CredentialsDir != "" && remote.User != nil {
+		// The credential is .netrc's from now on, which WatchCredentials keeps
+		// at the token the operator mints again (#418): one kept in the
+		// remote's URL would be the run's first token to its end.
+		if _, err := r.git(ctx, dir, "remote", "set-url", "origin", job.RepoURL); err != nil {
+			return nil, err
+		}
 	}
 	for _, kv := range [][2]string{
 		{"user.name", job.Username},

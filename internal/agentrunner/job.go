@@ -60,21 +60,27 @@ const scoreBranch = "score"
 
 // Environment variables the operator sets on the sandbox.
 const (
-	EnvRole         = "THOPUS_ROLE"
-	EnvRepoURL      = "THOPUS_REPO_URL"
-	EnvBranch       = "THOPUS_BRANCH"
-	EnvBase         = "THOPUS_BASE"
-	EnvGoal         = "THOPUS_GOAL"
-	EnvFeedback     = "THOPUS_FEEDBACK"
-	EnvProject      = "THOPUS_PROJECT"
-	EnvContainer    = "THOPUS_CONTAINER"
-	EnvTask         = "THOPUS_TASK"
-	EnvRound        = "THOPUS_ROUND"
-	EnvMaxRounds    = "THOPUS_MAX_ROUNDS"
-	EnvGitUsername  = "THOPUS_GIT_USERNAME"
-	EnvGitToken     = "THOPUS_GIT_TOKEN" //nolint:gosec // an environment variable's name
-	EnvCheckCommand = "THOPUS_CHECK_COMMAND"
-	EnvContext      = "THOPUS_CONTEXT"
+	EnvRole        = "THOPUS_ROLE"
+	EnvRepoURL     = "THOPUS_REPO_URL"
+	EnvBranch      = "THOPUS_BRANCH"
+	EnvBase        = "THOPUS_BASE"
+	EnvGoal        = "THOPUS_GOAL"
+	EnvFeedback    = "THOPUS_FEEDBACK"
+	EnvProject     = "THOPUS_PROJECT"
+	EnvContainer   = "THOPUS_CONTAINER"
+	EnvTask        = "THOPUS_TASK"
+	EnvRound       = "THOPUS_ROUND"
+	EnvMaxRounds   = "THOPUS_MAX_ROUNDS"
+	EnvGitUsername = "THOPUS_GIT_USERNAME"
+	EnvGitToken    = "THOPUS_GIT_TOKEN" //nolint:gosec // an environment variable's name
+	// EnvGitCredentialsDir is where the sandbox mounts the Container's agent
+	// Git Secret, its username and token, which the kubelet keeps up to date:
+	// a token the operator mints again during a run reaches it there (#418).
+	EnvGitCredentialsDir = "THOPUS_GIT_CREDENTIALS_DIR"
+	// GitCredentialsDir is where the operator mounts that Secret.
+	GitCredentialsDir = "/etc/thopus-agent/git"
+	EnvCheckCommand   = "THOPUS_CHECK_COMMAND"
+	EnvContext        = "THOPUS_CONTEXT"
 	// EnvProtectedPaths lists the paths the agent must not change, the
 	// platform's and the Standard's, comma-separated.
 	EnvProtectedPaths = "THOPUS_PROTECTED_PATHS"
@@ -172,6 +178,10 @@ type Job struct {
 	MaxRounds int
 	Username  string
 	Token     string
+	// CredentialsDir holds the files username and token, the Git
+	// credentials as they are now: the run reads them again while it works
+	// (WatchCredentials). Empty when the sandbox mounts none.
+	CredentialsDir string
 	// CheckCommand is the quality contract, run in the repository after the agent.
 	CheckCommand []string
 	// ProtectedPaths are the paths the agent must not change, as the operator
@@ -259,28 +269,30 @@ func parseCriteria(criteria string) ([]string, error) {
 // JobFromEnv reads a Job from environment variables.
 func JobFromEnv(getenv func(string) string) (Job, error) {
 	job := Job{
-		Role:        getenv(EnvRole),
-		RepoURL:     getenv(EnvRepoURL),
-		Branch:      getenv(EnvBranch),
-		Base:        getenv(EnvBase),
-		Goal:        getenv(EnvGoal),
-		Feedback:    getenv(EnvFeedback),
-		Context:     getenv(EnvContext),
-		Project:     getenv(EnvProject),
-		Container:   getenv(EnvContainer),
-		Task:        getenv(EnvTask),
-		Username:    getenv(EnvGitUsername),
-		Token:       getenv(EnvGitToken),
-		Harness:     getenv(EnvHarness),
-		Model:       getenv(EnvModel),
-		Brief:       getenv(EnvBrief),
-		GoRegistry:  getenv(EnvGoRegistry),
-		NpmScope:    getenv(EnvNpmScope),
-		NpmRegistry: getenv(EnvNpmRegistry),
-		NpmToken:    getenv(EnvNpmToken),
-		PyPIIndex:   getenv(EnvPyPIIndex),
-		PyPIToken:   getenv(EnvPyPIToken),
-		SpecPath:    getenv(EnvSpecPath),
+		Role:      getenv(EnvRole),
+		RepoURL:   getenv(EnvRepoURL),
+		Branch:    getenv(EnvBranch),
+		Base:      getenv(EnvBase),
+		Goal:      getenv(EnvGoal),
+		Feedback:  getenv(EnvFeedback),
+		Context:   getenv(EnvContext),
+		Project:   getenv(EnvProject),
+		Container: getenv(EnvContainer),
+		Task:      getenv(EnvTask),
+		Username:  getenv(EnvGitUsername),
+		Token:     getenv(EnvGitToken),
+
+		CredentialsDir: getenv(EnvGitCredentialsDir),
+		Harness:        getenv(EnvHarness),
+		Model:          getenv(EnvModel),
+		Brief:          getenv(EnvBrief),
+		GoRegistry:     getenv(EnvGoRegistry),
+		NpmScope:       getenv(EnvNpmScope),
+		NpmRegistry:    getenv(EnvNpmRegistry),
+		NpmToken:       getenv(EnvNpmToken),
+		PyPIIndex:      getenv(EnvPyPIIndex),
+		PyPIToken:      getenv(EnvPyPIToken),
+		SpecPath:       getenv(EnvSpecPath),
 
 		CheckpointDir: getenv(EnvCheckpointDir),
 		PodInfoDir:    PodInfoDir,

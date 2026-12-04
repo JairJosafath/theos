@@ -208,6 +208,15 @@ func (s *Server) AddUser(login, token string) {
 	s.tokens[token] = login
 }
 
+// ForgetToken makes token one the instance no longer takes, as a token
+// that ran out is: an AddUser token or an installation token.
+func (s *Server) ForgetToken(token string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.tokens, token)
+	delete(s.grants, token)
+}
+
 // AddOrg makes an organization the token's user may make repositories in.
 func (s *Server) AddOrg(name string) {
 	s.mu.Lock()
