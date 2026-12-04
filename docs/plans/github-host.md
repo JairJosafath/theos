@@ -248,6 +248,38 @@ replaced; the public key's `key_id` and base64 key; 404 for an owner that
 is no organization). Not verified against github.com: that a 404, not a
 403, answers a classic token without `admin:org`.
 
+### Part c: a running sandbox's token
+
+- **The sandbox mounts the agent Git Secret,** its `username` and `token`
+  and no other key, at `/etc/thopus-agent/git`
+  (`THOPUS_GIT_CREDENTIALS_DIR`), beside the environment variables it
+  had. The kubelet brings a mounted Secret up to date within a minute or
+  two of a change; an environment variable never changes. The fence's
+  test (`TestBuildSandboxModelProxy`) and the env tables allow
+  that one Secret volume, with those two keys.
+- **thopus-agent reads it again every 30 seconds** (`WatchCredentials`)
+  and writes a new token to `~/.netrc`, replaced by a rename so git, go
+  and uv never read half a file. The clone's remote keeps the plain URL
+  once cloned: a token kept in `.git/config` would be the run's first to
+  its end, and git takes `.netrc`'s when the URL names none.
+  `TestWatchCredentials418` clones from the fake GitHub, mints a second
+  token, forgets the first, and pushes and fetches with the second.
+- **The operator mints it while the run holds the old one.** A Task whose
+  sandbox runs reads its Container's agent Secret at each reconcile and,
+  once the token is within `model.TokenRenewBefore` (45 minutes) of its
+  end, mints it again as a run's start does (`ensureAgentGit`), then
+  looks again at the next renewal (`model.TokenRenewAt`), so a Task
+  wakes for it even when nothing else happens. A Secret without
+  `expires`, Gitea's, costs one read and nothing more. The old token stays
+  until no sandbox started before the new one runs, as for any renewal,
+  and runs out within its hour on GitHub anyway. The envtest spec "A
+  running sandbox's token on GitHub (#418)" sets a token's end ten
+  minutes out and finds a new one in the Secret, the sandbox still
+  running.
+- **Left: a Brief's plan run,** whose sandbox mounts its Brief's Secret
+  the same way, is not renewed while it runs: the Brief reconciler mints
+  it at the run's start, and a plan run is one agent session that writes
+  a plan, well inside the 45 minutes it starts with.
 ### Part d: reading the project's other repositories
 
 - **A second credential, that reads and writes nothing.** An agent's
