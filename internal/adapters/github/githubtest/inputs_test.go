@@ -59,7 +59,7 @@ func TestRefusedInputs(t *testing.T) {
 	}
 
 	s := &Server{root: t.TempDir()}
-	for _, bad := range [][2]string{{"..", "x"}, {"o", ".."}, {"../..", "etc"}, {"o", "../../x"}, {"o/p", "x"}} {
+	for _, bad := range [][2]string{{"..", "x"}, {"o", ".."}, {"../../etc", "x"}, {"o", "../../x"}, {"o/p", "x"}} {
 		got := s.dir(bad[0], bad[1])
 		if got != filepath.Join(s.root, "invalid", "invalid.git") {
 			t.Errorf("dir(%q, %q) = %s, want the root's invalid directory", bad[0], bad[1], got)
