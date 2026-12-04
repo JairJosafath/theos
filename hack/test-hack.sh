@@ -22,6 +22,10 @@
 set -uo pipefail
 
 DIR=${1:-$(dirname "$0")}
+# The temporary directory by its real path: macOS's (/var/folders/..., /tmp) is
+# behind a symlink into /private, and git and pwd -P answer with the real path,
+# which a test then compares with the mktemp -d it made (#54).
+TMPDIR=$(cd "${TMPDIR:-/tmp}" && pwd -P) && export TMPDIR
 LOGS=$(mktemp -d)
 trap 'rm -rf "$LOGS"' EXIT
 
