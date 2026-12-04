@@ -258,8 +258,6 @@ hack/chart-manager_test.sh
 hack/chart-pools_test.sh
 hack/check-cache.sh
 hack/check-doc-links.sh
-hack/check-pinned-images.sh
-hack/check-pinned-images_test.sh
 hack/check-workflows.sh
 hack/check-workflows_test.sh
 hack/claude-secret.sh
@@ -280,7 +278,6 @@ hack/gitea-local.sh
 hack/heavy-guard.sh
 hack/heavy-guard_test.sh
 hack/keep-mtime_test.sh
-hack/kind_test.sh
 hack/lib/github.sh
 hack/matrix-accounts_test.sh
 hack/prune-caches.sh
