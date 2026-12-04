@@ -28,6 +28,7 @@ import { LiveCrewWriter } from './k8s/crews'
 import { LiveStandardWriter } from './k8s/standards'
 import { HealthSource, type FactoryHealth } from './k8s/health'
 import { fetchSession, signOut, type UiSession } from './k8s/session'
+import { withPublicLinks } from './lib/gitLinks'
 import { WatchMux } from './k8s/mux'
 import {
   emptyFactory,
@@ -181,8 +182,11 @@ export default function App() {
   const factory = useSource(factorySource)
   const health = useSource(healthSource)
   const story = useSource(storySource)
-  const data = story.data
-  const needItems = useMemo(() => needs(factory.data), [factory.data])
+  // Repository, issue and pull request links open at the Git host's public address, when it has one (#121).
+  const gitLinks = session?.gitLinks
+  const data = useMemo(() => withPublicLinks(story.data, gitLinks), [story.data, gitLinks])
+  const factoryData = useMemo(() => withPublicLinks(factory.data, gitLinks), [factory.data, gitLinks])
+  const needItems = useMemo(() => needs(factoryData), [factoryData])
   // Every list, Briefs and Crews included, so a late one can't hide its items;
   // a factory that can't be read goes to Story rather than waiting on it.
   const factoryRead = factory.connection.settled ?? factory.connection.loaded
@@ -289,10 +293,10 @@ export default function App() {
       paletteItems({
         projects: sortedProjects,
         story: storyView ? data : undefined,
-        factory: factory.data,
+        factory: factoryData,
         area,
       }),
-    [sortedProjects, storyView, data, factory.data, area],
+    [sortedProjects, storyView, data, factoryData, area],
   )
 
   // New brief, in a modal: where the Briefs form showed, a namespace with a
@@ -459,13 +463,13 @@ export default function App() {
       banners={banners}
       primaryAction={primaryAction}
       paletteItems={searchItems}
-      chat={chatOf(factory.data.chats, namespace)}
+      chat={chatOf(factoryData.chats, namespace)}
       chatProblems={problemsOf(factory.connection, RESOURCES.chats)}
       areas={{
         needs: (
           <NeedsArea
             items={needItems}
-            projects={factory.data.projects}
+            projects={factoryData.projects}
             // An optional list read late may still add items.
             loaded={factory.connection.loaded && factoryRead}
             problems={[...factory.connection.problems, ...(factory.connection.unread ?? [])]}
@@ -514,7 +518,7 @@ export default function App() {
         story: projectsFailed ?? storyBody,
         work: (
           <FactoryPage
-            data={factory.data}
+            data={factoryData}
             connection={factory.connection}
             health={health.data}
             healthLoaded={health.connection.loaded}
@@ -524,7 +528,7 @@ export default function App() {
         ),
         factory: (
           <FactoryArea
-            data={factory.data}
+            data={factoryData}
             connection={factory.connection}
             health={health.data}
             healthLoaded={health.connection.loaded}

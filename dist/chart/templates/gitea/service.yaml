@@ -1,4 +1,6 @@
 {{- if .Values.gitea.enabled }}
+{{- $svc := .Values.gitea.service | default dict }}
+{{- $type := $svc.type | default "ClusterIP" }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -6,7 +8,18 @@ metadata:
   namespace: {{ include "thopus.giteaNamespace" . }}
   labels:
     {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
+  {{- with $svc.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
+  {{- /* gitea.service.type: ClusterIP by default; NodePort or LoadBalancer serve it outside the cluster (#121). */}}
+  {{- if not (has $type (list "ClusterIP" "NodePort" "LoadBalancer")) }}
+  {{- fail (printf "gitea.service.type %q must be ClusterIP, NodePort or LoadBalancer" $type) }}
+  {{- end }}
+  {{- if ne $type "ClusterIP" }}
+  type: {{ $type }}
+  {{- end }}
   selector:
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: {{ .Release.Name }}
@@ -14,4 +27,7 @@ spec:
     - name: http
       port: 3000
       targetPort: http
+      {{- if and (ne $type "ClusterIP") $svc.nodePort }}
+      nodePort: {{ int $svc.nodePort }}
+      {{- end }}
 {{- end }}

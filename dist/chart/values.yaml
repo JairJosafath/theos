@@ -612,6 +612,51 @@ gitea:
   ##
   namespace: gitea
   createNamespace: true
+  ## Gitea's address outside the cluster (#121), scheme://host[:port] with no
+  ## path, such as https://git.example.com: the one address people, remote
+  ## test environments and the cluster's nodes reach it at. Set, it is Gitea's
+  ## ROOT_URL and its host DOMAIN, so the links Gitea makes (issues, pull
+  ## requests, clone URLs) and its container registry's sign-in use it; the
+  ## UI links repositories there (ui's GIT_PUBLIC_URLS); and, https on 443,
+  ## it is the publicURL of the chart's GitProviders' CI block, so remote CI
+  ## runs. The operator, the seed and the agents still talk to Gitea at its
+  ## in-cluster URL. Gitea gives the address to every CI job, which fetches
+  ## from it, and its registry sends the operator there to sign in, so it
+  ## must reach Gitea from the cluster's pods too: the CI fence lets a job out
+  ## to HTTPS on 443 at public addresses only.
+  ## Something must serve it: gitea.ingress below, gitea.service's type, or
+  ## your own proxy. Nodes pull a Container's image by this host only when a
+  ## DeployTarget's argoCD.imageRegistry names it (docs/getting-started.md,
+  ## "Gitea outside the cluster"). Empty, the default: Gitea has only its
+  ## in-cluster URL, http://gitea.<namespace>.svc.cluster.local:3000.
+  ##
+  externalURL: ""
+  ## Gitea's Service, gitea, on port 3000. ClusterIP is the default; NodePort
+  ## or LoadBalancer serve it outside the cluster without an Ingress, over
+  ## plain HTTP unless something in front adds TLS.
+  ##
+  service:
+    type: ClusterIP
+    ## With type NodePort or LoadBalancer: the node port; empty, Kubernetes
+    ## picks one.
+    nodePort: null
+    ## Such as a cloud's load balancer settings.
+    annotations: {}
+  ## An Ingress for externalURL's host, to Service gitea, every path. It needs
+  ## externalURL. A container registry push sends layers of hundreds of MB in
+  ## one request: lift the controller's body size limit in annotations (with
+  ## ingress-nginx, nginx.ingress.kubernetes.io/proxy-body-size: "0").
+  ##
+  ingress:
+    enabled: false
+    # The IngressClass; empty: the cluster's default class.
+    className: ""
+    # The Ingress's annotations, such as cert-manager.io/cluster-issuer.
+    annotations: {}
+    # The kubernetes.io/tls Secret with the host's certificate, which you or
+    # cert-manager make; with an https externalURL and none, the controller's
+    # default certificate.
+    tlsSecretName: ""
   image:
     repository: gitea/gitea
     tag: 1.27.3-rootless

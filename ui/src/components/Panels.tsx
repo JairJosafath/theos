@@ -8,6 +8,7 @@ import type { Problem, StoryData } from '../k8s/sources'
 import type { Condition, ContainerPhase } from '../k8s/types'
 import { describeContainerPhase, KIND_LABEL, plural, splitTemplateRef } from '../model/describe'
 import { crewDoing, issueList, type ActiveCrewTask, type CrewSummary } from '../model/crews'
+import { isInClusterURL } from '../lib/gitLinks'
 import { linksOf, type ContainerNode, type DiagramNode, type Link } from '../model/story'
 import { AgentName, ConditionList, CrewPhaseBadge, PhaseBadge, SessionRow } from './bits'
 import { AgentIcon, ArrowRightIcon, CrossIcon, ExternalLinkIcon, HumanIcon, PanelRightIcon, WarningIcon } from './icons'
@@ -175,10 +176,10 @@ function ContainerDetails({ node }: { node: ContainerNode }) {
           )}
         </dd>
       </dl>
-      {node.repositoryURL ? (
+      {node.repositoryURL && isInClusterURL(node.repositoryURL) ? (
         <p className="panel-note">
-          Repository addresses point inside the cluster. From outside the cluster, Gitea is usually reached through a
-          port-forward.
+          This repository address points inside the cluster. From outside it, Gitea opens through a port-forward, or at
+          the address the chart&apos;s gitea.externalURL gives it.
         </p>
       ) : null}
 
