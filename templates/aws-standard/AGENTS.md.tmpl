@@ -117,8 +117,7 @@ change here.
    (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`).
 6. `AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`, `CLAUDE.md` and `.mcp.json`
    never change: they configure the agents that check a change. Other protected files
-   change only through a Standard change (see your role guide), never in a normal pull
-   request. `.devcontainer/`, `.thopus.yaml` and `{{ .CI.Dir }}` belong to the platform.
+   change only through a Standard change (see your role guide). `.devcontainer/`, `.thopus.yaml` and `{{ .CI.Dir }}` belong to the platform.
    `Makefile`, `eslint.config.mjs`, {{ if $go }}`.golangci.yml`, {{ else if $py }}`ruff.toml`, `mypy.ini`, {{ end }}`.prettierrc.json`, `.prettierignore`,
    `.editorconfig`, `AGENTS.md`, `docs/style/`, `docs/agents/`, `.claude/agents/`,
    `docs/well-architected.md`, {{ if $ops }}`docs/runbook.md`, {{ end }}`infra/main.ts`, `infra/standard.ts`,
@@ -139,7 +138,9 @@ change here.
    normal pull request: the implementer makes the edit in the same work, in a
    commit of its own that touches only protected files, and ends the summary
    with a `Standard change:` line, and the factory moves that edit to a
-   Standard change of its own. A reviewer who finds a protected file the
+   Standard change of its own. Without thopus's operator nothing moves it:
+   it stays in the pull request as that last commit, and the reviewer judges
+   it as a Standard change. A reviewer who finds a protected file the
    change makes stale, without that line, names it as a follow-up. A file the
    Container owns that the change makes wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}`docs/runbook-resources.md`,
    {{ end }}`README.md`, `CHANGELOG.md`) is updated in the same pull request, and
@@ -425,6 +426,24 @@ change here.
 {{- end }}
 14. **No dead code:** no commented-out code, speculative options or "for later"
     features; no TODO without an issue number.
+{{- $entry := "handler" }}{{ if $site }}{{ $entry = "page" }}{{ else if eq .Framework "aws-ec2-ts" }}{{ $entry = "server" }}{{ else if eq .Framework "aws-fargate-ts" }}{{ $entry = "service" }}{{ end }}
+
+**A package that isn't the {{ $entry }}** (a library the {{ $entry }} imports, a
+test fixture, a dev tool under `src/`) passes the same `make check`, but not
+every rule above is about it.
+{{- if $site }} Rules 4, 5, 7, 8, 9, 12, 13 and 14 hold for all
+code, and rule 10 where the issue gives it a budget. Rules 1, 2, 3 and 6 are
+about the page, and rule 11 about the stack: they hold only where the package
+touches them.
+{{- else }} Rules 7, 8, 9, 12, 13 and 14 hold for all code.
+Rule 2 holds for every input it reads that it didn't make (a file, a flag, a
+network answer, another process's output), rule 5 where it logs, and rule 10
+where the issue gives it a budget. Rules 1, 3, 4, 6 and 11 are about the
+{{ $entry }} and the stack: they hold only where the package creates SDK
+clients, writes data, calls AWS or changes the stack.
+{{- end }} The pull request says
+which rules don't apply and why, and its stack sections say "No change to the
+stack"; the reviewer judges the package by the rest.
 
 ## Style guides
 

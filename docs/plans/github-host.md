@@ -355,7 +355,7 @@ is no organization). Not verified against github.com: that a 404, not a
   which wakes it then. A repository's own secret, not the
   organization's: two Projects on one organization would overwrite one
   organization secret, and a repository outside the project would read
-  it. The GitHub workflows of aws-standard v1.34.0, go-operator-standard
+  it. The GitHub workflows of aws-standard v1.35.0, go-operator-standard
   v1.11.0, go-standard v1.14.0, python-standard v1.14.0, ts-standard
   v1.14.0 and gitea-release v1.13.0 write it to `~/.netrc` in place of
   the job's token when it is set; npm keeps the job's token, which may
