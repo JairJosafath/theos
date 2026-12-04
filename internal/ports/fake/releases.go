@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The fake host's releases. A milestone's due date is the one its issues were

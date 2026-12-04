@@ -21,10 +21,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 // A Plan Task's, a Score Task's and a Triage Task's own steps on the Task

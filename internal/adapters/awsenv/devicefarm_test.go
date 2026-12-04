@@ -30,9 +30,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/devicefarm"
 	dftypes "github.com/aws/aws-sdk-go-v2/service/devicefarm/types"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // farmWorld is a fake AWS with Device Farm, a deviceFarm provider on it and

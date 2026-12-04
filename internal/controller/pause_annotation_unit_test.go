@@ -19,8 +19,8 @@ package controller
 import (
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/agentrunner"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/agentrunner"
 )
 
 // The runner has no cluster access and mirrors the API's pause annotation:

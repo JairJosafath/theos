@@ -24,8 +24,8 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // reconcileScore takes the next step of a Score Task

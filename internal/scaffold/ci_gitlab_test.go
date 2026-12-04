@@ -27,7 +27,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // gitlabJob is what the tests read of a job of a GitLab CI file.

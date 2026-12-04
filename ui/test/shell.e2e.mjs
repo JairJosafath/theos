@@ -150,9 +150,9 @@ describe('the shell', () => {
     await about.getByText('factory.thopus.io/v1beta1').waitFor({ timeout: 5000 })
     const href = (name) => about.getByRole('link', { name }).getAttribute('href')
     // The test build is unreleased, so main's docs and every release.
-    assert.equal(await href('Release notes'), 'https://github.com/JairJosafath/theos/releases')
+    assert.equal(await href('Release notes'), 'https://github.com/JairJosafath/thopus/releases')
     assert.match(await href(/The design/), /\/blob\/main\/docs\/design\.md$/)
-    assert.equal(await href('The repository'), 'https://github.com/JairJosafath/theos')
+    assert.equal(await href('The repository'), 'https://github.com/JairJosafath/thopus')
   })
 
   it('opens an object in the drawer over the area, full width on request, and Esc leaves the area', async () => {

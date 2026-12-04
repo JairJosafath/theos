@@ -38,8 +38,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	"sigs.k8s.io/controller-runtime/pkg/source"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The receiver of alerts (docs/plans/done/alerts.md, decisions 2 and 3): it

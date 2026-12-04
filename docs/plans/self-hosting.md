@@ -148,7 +148,7 @@ Done when:
 2. **Gitea is the source of truth, and GitHub a private mirror.**
    - Gitea is the only Git host the factory has (design.md, "One Git host"),
      its limits are the owner's, and its protected files are the fence.
-   - Gitea's push mirror syncs every push to `JairJosafath/theos`.
+   - Gitea's push mirror syncs every push to `JairJosafath/thopus`.
      Nothing is written on the GitHub side again.
    - GitHub keeps one job: `release.yml` builds the releases from the tags
      the mirror pushes. Every other workflow there is disabled.
@@ -489,7 +489,7 @@ passes.
       `gitea-admin` (the `factory-ops` skill; never print it).
    2. `POST /api/v1/repos/migrate` with:
       - `service: github`;
-      - `clone_addr` `https://github.com/JairJosafath/theos.git`;
+      - `clone_addr` `https://github.com/JairJosafath/thopus.git`;
       - `auth_token`: the device's GitHub token, the one `gh_token` in
         `hack/lib/github.sh` reads from the git credential helper;
       - `repo_owner: factory`, `repo_name: theos`, `private: true`;
@@ -501,12 +501,12 @@ passes.
    issue, with their GitHub titles.
 9. **Set up the mirror.**
    1. Add a push mirror on `factory/theos` to
-      `https://github.com/JairJosafath/theos.git`, with the same token,
+      `https://github.com/JairJosafath/thopus.git`, with the same token,
       `sync_on_commit: true` and an interval of 8 hours.
    2. On GitHub, `gh workflow disable` every workflow except `release.yml`.
    3. If main's branch rule refuses the mirror's push, turn off its admin
       enforcement
-      (`gh api -X DELETE repos/JairJosafath/theos/branches/main/protection/enforce_admins`).
+      (`gh api -X DELETE repos/JairJosafath/thopus/branches/main/protection/enforce_admins`).
    4. Sync, then check that both mains are the same commit.
 
    If Gitea's mirror can't push at all (GitHub refuses a ref it won't

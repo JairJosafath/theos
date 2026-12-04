@@ -25,7 +25,7 @@ import (
 	rbacv1 "k8s.io/api/rbac/v1"
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // controller-gen writes any resource name an RBAC marker gives, and the

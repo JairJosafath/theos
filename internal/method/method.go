@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Project is what the lead's files say of a project.

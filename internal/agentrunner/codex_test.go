@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Codex's tokens: OpenAI counts the cached input in input_tokens, so the

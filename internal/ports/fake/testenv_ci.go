@@ -19,7 +19,7 @@ package fake
 import (
 	"context"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake provider's leases that run a CI runner

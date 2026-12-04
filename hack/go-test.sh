@@ -33,7 +33,7 @@
 set -uo pipefail
 
 GO=${GO:-go}
-SHARDED=github.com/JairJosafath/theos/internal/controller
+SHARDED=github.com/JairJosafath/thopus/internal/controller
 say() { echo "make test: $*" >&2; }
 
 flags=() pkgs=() cover=

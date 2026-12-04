@@ -19,8 +19,8 @@ package controller
 import (
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // #72: only the build of an issue, with no pull request yet, ends on its

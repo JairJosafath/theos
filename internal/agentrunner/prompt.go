@@ -23,7 +23,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // projectNotes points the agent to the project's notes, right after AGENTS.md.

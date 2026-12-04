@@ -19,7 +19,7 @@ package controller
 import (
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // TestSourceName maps the names GitHub gives uploaded files back to Gitea's.

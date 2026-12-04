@@ -23,8 +23,8 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The fake host's agent access: a bot user per repository, with a fresh

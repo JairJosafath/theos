@@ -20,7 +20,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 func TestUpdateFileAfter(t *testing.T) {

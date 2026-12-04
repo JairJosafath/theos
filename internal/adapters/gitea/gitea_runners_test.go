@@ -25,7 +25,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // ownerRunners is a Gitea at handler, as the webshop organization's runners.

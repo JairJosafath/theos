@@ -22,7 +22,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // TestToolchainReleaseIsPublished263 checks that the release whose toolchain

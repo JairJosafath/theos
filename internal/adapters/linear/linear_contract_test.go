@@ -20,9 +20,9 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/linear/lineartest"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/adapters/linear/lineartest"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 const (

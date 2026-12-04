@@ -25,11 +25,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // bumpedTemplates serves inner, and the template named name (its URL's last

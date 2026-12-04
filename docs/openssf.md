@@ -36,7 +36,7 @@ because the form asks for them.
 
 | Criterion | Level | State | Evidence |
 | --- | --- | --- | --- |
-| repo_public | MUST | Met | <https://github.com/JairJosafath/theos>, public since 2026-11-10 |
+| repo_public | MUST | Met | <https://github.com/JairJosafath/thopus>, public since 2026-11-10 |
 | repo_track | MUST | Met | Git: who changed what and when, pull requests with `Closes #N` |
 | repo_interim | MUST | Met | every pull request merges to main between releases |
 | repo_distributed | SUGGESTED | Met | Git |

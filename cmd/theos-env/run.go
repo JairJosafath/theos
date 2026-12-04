@@ -33,7 +33,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // runMain runs a command in the environment the run leased as name, and

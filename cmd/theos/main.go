@@ -40,21 +40,21 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
 	// The one Git host adapter beside GitHub's; the operator's, as in cmd/main.go.
-	hostadapter "github.com/JairJosafath/theos/internal/adapters/gitea"
-	"github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/adapters/gitlab"
-	"github.com/JairJosafath/theos/internal/buildinfo"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
+	hostadapter "github.com/JairJosafath/thopus/internal/adapters/gitea"
+	"github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab"
+	"github.com/JairJosafath/thopus/internal/buildinfo"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // theosURL is the theos repository, whose chart's catalog init writes and
 // whose templates the entries name.
-const theosURL = "https://github.com/JairJosafath/theos"
+const theosURL = "https://github.com/JairJosafath/thopus"
 
 const usage = `theos works a project with no cluster.
 
@@ -137,7 +137,7 @@ made, and an implementer's done names the head of the Task's branch.
 theos merge merges nothing there: the operator merges.
 
 Install a release with:
-  go install github.com/JairJosafath/theos/cmd/theos@<tag>
+  go install github.com/JairJosafath/thopus/cmd/theos@<tag>
 `
 
 // deps are what run reaches the world through; main gives the real ones.

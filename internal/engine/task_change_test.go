@@ -21,9 +21,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 // A Task's own ends and the Standard change on the Task tick (#336, slice

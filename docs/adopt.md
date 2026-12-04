@@ -268,7 +268,7 @@ a given workflow of yours runs on the factory's runner images, and merging
 the Standard's pull request on a real host whose `main` already has the
 rule of step 4. If a step
 here doesn't do what it says,
-[report it](https://github.com/JairJosafath/theos/issues/new?template=user-report.yml).
+[report it](https://github.com/JairJosafath/thopus/issues/new?template=user-report.yml).
 
 ## What comes next
 

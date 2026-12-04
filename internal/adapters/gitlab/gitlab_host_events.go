@@ -30,7 +30,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Events on GitLab (#299). The owner's webhook is the group's where GitLab

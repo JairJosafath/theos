@@ -28,8 +28,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/JairJosafath/theos/internal/adapters/linear/lineartest"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/linear/lineartest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 const marker = "<!-- test:request stage=planned -->"

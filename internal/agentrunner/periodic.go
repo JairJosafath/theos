@@ -27,7 +27,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A run killed with no warning (a power loss, wsl --shutdown) has no SIGTERM

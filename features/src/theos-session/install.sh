@@ -19,9 +19,9 @@ SUMMARY="${SUMMARY:-}"
 # Who signs SHA256SUMS: the certificate's identity, a regular expression, and
 # its OIDC issuer. The defaults are this repository's Release workflow on a
 # version tag, through GitHub Actions; a fork that releases its own sets both.
-SIGNER_IDENTITY="${SIGNERIDENTITY:-^https://github\.com/JairJosafath/theos/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$}"
+SIGNER_IDENTITY="${SIGNERIDENTITY:-^https://github\.com/JairJosafath/thopus/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$}"
 SIGNER_ISSUER="${SIGNERISSUER:-https://token.actions.githubusercontent.com}"
-MODULE="github.com/JairJosafath/theos/cmd/theos-session"
+MODULE="github.com/JairJosafath/thopus/cmd/theos-session"
 # Where the client and the start script go; a test points it elsewhere.
 BIN_DIR="${THEOS_SESSION_BIN_DIR:-/usr/local/bin}"
 DEST=$BIN_DIR/theos-session

@@ -30,13 +30,13 @@ import (
 
 	"github.com/google/go-containerregistry/pkg/registry"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 
-	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
-	"github.com/JairJosafath/theos/internal/oci/ocitest"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab/gitlabtest"
+	"github.com/JairJosafath/thopus/internal/oci/ocitest"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // gitHostEnv is the GitHost contract's environment on gl (#299).

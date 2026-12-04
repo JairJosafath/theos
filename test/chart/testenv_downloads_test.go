@@ -51,7 +51,7 @@ func TestReleaseAttachesWhatRemoteMachinesDownload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("helm template: %v", err)
 	}
-	releaseFiles := "https://github.com/JairJosafath/theos/releases/download/v" + version + "/"
+	releaseFiles := "https://github.com/JairJosafath/thopus/releases/download/v" + version + "/"
 	found := map[string]string{}
 	for _, m := range testEnvDownloadFlag.FindAllSubmatch(out, -1) {
 		found[string(m[1])] = string(m[2])

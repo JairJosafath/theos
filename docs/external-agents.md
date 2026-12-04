@@ -19,7 +19,7 @@ admission policy that lets only a person register one (#309), the
 its decision (#311); and the UI's mark on an outside spot, tested with
 `make ui-test` (#312).
 Nobody has yet walked a Task with a real agent on a real cluster: that is
-[#371](https://github.com/JairJosafath/theos/issues/371), and
+[#371](https://github.com/JairJosafath/thopus/issues/371), and
 [What is not tested yet](#what-is-not-tested-yet) lists what it settles.
 Where this page says how a host or an agent behaves, it says what the code
 and its tests do, not what a walk saw.
@@ -358,7 +358,7 @@ whatever else its token reaches its holder revokes on the host.
 
 ## What is not tested yet
 
-The walk of [#371](https://github.com/JairJosafath/theos/issues/371): a
+The walk of [#371](https://github.com/JairJosafath/thopus/issues/371): a
 person runs one Task with a local Claude Code on a cluster of theirs, with
 the host's pages as the evidence in [screenshots/](screenshots/). It
 settles:

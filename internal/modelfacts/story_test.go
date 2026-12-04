@@ -22,9 +22,9 @@ import (
 
 	"k8s.io/apimachinery/pkg/api/equality"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
 )
 
 func TestStoryObjectWritesOnlyThePlannedOperations(t *testing.T) {

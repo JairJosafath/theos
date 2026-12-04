@@ -36,7 +36,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // fakeGit is a repository's git objects and refs, hashed as git hashes them,

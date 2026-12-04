@@ -54,7 +54,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // maxPackageFile is the largest release file Publish reads. A larger one is no

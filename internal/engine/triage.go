@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TriageInput is what a Crew's triage tick is told rather than reads: the

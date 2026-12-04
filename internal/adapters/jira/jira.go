@@ -41,7 +41,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // APIURL is where Atlassian's API gateway is, which a scoped API token

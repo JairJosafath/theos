@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // An AWS data store is a DataStore on a Connector: the dynamodb Connector

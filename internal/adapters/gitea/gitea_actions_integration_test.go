@@ -27,7 +27,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestGiteaActionsIntegration pins what gitea_actions.go assumes of Gitea's

@@ -26,13 +26,13 @@ import (
 	"slices"
 	"strings"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/harness"
-	"github.com/JairJosafath/theos/internal/harness/claudecode"
-	"github.com/JairJosafath/theos/internal/harness/codex"
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/harness"
+	"github.com/JairJosafath/thopus/internal/harness/claudecode"
+	"github.com/JairJosafath/thopus/internal/harness/codex"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
 )
 
 // LeadProject is m as the lead's files say it (docs/plans/lead-runtime.md,

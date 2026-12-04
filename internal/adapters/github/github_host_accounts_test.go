@@ -20,8 +20,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/github/githubtest"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/github/githubtest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestAccountAccessReadsTheRole306: the access is the role GitHub names,

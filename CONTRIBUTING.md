@@ -7,7 +7,7 @@ decides what.
 
 ## Ask for something or report a problem
 
-[Open an issue](https://github.com/JairJosafath/theos/issues/new/choose) with
+[Open an issue](https://github.com/JairJosafath/thopus/issues/new/choose) with
 the form that fits: a bug, a feature or improvement, or a catalog template.
 Say what happened and what you expected, or what you want and why. You don't
 need to say how to build it: designing is our job. You are asked to explain

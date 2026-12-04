@@ -24,10 +24,10 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/JairJosafath/theos/internal/harness"
-	"github.com/JairJosafath/theos/internal/harness/claudecode"
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/harness"
+	"github.com/JairJosafath/thopus/internal/harness/claudecode"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 func project() method.Project {

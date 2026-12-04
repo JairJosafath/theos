@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "name": "theos Session client",
   "description": "Installs theos-session and, while the devcontainer runs, registers it as a Session on its Container in theos.",
-  "documentationURL": "https://github.com/JairJosafath/theos/tree/main/features/src/theos-session",
+  "documentationURL": "https://github.com/JairJosafath/thopus/tree/main/features/src/theos-session",
   "options": {
     "binaryUrl": {
       "type": "string",
@@ -28,7 +28,7 @@
     },
     "signerIdentity": {
       "type": "string",
-      "default": "^https://github\\.com/JairJosafath/theos/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "^https://github\\.com/JairJosafath/thopus/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
       "description": "Regular expression of the certificate identity that signs SHA256SUMS (SHA256SUMS.sigstore.json, checked when cosign is on PATH). Default: this repository's Release workflow on a version tag."
     },
     "signerIssuer": {

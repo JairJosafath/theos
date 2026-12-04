@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // domainLayers are two Domains after the webshop layers, sorted by name.

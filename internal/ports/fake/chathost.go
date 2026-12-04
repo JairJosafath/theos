@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // ChatHost is a chat host in memory, for the controllers' tests and the

@@ -21,13 +21,13 @@ yet](#what-is-not-tested-yet) lists what that walk settles.
 ## 1. Get theos and its credential
 
 Download `theos-<os>-<arch>` (Linux or macOS, amd64 or arm64) from the
-[releases page](https://github.com/JairJosafath/theos/releases), check it
+[releases page](https://github.com/JairJosafath/thopus/releases), check it
 against the release's `SHA256SUMS`, and put it on your `PATH`:
 
 ```sh
 VERSION=X.Y.Z    # a release that has the theos binary (#318)
-curl -fsSLO "https://github.com/JairJosafath/theos/releases/download/v$VERSION/theos-linux-amd64"
-curl -fsSLO "https://github.com/JairJosafath/theos/releases/download/v$VERSION/SHA256SUMS"
+curl -fsSLO "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/theos-linux-amd64"
+curl -fsSLO "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS
 install -m 0755 theos-linux-amd64 ~/.local/bin/theos
 ```
@@ -35,7 +35,7 @@ install -m 0755 theos-linux-amd64 ~/.local/bin/theos
 Or build it at a release's tag with Go:
 
 ```sh
-go install github.com/JairJosafath/theos/cmd/theos@v$VERSION
+go install github.com/JairJosafath/thopus/cmd/theos@v$VERSION
 ```
 
 A binary built from a checkout with `go build` names no release, so
@@ -220,7 +220,7 @@ picks up from the host.
 
   ```sh
   curl -fsSL -o /usr/local/bin/theos \
-    "https://github.com/JairJosafath/theos/releases/download/v$VERSION/theos-linux-amd64"
+    "https://github.com/JairJosafath/thopus/releases/download/v$VERSION/theos-linux-amd64"
   chmod 0755 /usr/local/bin/theos
   ```
 

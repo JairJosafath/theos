@@ -27,8 +27,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Releases, the source at a tag and a commit's tree on GitLab, for a

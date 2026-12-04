@@ -26,10 +26,10 @@ import (
 	"strings"
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/nocluster"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/nocluster"
 )
 
 // jsonFields are the JSON names of t's fields.
@@ -162,7 +162,7 @@ func TestStatusNamesWhatIsNotHonoured333(t *testing.T) {
 // the release's agent image, and a Crew to uncomment once the model has a
 // Container; the file decodes, and so does the Crew once uncommented.
 func TestInitWritesAgents333(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: theosURL, ref: tag},
 		nocluster.InitOptions{Project: "shop", Remote: "git@github.com:acme/theos-shop.git", TheosURL: theosURL,
 			Ref: tag})
@@ -179,7 +179,7 @@ func TestInitWritesAgents333(t *testing.T) {
 	for i, name := range []string{"implementer", "reviewer"} {
 		a := m.Agents[i]
 		if a.Name != name || a.Spec.Harness != c4v1beta1.HarnessClaudeCode || a.Spec.Model == "" ||
-			a.Spec.Image != "ghcr.io/jairjosafath/theos/agent-go:0.9.0" {
+			a.Spec.Image != "ghcr.io/jairjosafath/thopus/agent-go:0.9.0" {
 			t.Errorf("Agent %d = %s %+v; want %s on claude-code at the release's agent image", i, a.Name, a.Spec, name)
 		}
 	}
@@ -323,7 +323,7 @@ func withAllRoles(t *testing.T) webshop {
 		"  specApproval: Person\n  verifier:\n    name: verifier", 1)
 	for _, name := range []string{"triager", "verifier"} {
 		w.setup += "\n---\napiVersion: factory.thopus.io/v1beta1\nkind: Agent\nmetadata:\n  name: " + name +
-			"\nspec:\n  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0\n  harness: claude-code\n" +
+			"\nspec:\n  image: ghcr.io/jairjosafath/thopus/agent-go:0.9.0\n  harness: claude-code\n" +
 			"  model: claude-haiku-5-5\n"
 	}
 	return w

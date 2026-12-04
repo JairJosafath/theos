@@ -28,7 +28,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The Events port on GitHub, step 6 of docs/plans/github-host.md (#79): the

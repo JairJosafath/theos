@@ -12,7 +12,7 @@ fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
 unset THEOS_TEST_PROCS THEOS_TEST_MIN_MEM_GIB THEOS_SLOWEST_SPECS
 
-CTRL=github.com/JairJosafath/theos/internal/controller
+CTRL=github.com/JairJosafath/thopus/internal/controller
 # The parts after the first run the suite alone, not the package's plain tests.
 R="-run ^TestControllers\$ $CTRL"
 # The go test that builds the suite once, before the parts: it runs no test.

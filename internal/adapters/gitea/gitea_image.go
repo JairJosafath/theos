@@ -25,9 +25,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/oci"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/oci"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // PublishImage pushes the image archive of repo's release of tag, its one

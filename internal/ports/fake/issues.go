@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake host's issues, labels and reviews. Issue numbers count separately

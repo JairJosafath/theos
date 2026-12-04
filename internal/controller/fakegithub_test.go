@@ -36,8 +36,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // fakeGitHub is GitHub's release API over httptest, for the repositories made

@@ -39,8 +39,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/buildinfo"
-	"github.com/JairJosafath/theos/internal/modelproxy"
+	"github.com/JairJosafath/thopus/internal/buildinfo"
+	"github.com/JairJosafath/thopus/internal/modelproxy"
 )
 
 // shutdownGrace is how long a stop waits for open requests, the drain

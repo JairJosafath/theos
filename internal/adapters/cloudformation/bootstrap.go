@@ -35,8 +35,8 @@ import (
 	"github.com/go-logr/logr"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // bootstrapTemplates holds the CDK bootstrap template of the pinned aws-cdk

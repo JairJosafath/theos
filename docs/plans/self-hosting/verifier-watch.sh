@@ -19,7 +19,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$root"
-repo=JairJosafath/theos
+repo=JairJosafath/thopus
 state_dir=.dev/self-hosting
 parent_file=.dev/self-hosting-parent
 log=.dev/self-hosting-verifier.log

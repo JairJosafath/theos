@@ -33,8 +33,8 @@ import (
 
 	"github.com/google/go-containerregistry/pkg/registry"
 
-	"github.com/JairJosafath/theos/internal/oci/ocitest"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/oci/ocitest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // imageHost is a Gitea serving the release of v1.0.0 of webshop/orders-api

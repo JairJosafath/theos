@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // aws-standard is a whole TypeScript Standard copied from ts-standard

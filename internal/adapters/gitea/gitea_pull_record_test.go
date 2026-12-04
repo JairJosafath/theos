@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // A merged pull request's size and its commits, for the factory's metrics

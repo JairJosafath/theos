@@ -30,9 +30,9 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/nocluster"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/nocluster"
 )
 
 var updateSample = flag.Bool("update", false, "write config/samples/no-cluster-export/webshop.yaml again")

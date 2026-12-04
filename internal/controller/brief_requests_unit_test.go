@@ -20,7 +20,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // noTeamsTracker is an IssueTracker without the TeamMembers capability, as a

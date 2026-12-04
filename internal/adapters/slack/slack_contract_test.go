@@ -20,9 +20,9 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/slack/slacktest"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/adapters/slack/slacktest"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // workspace is a fresh fake workspace with the app's bot, and the Client

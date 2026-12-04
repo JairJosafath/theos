@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Standard's update, as the operator's Container reconciler and theos

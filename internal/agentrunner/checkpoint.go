@@ -33,7 +33,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A run continues from a checkpoint (docs/design.md, "A run continues from a

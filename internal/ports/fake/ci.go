@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake host's CI: the runs of a tag or commit, their jobs, the runners

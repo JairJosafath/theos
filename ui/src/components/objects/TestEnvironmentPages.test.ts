@@ -179,7 +179,7 @@ describe('a TestEnvironment’s page', () => {
     const t = text(html)
     expect(html).toContain('aria-label="TestEnvironment browser"')
     expect(t).toContain('Provider A pod per lease, on this cluster (local)')
-    expect(t).toContain('Image ghcr.io/jairjosafath/theos/env-browser:0.30.0')
+    expect(t).toContain('Image ghcr.io/jairjosafath/thopus/env-browser:0.30.0')
     expect(t).toContain('Devices None.')
     expect(t).toContain('Resources requests: cpu 500m, memory 1Gi; limits: cpu 2, memory 4Gi')
     expect(t).toContain('Live 1 of 2 leased')

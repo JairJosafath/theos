@@ -37,13 +37,13 @@ import (
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/features"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/features"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // webshop is the webshop sample (config/samples/webshop) as model files: the
@@ -564,7 +564,7 @@ func sampleModels(t *testing.T) []sampleModel {
 		models = append(models, sampleModel{name: "adopt/proposed/" + filepath.Base(file),
 			story: slices.Concat(billing, read("adopt/proposed/"+filepath.Base(file), true)), setup: setup})
 	}
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	files, err := nocluster.Init(context.Background(), chartFetcher{t: t, url: theosURL, ref: tag},
 		nocluster.InitOptions{Project: "shop", Remote: "https://git.example.com/acme/theos-shop.git",
 			Provider: model.Hosts()[0], TheosURL: theosURL, Ref: tag})
@@ -774,7 +774,7 @@ func TestImports(t *testing.T) {
 	noClusterDeps(t, module+"api/v1beta1")
 }
 
-const module = "github.com/JairJosafath/theos/"
+const module = "github.com/JairJosafath/thopus/"
 
 // oneOf reports whether p is one of the module's packages pkgs.
 func oneOf(p string, pkgs ...string) bool {

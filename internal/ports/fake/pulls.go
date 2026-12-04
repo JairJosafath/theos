@@ -24,8 +24,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The fake host's pull requests: opening, reading, commenting, merging and

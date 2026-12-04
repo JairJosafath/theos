@@ -17,8 +17,8 @@ limitations under the License.
 package controller
 
 import (
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // briefPrompts returns the Brief's prompts where its status counts them:

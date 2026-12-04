@@ -31,7 +31,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Step 12 of docs/plans/self-hosting.md: running Tasks pause at a tool

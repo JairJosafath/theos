@@ -49,7 +49,7 @@ func TestReleasedChartNamesItsSessionClient(t *testing.T) {
 	}
 	pkg := filepath.Join(dir, "theos-"+version+".tgz")
 	manager := "templates/manager/manager.yaml"
-	github := "https://github.com/JairJosafath/theos/releases/download/v" + version + "/theos-session-linux-${arch}"
+	github := "https://github.com/JairJosafath/thopus/releases/download/v" + version + "/theos-session-linux-${arch}"
 
 	cases := []struct {
 		name string

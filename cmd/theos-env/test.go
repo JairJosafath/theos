@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // testRunPoll is how often `theos-env test` looks for the operator's answer

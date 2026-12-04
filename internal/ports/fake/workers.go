@@ -22,8 +22,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Workers is a ports.Workers in memory, the way a runtime whose sessions

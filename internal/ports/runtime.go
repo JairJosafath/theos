@@ -20,7 +20,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The runtime's ports (docs/plans/lead-runtime.md, decision 3): where a

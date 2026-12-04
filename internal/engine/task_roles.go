@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The spec writer's and the verifier's steps of a Task tick (#337;

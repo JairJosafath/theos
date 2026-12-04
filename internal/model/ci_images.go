@@ -25,7 +25,7 @@ import (
 
 // ToolchainRegistry is where a release of the factory publishes its images,
 // the toolchain images base and go among them (.github/workflows/release.yml).
-const ToolchainRegistry = "ghcr.io/jairjosafath/theos"
+const ToolchainRegistry = "ghcr.io/jairjosafath/thopus"
 
 // ToolchainRelease is the factory release whose toolchain images a
 // Standard's GitHub check falls back to when the repository's Actions

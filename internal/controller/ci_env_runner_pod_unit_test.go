@@ -25,15 +25,15 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // envRunner is the pool input of test environment android, which asks for
 // KVM, in GitProvider forge's pool.
 func envRunner() runnerPodInput {
 	env := &c4v1beta1.TestEnvironment{ObjectMeta: objectMeta("shop", "android"), Spec: c4v1beta1.TestEnvironmentSpec{
-		Local: &c4v1beta1.TestEnvironmentLocal{Image: "ghcr.io/jairjosafath/theos/env-android:0.31.0",
+		Local: &c4v1beta1.TestEnvironmentLocal{Image: "ghcr.io/jairjosafath/thopus/env-android:0.31.0",
 			Resources:        corev1.ResourceRequirements{Requests: corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("4Gi")}},
 			Devices:          map[corev1.ResourceName]resource.Quantity{"devices.kubevirt.io/kvm": resource.MustParse("1")},
 			RuntimeClassName: "kvm", NodeSelector: map[string]string{"kvm": "true"},
@@ -107,7 +107,7 @@ func TestBuildEnvRunnerPodContainers(t *testing.T) {
 		t.Error("register doesn't mount the folder it copies the runner to")
 	}
 	c := spec.Containers[0]
-	if c.Image != "ghcr.io/jairjosafath/theos/env-android:0.31.0" ||
+	if c.Image != "ghcr.io/jairjosafath/thopus/env-android:0.31.0" ||
 		!reflect.DeepEqual(c.Command, []string{envRunnerDir + "/entrypoint"}) {
 		t.Errorf("runner container %s %v, want the copied runner on the environment's image", c.Image, c.Command)
 	}

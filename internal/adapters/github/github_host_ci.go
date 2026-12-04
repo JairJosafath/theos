@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The CI port on GitHub Actions, step 5 of docs/plans/github-host.md (#78).

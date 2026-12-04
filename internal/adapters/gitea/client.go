@@ -27,7 +27,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Client builds Providers. It is what the operator uses; tests substitute

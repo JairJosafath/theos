@@ -26,7 +26,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // ErrArchive is in every error ReadArchive makes of the archive itself, so a

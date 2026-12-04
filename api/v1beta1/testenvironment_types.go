@@ -108,7 +108,7 @@ type TestEnvironmentCI struct {
 // runs `theos-env serve` there, so any image with the tools works.
 type TestEnvironmentLocal struct {
 	// image has the environment's tools, such as
-	// ghcr.io/jairjosafath/theos/env-browser:<version>. It is pinned: a tag
+	// ghcr.io/jairjosafath/thopus/env-browser:<version>. It is pinned: a tag
 	// other than latest, or a digest.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=500

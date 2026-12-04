@@ -25,9 +25,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 const (
@@ -291,7 +291,7 @@ func TestMacLeaseCostCountsTheHostsMinimum(t *testing.T) {
 // ${os} fails the lease before any host is allocated.
 func TestMacNeedsTheDarwinBuild(t *testing.T) {
 	w := newWorld()
-	w.p.toolsURL = "https://github.com/JairJosafath/theos/releases/download/v0.31.0/theos-env-linux-${arch}"
+	w.p.toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-linux-${arch}"
 	env := w.mac(0)
 	l := w.lease(t, request(env, "add-share-sheet-r1-implement"))
 	if l.State != model.LeaseFailed || !strings.Contains(l.Message, "names no ${os}") {

@@ -154,7 +154,7 @@ session can reach: a setting, an account, a tag. Each is one step.
 2. **Make the GHCR packages public**, after step 5: the first release
    from this repository makes them, private (each package has its own
    visibility: the chart and the thirteen images under
-   `ghcr.io/jairjosafath/theos`). Until then nobody but the owner can
+   `ghcr.io/jairjosafath/thopus`). Until then nobody but the owner can
    install a release, and `hack/quickstart.sh` says so and stops.
 3. **Settings, now it is public:** private vulnerability reporting on;
    Discussions on, for questions; Actions' "Require approval for all outside

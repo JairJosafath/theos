@@ -30,16 +30,16 @@ func TestPinnedImageProblem263(t *testing.T) {
 		image string
 		ok    bool
 	}{
-		{"ghcr.io/jairjosafath/theos/go:0.32.0", true},
+		{"ghcr.io/jairjosafath/thopus/go:0.32.0", true},
 		{"registry.example.com:5000/tools/go:1.2.3", true},
-		{"ghcr.io/jairjosafath/theos/go" + digest, true},
-		{"ghcr.io/jairjosafath/theos/go:0.32.0" + digest, true},
-		{"ghcr.io/jairjosafath/theos/go:latest" + digest, true},
-		{"ghcr.io/jairjosafath/theos/go", false},
+		{"ghcr.io/jairjosafath/thopus/go" + digest, true},
+		{"ghcr.io/jairjosafath/thopus/go:0.32.0" + digest, true},
+		{"ghcr.io/jairjosafath/thopus/go:latest" + digest, true},
+		{"ghcr.io/jairjosafath/thopus/go", false},
 		{"registry.example.com:5000/tools/go", false},
-		{"ghcr.io/jairjosafath/theos/go:latest", false},
+		{"ghcr.io/jairjosafath/thopus/go:latest", false},
 		{"theos/go:dev", false},
-		{"ghcr.io/jairjosafath/theos/go:main", false},
+		{"ghcr.io/jairjosafath/thopus/go:main", false},
 		{"", false},
 		{"ghcr.io/x/go:1' }}", false},
 		{"https://ghcr.io/x/go:1", false},
@@ -78,7 +78,7 @@ func TestPinnedImageProblemGrammar284(t *testing.T) {
 		{"a tag starting with a dash: go:-1", "go:-1", "not an image reference"},
 		{"a tag starting with a dot", "go:.1", "not an image reference"},
 		{"a 129-character tag", "go:" + strings.Repeat("a", 129), "not an image reference"},
-		{"an uppercase repository", "ghcr.io/JairJosafath/theos/go:1.2.3", "not lowercase"},
+		{"an uppercase repository", "ghcr.io/JairJosafath/thopus/go:1.2.3", "not lowercase"},
 		{"an uppercase repository with no host", "Theos/go:1.2.3", "not lowercase"},
 		{"the moving tag latest", "ghcr.io/x/go:latest", "which moves"},
 		{"the moving tag stable", "ghcr.io/x/go:stable", "which moves"},
@@ -132,7 +132,7 @@ func TestDefaultCIImages263(t *testing.T) {
 // the #263 default images, fixed at release 0.32.0 whatever ToolchainRelease
 // moves to, and that OrLegacy fills only what is empty.
 func TestLegacyCIImages284(t *testing.T) {
-	want := CIImages{Go: "ghcr.io/jairjosafath/theos/go:0.32.0", Base: "ghcr.io/jairjosafath/theos/base:0.32.0"}
+	want := CIImages{Go: "ghcr.io/jairjosafath/thopus/go:0.32.0", Base: "ghcr.io/jairjosafath/thopus/base:0.32.0"}
 	if got := LegacyCIImages(); got != want {
 		t.Errorf("LegacyCIImages() = %+v, want %+v", got, want)
 	}

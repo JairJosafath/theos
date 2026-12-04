@@ -133,7 +133,7 @@ func TestImagePinned(t *testing.T) {
 		image string
 		want  bool
 	}{
-		{"ghcr.io/jairjosafath/theos/env-browser:0.31.0", true},
+		{"ghcr.io/jairjosafath/thopus/env-browser:0.31.0", true},
 		{"mcr.microsoft.com/playwright:v1.64.1-noble", true},
 		{"mcr.microsoft.com/playwright" + digest, true},
 		{"mcr.microsoft.com/playwright:latest" + digest, true},

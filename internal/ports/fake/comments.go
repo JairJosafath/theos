@@ -19,7 +19,7 @@ package fake
 import (
 	"context"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake host's stamped comments (ports.IssueComments): each comment an

@@ -27,8 +27,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // #319: History over smart HTTP tells a host's answers apart: 404 is

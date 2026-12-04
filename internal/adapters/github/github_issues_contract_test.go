@@ -22,8 +22,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // TestIssueTrackerContract covers #61: the GitHub issues client passes the

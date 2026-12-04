@@ -23,8 +23,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TaskHost is what a Task tick reaches on the Git host: the repository, its

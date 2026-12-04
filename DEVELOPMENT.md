@@ -12,8 +12,8 @@ Desktop with WSL integration turned on for your distro (not needed on a lite
 device).
 
 ```sh
-git clone https://github.com/JairJosafath/theos.git
-cd theos
+git clone https://github.com/JairJosafath/thopus.git
+cd thopus
 code .
 ```
 

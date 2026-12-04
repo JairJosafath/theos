@@ -17,7 +17,7 @@ limitations under the License.
 // Package buildinfo holds what a build stamps into the binary. The operator's
 // Dockerfile sets Version from its VERSION build argument:
 //
-//	go build -ldflags=-X=github.com/JairJosafath/theos/internal/buildinfo.Version=1.2.3
+//	go build -ldflags=-X=github.com/JairJosafath/thopus/internal/buildinfo.Version=1.2.3
 //
 // A build that sets nothing, such as go run or a test, is DevVersion.
 package buildinfo

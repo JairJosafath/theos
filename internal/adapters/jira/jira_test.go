@@ -28,8 +28,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/jira/jiratest"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/jira/jiratest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The text of the items and comments these tests file and look for.

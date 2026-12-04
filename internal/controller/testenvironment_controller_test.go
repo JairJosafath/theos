@@ -27,16 +27,16 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // newBrowserEnvironment is a local browser TestEnvironment in ns.
 func newBrowserEnvironment(ns string) *c4v1beta1.TestEnvironment {
 	return &c4v1beta1.TestEnvironment{ObjectMeta: objectMeta(ns, "browser"), Spec: c4v1beta1.TestEnvironmentSpec{
 		Description: "Chromium, Firefox and WebKit with Playwright, and a virtual display",
-		Local:       &c4v1beta1.TestEnvironmentLocal{Image: "ghcr.io/jairjosafath/theos/env-browser:0.31.0"}}}
+		Local:       &c4v1beta1.TestEnvironmentLocal{Image: "ghcr.io/jairjosafath/thopus/env-browser:0.31.0"}}}
 }
 
 // testEnvReady waits for env's Ready to have status and reason, and returns it.

@@ -24,8 +24,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Branch and tag rules on GitLab (#296). The factory's own Standard keeps

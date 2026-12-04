@@ -29,7 +29,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestGiteaSourceIntegration reads a tagged repository holding an executable

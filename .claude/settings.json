@@ -53,7 +53,7 @@
       "Bash(hack/lib/github.sh:*)",
       "Bash(gh issue edit:*)",
       "Bash(gh pr edit:*)",
-      "Bash(gh api repos/JairJosafath/theos/milestones:*)",
+      "Bash(gh api repos/JairJosafath/thopus/milestones:*)",
       "Edit(hack/lib/github.sh)",
       "Bash(claude -p --model fable:*)",
       "Bash(hack/lib/github.sh:*)",

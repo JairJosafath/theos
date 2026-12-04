@@ -425,7 +425,7 @@ type ContainerStandardStatus struct {
 	// with them and the files it brings with the operator's own, so only a
 	// change of the Standard's ref or of the checks moves them, never an
 	// operator release alone. Unset, in a status written before they were
-	// kept, reads as the images of release 0.32.0 on ghcr.io/jairjosafath/theos.
+	// kept, reads as the images of release 0.32.0 on ghcr.io/jairjosafath/thopus.
 	// +optional
 	CIImages *CIImages `json:"ciImages,omitempty"`
 

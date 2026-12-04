@@ -30,7 +30,7 @@ case "${1:-}" in
   *) echo "usage: docs/plans/self-hosting/start.sh [--check]" >&2; exit 64 ;;
 esac
 
-repo=JairJosafath/theos
+repo=JairJosafath/thopus
 here=docs/plans/self-hosting
 parent_file=.dev/self-hosting-parent
 units="$HOME/.config/systemd/user"

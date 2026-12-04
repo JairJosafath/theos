@@ -31,7 +31,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/method"
+	"github.com/JairJosafath/thopus/internal/method"
 )
 
 // Capabilities is what a harness can do.

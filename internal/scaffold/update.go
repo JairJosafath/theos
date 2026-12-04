@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // trailerUpdate marks the operator's commit that updates a Standard's files, as

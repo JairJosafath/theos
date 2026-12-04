@@ -23,8 +23,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // commands are the commands that send the credential.

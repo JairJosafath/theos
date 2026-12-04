@@ -42,7 +42,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // DefaultScopes are a new project's token's scopes: what the design asks of

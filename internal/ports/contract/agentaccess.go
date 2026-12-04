@@ -20,8 +20,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // AgentAccessEnv builds the AgentAccesses under test and pushes as an agent

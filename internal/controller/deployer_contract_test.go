@@ -26,10 +26,10 @@ import (
 	"strings"
 	"testing"
 
-	githubdeploy "github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	githubdeploy "github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // TestGitHubDeployerContract runs the Deployer's contract on the github

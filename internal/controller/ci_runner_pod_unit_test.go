@@ -25,7 +25,7 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // The pool's pod (#1140): registration in an init container that alone holds the
@@ -126,7 +126,7 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			in := runnerPodInput{namespace: "cel-lens", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-				runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "ghcr.io/jairjosafath/theos/gitea-runner-go:0.30.0"},
+				runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "ghcr.io/jairjosafath/thopus/gitea-runner-go:0.30.0"},
 				pullSecrets: tt.secrets}
 			if got := buildRunnerPod(in).Spec.ImagePullSecrets; len(got)+len(tt.want) > 0 && !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("imagePullSecrets %v, want %v", got, tt.want)

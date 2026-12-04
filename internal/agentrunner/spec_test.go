@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // specJob is a Spec Task's run of role on issue #4 of the repository at url.

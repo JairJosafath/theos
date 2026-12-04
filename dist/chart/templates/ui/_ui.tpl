@@ -99,7 +99,7 @@ attached to this chart's GitHub release.
 */}}
 {{- define "theos.sessionBinaryURL" -}}
 {{- if not .Values.ui.enabled -}}
-https://github.com/JairJosafath/theos/releases/download/v{{ .Chart.AppVersion }}/theos-session-linux-${arch}
+https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/theos-session-linux-${arch}
 {{- else if .Values.ui.allowedHosts -}}
 {{ .Values.ui.sessionBinaryScheme | default "https" }}://{{ index .Values.ui.allowedHosts 0 }}/downloads/theos-session-linux-${arch}
 {{- else -}}

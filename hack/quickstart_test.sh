@@ -85,7 +85,7 @@ check "up exits 0" "$?" 0
 forwarded 8080
 check "it asks for the chart first, before anything is made (#53)" \
   "$(grep -v '^docker info$' "$T/log" | sed -n 1p)" \
-  "helm $kubeconfig show chart oci://ghcr.io/jairjosafath/theos/charts/theos --version $chart_version"
+  "helm $kubeconfig show chart oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version"
 check "it makes a cluster of its own, with its own kubeconfig" \
   "$(grep -c "^kind create cluster --name theos-quickstart $kubeconfig --wait 120s$" "$T/log")" 1
 check "it installs Agent Sandbox at the guide's version" \
@@ -95,7 +95,7 @@ check "and turns its leader election off, as the guide does" \
 check "it makes the release's and Gitea's namespaces" \
   "$(grep -c "^kubectl $kubeconfig create namespace \(theos-system\|gitea\) --dry-run=client -o yaml$" "$T/log")" 2
 check "it installs the chart's own version from GHCR, with the project" \
-  "$(grep -c "^helm $kubeconfig upgrade --install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version $chart_version -n theos-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
+  "$(grep -c "^helm $kubeconfig upgrade --install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version -n theos-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
 check "it waits for the Brief's plan" \
   "$(grep -c "^kubectl $kubeconfig -n webshop wait brief/stand-in-demo --for=jsonpath={.status.phase}=Planned --timeout=15m$" "$T/log")" 1
 check "it forwards the UI" "$(grep -c "^kubectl $kubeconfig -n theos-system port-forward svc/theos-ui 8080:8080$" "$T/log")" 1
@@ -135,7 +135,7 @@ check "a chart that can't be pulled ends the script" "$?" 1
 check "nothing was made" "$(grep -vc '^docker info$\|^helm .* show chart ' "$T/log")" 0
 check "it shows helm's words" "$(grep -c 'DENIED: requested access to the resource is denied' "$T/out")" 1
 check "and says the two reasons and what to do" \
-  "$(grep -c "^quickstart: can't pull the chart of theos $chart_version from ghcr.io/jairjosafath/theos, and nothing was made. Either that release isn't published there (THEOS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
+  "$(grep -c "^quickstart: can't pull the chart of theos $chart_version from ghcr.io/jairjosafath/thopus, and nothing was made. Either that release isn't published there (THEOS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
 rm -f "$T/nochart"
 
 env THEOS_PROJECT=shop THEOS_UI_PORT=9090 THEOS_VERSION=9.9.9 PATH="$T/fakes:$PATH" THEOS_HOME="$T/home" "$QUICK" >"$T/out" 2>&1
@@ -151,7 +151,7 @@ quick --dry-run
 check "--dry-run exits 0" "$?" 0
 check "--dry-run runs nothing" "$(grep -vc '^$' "$T/log")" 0
 check "and prints the install" "$(grep -c '^+ .*upgrade --install theos oci://' "$T/out")" 1
-check "and the question for the chart" "$(grep -c '^+ .* show chart oci://ghcr.io/jairjosafath/theos/charts/theos --version ' "$T/out")" 1
+check "and the question for the chart" "$(grep -c '^+ .* show chart oci://ghcr.io/jairjosafath/thopus/charts/theos --version ' "$T/out")" 1
 
 quick --nope
 check "an unknown argument is refused" "$?" 1

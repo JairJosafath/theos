@@ -27,7 +27,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 var _ ports.Events = (*gitea)(nil)

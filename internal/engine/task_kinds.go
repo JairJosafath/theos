@@ -19,7 +19,7 @@ package engine
 import (
 	"context"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Plan Task's and a Score Task's own steps on the Task tick (#336): the

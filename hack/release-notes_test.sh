@@ -15,7 +15,7 @@ hasnt() { grep -qF -- "$2" "$T/out"; check "$1" $? 1; }
 # section NAME: the lines of section NAME in $T/out.
 section() { sed -n "/^### $1\$/,/^\(###\|Images:\)/p" "$T/out" | grep '^- '; }
 
-VERSION=1.2.0 REGISTRY=ghcr.io/o/theos REPO=o/theos \
+VERSION=1.2.0 REGISTRY=ghcr.io/o/thopus REPO=o/thopus \
   "$NOTES" --prs "$HACK/testdata/release-notes-prs.jsonl" v1.1.0 >"$T/out" 2>&1
 check "drafts from a fixture" $? 0
 
@@ -38,7 +38,7 @@ has "an AWS: title on a feat/ branch: Added, the title whole (#1270)" "- AWS: th
 hasnt "an Envtest: title on a chore/ branch: left out (#1270)" "(#16)"
 hasnt "a plan touching only docs/plans/ on a feat/ branch: left out (#1270)" "(#17)"
 hasnt "a plan touching the design, architecture, AGENTS.md and evidence too: left out (#1270)" "(#18)"
-has "the image list ends it" 'Images: `ghcr.io/o/theos/<name>:1.2.0` for operator, ui, seed, the toolchains'
+has "the image list ends it" 'Images: `ghcr.io/o/thopus/<name>:1.2.0` for operator, ui, seed, the toolchains'
 # The list names every image the Release workflow pushes (its IMAGES): it
 # named eleven of fourteen, without the test environments' three.
 images=$(sed -n 's/^ *IMAGES: //p' "$HACK/../.github/workflows/release.yml")
@@ -48,8 +48,8 @@ for name in $images; do
   case " $listed " in *" $name "*) ok=yes ;; *) ok=no ;; esac
   check "  the image list names $name" $ok yes
 done
-has "the install command names the version" "helm install theos oci://ghcr.io/o/theos/charts/theos --version 1.2.0 \\"
-has "the guide link names the tag" "[docs/getting-started.md](https://github.com/o/theos/blob/v1.2.0/docs/getting-started.md)"
+has "the install command names the version" "helm install theos oci://ghcr.io/o/thopus/charts/theos --version 1.2.0 \\"
+has "the guide link names the tag" "[docs/getting-started.md](https://github.com/o/thopus/blob/v1.2.0/docs/getting-started.md)"
 hasnt "no report in the release's tree: no link to one (#66)" "The factory's numbers for this release"
 
 # The install snippet is the guide's install without the pull secret: the
@@ -85,7 +85,7 @@ VERSION=1.2.0 "$NOTES" --prs "$T/none.jsonl" v1.1.0 >"$T/out" 2>&1
 check "a range with nothing to list: drafts" $? 0
 check "  no sections" "$(grep -c '^### ' "$T/out")" 0
 has "  says nothing changed" "Nothing an install runs changed since v1.1.0."
-has "  still ends with the images" 'Images: `ghcr.io/jairjosafath/theos/<name>:1.2.0` for operator, ui, seed, the toolchains'
+has "  still ends with the images" 'Images: `ghcr.io/jairjosafath/thopus/<name>:1.2.0` for operator, ui, seed, the toolchains'
 
 # A repository with two tags and pull requests merged between them; gh knows
 # #3's labels and nothing else.
@@ -124,26 +124,26 @@ PATH="$T/bin:$PATH" "$NOTES" >"$T/out" 2>&1
 check "from git, previous tag to HEAD: drafts" $? 0
 has "  lists what merged after the newest tag" "- after the tag (#6)"
 hasnt "  not what came before it" "(#2)"
-has "  the version is a placeholder off a tag" "helm install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version X.Y.Z \\"
+has "  the version is a placeholder off a tag" "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version X.Y.Z \\"
 
 PATH="$T/bin:$PATH" "$NOTES" v0.3.0 >"$T/out" 2>&1
 check "from git, a tag to the one before it: drafts" $? 0
 check "  each pull request in its section" "$(grep -E '^(###|- )' "$T/out")" "$(printf -- '### Added\n- a new kind (#2)\n### Changed\n- **Breaking:** the API (#4)\n### Security\n- escape names (#3)')"
 hasnt "  not before the previous tag" "(#1)"
 hasnt "  not after the tag" "(#6)"
-has "  the version comes from the tag" "helm install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version 0.3.0 \\"
+has "  the version comes from the tag" "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version 0.3.0 \\"
 
 # The factory's numbers (#66): the notes link the release's report when its
 # tree has the page, between the changes and the images.
 numbers="The factory's numbers for this release, from what its own Tasks recorded since the release before:"
 has "  links the release's report, at the tag" \
-  "$numbers [docs/results/v0.3.0.md](https://github.com/JairJosafath/theos/blob/v0.3.0/docs/results/v0.3.0.md)."
+  "$numbers [docs/results/v0.3.0.md](https://github.com/JairJosafath/thopus/blob/v0.3.0/docs/results/v0.3.0.md)."
 check "  after the changes and before the images" \
   "$(grep -nE '^(- escape names|The factory.s numbers|Images:)' "$T/out" | cut -d: -f2 | cut -c1-11 | tr '\n' ',')" \
   "- escape na,The factory,Images,"
-PATH="$T/bin:$PATH" REPO=o/theos RESULTS=site/numbers/ "$NOTES" v0.3.0 >"$T/out" 2>&1
+PATH="$T/bin:$PATH" REPO=o/thopus RESULTS=site/numbers/ "$NOTES" v0.3.0 >"$T/out" 2>&1
 has "  in the directory RESULTS names, in the repository REPO names" \
-  "$numbers [site/numbers/v0.3.0.md](https://github.com/o/theos/blob/v0.3.0/site/numbers/v0.3.0.md)."
+  "$numbers [site/numbers/v0.3.0.md](https://github.com/o/thopus/blob/v0.3.0/site/numbers/v0.3.0.md)."
 check "  once" "$(grep -c "The factory's numbers for this release" "$T/out")" 1
 PATH="$T/bin:$PATH" RESULTS=docs/none "$NOTES" v0.3.0 >"$T/out" 2>&1
 hasnt "  no page in that directory: no link" "The factory's numbers for this release"
@@ -177,10 +177,10 @@ for tag in v0.4.0-rc.1 v0.4.0+build.5; do
   PATH="$T/bin:$PATH" "$NOTES" "$tag" >"$T/out" 2>&1
   check "a tag that is more than vX.Y.Z, $tag: drafts" $? 0
   has "  links the report of that name, at the tag" \
-    "$numbers [docs/results/$tag.md](https://github.com/JairJosafath/theos/blob/$tag/docs/results/$tag.md)."
+    "$numbers [docs/results/$tag.md](https://github.com/JairJosafath/thopus/blob/$tag/docs/results/$tag.md)."
   check "  once" "$(grep -c "The factory's numbers for this release" "$T/out")" 1
   has "  the version is the tag's, whole" \
-    "helm install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version ${tag#v} \\"
+    "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version ${tag#v} \\"
 done
 PATH="$T/bin:$PATH" "$NOTES" v0.4.0-rc.1 >"$T/out" 2>&1
 hasnt "  the candidate's notes don't link the build's report" "v0.4.0+build.5"

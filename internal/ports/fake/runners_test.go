@@ -21,8 +21,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 // The fake keeps each owner's runners apart, as TestGiteaRunnersIntegration

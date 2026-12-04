@@ -1,4 +1,4 @@
-module github.com/JairJosafath/theos
+module github.com/JairJosafath/thopus
 
 go 1.26.0
 

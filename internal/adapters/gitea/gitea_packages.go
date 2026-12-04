@@ -23,8 +23,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/JairJosafath/theos/internal/adapters/packages"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/packages"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // adapterName starts the errors packages.Publisher makes, as the adapter's

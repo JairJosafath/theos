@@ -32,7 +32,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Roles a sandbox can play in a Task round. Verify builds, starts and checks a

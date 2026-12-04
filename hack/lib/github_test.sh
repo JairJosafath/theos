@@ -282,7 +282,7 @@ real_set_status 51 needs-maintainer >/dev/null 2>&1
 check "needs-maintainer drops the lease and the claim" \
   "$([ -e "$LEASE" ] && echo kept || echo gone) $([ -e "$T/main/.relay/claim" ] && echo kept || echo released)" "gone released"
 check "needs-maintainer swaps the status" "$(cat "$T/calls")" \
-  "PUT repos/JairJosafath/theos/issues/51/labels {\"labels\":[\"status/needs-maintainer\"]}"
+  "PUT repos/JairJosafath/thopus/issues/51/labels {\"labels\":[\"status/needs-maintainer\"]}"
 clear; claim "$T/main" 51 "$GH_NOW"; lease "$T/main" 51 "$GH_NOW"
 real_set_status 51 needs-human >/dev/null 2>&1
 check "needs-human drops the lease and the claim" \
@@ -293,7 +293,7 @@ out=$(real_set_status 51 ready 2>&1); rc=$?
 check "ready without a kind label is refused" "$rc $(grep -c 'no kind/\* label' <<<"$out") $(grep -c . "$T/calls")" "1 1 0"
 clear; : >"$T/calls"
 real_set_status 72 ready >/dev/null 2>&1; rc=$?
-check "ready with a kind label" "$rc $(cat "$T/calls")" "0 PUT repos/JairJosafath/theos/issues/72/labels {\"labels\":[\"kind/bug\",\"status/ready\"]}"
+check "ready with a kind label" "$rc $(cat "$T/calls")" "0 PUT repos/JairJosafath/thopus/issues/72/labels {\"labels\":[\"kind/bug\",\"status/ready\"]}"
 # Marking, handing off or closing another issue keeps this checkout's lease and claim.
 clear; claim "$T/main" 52 "$GH_NOW"; lease "$T/main" 52 "$GH_NOW"
 real_set_status 51 needs-human >/dev/null 2>&1
@@ -626,7 +626,7 @@ check "cycles --report, commented but not moved: moves the newest" "$(report)" "
 cycle #110 #111 #112: #112 to status/needs-maintainer"
 
 # Intake: labels an issue by where it came from.
-R=repos/JairJosafath/theos
+R=repos/JairJosafath/thopus
 issue() { # N ASSOC LABELS BODY
   jq -n --argjson n "$1" --arg a "$2" --arg b "$4" --arg l "$3" \
     '{number: $n, author_association: $a, body: $b, labels: ($l | split(" ") | map(select(. != "") | {name: .}))}' >"$T/issue-$1.json"
@@ -1027,7 +1027,7 @@ PUT $R/issues/123/labels"
   : >"$T/calls"
   out=$(printf 'feat(486): ask\n\nRefs #486\n' | gh_closes_check - 2>&1)
   check "closes-check: no closing keyword asks GitHub nothing" "$? $out $(grep -c . "$T/calls")" "0  0"
-  out=$(echo 'Resolves: https://github.com/JairJosafath/theos/issues/486 (Refs #486)' | gh_closes_check - 2>&1)
+  out=$(echo 'Resolves: https://github.com/JairJosafath/thopus/issues/486 (Refs #486)' | gh_closes_check - 2>&1)
   check "closes-check: an issue URL after a keyword closes it too" "$? $(grep -c 'closes #486 at merge' <<<"$out")" "1 1"
   out=$(echo 'Fixes other/repo#486, see https://github.com/other/repo/issues/467' | gh_closes_check - 2>&1)
   check "closes-check: another repository's issue is not ours" "$? $out" "0 "

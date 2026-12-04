@@ -23,8 +23,8 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // labelPods are the live pool pods of label.
@@ -49,7 +49,7 @@ var _ = Describe("CI runner pool of a test environment", func() {
 
 		android := newBrowserEnvironment(ns)
 		android.Name = "android"
-		android.Spec.Local.Image = "ghcr.io/jairjosafath/theos/env-android:0.31.0"
+		android.Spec.Local.Image = "ghcr.io/jairjosafath/thopus/env-android:0.31.0"
 		android.Spec.Local.Devices = map[corev1.ResourceName]resource.Quantity{"devices.kubevirt.io/kvm": resource.MustParse("1")}
 		android.Spec.CI = &c4v1beta1.TestEnvironmentCI{Size: 1}
 		mustCreate(android)

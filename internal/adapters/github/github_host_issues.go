@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The Issues port on GitHub (docs/plans/github-host.md, step 3, #76). Two

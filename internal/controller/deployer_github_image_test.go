@@ -24,11 +24,11 @@ import (
 	"strings"
 	"testing"
 
-	githubdeploy "github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/oci"
-	"github.com/JairJosafath/theos/internal/oci/ocitest"
-	"github.com/JairJosafath/theos/internal/ports"
+	githubdeploy "github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/oci"
+	"github.com/JairJosafath/thopus/internal/oci/ocitest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestGitHubDeployerImage: with a packagesToken, the github member copies

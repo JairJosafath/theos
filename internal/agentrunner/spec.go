@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // guideSpec keys the spec writer's role guide in roleGuides: a Spec Task's

@@ -20,7 +20,7 @@ import (
 	"bufio"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // StandardAt is the version the files of the Standard name are at, read

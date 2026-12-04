@@ -26,7 +26,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // entry is one entry of a test archive: a folder when its name ends in "/".

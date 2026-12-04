@@ -33,16 +33,16 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
-const toolsImage = "ghcr.io/jairjosafath/theos/agent-base:0.31.0"
+const toolsImage = "ghcr.io/jairjosafath/thopus/agent-base:0.31.0"
 
 func browser(namespace string) ports.Environment {
 	return ports.Environment{Namespace: namespace, Name: "browser", UID: "env-uid", Member: model.TestEnvMemberLocal,
-		Local: &ports.LocalEnvironment{Image: "ghcr.io/jairjosafath/theos/env-browser:0.31.0",
+		Local: &ports.LocalEnvironment{Image: "ghcr.io/jairjosafath/thopus/env-browser:0.31.0",
 			Requests: map[string]string{"cpu": "1", "memory": "2Gi"}, Limits: map[string]string{"memory": "4Gi"},
 			PullSecrets: []string{"ghcr"}}}
 }

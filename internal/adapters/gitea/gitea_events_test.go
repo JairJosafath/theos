@@ -27,7 +27,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestParseEvent reads a delivery of each kind Gitea 1.27 sent the

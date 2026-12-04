@@ -33,7 +33,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // issueHost is an in-memory Gitea with labels, milestones, issues, dependencies,

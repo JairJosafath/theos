@@ -39,8 +39,8 @@
 # (#1270). Each line is the title without a counted prefix, then (#N).
 #
 #   VERSION   the version the image list and install command name (default TO without its v)
-#   REGISTRY  the images' registry (default ghcr.io/jairjosafath/theos)
-#   REPO      owner/name, for the links (default JairJosafath/theos)
+#   REGISTRY  the images' registry (default ghcr.io/jairjosafath/thopus)
+#   REPO      owner/name, for the links (default JairJosafath/thopus)
 #   RESULTS   the directory the repository keeps the factory's reports in (default docs/results)
 #
 # The factory's numbers (#66): theos-session report writes a release's as
@@ -56,8 +56,8 @@ else
   to=${1:-HEAD}
   from=${2-$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$to^" 2>/dev/null || true)}
 fi
-REPO=${REPO:-JairJosafath/theos}
-REGISTRY=${REGISTRY:-ghcr.io/jairjosafath/theos}
+REPO=${REPO:-JairJosafath/thopus}
+REGISTRY=${REGISTRY:-ghcr.io/jairjosafath/thopus}
 RESULTS=${RESULTS:-docs/results}
 if [ -z "${VERSION:-}" ]; then
   case $to in v[0-9]*) VERSION=${to#v} ;; *) VERSION=X.Y.Z ;; esac

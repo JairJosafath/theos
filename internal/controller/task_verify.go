@@ -20,8 +20,8 @@ import (
 	"context"
 	"fmt"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Task with a verifier (docs/design.md, "Verify") has the change its

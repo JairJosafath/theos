@@ -26,8 +26,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/nocluster"
 )
 
 // project is a project repository in memory, as theos plan reads and writes it.

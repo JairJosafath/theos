@@ -32,7 +32,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Step 14 of docs/plans/self-hosting.md (#1997): between tool calls,

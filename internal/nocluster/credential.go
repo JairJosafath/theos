@@ -25,7 +25,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TokenVar is the environment variable theos reads a Git host's token from

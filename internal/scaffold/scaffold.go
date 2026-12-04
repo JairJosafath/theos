@@ -33,7 +33,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // File is one file in a repository tree.

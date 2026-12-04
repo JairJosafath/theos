@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // CrewInput is what a Crew tick is told rather than reads: the Container

@@ -124,7 +124,7 @@ sets for an organization: GitHub's own runners carry none of the factory's
 toolchain. Since v1.10.0, without the variable the job runs in the toolchain
 image the operator was configured with: the chart's `ciImages.go`
 (`--ci-image-go`; `-ci-image-go` for `hack/render`), by default the
-factory release's own `ghcr.io/jairjosafath/theos/go:<release>`, the
+factory release's own `ghcr.io/jairjosafath/thopus/go:<release>`, the
 release the scaffold names (`model.ToolchainRelease` in theos). So a
 repository in a personal account, rendered by `hack/render` or adopted by
 hand runs its check too (#263, #284, #286). The runner must be able to pull that image:

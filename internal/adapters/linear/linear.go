@@ -37,7 +37,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // APIURL is where Linear's GraphQL API is, unless Config says another.

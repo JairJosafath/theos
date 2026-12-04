@@ -7,7 +7,7 @@ itself ([docs/plans/self-hosting.md](docs/plans/self-hosting.md)), so where
 this file says "the relay" or "the maintainer" below, read the factory's own
 Crew and the owner's sessions. The live state of
 each outcome, with its issues, is in the
-[milestones](https://github.com/JairJosafath/theos/milestones); this file
+[milestones](https://github.com/JairJosafath/thopus/milestones); this file
 doesn't copy their issue lists.
 
 ## What the project is for

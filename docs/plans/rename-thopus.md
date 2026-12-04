@@ -162,6 +162,36 @@ Choices the plan left open, and why:
 - **Untracked files count**, as in the rest of `make check`, so a new file
   fails before it is committed.
 
+### Step 3, as built (#397)
+
+`github.com/JairJosafath/theos` became `github.com/JairJosafath/thopus`
+(`go.mod`, `ui/go.mod`, every import, `PROJECT`'s `repo` and `path`,
+`.golangci.yml`, the `-X` ldflags), `ghcr.io/jairjosafath/theos` became
+`ghcr.io/jairjosafath/thopus`, and the repository's slug everywhere it is
+named outside decision 3's history: the links, `gh` calls and defaults in
+`hack/`, the docs, the samples, the templates and the UI. Choices the plan
+left open, and why:
+
+- **The workflows read the registry from the repository.** Release and
+  Verify Release set `REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}` instead of
+  the owner plus a fixed `theos`, so the images follow `REPO` wherever it
+  moves (decision 7) and no later rename touches them.
+- **Only the first segment moves.** `ghcr.io/jairjosafath/thopus/charts/theos`
+  keeps the chart's name and `github.com/JairJosafath/thopus/cmd/theos` the
+  command's: the chart is step 5's, the commands step 4's. So does
+  `PROJECT`'s `projectName`, which the kubebuilder helm plugin names the
+  chart after: step 5 changes it with the chart.
+- **The legacy toolchain images move too.** `model.LegacyCIImages`, the
+  images a Container scaffolded before #284 is read as rendered with, is
+  built on `ToolchainRegistry` and so now names `ghcr.io/jairjosafath/thopus`.
+  Decision 2: no compatibility; the one install is reinstalled (step 8).
+- **A release must come next.** Until it does, the new paths hold no image
+  or chart, and `ToolchainRelease`'s fallback names an image that does not
+  exist yet; the release after this step publishes them and moves it.
+  Verify Release's upgrade job installs the previous release from the same
+  registry, so for that one release it finds none there; the group rename
+  of step 2 had already made that upgrade impossible.
+
 ### Step 8: what a person does
 
 No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session

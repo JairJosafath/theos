@@ -34,7 +34,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // fakeGitHubIssues is GitHub's issues API for fakeGitHubRepo and its teams'

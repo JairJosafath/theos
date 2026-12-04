@@ -358,7 +358,7 @@ organization is where those three show.
   `${{ vars.THEOS_CI_IMAGE_GO || '<image>' }}` (`_BASE` alike), the
   fallback rendered at scaffold time from `scaffold.Input.CIImages`: the
   toolchain images `go` and `base` of the release `model.ToolchainRelease`
-  names, on `ghcr.io/jairjosafath/theos`, pinned to that release's tag
+  names, on `ghcr.io/jairjosafath/thopus`, pinned to that release's tag
   (`model.DefaultCIImages`; `hack/render -ci-image-go`/`-ci-image-base`
   name others). The variable still overrides it. One constant, not a
   literal in six Standards: a Standard's files can't share a value, and

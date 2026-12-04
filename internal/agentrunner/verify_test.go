@@ -25,7 +25,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // verifyGoal is issue #4 with its acceptance criteria and a line that tries

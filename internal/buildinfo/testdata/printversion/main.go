@@ -20,7 +20,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/JairJosafath/theos/internal/buildinfo"
+	"github.com/JairJosafath/thopus/internal/buildinfo"
 )
 
 func main() { fmt.Println(buildinfo.Version) }
