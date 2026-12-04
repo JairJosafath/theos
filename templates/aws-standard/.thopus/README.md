@@ -478,6 +478,14 @@ byte for byte.
   Lambda durable functions, how to run what was built without a network,
   and how findings carry across rounds. For `aws-lambda-go`, both say Go
   runs in `src/`.
+- **Without the operator** (since v1.34.0, #277): the role guides say, in a
+  sentence each, where the issue and its context come from and what happens
+  to a protected edit when a person or their agent works the repository
+  without thopus's operator (it rides in the pull request as its last
+  commit); every other sentence about Gitea, the Crew's budget or the
+  operator's labels names the operator. `AGENTS.md` says which review rules
+  hold for a package that isn't the entry point, and the pull request
+  template's stack sections apply only when the change touches the stack.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the

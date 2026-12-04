@@ -52,20 +52,28 @@
 {{- end -}}
 # Implementer guide
 
-You implement one Gitea issue in this repository, as one pull request.
+You implement one issue in this repository, as one pull request.
 `AGENTS.md` holds the rules; this guide is how to work an issue. A reviewer
 checks your work against `docs/agents/reviewer.md`, so read that too.
+
+**Where the work comes from.** Under thopus's operator, the issue is a Gitea
+issue a Task names, the operator gives you the C4 context (the system's
+needs, this Container, its relationships) in your task prompt, and the
+related repositories are under `/workspace/related/<name>`. Without the
+operator (a person, or an agent they run, working this repository
+directly), the issue is the one that person names, on whichever host holds
+the repository; the context is that issue, `README.md` and `docs/`; and
+there are related repositories only where the person points you at them.
 
 ## Before you write code
 
 1. **Read the issue.** Goal, every acceptance criterion, Out of scope, Notes.
    The acceptance criteria are the contract: meet each one, add nothing they
    don't ask for. Out of scope stays out.
-2. **Read the C4 context** you were given: the system's needs, this Container,
-   its relationships. Needs bind every change, even ones the issue doesn't
+2. **Read the context:** the system's needs, this Container, its
+   relationships. Needs bind every change, even ones the issue doesn't
    repeat (such as "answers within a second" or "keeps orders for seven years").
-3. **Read the related repositories** under `/workspace/related/<name>`, if any:
-   the parts this issue touches, such as the API that calls this one and
+3. **Read the related repositories,** if any (above): the parts this issue touches, such as the API that calls this one and
    the shape of the requests it sends. They are read-only; never change them or
    copy their code.
 4. **Read the code** you'll change and its tests. Find where each criterion lands.
@@ -86,14 +94,17 @@ checks your work against `docs/agents/reviewer.md`, so read that too.
   and a `CHANGELOG.md` entry under "Unreleased".
 - **`make check` green before every commit.** When a rule fires, fix the code.
 - **Protected files** (the Standard's and the platform's, listed in
-  `AGENTS.md`) change only through a Standard change, below. The Git host
-  refuses them in a normal pull request.
+  `AGENTS.md`) change only through a Standard change, below. Under thopus's
+  operator the Git host refuses them in a normal pull request; without it
+  nothing refuses them, so keep them to the Standard change's own commit.
 - **A file the change makes stale.** A protected file the change makes
   wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}a step in `docs/runbook.md`, {{ end }}a rule in a digest) never blocks a
   normal pull request: the implementer makes the edit in the same work, in a
   commit of its own that touches only protected files, and ends the summary
   with a `Standard change:` line, and the factory moves that edit to a
-  Standard change of its own. A reviewer who finds a protected file the
+  Standard change of its own. Without thopus's operator nothing moves it:
+  it stays in the pull request as that last commit, and the reviewer judges
+  it as a Standard change. A reviewer who finds a protected file the
   change makes stale, without that line, names it as a follow-up. A file the
   Container owns that the change makes wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}`docs/runbook-resources.md`,
   {{ end }}`README.md`, `CHANGELOG.md`) is updated in the same pull request, and
@@ -119,7 +130,7 @@ checks your work against `docs/agents/reviewer.md`, so read that too.
 
 Two subagents in `.claude/agents/` take the work around the change.
 `explorer` finds code: where something is, what calls it, how this repository
-or one under `/workspace/related/` already does a thing. It reads only and
+or a related one already does a thing. It reads only and
 answers with paths and lines, so your context holds the change, not the
 search. `test-writer` writes the failing test one criterion starts from, runs
 it and reports how it fails; it changes test files only.
@@ -137,10 +148,11 @@ it and reports how it fails; it changes test files only.
 - **Whether the work is done is yours.** No subagent decides that a criterion
   is met, that `make check` passed or that the change is ready: you run
   `make check` and write the summary.
-- **They spend the Task's budget.** Their cost counts toward the Crew's
-  `taskBudgetUSD` as yours does, and parallel subagents spend it faster. They
-  run in your sandbox, under its fence and its `timeoutMinutes`: no more
-  network and no more time than you have.
+- **They spend your budget,** and parallel subagents spend it faster. Under
+  thopus's operator their cost counts toward the Crew's `taskBudgetUSD` as
+  yours does, and they run in your sandbox, under its fence and its
+  `timeoutMinutes`: no more network and no more time than you have. Without
+  the operator, they spend what your own session spends.
 
 ## When CI runs the full check
 
@@ -159,8 +171,11 @@ branch; never tag a commit whose `full` job failed. Without a `full` job, CI run
 ## Standard changes
 
 If the issue truly needs a change to a protected file, make it in the same
-work. The factory moves that edit to a proposal branch and files a separate
-Task that reviews and merges it. Then:
+work. Under thopus's operator, the factory moves that edit to a proposal
+branch and files a separate Task that reviews and merges it. Without the
+operator nothing moves it: the Standard change rides in your pull request,
+as its last commit, with the summary line below, and the reviewer judges
+that commit as a Standard change. Then:
 
 - The protected change merges first, so what a check runs in it must work
   on `main` without the rest of your work. Never have it call a file only
@@ -177,7 +192,7 @@ Task that reviews and merges it. Then:
 - End your summary with a line: `Standard change: <why the issue needs it>`.
 - Never change `AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`,
   `CLAUDE.md` or `.mcp.json`. No Standard change can.
-- When your own Task is the Standard change, change the paths the issue names.
+- When your own issue is the Standard change, change the paths the issue names.
   Change another file only where `make check` fails without it, such as a test
   that checks what those paths produce; change no other protected file, and do
   not propose another Standard change.
