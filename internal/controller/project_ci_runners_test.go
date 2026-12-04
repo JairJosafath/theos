@@ -19,7 +19,6 @@ package controller
 import (
 	"crypto/rand"
 	"errors"
-	"path"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -149,7 +148,11 @@ var _ = Describe("CI runner pool", func() {
 			Expect(pod.Spec.InitContainers[0].Env).To(ContainElement(corev1.EnvVar{
 				Name: "RUNNER_TOKEN", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
 					LocalObjectReference: corev1.LocalObjectReference{Name: "c4-ci-runner-forge"}, Key: "token"}}}))
-			Expect(pod.Spec.Volumes).To(ContainElement(HaveField("HostPath.Path", path.Join(testCIGoCache, ns))))
+			// The project's CI claim, never a node directory (#120).
+			Expect(pod.Spec.Volumes).To(ContainElement(HaveField("PersistentVolumeClaim.ClaimName", CIGoCacheClaim)))
+			for _, v := range pod.Spec.Volumes {
+				Expect(v.HostPath).To(BeNil())
+			}
 		}
 		var token corev1.Secret
 		Expect(k8sClient.Get(ctx, key(ns, "c4-ci-runner-forge"), &token)).To(Succeed())

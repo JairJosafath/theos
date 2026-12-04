@@ -6,12 +6,26 @@
 # gitea/gitea-runner; the runner container, where jobs run, never gets it.
 # config/runner/network-policy.yaml fences it.
 #
-# Jobs keep their Go build cache on the node (/var/cache/thopus/go/ci), so a
-# job compiles only what changed since the last. Only this runner mounts it:
-# Go trusts what it reads from its cache, and agent sandboxes, which run
-# untrusted code, share a sibling of their own (the operator's
-# --sandbox-go-cache). c4-go-cache (hack/toolchain-go) seeds it from the image's
-# warm cache and keeps it under 8 GB.
+# Jobs keep their Go build cache in claim gitea-runner-go-cache, of the Kind
+# node's local-path class, so a job compiles only what changed since the last
+# (#120). Only this runner mounts it: Go trusts what it reads from its cache,
+# and agent sandboxes, which run untrusted code, have their projects' own
+# claims (the operator's --go-cache-storage-class). c4-go-cache
+# (hack/toolchain-go) seeds it from the image's warm cache and keeps it under 8 GB.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitea-runner-go-cache
+  namespace: gitea
+  labels:
+    app.kubernetes.io/part-of: thopus-testenv
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 10Gi
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -112,12 +126,12 @@ spec:
         - name: data
           emptyDir: {}
         # Checkouts and test output in memory, to spare the disk: disk
-        # writes stall etcd on a laptop. The build cache is on the node (above).
+        # writes stall etcd on a laptop. The build cache is its claim (above).
         - name: work
           emptyDir: {medium: Memory, sizeLimit: 2Gi}
         - name: tmp
           emptyDir: {medium: Memory, sizeLimit: 1Gi}
         - name: go-cache
-          hostPath: {path: /var/cache/thopus/go/ci, type: DirectoryOrCreate}
+          persistentVolumeClaim: {claimName: gitea-runner-go-cache}
         - name: job-env
           configMap: {name: gitea-runner-go-env}

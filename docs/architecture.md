@@ -461,31 +461,61 @@ release.
 
 A Go Task runs `make check` three or four times a round: the agent while it
 works, `internal/agentrunner` after it, CI on the `go` runner and the reviewer.
-Two caches on a node's disk keep compiled packages between pods, so
-each run compiles only what changed. They were built for the test rig's one
-node: on a cluster of several, each node holds its own (#120).
+Caches that outlive a pod keep compiled packages between them, so each run
+compiles only what changed. They are claims, not directories on a node
+(#120): a directory was one node's, cold on every other, never deleted, and
+refused where a namespace enforces Pod Security `baseline`.
 
-| Cache | Node directory | Mounted by | Set up by |
+**By default there are none.** With no `--go-cache-storage-class` (the
+chart's `goCache.storageClass` empty), sandboxes and the projects' CI pods
+build on their image's warm cache (`/root/.cache`, the Kubernetes CEL
+libraries) and compile the project's own packages every time; the shared
+`go` runner keeps its cache in an emptyDir for as long as its pod lives.
+Every pod the operator starts in a project namespace then passes Pod
+Security `baseline`, which `TestProjectPodsPassPodSecurityBaseline` checks
+with the API server's own code (`k8s.io/pod-security-admission`).
+`restricted` refuses them still, for reasons of their own, not the caches':
+the agent and runner images run as root, with no seccomp profile set.
+
+**A StorageClass turns them on, warm on every node.** The operator then keeps
+two claims in each project namespace (`internal/controller/project_go_cache.go`),
+of `--go-cache-size` (default 10Gi) and `--go-cache-access-mode`:
+
+| Cache | Where | Mounted by | Set up by |
 | --- | --- | --- | --- |
-| sandboxes | `/var/cache/thopus/go/sandbox`, the operator's `--sandbox-go-cache` | every agent sandbox, at `/cache/go`, with `GOCACHE` and `GOLANGCI_LINT_CACHE` pointing into it | an init container in the agent's image |
-| CI, shared | `/var/cache/thopus/go/ci` | only the shared `go` runner (`config/runner/go.yaml`), which serves the templates organization; jobs get the variables from the runner's `env_file` | an init container, and a sidecar hourly |
-| CI, per project | `/var/cache/thopus/go/projects/<namespace>`, under the operator's `--ci-go-cache` | the project's `go` pool pods, at `/cache/go`; the variables come from ConfigMap `c4-ci-runner-env` in the namespace, the pod's `env_file` | an init container of each pod |
+| sandboxes | claim `c4-go-cache-sandbox` in the project namespace | the project's agent sandboxes, at `/cache/go`, with `GOCACHE` and `GOLANGCI_LINT_CACHE` pointing into it | an init container in the agent's image |
+| CI, per project | claim `c4-go-cache-ci` in the project namespace | the project's `go` pool pods, at `/cache/go`; the variables come from ConfigMap `c4-ci-runner-env` in the namespace, the pod's `env_file` | an init container of each pod |
+| CI, shared | claim `gitea-runner-go-go-cache` (the chart; `config/runner/go.yaml` on the rig), or, with no class, an emptyDir | only the shared `go` runner, which serves the templates organization; jobs get the variables from the runner's `env_file` | an init container, and a sidecar hourly |
 | CI, releases | none: an emptyDir per pod | each `go-release` pool pod (`freshGoCache`), at `/cache/go`, with the same `env_file`; gitea-release's release job runs there, so the signed release files link nothing a pull request's job wrote (#1141) | an init container of each pod, copying the image's warm cache |
 
+- **ReadWriteMany is the multi-node choice.** An NFS, CephFS, EFS or
+  Filestore class lets a Task's rounds, its reviewer and its CI job share one
+  cache whichever node each lands on. ReadWriteOnce, which the Kind rig uses
+  with its local-path class, works on one node only: a pod on another node
+  waits for the volume.
+- **A deleted project leaves no cache.** The claims are the Project's
+  (controller reference), so deleting it deletes them, and a class that
+  deletes its volumes (`reclaimPolicy: Delete`, the default) deletes the
+  caches. A class that retains them keeps a deleted project's. Taking the
+  class away makes the operator delete the claims it made; a claim is made
+  once, so a new size or class reaches a claim made after it.
 - **CI's cache is its own.** Go doesn't check what it reads from a cache, so a
   sandbox that could write CI's cache could plant a compiled package that CI,
-  the gate, then trusts. No sandbox mounts it. The sandbox cache is shared by
-  all projects: a sandbox's checks are not the gate.
+  the gate, then trusts. No sandbox pod mounts `c4-go-cache-ci`, and a
+  sandbox holds no ServiceAccount token to start a pod that would. The
+  sandbox cache is the project's alone: a sandbox's checks are not the gate,
+  and another project's sandboxes don't share it.
 - **`c4-go-cache DIR`** (`hack/toolchain-go/go-cache.sh`, in the toolchain-go
-  image) seeds an empty cache from the image's warm one (the Kubernetes CEL
-  libraries, about 3 GB) and keeps it under 8 GB: it drops entries unused for a
-  day, then all of them, and seeds again. It deletes entry files only, under a
-  lock, so a build running at the same time sees a miss, not an error. An agent
-  image without Go has no `c4-go-cache`, and its init container exits at once.
-- hostPath, not a PVC: it assumes one node, one directory per cache, and
-  that no project namespace enforces Pod Security. That holds on the rig and
-  not on every cluster (#120). Remove the flag, or the runner's volume, to
-  go back to cold builds.
+  image) seeds an empty cache from the image's warm one (about 3 GB) and keeps
+  it under 8 GB: it drops entries unused for a day, then all of them, and
+  seeds again. It deletes entry files only, under a lock in `DIR`, so a build
+  running at the same time sees a miss, not an error; on a shared volume the
+  lock needs a filesystem with `flock` (NFSv4, CephFS). An agent image
+  without Go has no `c4-go-cache`, and its init container exits at once.
+- The retired `--sandbox-go-cache` and `--ci-go-cache` are still parsed, so
+  an install whose values carry them starts; the operator logs that it
+  ignores them. A chart value `runners.go.goCache` that is still a path fails
+  the render with a message naming #120.
 
 ## Flow of one Crew
 

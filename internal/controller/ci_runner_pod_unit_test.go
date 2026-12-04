@@ -36,7 +36,7 @@ func TestBuildRunnerPod(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "forge", gitURL: "http://forge.forge.svc.cluster.local:3000",
 		tokenSecret: ciRunnerTokenSecret("forge"),
 		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/runner-go:dev", Size: 1, GoCache: true},
-		goCacheRoot: "/var/cache/thopus/go/ci"}
+		goCache:     true}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-forge-go-" || pod.Namespace != "shop" {
 		t.Errorf("named %q in %q, want ci-forge-go- in shop", pod.GenerateName, pod.Namespace)
@@ -80,18 +80,21 @@ func TestBuildRunnerPod(t *testing.T) {
 	}
 }
 
-// The Go cache is the project's own directory under --ci-go-cache; without the
-// flag or the label's goCache, no cache and no job.env.
+// The Go cache is the project's own CI claim, never a node directory (#120);
+// without --go-cache-storage-class or the label's goCache, no cache and no job.env.
 func TestBuildRunnerPodGoCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/runner-go:dev", GoCache: true},
-		goCacheRoot: "/var/cache/thopus/go/ci"}
+		runner:  c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/runner-go:dev", GoCache: true},
+		goCache: true}
 	pod := buildRunnerPod(in)
 	for _, v := range pod.Spec.Volumes {
+		if v.HostPath != nil {
+			t.Errorf("volume %s mounts %s from the node (#120)", v.Name, v.HostPath.Path)
+		}
 		switch v.Name {
 		case goCacheVolume:
-			if v.HostPath == nil || v.HostPath.Path != "/var/cache/thopus/go/ci/shop" {
-				t.Errorf("go-cache volume %+v, want the project's directory under the root", v.VolumeSource)
+			if v.PersistentVolumeClaim == nil || v.PersistentVolumeClaim.ClaimName != CIGoCacheClaim {
+				t.Errorf("go-cache volume %+v, want the project's claim %s", v.VolumeSource, CIGoCacheClaim)
 			}
 		case "work", "tmp":
 			if v.EmptyDir == nil || v.EmptyDir.Medium != corev1.StorageMediumMemory {
@@ -106,9 +109,9 @@ func TestBuildRunnerPodGoCache(t *testing.T) {
 		t.Errorf("without goCache: %d init containers, %d volumes, want 1 and 3 with no cache mount",
 			len(plain.Spec.InitContainers), len(plain.Spec.Volumes))
 	}
-	in.runner.GoCache, in.goCacheRoot = true, ""
-	if noRoot := buildRunnerPod(in); hasMount(noRoot.Spec.Containers[0], ciGoCacheMount) {
-		t.Error("with no --ci-go-cache the pod mounts a cache anyway")
+	in.runner.GoCache, in.goCache = true, false
+	if noClaim := buildRunnerPod(in); hasMount(noClaim.Spec.Containers[0], ciGoCacheMount) {
+		t.Error("with no --go-cache-storage-class the pod mounts a cache anyway")
 	}
 }
 
@@ -142,16 +145,16 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 // reach through the same job.env as the go pods'.
 func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "forge", tokenSecret: ciRunnerTokenSecret("forge"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/runner-go:dev", FreshGoCache: true},
-		goCacheRoot: "/var/cache/thopus/go/projects"}
+		runner:  c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/runner-go:dev", FreshGoCache: true},
+		goCache: true}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-forge-go-release-" || pod.Labels[LabelCILabel] != "go-release" {
 		t.Errorf("named %q, label %q: want ci-forge-go-release- and go-release", pod.GenerateName, pod.Labels[LabelCILabel])
 	}
 	var cache *corev1.Volume
 	for i, v := range pod.Spec.Volumes {
-		if v.HostPath != nil {
-			t.Errorf("volume %s mounts %s from the node; a release pod shares nothing", v.Name, v.HostPath.Path)
+		if v.HostPath != nil || v.PersistentVolumeClaim != nil {
+			t.Errorf("volume %s is %+v; a release pod shares nothing", v.Name, v.VolumeSource)
 		}
 		if v.Name == goCacheVolume {
 			cache = &pod.Spec.Volumes[i]
@@ -170,11 +173,11 @@ func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 			ciGoCacheMount)
 	}
 
-	// Without --ci-go-cache the release pod still gets its fresh cache: it
-	// needs no node directory.
-	in.goCacheRoot = ""
-	if noRoot := buildRunnerPod(in); !hasMount(noRoot.Spec.Containers[0], ciGoCacheMount) {
-		t.Error("with no --ci-go-cache the release pod has no Go cache")
+	// Without --go-cache-storage-class the release pod still gets its fresh
+	// cache: it needs no claim.
+	in.goCache = false
+	if noClaim := buildRunnerPod(in); !hasMount(noClaim.Spec.Containers[0], ciGoCacheMount) {
+		t.Error("with no --go-cache-storage-class the release pod has no Go cache")
 	}
 }
 

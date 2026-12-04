@@ -143,6 +143,7 @@ var giteaAllowlist = map[string]int{
 	"test/chart/gitea_address_test.go":                  92, // #121: the chart's Gitea at an address outside the cluster
 	"test/chart/gitprovider_pool_test.go":               15,
 	"test/chart/gitproviders_test.go":                   3,
+	"test/chart/go_cache_test.go":                       6, // #120: the chart's go runner and its claim
 	"test/chart/keep_secrets_test.go":                   40,
 	"test/chart/node_loss_test.go":                      78, // #124: what one node's loss costs, the chart's Gitea database
 	"test/chart/packages_test.go":                       10,
