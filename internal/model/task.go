@@ -2553,8 +2553,25 @@ func stripLogPrefix(line string) string {
 // operator mints a new one for the next run: a GitHub App's installation
 // token lives an hour, so a run starts with 45 minutes of it at least, and a
 // Container's token is minted at most every quarter of an hour (#81). A run
-// holds the token it started with: one that outlasts it can no longer push.
+// that is still going gets the new one too: the operator mints it while
+// the run holds the old, and the run reads it from its mounted Secret
+// (#418).
 const TokenRenewBefore = 45 * time.Minute
+
+// TokenRenewAt is when the operator mints again a token that runs out at
+// expires, RFC 3339: TokenRenewBefore before then. ok is false for "", a
+// token that lives until it is revoked, and for a value that doesn't
+// parse, which TokenExpiring takes as expiring already.
+func TokenRenewAt(expires string) (time.Time, bool) {
+	if expires == "" {
+		return time.Time{}, false
+	}
+	at, err := time.Parse(time.RFC3339, expires)
+	if err != nil {
+		return time.Time{}, false
+	}
+	return at.Add(-TokenRenewBefore), true
+}
 
 // TokenExpiring reports whether a token that runs out at expires, RFC 3339,
 // is within TokenRenewBefore of it at now, or past it. "" is a token that

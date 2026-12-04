@@ -312,6 +312,8 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	// pause guard reads the pause the operator asks for there.
 	mounts = append(mounts, corev1.VolumeMount{Name: podInfoVolume, MountPath: agentrunner.PodInfoDir, ReadOnly: true})
 	volumes = append(volumes, podInfo())
+	credMounts, credVolumes := credentialVolumes(run)
+	mounts, volumes = append(mounts, credMounts...), append(volumes, credVolumes...)
 	var initContainers []corev1.Container
 	if run.goCache != "" {
 		// Compiled packages outlive the pod, so the next round, reviewer and Task
@@ -424,6 +426,7 @@ func runEnv(run sandboxRun) []corev1.EnvVar {
 			corev1.EnvVar{Name: agentrunner.EnvHarness, Value: harness(run.agent)},
 			secretEnv(agentrunner.EnvGitUsername, run.gitSecret, "username"),
 			secretEnv(agentrunner.EnvGitToken, run.gitSecret, "token"),
+			corev1.EnvVar{Name: agentrunner.EnvGitCredentialsDir, Value: agentrunner.GitCredentialsDir},
 		)
 	}
 	env := []corev1.EnvVar{
@@ -442,6 +445,7 @@ func runEnv(run sandboxRun) []corev1.EnvVar {
 		{Name: agentrunner.EnvProtectedPaths, Value: strings.Join(run.protectedPaths, ",")},
 		secretEnv(agentrunner.EnvGitUsername, run.gitSecret, "username"),
 		secretEnv(agentrunner.EnvGitToken, run.gitSecret, "token"),
+		{Name: agentrunner.EnvGitCredentialsDir, Value: agentrunner.GitCredentialsDir},
 	}
 	if score := task.Spec.Score; score != nil {
 		// A judge's criteria go apart from the evidence in its goal.
@@ -666,4 +670,36 @@ func relatedEnv(repos map[string]string) string {
 		pairs = append(pairs, name+"="+repos[name])
 	}
 	return strings.Join(pairs, ",")
+}
+
+// gitCredentialsVolume is the volume of the agent Git Secret's credentials.
+const gitCredentialsVolume = "git-credentials"
+
+// The keys of a Git credential Secret: its user name and its token.
+const (
+	gitSecretUsernameKey = "username"
+	gitSecretTokenKey    = "token"
+)
+
+// credentialVolumes are the run's credential Secrets as files, which the
+// kubelet keeps up to date: the agent Git Secret's username and token,
+// which thopus-agent takes up when the operator mints the token again
+// during the run, where the environment keeps the one it started with
+// (#418).
+func credentialVolumes(run sandboxRun) ([]corev1.VolumeMount, []corev1.Volume) {
+	if run.gitSecret == "" {
+		return nil, nil
+	}
+	return []corev1.VolumeMount{{Name: gitCredentialsVolume, MountPath: agentrunner.GitCredentialsDir, ReadOnly: true}},
+		[]corev1.Volume{gitCredentials(run.gitSecret)}
+}
+
+// gitCredentials is the volume of Secret secret's username and token, and no
+// other key of it.
+func gitCredentials(secret string) corev1.Volume {
+	return corev1.Volume{Name: gitCredentialsVolume, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
+		SecretName: secret,
+		Items: []corev1.KeyToPath{{Key: gitSecretUsernameKey, Path: gitSecretUsernameKey},
+			{Key: gitSecretTokenKey, Path: gitSecretTokenKey}},
+	}}}
 }

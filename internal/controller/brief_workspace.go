@@ -567,7 +567,7 @@ func ensureAgentSecret(ctx context.Context, c client.Client, apiReader client.Re
 	}
 	desired := corev1.Secret{
 		ObjectMeta: metav1.ObjectMeta{Namespace: owner.GetNamespace(), Name: name, Labels: labels},
-		Data:       map[string][]byte{"username": []byte(creds.Username), "token": []byte(creds.Token)},
+		Data:       map[string][]byte{gitSecretUsernameKey: []byte(creds.Username), gitSecretTokenKey: []byte(creds.Token)},
 	}
 	for k, v := range extra {
 		desired.Data[k] = []byte(v)

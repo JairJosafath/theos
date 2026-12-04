@@ -36,7 +36,8 @@ import (
 // requests, curl and git over http match the hostname alone; when the host
 // has a port the file holds one entry for each (#1710). The PyPI line names
 // the index's hostname alone, as only uv reads it.
-// The file is the agent's own, mode 0600; one already there is replaced.
+// The file is the agent's own, mode 0600; one already there is replaced at
+// once, by a rename, so a read meanwhile finds the old file or the new one.
 func WriteNetrc(home string, job Job) error {
 	remote, err := url.Parse(job.RepoURL)
 	if err != nil {
@@ -64,9 +65,27 @@ func WriteNetrc(home string, job Job) error {
 	if netrc.Len() == 0 {
 		return nil
 	}
-	path := filepath.Join(home, ".netrc")
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+	return replaceFile(filepath.Join(home, ".netrc"), []byte(netrc.String()))
+}
+
+// replaceFile writes data to path, mode 0600, through a temporary file in
+// the same folder that it renames over path.
+func replaceFile(path string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+"-*")
+	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(netrc.String()), 0o600)
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }

@@ -72,3 +72,19 @@ func TestProviderURL81(t *testing.T) {
 		}
 	}
 }
+
+// TestTokenRenewAt418 covers #418: a token that runs out is minted again
+// TokenRenewBefore before it does, which is when a running sandbox's
+// Task looks again; one that lives until revoked, or whose end doesn't
+// parse, has no such time.
+func TestTokenRenewAt418(t *testing.T) {
+	at, ok := TokenRenewAt("2026-12-04T13:00:00Z")
+	if want := time.Date(2026, 12, 4, 12, 15, 0, 0, time.UTC); !ok || !at.Equal(want) {
+		t.Errorf("TokenRenewAt = %v, %v; want %v", at, ok, want)
+	}
+	for _, expires := range []string{"", "soon"} {
+		if _, ok := TokenRenewAt(expires); ok {
+			t.Errorf("TokenRenewAt(%q) has a time", expires)
+		}
+	}
+}
