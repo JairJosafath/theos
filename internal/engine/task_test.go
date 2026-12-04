@@ -23,11 +23,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // check is the one check main requires in the tests.

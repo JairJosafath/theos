@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // IssueTracker is an issue tracker in memory, for the controllers' tests

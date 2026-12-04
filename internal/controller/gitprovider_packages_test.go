@@ -20,7 +20,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 var _ = Describe("GitProvider packages", func() {

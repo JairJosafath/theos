@@ -25,8 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // EventsEnv builds the GitHosts with Events under test and receives what

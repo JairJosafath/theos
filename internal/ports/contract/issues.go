@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // IssuesEnv builds the Issues under test.

@@ -28,8 +28,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 const runnerURL = "https://downloads.example.com/ci/v3.5.0/runner-linux-${arch}"
@@ -61,7 +61,7 @@ func TestRunnerUserData(t *testing.T) {
 	for _, want := range []string{
 		"#!/bin/sh\n", "set -eu\n", "shutdown -h +45 ",
 		"Linux) os=linux ;;\n",
-		"fetch 'https://github.com/JairJosafath/theos/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"'' " +
+		"fetch 'https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"'' " +
 			"/usr/local/bin/theos-env\n",
 		"fetch 'https://downloads.example.com/ci/v3.5.0/runner-linux-'\"$arch\"'' /usr/local/bin/theos-ci-runner\n",
 		`"${1%/*}/SHA256SUMS"`, "sha256sum -c -", "umask 077\n",

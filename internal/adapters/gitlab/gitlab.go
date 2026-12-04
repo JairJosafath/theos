@@ -30,8 +30,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Client builds the client of a GitLab project. It is what the operator uses;

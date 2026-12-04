@@ -23,7 +23,7 @@ import (
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // #43: a model applied in one go may create a Container's Relationships after

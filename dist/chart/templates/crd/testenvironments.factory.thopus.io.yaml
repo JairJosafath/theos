@@ -339,7 +339,7 @@ spec:
                   image:
                     description: |-
                       image has the environment's tools, such as
-                      ghcr.io/jairjosafath/theos/env-browser:<version>. It is pinned: a tag
+                      ghcr.io/jairjosafath/thopus/env-browser:<version>. It is pinned: a tag
                       other than latest, or a digest.
                     maxLength: 500
                     minLength: 1

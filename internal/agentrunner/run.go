@@ -33,7 +33,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Result is what one sandbox run reports. It travels in the pod's termination

@@ -22,7 +22,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // #97: the Task and the Crew that wait for an adopted repository's Standard

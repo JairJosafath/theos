@@ -19,7 +19,7 @@ package gitea
 import (
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestRepositoryPackageRegistries checks the npm and PyPI settings a repository

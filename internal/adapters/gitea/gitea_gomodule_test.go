@@ -30,7 +30,7 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // archiveZip builds a repository archive as Gitea makes it: every file below

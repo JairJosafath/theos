@@ -31,11 +31,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // cloneRunner records the git clones a claim asks for and makes their
@@ -433,7 +433,7 @@ func TestLeadTriages337(t *testing.T) {
 	}
 	text := strings.Replace(string(data), "  parallel: 2\n", "  parallel: 2\n  triager:\n    name: triager\n", 1)
 	text += "\n---\napiVersion: factory.thopus.io/v1beta1\nkind: Agent\nmetadata:\n  name: triager\nspec:\n" +
-		"  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0\n  harness: claude-code\n  model: claude-haiku-5-5\n"
+		"  image: ghcr.io/jairjosafath/thopus/agent-go:0.9.0\n  harness: claude-code\n  model: claude-haiku-5-5\n"
 	if err := os.WriteFile(setup, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
 	}

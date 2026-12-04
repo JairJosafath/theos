@@ -26,7 +26,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // #1571: a Container that is being deleted leaves nothing behind in the

@@ -27,8 +27,8 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 var (

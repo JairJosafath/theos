@@ -44,7 +44,7 @@ var productNames = []string{"git" + "ea", "github", "gitlab", "linear", "jira", 
 // path names where a package is kept (this module's own is on a code host),
 // not a product behind the port. Only these paths are not read: an import of
 // a product's SDK is read, and fails the guard.
-const ownImports = "github.com/JairJosafath/theos/"
+const ownImports = "github.com/JairJosafath/thopus/"
 
 // productNeutralFiles are the ports more than one product sits behind, with
 // their contract suites, by their slash-separated path from the repository's

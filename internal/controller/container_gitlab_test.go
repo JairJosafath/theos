@@ -29,10 +29,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/adapters/gitlab"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // GitLab as a cluster's Git host (#299): a GitProvider of provider gitlab

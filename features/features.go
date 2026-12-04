@@ -23,7 +23,7 @@ import (
 	"io/fs"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 //go:embed src/theos-session

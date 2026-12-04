@@ -15,9 +15,9 @@ keywords:
   - software-factory
   - agents
 
-home: https://github.com/JairJosafath/theos
+home: https://github.com/JairJosafath/thopus
 sources:
-  - https://github.com/JairJosafath/theos
+  - https://github.com/JairJosafath/thopus
 
 annotations:
   kubebuilder.io/generated-by: kubebuilder

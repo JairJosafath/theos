@@ -22,9 +22,9 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // #268: History of a repository the host doesn't have is

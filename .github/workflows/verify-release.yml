@@ -14,7 +14,7 @@ name: Verify Release
 # Both follow the same steps: Agent Sandbox, the ghcr pull secret made from
 # GITHUB_TOKEN (packages: read reads the private packages Release pushed), the
 # agent images pulled and loaded into Kind, then `helm install` of
-# oci://ghcr.io/<owner>/theos/charts/theos with project webshop. They
+# oci://ghcr.io/<owner>/<repository>/charts/theos with project webshop. They
 # wait for the seed's repositories, the runners, the manager and the UI, then
 # apply the installed release's own webshop sample and wait for orders-api's
 # repository. Then they follow docs/getting-started.md for the first app: the
@@ -150,7 +150,7 @@ jobs:
         run: |
           echo "VERSION=${TAG#v}" >>"$GITHUB_ENV"
           echo "FROM_VERSION=${FROM#v}" >>"$GITHUB_ENV"
-          echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/theos" >>"$GITHUB_ENV"
+          echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}" >>"$GITHUB_ENV"
           echo "GITEA_PORT=3000" >>"$GITHUB_ENV"
           # The values the upgrade repeats.
           echo "VALUES=$RUNNER_TEMP/values.yaml" >>"$GITHUB_ENV"

@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Client builds the GitHub clients: a ReleaseTarget, an IssueTracker, and a

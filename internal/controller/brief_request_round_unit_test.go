@@ -20,8 +20,8 @@ import (
 	"slices"
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A round takes the requests let through; one that ends without applying

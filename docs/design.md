@@ -1425,7 +1425,7 @@ the recorded images, and the files it brings with the operator's own. So the
 images change only with a Standard update, a bump of the ref or a change of
 the checks, as an ordinary change of the Standard's, never by an operator
 release alone. A status written before they were kept reads as the images of
-release 0.32.0 on `ghcr.io/jairjosafath/theos`, the #263 default; a
+release 0.32.0 on `ghcr.io/jairjosafath/thopus`, the #263 default; a
 repository rendered by `hack/render` with other images, or whose check a
 person edited, is read the same way, and its check's image then shows as the
 repository's own change, as any edit by hand does.
@@ -2323,7 +2323,7 @@ change to a protected path or with a red required check merges.
 ## Distribution and issues
 
 This repository develops the factory and holds no product. A `vX.Y.Z` tag
-publishes the Helm chart at `oci://ghcr.io/jairjosafath/theos/charts` and
+publishes the Helm chart at `oci://ghcr.io/jairjosafath/thopus/charts` and
 its images on GHCR. The release installs:
 
 | Part | Where | Notes |

@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The AWS Frameworks render the Container's spec.operations into

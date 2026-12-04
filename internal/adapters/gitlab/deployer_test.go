@@ -28,10 +28,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab/gitlabtest"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // projects numbers the fake's projects, one fresh per target.

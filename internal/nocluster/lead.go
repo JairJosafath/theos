@@ -26,12 +26,12 @@ import (
 	"strings"
 	"time"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/ports"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The lead runtime's commands (docs/plans/lead-runtime.md, decision 8):

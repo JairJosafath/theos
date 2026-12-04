@@ -38,7 +38,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // tarGz builds a gzipped tar of files, by path.

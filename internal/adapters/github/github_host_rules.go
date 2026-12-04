@@ -27,8 +27,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Branch and tag rules on GitHub, step 2 of docs/plans/github-host.md (#75).

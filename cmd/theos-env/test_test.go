@@ -27,7 +27,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // gitAt runs git in dir with stdin and env, and returns its output; the

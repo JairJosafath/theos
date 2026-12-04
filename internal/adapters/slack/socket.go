@@ -33,7 +33,7 @@ import (
 	"github.com/go-logr/logr"
 	"golang.org/x/net/websocket"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Sync on a socket (docs/plans/requests-and-chat.md, decisions 7 and 8).

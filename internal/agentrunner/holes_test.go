@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The runner reports a last round's holes-only request for changes as the

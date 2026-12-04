@@ -29,8 +29,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // sampleTag is a tag a Crew that tags releases pushes: v, then the version.

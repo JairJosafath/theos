@@ -29,10 +29,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The GitLab side of the Git host ports: every one of them, for a cluster's

@@ -23,8 +23,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/adapters/packages"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/packages"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // PublishReleasePackages publishes the package files of repo's release of

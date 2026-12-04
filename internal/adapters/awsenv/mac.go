@@ -31,8 +31,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	pricingtypes "github.com/aws/aws-sdk-go-v2/service/pricing/types"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // An EC2 Mac environment (docs/plans/done/test-environments.md, T11, step 9): a

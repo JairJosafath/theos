@@ -23,7 +23,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Deployer is a ports.Deployer in memory. It records the deploys it starts,

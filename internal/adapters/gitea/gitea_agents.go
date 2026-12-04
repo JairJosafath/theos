@@ -31,8 +31,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // agentTokenName is the name of the access token made for an agent bot user

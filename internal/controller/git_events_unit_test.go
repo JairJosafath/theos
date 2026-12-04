@@ -20,7 +20,7 @@ import (
 	"slices"
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
 )
 
 // A Task is found by its repository, its issue, Standard-change issue and

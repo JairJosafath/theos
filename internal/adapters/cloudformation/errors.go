@@ -23,7 +23,7 @@ import (
 
 	"github.com/aws/smithy-go"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // StackTakenError is a stack whose theos.io/app tag names another app:

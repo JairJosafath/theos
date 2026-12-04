@@ -24,15 +24,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/adapters/github/githubtest"
-	"github.com/JairJosafath/theos/internal/adapters/hostrun"
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/adapters/github/githubtest"
+	"github.com/JairJosafath/thopus/internal/adapters/hostrun"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 const (

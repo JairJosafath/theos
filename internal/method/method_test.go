@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 func project() method.Project {

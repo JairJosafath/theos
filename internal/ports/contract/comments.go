@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // IssueCommentsEnv builds the IssueComments under test.

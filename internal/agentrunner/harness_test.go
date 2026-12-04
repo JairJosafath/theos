@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // harnessContract is what the contract needs to know of one harness.

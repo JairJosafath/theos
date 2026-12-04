@@ -23,7 +23,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // NoClusterHost is what theos without a cluster reaches on a Git host

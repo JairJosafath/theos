@@ -29,8 +29,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/matrix/matrixtest"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix/matrixtest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // bot is a Client of a fresh fake homeserver as its bot, @theos.

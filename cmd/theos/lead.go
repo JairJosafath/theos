@@ -28,11 +28,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/JairJosafath/theos/internal/adapters/hostrun"
-	"github.com/JairJosafath/theos/internal/buildinfo"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/hostrun"
+	"github.com/JairJosafath/thopus/internal/buildinfo"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The lead runtime's commands and theos mcp (docs/plans/lead-runtime.md,

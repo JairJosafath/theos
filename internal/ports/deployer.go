@@ -27,7 +27,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Deployer ships a built release to a place a DeployTarget names and reads

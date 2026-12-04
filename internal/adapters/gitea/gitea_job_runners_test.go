@@ -28,8 +28,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // jobRunners is a Gitea at handler, as the webshop organization's.

@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // issuePageSize is how many issues one list call returns; maxIssuePages bounds a list.

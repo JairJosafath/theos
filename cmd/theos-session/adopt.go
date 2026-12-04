@@ -28,8 +28,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 const adoptUsage = `theos-session adopt reads a repository you already have and proposes the model

@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TaskStoreEnv builds the TaskStore under test.

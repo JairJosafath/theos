@@ -31,7 +31,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // transcriptLine is a Claude Code transcript's line for a turn of size tokens.

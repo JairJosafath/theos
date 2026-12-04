@@ -28,9 +28,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The GitHub side of the GitHost port (docs/plans/github-host.md). Step 1

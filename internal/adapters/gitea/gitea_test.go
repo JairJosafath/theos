@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // testAuthor signs the commits the tests push.

@@ -22,9 +22,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/matrix/matrixtest"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix/matrixtest"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 // TestChatHostContract covers #61: the Matrix adapter passes the ChatHost

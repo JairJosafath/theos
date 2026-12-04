@@ -20,7 +20,6 @@ docs/plans/open-and-hosted.md
 
 # Not renamed yet: every other file that says theos on main at the start of
 # the rename, one per line. Steps 2 to 7 remove theirs.
-.claude/settings.json
 .claude/skills/factory-ops/SKILL.md
 .claude/skills/secrets/SKILL.md
 .github/ISSUE_TEMPLATE/bug.yml
@@ -232,7 +231,6 @@ config/runner/network-policy.yaml
 config/samples/adopt/story.yaml
 config/samples/no-cluster-export/webshop.yaml
 config/samples/webshop/alertsource.yaml
-config/samples/webshop/benchmark-harnesses.yaml
 config/samples/webshop/chat-slack.yaml
 config/samples/webshop/crew.yaml
 config/samples/webshop/factory.yaml
@@ -432,7 +430,6 @@ docs/images/lead-runtime.excalidraw
 docs/images/lead-runtime.svg
 docs/monitoring.md
 docs/no-cluster.md
-docs/openssf.md
 docs/plans/aws-deploy.md
 docs/plans/aws-production.md
 docs/plans/domains.md
@@ -465,7 +462,6 @@ features/install_test.go
 features/src/theos-session/README.md
 features/src/theos-session/devcontainer-feature.json
 features/src/theos-session/install.sh
-go.mod
 hack/agent/Dockerfile
 hack/agent/Dockerfile.dockerignore
 hack/boilerplate.go.txt
@@ -528,7 +524,6 @@ hack/lib/github_test.sh
 hack/lib/session-env.sh
 hack/matrix-accounts_test.sh
 hack/monitoring_test.sh
-hack/previous-release.sh
 hack/prune-caches.sh
 hack/prune-caches_test.sh
 hack/pull.sh
@@ -1736,13 +1731,10 @@ test/e2e/standin/standin.go
 test/e2e/standin/standin_test.go
 test/e2e/testdata/apps/factory.yaml
 test/invalid/gitprovider-public-url-port.yaml
-test/invalid/testenvironment-device-cpu.yaml
-test/invalid/testenvironment-two-members.yaml
 test/utils/utils.go
 ui/Dockerfile
 ui/Dockerfile.dockerignore
 ui/README.md
-ui/go.mod
 ui/health.mjs
 ui/index.html
 ui/package-lock.json
@@ -1754,7 +1746,6 @@ ui/src/components/ChatPanel.test.ts
 ui/src/components/Shell.test.ts
 ui/src/components/Shell.tsx
 ui/src/components/Status.tsx
-ui/src/components/objects/CrewPage.test.ts
 ui/src/components/objects/TestEnvironmentPages.test.ts
 ui/src/components/objects/TestEnvironmentPages.tsx
 ui/src/demo/factoryFixture.ts
@@ -1770,8 +1761,6 @@ ui/src/model/describe.ts
 ui/src/model/factory.test.ts
 ui/src/model/factory.ts
 ui/src/model/lifecycle.ts
-ui/src/model/testenvs.test.ts
-ui/src/model/versions.ts
 ui/src/theme.css
 ui/test/brief-actions.e2e.mjs
 ui/test/browser.test.mjs

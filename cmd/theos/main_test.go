@@ -36,10 +36,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 type fakeHosts struct{ git *fake.Git }
@@ -414,7 +414,7 @@ func TestInitChecksTheProjectNameFirst268(t *testing.T) {
 // cmd/main.go does for the operator, and links no controller-runtime and no
 // client-go (docs/architecture.md).
 func TestImports(t *testing.T) {
-	const module = "github.com/JairJosafath/theos/"
+	const module = "github.com/JairJosafath/thopus/"
 	pkg, err := build.ImportDir(".", 0)
 	if err != nil {
 		t.Fatal(err)

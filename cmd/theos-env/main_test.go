@@ -30,7 +30,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // gitRepo makes a repository with a tracked a.txt and sub/b.txt, an

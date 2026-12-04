@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // AccountsEnv does on the host what the GitHost suite's subtests of a named

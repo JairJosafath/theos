@@ -37,11 +37,11 @@ import (
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // sample is the webshop sample (config/samples/webshop) as a caller reads it.
@@ -371,7 +371,7 @@ func TestNoStandardNoRule(t *testing.T) {
 // apimachinery, the business rules and the ports, with nothing of
 // controller-runtime or client-go below it.
 func TestImports(t *testing.T) {
-	const module = "github.com/JairJosafath/theos/"
+	const module = "github.com/JairJosafath/thopus/"
 	pkg, err := build.ImportDir(".", 0)
 	if err != nil {
 		t.Fatal(err)

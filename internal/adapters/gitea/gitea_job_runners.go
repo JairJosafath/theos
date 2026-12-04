@@ -31,8 +31,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 var _ ports.JobRunners = (*gitea)(nil)

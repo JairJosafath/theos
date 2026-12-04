@@ -20,7 +20,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // accountStore is what the host knows of its accounts, for the access of a

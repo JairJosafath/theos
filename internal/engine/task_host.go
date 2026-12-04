@@ -21,8 +21,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The host side of a Task (docs/plans/lead-runtime.md, decision 11; #334):

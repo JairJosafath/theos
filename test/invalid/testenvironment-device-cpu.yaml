@@ -6,6 +6,6 @@ metadata:
   namespace: webshop
 spec:
   local:
-    image: ghcr.io/jairjosafath/theos/env-android:0.30.0
+    image: ghcr.io/jairjosafath/thopus/env-android:0.30.0
     devices:
       cpu: "2"

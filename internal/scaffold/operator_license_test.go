@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // #83: a scaffolded operator's Go files and its hack/boilerplate.go.txt, the

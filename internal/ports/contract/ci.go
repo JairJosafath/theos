@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // CIEnv builds the CIs under test and does on their host what a runner does

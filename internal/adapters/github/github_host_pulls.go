@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Pull requests on GitHub, step 2 of docs/plans/github-host.md (#75).

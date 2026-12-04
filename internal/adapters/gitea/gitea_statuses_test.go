@@ -26,7 +26,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // statusHost answers the status and commit calls of repository apps/orders and

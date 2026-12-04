@@ -31,7 +31,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Claude Code session whose context passes its Agent's sessionTokenLimit

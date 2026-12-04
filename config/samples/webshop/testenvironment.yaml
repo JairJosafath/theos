@@ -14,7 +14,7 @@ metadata:
 spec:
   description: Chromium, Firefox and WebKit with Playwright; run headed programs (VS Code, Electron) under xvfb-run -a.
   local:
-    image: ghcr.io/jairjosafath/theos/env-browser:0.30.0
+    image: ghcr.io/jairjosafath/thopus/env-browser:0.30.0
     resources:
       requests: {cpu: 500m, memory: 1Gi}
       limits: {cpu: "2", memory: 4Gi}

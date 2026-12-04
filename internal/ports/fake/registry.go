@@ -25,7 +25,7 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake host's package and container registries: Go modules, a release's

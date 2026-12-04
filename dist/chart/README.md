@@ -86,7 +86,7 @@ pull request.
    the seed starts, so give `helm install` time:
 
    ```bash
-   helm install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version VERSION \
+   helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version VERSION \
      -n theos-system --create-namespace --wait --timeout 10m \
      --set 'gitea.projects={webshop}'
    ```
@@ -296,8 +296,8 @@ The images come in one of two ways:
 
 A `vX.Y.Z` tag publishes the chart and its images: the *Release* workflow
 (`.github/workflows/release.yml`) pushes the chart to
-`oci://ghcr.io/jairjosafath/theos/charts`, attaches it to the GitHub release
-and pushes `ghcr.io/jairjosafath/theos/<name>:X.Y.Z` for `operator`, `ui`, `seed`,
+`oci://ghcr.io/jairjosafath/thopus/charts`, attaches it to the GitHub release
+and pushes `ghcr.io/jairjosafath/thopus/<name>:X.Y.Z` for `operator`, `ui`, `seed`,
 the toolchains `base` and `go`, `agent-base`, `agent-go`, `gitea-runner-base`
 and `gitea-runner-go` (all `linux/amd64`). A released chart runs its own
 version's operator and UI images. From a checkout, `helm install ... dist/chart`

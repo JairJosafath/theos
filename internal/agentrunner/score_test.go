@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // docs/plans/done/measure-and-improve.md, step 4: a judge run reads the base, is

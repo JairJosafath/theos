@@ -26,7 +26,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Commit statuses on GitHub, step 2 of docs/plans/github-host.md (#75).

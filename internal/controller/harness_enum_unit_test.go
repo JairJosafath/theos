@@ -24,8 +24,8 @@ import (
 
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/agentrunner"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/agentrunner"
 )
 
 // The harnesses are listed three times: Agent.spec.harness's enum in the

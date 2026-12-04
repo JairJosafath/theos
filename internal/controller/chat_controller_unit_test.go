@@ -36,13 +36,13 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/adapters/matrix"
-	"github.com/JairJosafath/theos/internal/adapters/matrix/matrixtest"
-	"github.com/JairJosafath/theos/internal/adapters/slack"
-	"github.com/JairJosafath/theos/internal/adapters/slack/slacktest"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix/matrixtest"
+	"github.com/JairJosafath/thopus/internal/adapters/slack"
+	"github.com/JairJosafath/thopus/internal/adapters/slack/slacktest"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // secretReads is a client.Reader that counts the Secrets read through it.

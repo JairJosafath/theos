@@ -30,7 +30,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // The Codex harness (docs/plans/harnesses.md, step 4) is experimental: its

@@ -20,7 +20,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Agent does the work in a checked-out repository and answers in text.

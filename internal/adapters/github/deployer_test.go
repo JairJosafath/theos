@@ -22,8 +22,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // #1598: a source the Git host streams without a file the commit needs is

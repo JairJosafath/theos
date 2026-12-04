@@ -19,7 +19,7 @@ package agentrunner
 import (
 	"context"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // triage runs the triager on the base branch and reports its decision. It

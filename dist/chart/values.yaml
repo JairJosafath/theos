@@ -16,7 +16,7 @@ manager:
   replicas: 1
 
   image:
-    repository: ghcr.io/jairjosafath/theos/operator
+    repository: ghcr.io/jairjosafath/thopus/operator
     ## Image tag (defaults to Chart.appVersion if not set): a released chart
     ## runs its own version's images
     ##
@@ -386,7 +386,7 @@ ui:
   enabled: true
 
   image:
-    repository: ghcr.io/jairjosafath/theos/ui
+    repository: ghcr.io/jairjosafath/thopus/ui
     ## Image tag (defaults to Chart.appVersion if not set): a released chart
     ## runs its own version's images
     ##
@@ -568,13 +568,13 @@ gitProviders: []
 ##
 ciImages:
   go:
-    repository: ghcr.io/jairjosafath/theos/go
+    repository: ghcr.io/jairjosafath/thopus/go
     ## Defaults to Chart.appVersion, or Chart.version while appVersion is dev
     tag: ""
     ## sha256:<digest>; empty names the image by its tag alone
     digest: ""
   base:
-    repository: ghcr.io/jairjosafath/theos/base
+    repository: ghcr.io/jairjosafath/thopus/base
     ## Defaults to Chart.appVersion, or Chart.version while appVersion is dev
     tag: ""
     ## sha256:<digest>; empty names the image by its tag alone
@@ -664,7 +664,7 @@ gitea:
   #        scope: "@acme"
   seed:
     image:
-      repository: ghcr.io/jairjosafath/theos/seed
+      repository: ghcr.io/jairjosafath/thopus/seed
       ## Defaults to Chart.appVersion
       tag: ""
       pullPolicy: IfNotPresent
@@ -692,7 +692,7 @@ runners:
   base:
     enabled: true
     image:
-      repository: ghcr.io/jairjosafath/theos/gitea-runner-base
+      repository: ghcr.io/jairjosafath/thopus/gitea-runner-base
       tag: ""
       pullPolicy: IfNotPresent
     resources:
@@ -708,7 +708,7 @@ runners:
   go:
     enabled: true
     image:
-      repository: ghcr.io/jairjosafath/theos/gitea-runner-go
+      repository: ghcr.io/jairjosafath/thopus/gitea-runner-go
       tag: ""
       pullPolicy: IfNotPresent
     resources:
@@ -728,7 +728,7 @@ runners:
   go-release:
     enabled: false
     image:
-      repository: ghcr.io/jairjosafath/theos/gitea-runner-go
+      repository: ghcr.io/jairjosafath/thopus/gitea-runner-go
       tag: ""
       pullPolicy: IfNotPresent
     resources:
@@ -747,7 +747,7 @@ runners:
   image:
     enabled: true
     image:
-      repository: ghcr.io/jairjosafath/theos/gitea-runner-image
+      repository: ghcr.io/jairjosafath/thopus/gitea-runner-image
       tag: ""
       pullPolicy: IfNotPresent
     replicas: 1
@@ -1126,7 +1126,7 @@ externalAgents:
 agents:
   enabled: true
   image:
-    repository: ghcr.io/jairjosafath/theos/agent-go
+    repository: ghcr.io/jairjosafath/thopus/agent-go
     ## Defaults to Chart.appVersion
     tag: ""
   credentialsSecret: claude-credentials
@@ -1233,11 +1233,11 @@ agents:
 ##
 testEnvironments:
   toolsImage:
-    repository: ghcr.io/jairjosafath/theos/agent-base
+    repository: ghcr.io/jairjosafath/thopus/agent-base
     ## Defaults to Chart.appVersion
     tag: ""
-  toolsURL: 'https://github.com/JairJosafath/theos/releases/download/v{{ .Chart.AppVersion }}/theos-env-${os}-${arch}'
-  runnerURL: 'https://github.com/JairJosafath/theos/releases/download/v{{ .Chart.AppVersion }}/gitea-runner-linux-${arch}'
+  toolsURL: 'https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/theos-env-${os}-${arch}'
+  runnerURL: 'https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/gitea-runner-linux-${arch}'
   ## The browser the seed makes in each of gitea.projects: a TestEnvironment
   ## named browser on the release's env-browser image (Playwright's browsers
   ## and xvfb-run), which a run of an issue labelled env/browser leases. A
@@ -1246,7 +1246,7 @@ testEnvironments:
   browser:
     enabled: true
     image:
-      repository: ghcr.io/jairjosafath/theos/env-browser
+      repository: ghcr.io/jairjosafath/thopus/env-browser
       ## Defaults to Chart.appVersion
       tag: ""
     description: "Chromium, Firefox and WebKit with Playwright; run headed programs (VS Code, Electron) under xvfb-run -a."

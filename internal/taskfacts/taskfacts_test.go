@@ -25,8 +25,8 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // #142: the one reading of a Task that the Prometheus series and the report
@@ -174,7 +174,7 @@ func TestMetric(t *testing.T) {
 // apimachinery and the business rules: nothing of controller-runtime or
 // client-go, and no other package of the module.
 func TestImports(t *testing.T) {
-	const module = "github.com/JairJosafath/theos/"
+	const module = "github.com/JairJosafath/thopus/"
 	pkg, err := build.ImportDir(".", 0)
 	if err != nil {
 		t.Fatal(err)

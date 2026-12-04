@@ -40,13 +40,13 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/pricing"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
 )
 
 const (
-	toolsURL = "https://github.com/JairJosafath/theos/releases/download/v0.31.0/theos-env-${os}-${arch}"
+	toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-${os}-${arch}"
 	account  = "123456789012"
 	region   = "eu-west-1"
 	subnet   = "subnet-0123456789abcdef0"
@@ -253,7 +253,7 @@ func TestUserData(t *testing.T) {
 	for _, want := range []string{
 		"#!/bin/sh\n", "set -eu\n", "shutdown -h +45 ",
 		"Linux) os=linux ;;\n", "Darwin) os=darwin ;;\n",
-		"url='https://github.com/JairJosafath/theos/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"''\n",
+		"url='https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"''\n",
 		`"${url%/*}/SHA256SUMS"`, "check='sha256sum -c -'", "check='shasum -a 256 -c -'",
 		"install -m 0755 \"$dir/$name\" /usr/local/bin/theos-env",
 		"work=/work\n", "work=/private/var/theos-env/work\n", "mkdir -p \"$work\"\n",
@@ -302,8 +302,8 @@ func TestUserData(t *testing.T) {
 		cmd := exec.Command(sh, "-c", probe) //nolint:gosec // the test's own script
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
-		if want := "https://github.com/JairJosafath/theos/releases/download/v0.31.0/theos-env-" + tt.os + "-" +
-			tt.arch + "\nhttps://github.com/JairJosafath/theos/releases/download/v0.31.0/SHA256SUMS\n" + tt.line +
+		if want := "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-" + tt.os + "-" +
+			tt.arch + "\nhttps://github.com/JairJosafath/thopus/releases/download/v0.31.0/SHA256SUMS\n" + tt.line +
 			"\n"; err != nil || string(out) != want {
 			t.Errorf("on %s the script's download lines give %q, %v; want %q", tt.os, out, err, want)
 		}

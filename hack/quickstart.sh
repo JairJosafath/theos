@@ -23,7 +23,7 @@
 #   THEOS_CLUSTER_NAME  the Kind cluster's name (default theos-quickstart)
 #   THEOS_PROJECT       the project's namespace (default webshop)
 #   THEOS_UI_PORT       the UI's port on localhost (default 8080)
-#   THEOS_REGISTRY      where the chart and images are (default ghcr.io/jairjosafath/theos)
+#   THEOS_REGISTRY      where the chart and images are (default ghcr.io/jairjosafath/thopus)
 #   GHCR_USER, GHCR_TOKEN  a GitHub user and a token with read:packages, only
 #                       while the chart and the images are private: they log
 #                       helm in and become the pull secret, as the guide says
@@ -35,7 +35,7 @@ THEOS_HOME=${THEOS_HOME:-$HOME/.theos}
 CLUSTER=${THEOS_CLUSTER_NAME:-theos-quickstart}
 PROJECT=${THEOS_PROJECT:-webshop}
 UI_PORT=${THEOS_UI_PORT:-8080}
-REGISTRY=${THEOS_REGISTRY:-ghcr.io/jairjosafath/theos}
+REGISTRY=${THEOS_REGISTRY:-ghcr.io/jairjosafath/thopus}
 KUBECONFIG_FILE=$THEOS_HOME/kubeconfig
 BIN=$THEOS_HOME/bin
 PID_FILE=$THEOS_HOME/ui-forward.pid

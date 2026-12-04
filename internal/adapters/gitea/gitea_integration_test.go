@@ -34,9 +34,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // TestGiteaIntegration runs against the seeded Gitea of the test environment.

@@ -28,12 +28,12 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/go-logr/logr/funcr"
 
-	gitlabdeploy "github.com/JairJosafath/theos/internal/adapters/gitlab"
-	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/oci"
-	"github.com/JairJosafath/theos/internal/oci/ocitest"
-	"github.com/JairJosafath/theos/internal/ports"
+	gitlabdeploy "github.com/JairJosafath/thopus/internal/adapters/gitlab"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab/gitlabtest"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/oci"
+	"github.com/JairJosafath/thopus/internal/oci/ocitest"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestGitLabDeployerImage: the gitlab member copies the release's image to

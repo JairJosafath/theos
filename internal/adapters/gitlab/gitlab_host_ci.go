@@ -26,7 +26,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // CI on GitLab CI (#299): a run is a pipeline, its jobs the pipeline's.

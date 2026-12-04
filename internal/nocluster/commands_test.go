@@ -29,13 +29,13 @@ import (
 	"testing"
 	"time"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/modelfacts"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/modelfacts"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // fakeHosts gives each GitProvider its view of one fake host.
@@ -410,7 +410,7 @@ func TestCredential268(t *testing.T) {
 // each entry naming the theos repository at the release's tag with its
 // template.path.
 func TestInit268(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
 	ask := func(string) (string, error) {
 		t.Error("init asked for the provider of github.com")
@@ -483,7 +483,7 @@ func TestInit268(t *testing.T) {
 // namespace's, and says what one is before it fetches the catalog or asks
 // for the provider.
 func TestInitChecksTheProjectName268(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	for _, name := range []string{"My_App", "my.app", "-app", strings.Repeat("a", 64)} {
 		rec := &recordingTemplates{inner: chartFetcher{t: t, url: theosURL, ref: tag}}
 		asked := false
@@ -530,7 +530,7 @@ var chartHost = model.Hosts()[0]
 // to the four that kept the chart host's alone), and every Bundle names entries init
 // writes.
 func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
 	for _, provider := range model.Hosts() {
 		files, err := nocluster.Init(context.Background(), fetch, nocluster.InitOptions{Project: "shop",
@@ -598,7 +598,7 @@ func TestInitWritesNoEntryWithoutTheHostsCI269(t *testing.T) {
 // whatever its name looks like. A model file that puts github.com under
 // another provider is refused as it is decoded.
 func TestInitReadsTheHost269(t *testing.T) {
-	const theosURL, tag = "https://github.com/JairJosafath/theos", "v0.9.0"
+	const theosURL, tag = "https://github.com/JairJosafath/thopus", "v0.9.0"
 	fetch := chartFetcher{t: t, url: theosURL, ref: tag}
 	for _, tc := range []struct {
 		name, remote, provider string

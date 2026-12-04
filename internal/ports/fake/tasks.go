@@ -22,8 +22,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Tasks is a TaskStore in memory: the Tasks of each Container, in the order

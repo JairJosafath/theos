@@ -24,7 +24,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The fake host's jobs that wait for a runner, as a test sets them, and the

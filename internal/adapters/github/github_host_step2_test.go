@@ -30,9 +30,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/github/githubtest"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/github/githubtest"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // shop is the repository acme/shop on a fake GitHub, with one commit, and

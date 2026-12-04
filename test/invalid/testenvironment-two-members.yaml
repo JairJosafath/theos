@@ -7,7 +7,7 @@ metadata:
 spec:
   description: A browser leased from two providers at once.
   local:
-    image: ghcr.io/jairjosafath/theos/env-browser:0.31.0
+    image: ghcr.io/jairjosafath/thopus/env-browser:0.31.0
   aws:
     region: eu-west-1
     instanceType: c7i.large

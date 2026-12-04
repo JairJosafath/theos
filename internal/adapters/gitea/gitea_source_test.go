@@ -28,7 +28,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // sourceEntry is a file of a test archive, with the mode its zip header says.

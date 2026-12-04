@@ -183,7 +183,7 @@ check "RUNNERS=x refused" "$?" 64
 check "a refused up records nothing" "$(cat "$T/home/.local/state/theos/gh-runner/runners")" "RUNNERS=1
 GH_RUNNER_NAME=theos-dev
 GH_RUNNER_WORK=$T/work
-THEOS_GITHUB_REPO=JairJosafath/theos"
+THEOS_GITHUB_REPO=JairJosafath/thopus"
 
 # The keeper (#1248). up records the count, with the names, work directories
 # and repository it used; keep starts the runners the record names whose

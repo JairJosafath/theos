@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // AgentAccess on GitLab (#299): an agent's credential is a project access

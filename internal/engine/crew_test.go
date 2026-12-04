@@ -25,10 +25,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 const (
@@ -249,7 +249,7 @@ func TestCrewTickErrors332(t *testing.T) {
 // depends on nothing of controller-runtime, client-go, the API's types or
 // net/http.
 func TestImports(t *testing.T) {
-	const module = "github.com/JairJosafath/theos/"
+	const module = "github.com/JairJosafath/thopus/"
 	pkg, err := build.ImportDir(".", 0)
 	if err != nil {
 		t.Fatal(err)

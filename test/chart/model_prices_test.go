@@ -24,7 +24,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // TestModelPrices checks manager.modelPrices (docs/plans/harnesses.md,

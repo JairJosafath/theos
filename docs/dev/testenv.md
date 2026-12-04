@@ -457,7 +457,7 @@ its own issues in Gitea, through the Crew `theos`. How that runs is in
 [docs/plans/self-hosting.md](../plans/self-hosting.md).
 
 A human who works an issue by hand still finds it on GitHub
-(`JairJosafath/theos`), and `hack/lib/github.sh` does every GitHub call,
+(`JairJosafath/thopus`), and `hack/lib/github.sh` does every GitHub call,
 with the token from the git credential helper. Sessions hand off through issue
 comments (the `handoff` skill).
 

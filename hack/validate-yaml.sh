@@ -214,7 +214,7 @@ echo "The chart's go, go-operator, ts and python Standards each propose a weekly
 # on by default, on the release's env-browser image; off, none.
 browser=$(awk '/^kind: TestEnvironment$/ { te = 1 } te && /^  namespace: / { print $2; te = 0 }' \
 	"$OUT/chart-gitea-catalog.yaml")
-if [ "$browser" != apps ] || ! grep -qE '^    image: "ghcr\.io/jairjosafath/theos/env-browser:[^"]+"$' "$OUT/chart-gitea-catalog.yaml"; then
+if [ "$browser" != apps ] || ! grep -qE '^    image: "ghcr\.io/jairjosafath/thopus/env-browser:[^"]+"$' "$OUT/chart-gitea-catalog.yaml"; then
 	echo "The chart renders no browser TestEnvironment on the env-browser image in project apps (got: ${browser:-none})" >&2
 	exit 1
 fi

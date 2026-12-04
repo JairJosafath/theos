@@ -34,7 +34,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // TestSdistDir checks which top directory makes a tar's PKG-INFO an sdist's:

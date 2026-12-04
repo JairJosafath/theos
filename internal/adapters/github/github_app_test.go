@@ -35,7 +35,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // fakeGitHubApp is GitHub's endpoint minting an installation token, for one

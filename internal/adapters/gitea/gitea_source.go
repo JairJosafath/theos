@@ -23,8 +23,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // maxSourceArchive bounds the archive ReadSource downloads. The archive goes to

@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // ciImageFlag finds the operator's toolchain images for a scaffolded GitHub

@@ -48,17 +48,17 @@ linters:
               desc: business rules must not import controller-runtime or other Kubernetes libraries (docs/architecture.md)
             - pkg: net/http
               desc: business rules must not do I/O over HTTP; that belongs in an adapter, internal/adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: business rules take plain values; controllers convert resources (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: business rules must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: business rules must not depend on adapters (docs/architecture.md)
         model-is-the-bottom:
           files:
             - "**/internal/model/**"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal/scaffold
+            - pkg: github.com/JairJosafath/thopus/internal/scaffold
               desc: model is the lowest layer; scaffold builds on it (docs/architecture.md)
         # internal/taskfacts reads the API's Task for the operator and for a
         # devcontainer's command (#142, #204): the API's types, apimachinery
@@ -70,9 +70,9 @@ linters:
           deny:
             - pkg: sigs.k8s.io/controller-runtime
               desc: taskfacts is linked by commands that run without the operator; it must not import controller-runtime (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: taskfacts must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: taskfacts must not depend on adapters (docs/architecture.md)
         # internal/modelfacts is what the operator and the theos binary both
         # link (docs/plans/no-cluster.md, decision 4; #268): the API's types,
@@ -86,11 +86,11 @@ linters:
               desc: modelfacts is linked by the theos binary, which runs without a cluster; it must not import controller-runtime (docs/architecture.md)
             - pkg: k8s.io/client-go
               desc: modelfacts is linked by the theos binary, which runs without a cluster; it must not import client-go (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: modelfacts must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: modelfacts must not depend on adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/ports/fake
+            - pkg: github.com/JairJosafath/thopus/internal/ports/fake
               desc: modelfacts takes the ports; the fake is for tests (docs/architecture.md)
             - pkg: k8s.io/api/
               desc: modelfacts reads the API's own types and apimachinery, not Kubernetes' built-in kinds (docs/architecture.md)
@@ -110,18 +110,18 @@ linters:
               desc: nocluster is the theos binary's, which runs without a cluster; it must not import client-go (docs/architecture.md)
             - pkg: k8s.io/api/
               desc: nocluster reads the API's own types, not Kubernetes' built-in kinds (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: nocluster must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: nocluster runs on ports; only cmd/theos builds adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/cmd
+            - pkg: github.com/JairJosafath/thopus/cmd
               desc: nothing imports an entry point (docs/architecture.md)
         nocluster-takes-ports:
           files:
             - "**/internal/nocluster/**"
             - "!$test"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal/ports/fake
+            - pkg: github.com/JairJosafath/thopus/internal/ports/fake
               desc: nocluster takes the ports; its tests wire the fake (docs/architecture.md)
         # internal/engine is the one copy of the loops both runtimes run
         # (docs/plans/lead-runtime.md, decision 2; #332): the business rules
@@ -137,20 +137,20 @@ linters:
               desc: the engine must not import controller-runtime (docs/architecture.md)
             - pkg: net/http
               desc: the engine does no I/O of its own; it calls the ports (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: the engine takes the business rules' values; the operator's adapter converts resources (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: the engine must not depend on controllers; the operator calls it (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: the engine runs on ports; the runtimes build the adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/cmd
+            - pkg: github.com/JairJosafath/thopus/cmd
               desc: nothing imports an entry point (docs/architecture.md)
         engine-takes-ports:
           files:
             - "**/internal/engine/**"
             - "!$test"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal/ports/fake
+            - pkg: github.com/JairJosafath/thopus/internal/ports/fake
               desc: the engine takes the ports; its tests wire the fake (docs/architecture.md)
         # internal/adapters/hostrun is the lead runtime on the Git host
         # (docs/plans/lead-runtime.md, decisions 3 to 5; #335): the ports and
@@ -168,17 +168,17 @@ linters:
               desc: the lead runtime must not import controller-runtime (docs/architecture.md)
             - pkg: net/http
               desc: hostrun reaches the host through the ports; the host adapters speak HTTP (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: hostrun takes plain values (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/engine
+            - pkg: github.com/JairJosafath/thopus/internal/engine
               desc: the engine calls the runtime's ports, not the other way (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: hostrun must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters/gitea
+            - pkg: github.com/JairJosafath/thopus/internal/adapters/gitea
               desc: hostrun runs on any host's ports; cmd/theos builds the host adapter (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters/github
+            - pkg: github.com/JairJosafath/thopus/internal/adapters/github
               desc: hostrun runs on any host's ports; cmd/theos builds the host adapter (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/ports/fake
+            - pkg: github.com/JairJosafath/thopus/internal/ports/fake
               desc: hostrun takes the ports; its tests wire the fake (docs/architecture.md)
         # internal/method is the lead runtime's content and internal/harness
         # the harnesses that render it (docs/plans/lead-runtime.md, decision 7;
@@ -195,21 +195,21 @@ linters:
               desc: the lead's files are rendered without a cluster (docs/architecture.md)
             - pkg: net/http
               desc: rendering does no I/O (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: the content takes the business rules' values; nocluster reads the model (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: the content must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: the content must not depend on adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/engine
+            - pkg: github.com/JairJosafath/thopus/internal/engine
               desc: the engine decides; the content says what it decided (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/ports
+            - pkg: github.com/JairJosafath/thopus/internal/ports
               desc: the content reaches no port (docs/architecture.md)
         method-is-below-the-harness:
           files:
             - "**/internal/method/**"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal/harness
+            - pkg: github.com/JairJosafath/thopus/internal/harness
               desc: a harness renders method's content, not the other way (docs/architecture.md)
         # cmd/theos wires the host adapters onto internal/nocluster, as
         # cmd/main.go does for the operator, and links no Kubernetes client.
@@ -221,7 +221,7 @@ linters:
               desc: the theos binary runs without a cluster; it must not import controller-runtime (docs/architecture.md)
             - pkg: k8s.io/client-go
               desc: the theos binary runs without a cluster; it must not import client-go (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: the theos binary runs no reconciler; it calls internal/nocluster (docs/architecture.md)
         # Argo CD's adapter talks to the cluster; the Git host's, the
         # releases', the chat's, Linear's and Jira's adapters don't.
@@ -241,9 +241,9 @@ linters:
               desc: adapters must not import Kubernetes (docs/architecture.md)
             - pkg: sigs.k8s.io
               desc: adapters must not import controller-runtime (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: adapters take plain values (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: adapters must not depend on controllers (docs/architecture.md)
         ports-are-plain-go:
           files:
@@ -255,19 +255,19 @@ linters:
               desc: ports are plain Go (docs/architecture.md)
             - pkg: net/http
               desc: ports do no I/O; that belongs in an adapter (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: ports take plain values (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: ports must not depend on adapters (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: ports must not depend on controllers (docs/architecture.md)
         adapters-take-plain-values:
           files:
             - "**/internal/adapters/**"
           deny:
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: adapters take plain values (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: adapters must not depend on controllers (docs/architecture.md)
         controllers-take-ports:
           files:
@@ -276,7 +276,7 @@ linters:
             - "**/internal/chatbot/**"
             - "!$test"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: controllers take ports; only cmd/main.go builds adapters, and tests wire them onto fakes (docs/architecture.md)
         runner-has-no-cluster-access:
           files:
@@ -287,11 +287,11 @@ linters:
               desc: the sandbox runner has no Kubernetes credentials; it reports through its termination message (docs/architecture.md)
             - pkg: sigs.k8s.io
               desc: the sandbox runner has no Kubernetes credentials (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: the runner takes plain values from its environment (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: the runner must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: the runner uses git and its token only; the operator talks to the Git host API (docs/architecture.md)
         test-environment-tool-stands-alone:
           files:
@@ -301,11 +301,11 @@ linters:
               desc: theos-env runs in sandboxes and test environments, which have no Kubernetes credentials (docs/plans/done/test-environments.md)
             - pkg: sigs.k8s.io
               desc: theos-env needs no cluster access (docs/plans/done/test-environments.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: theos-env takes plain values from its environment (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: theos-env must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: theos-env talks to the environment it leased alone, never to the Git host or a provider (docs/architecture.md)
         model-proxy-stands-alone:
           files:
@@ -316,17 +316,17 @@ linters:
               desc: the model proxy reads one Secret file and forwards to one upstream; it needs no cluster access (docs/architecture.md)
             - pkg: sigs.k8s.io
               desc: the model proxy needs no cluster access (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: the model proxy knows no resources; it takes its flags and one Secret file (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/controller
+            - pkg: github.com/JairJosafath/thopus/internal/controller
               desc: the model proxy must not depend on controllers (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal/adapters
+            - pkg: github.com/JairJosafath/thopus/internal/adapters
               desc: the model proxy talks to the Claude API only, never to the Git host (docs/architecture.md)
         model-proxy-handler-is-a-leaf:
           files:
             - "**/internal/modelproxy/**"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal
+            - pkg: github.com/JairJosafath/thopus/internal
               desc: the model proxy's handler uses the standard library only (docs/architecture.md)
         oci-is-plain-go:
           files:
@@ -336,15 +336,15 @@ linters:
               desc: internal/oci pushes and copies images over go-containerregistry; it needs no cluster access (docs/architecture.md)
             - pkg: sigs.k8s.io
               desc: internal/oci needs no cluster access (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/api
+            - pkg: github.com/JairJosafath/thopus/api
               desc: internal/oci takes plain values; its callers convert resources (docs/architecture.md)
-            - pkg: github.com/JairJosafath/theos/internal
+            - pkg: github.com/JairJosafath/thopus/internal
               desc: internal/oci is a leaf; adapters use it, it uses none of ours (docs/architecture.md)
         api-stands-alone:
           files:
             - "**/api/**"
           deny:
-            - pkg: github.com/JairJosafath/theos/internal
+            - pkg: github.com/JairJosafath/thopus/internal
               desc: API types must not import internal packages (docs/architecture.md)
     gosec:
       excludes:

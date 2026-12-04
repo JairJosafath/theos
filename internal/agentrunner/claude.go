@@ -31,7 +31,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // ClaudeAgent runs Claude Code headless. The sandbox is the fence, so it runs

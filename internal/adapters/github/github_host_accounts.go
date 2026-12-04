@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The access of a named account, an Agent outside the cluster's

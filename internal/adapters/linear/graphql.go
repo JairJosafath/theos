@@ -26,7 +26,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // maxResponse bounds what one answer may hold.

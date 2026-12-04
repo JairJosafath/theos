@@ -41,12 +41,12 @@
 # and keep take turns on a lock; keep skips its turn while another runs.
 #
 #   RUNNERS          how many runners up starts (default 1)
-#   THEOS_GITHUB_REPO   the repository (default JairJosafath/theos)
+#   THEOS_GITHUB_REPO   the repository (default JairJosafath/thopus)
 #   GH_RUNNER_NAME   the runners' names on GitHub, before -i (default theos-<hostname>)
 #   GH_RUNNER_WORK   their work directories, each in a subdirectory i (default ~/.cache/theos/gh-runner/work)
 set -euo pipefail
 
-repo=${THEOS_GITHUB_REPO:-JairJosafath/theos}
+repo=${THEOS_GITHUB_REPO:-JairJosafath/thopus}
 runners=${RUNNERS:-1}
 base_name=${GH_RUNNER_NAME:-theos-$(hostname -s)}
 base_work=${GH_RUNNER_WORK:-${XDG_CACHE_HOME:-$HOME/.cache}/theos/gh-runner/work}

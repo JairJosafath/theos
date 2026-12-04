@@ -27,8 +27,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Releases and a tag's source on GitHub, step 2 of docs/plans/github-host.md

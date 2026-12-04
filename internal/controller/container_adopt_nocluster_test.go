@@ -37,11 +37,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	githubdeploy "github.com/JairJosafath/theos/internal/adapters/github"
-	"github.com/JairJosafath/theos/internal/adapters/gitlab"
-	"github.com/JairJosafath/theos/internal/nocluster"
-	"github.com/JairJosafath/theos/internal/ports"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	githubdeploy "github.com/JairJosafath/thopus/internal/adapters/github"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab"
+	"github.com/JairJosafath/thopus/internal/nocluster"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // suiteHosts gives each GitProvider its view of the suite's fake host, as

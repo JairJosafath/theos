@@ -30,8 +30,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The issues client is a ports.TeamMembers too: GitHub has teams.

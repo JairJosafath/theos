@@ -27,7 +27,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // transition is a transition an item offers (Atlassian's "Get transitions"

@@ -27,10 +27,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/adapters/gitlab"
-	"github.com/JairJosafath/theos/internal/adapters/gitlab/gitlabtest"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab"
+	"github.com/JairJosafath/thopus/internal/adapters/gitlab/gitlabtest"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 func gitlabReason(t *testing.T, err error, reason string) *ports.ReleaseError {

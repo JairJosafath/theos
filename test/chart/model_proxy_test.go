@@ -34,7 +34,7 @@ import (
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	"k8s.io/client-go/kubernetes/scheme"
 
-	"github.com/JairJosafath/theos/internal/modelproxy"
+	"github.com/JairJosafath/thopus/internal/modelproxy"
 )
 
 // The model proxy (docs/plans/done/model-proxy.md, decisions 2 and 7, #1135) is the

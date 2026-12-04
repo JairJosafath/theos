@@ -2,8 +2,8 @@ name: Release
 
 # A pushed vX.Y.Z tag publishes theos, so a user installs it on a cluster without
 # building anything: the operator, UI, seed, toolchain, agent and runner images to
-# ghcr.io/<owner>/theos/<name>:X.Y.Z, and the Helm chart, versioned X.Y.Z,
-# to oci://ghcr.io/<owner>/theos/charts and to a GitHub release for the tag,
+# ghcr.io/<owner>/<repository>/<name>:X.Y.Z, and the Helm chart, versioned X.Y.Z,
+# to oci://ghcr.io/<owner>/<repository>/charts and to a GitHub release for the tag,
 # with hack/quickstart.sh, which installs that release in one command (#53),
 # the theos-session binaries, theos-env's and theos's for Linux and macOS, the Gitea
 # runner a remote test environment's CI machine runs, their SHA256SUMS and its keyless cosign
@@ -143,7 +143,7 @@ jobs:
             exit 1
           fi
           echo "VERSION=$version" >>"$GITHUB_ENV"
-          echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/theos" >>"$GITHUB_ENV"
+          echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}" >>"$GITHUB_ENV"
 
       - name: Build the images
         run: |
@@ -188,7 +188,7 @@ jobs:
             for os in linux darwin; do
               CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags=-s -o "theos-env-$os-$arch" ./cmd/theos-env
               CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-                -ldflags="-s -X=github.com/JairJosafath/theos/internal/buildinfo.Version=$VERSION" \
+                -ldflags="-s -X=github.com/JairJosafath/thopus/internal/buildinfo.Version=$VERSION" \
                 -o "theos-$os-$arch" ./cmd/theos
             done
           done

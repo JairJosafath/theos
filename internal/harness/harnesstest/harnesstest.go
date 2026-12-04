@@ -28,9 +28,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/harness"
-	"github.com/JairJosafath/theos/internal/method"
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/harness"
+	"github.com/JairJosafath/thopus/internal/method"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // Project is the project the suite renders: one Crew with every role, an

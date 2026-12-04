@@ -34,8 +34,8 @@ package taskfacts
 import (
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // ConditionSucceeded is the Task condition that is True once the Task ended

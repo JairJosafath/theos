@@ -35,7 +35,7 @@ func TestLdflagsStampVersion(t *testing.T) {
 		t.Skip("builds a binary")
 	}
 	out, err := exec.Command("go", "run",
-		"-ldflags=-X=github.com/JairJosafath/theos/internal/buildinfo.Version=1.2.3",
+		"-ldflags=-X=github.com/JairJosafath/thopus/internal/buildinfo.Version=1.2.3",
 		"./testdata/printversion").CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run: %v\n%s", err, out)

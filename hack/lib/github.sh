@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GitHub helpers for work on the factory itself. That work is tracked as issues
-# on JairJosafath/theos, one issue per piece of work, and sessions hand off
+# on JairJosafath/thopus, one issue per piece of work, and sessions hand off
 # through comments on them (the handoff skill). Product work, the apps the
 # factory builds, stays in Gitea, where the Crews work it.
 #
@@ -250,7 +250,7 @@
 # the repository.
 
 GH_LIB_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-THEOS_GITHUB_REPO=${THEOS_GITHUB_REPO:-JairJosafath/theos}
+THEOS_GITHUB_REPO=${THEOS_GITHUB_REPO:-JairJosafath/thopus}
 GH_PENDING_DIR=${GH_PENDING_DIR:-$GH_LIB_ROOT/.relay}
 GH_HANDOFF_MARKER='<!-- relay-handoff -->'
 GH_CLAIM_MARKER='<!-- c4-claim -->'

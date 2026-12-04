@@ -20,8 +20,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // An approved change's way into main (#336, slice 6): its branch updated

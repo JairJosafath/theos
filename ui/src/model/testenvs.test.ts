@@ -25,7 +25,7 @@ const NOW = Date.parse('2026-11-06T12:00:00Z')
 
 const env = (spec: Partial<TestEnvironment['spec']> = {}, status?: TestEnvironment['status']): TestEnvironment => ({
   metadata: { name: 'browser', namespace: 'webshop' },
-  spec: { local: { image: 'ghcr.io/jairjosafath/theos/env-browser:0.30.0' }, ...spec },
+  spec: { local: { image: 'ghcr.io/jairjosafath/thopus/env-browser:0.30.0' }, ...spec },
   status,
 })
 
@@ -34,7 +34,7 @@ describe('a test environment for display (test-environments, step 6)', () => {
     expect(testEnvMember(env())).toEqual({
       member: 'local',
       label: 'A pod per lease, on this cluster',
-      where: 'ghcr.io/jairjosafath/theos/env-browser:0.30.0',
+      where: 'ghcr.io/jairjosafath/thopus/env-browser:0.30.0',
     })
     const unknown = { ...env(), spec: { gcp: { zone: 'europe-west4-a' } } } as unknown as TestEnvironment
     expect(testEnvMember(unknown)).toEqual({ member: 'gcp', label: 'gcp', where: '' })

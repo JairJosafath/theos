@@ -34,7 +34,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 const fakeGitHubRepo = "acme/cel-lens"

@@ -19,8 +19,8 @@ package controller
 import (
 	"context"
 
-	"github.com/JairJosafath/theos/internal/engine"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/engine"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // taskHost is the operator's host for a Task's tick (engine.TaskHost; #336):

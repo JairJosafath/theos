@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // Pull requests on GitLab are merge requests (#296), numbered by their iid,

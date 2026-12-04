@@ -45,7 +45,7 @@ samples still hold their own `catalog.yaml` and `agents.yaml`.
 
 ```bash
 VERSION=0.32.0
-git clone https://github.com/JairJosafath/theos && cd theos && git checkout "v$VERSION"
+git clone https://github.com/JairJosafath/thopus && cd thopus && git checkout "v$VERSION"
 ```
 
 ## What the factory trusts
@@ -138,7 +138,7 @@ leave them out ([the chart's README](../dist/chart/README.md#values)). On a fres
 when the seed starts, so give `helm install` time:
 
 ```bash
-helm install theos oci://ghcr.io/jairjosafath/theos/charts/theos --version "$VERSION" \
+helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
   -n theos-system --wait --timeout 10m \
   --set gitea.createNamespace=false \
   --set 'gitea.projects={webshop}' \
@@ -377,7 +377,7 @@ spec:
   harness: codex          # Codex speaks the Responses API, which Ollama, vLLM and LiteLLM serve
   model: qwen3-coder
   upstream: local
-  image: ghcr.io/jairjosafath/theos/agent-go:<the chart's appVersion>
+  image: ghcr.io/jairjosafath/thopus/agent-go:<the chart's appVersion>
   credentialsSecretRef: {name: claude-credentials}
 ```
 
@@ -1508,7 +1508,7 @@ install (`--reuse-values` keeps them):
 
 ```bash
 VERSION=0.32.0
-helm upgrade theos oci://ghcr.io/jairjosafath/theos/charts/theos --version "$VERSION" \
+helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
   -n theos-system --reuse-values --wait --timeout 10m
 ```
 
@@ -1644,4 +1644,4 @@ restart of the UI, or the ID token's expiry, signs everyone out.
   same values ([Upgrading](#upgrading)).
 - [docs/design.md](design.md) explains the model, the catalog, Crews and
   Standards; [the chart's README](../dist/chart/README.md) lists its values.
-- A problem with the release: [report it](https://github.com/JairJosafath/theos/issues/new?template=user-report.yml).
+- A problem with the release: [report it](https://github.com/JairJosafath/thopus/issues/new?template=user-report.yml).

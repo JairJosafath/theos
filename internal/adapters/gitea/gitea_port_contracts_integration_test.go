@@ -25,10 +25,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/adapters/git"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/adapters/git"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // The Issues, CI, AgentAccess and Registry contract suites on the seeded

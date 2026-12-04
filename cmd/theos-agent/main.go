@@ -32,7 +32,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/agentrunner"
+	"github.com/JairJosafath/thopus/internal/agentrunner"
 )
 
 func main() {

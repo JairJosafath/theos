@@ -24,7 +24,7 @@ metadata:
 spec:
   description: Godot 4.7 on an NVIDIA GPU; run tests with godot --headless, and pictures or movies under xvfb-run -a godot.
   local:
-    image: ghcr.io/jairjosafath/theos/env-godot:0.30.0
+    image: ghcr.io/jairjosafath/thopus/env-godot:0.30.0
     resources:
       requests: {cpu: "1", memory: 2Gi}
       limits: {cpu: "4", memory: 8Gi}

@@ -21,7 +21,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // TestRuns is the optional capability of a TestEnvironments provider whose

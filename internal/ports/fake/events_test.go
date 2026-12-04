@@ -20,9 +20,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/contract"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/contract"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 // TestEventsContract runs the Events contract suite on the fake, whose

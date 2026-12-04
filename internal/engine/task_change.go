@@ -20,7 +20,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/JairJosafath/theos/internal/model"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Task's own ends and the Standard change on the Task tick (#336, slice

@@ -34,7 +34,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // agentGitea is a small stateful Gitea for the agent calls. It records every

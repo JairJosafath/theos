@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/scaffold"
+	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
 // DefaultBranch is the branch every Container repository starts with and

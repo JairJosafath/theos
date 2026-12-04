@@ -29,7 +29,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The Issues port on GitLab (#296). Two things GitLab's free tier lacks are

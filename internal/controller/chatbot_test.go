@@ -29,13 +29,13 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/adapters/matrix"
-	"github.com/JairJosafath/theos/internal/adapters/matrix/matrixtest"
-	"github.com/JairJosafath/theos/internal/chatbot"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/ports"
-	"github.com/JairJosafath/theos/internal/ports/fake"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix"
+	"github.com/JairJosafath/thopus/internal/adapters/matrix/matrixtest"
+	"github.com/JairJosafath/thopus/internal/chatbot"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports/fake"
 )
 
 // newTheosChat is theos-chat as cmd/theos-chat runs it, on chatFake (a Chat at

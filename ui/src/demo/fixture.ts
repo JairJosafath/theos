@@ -1296,7 +1296,7 @@ export function demoStory(now: number): StoryData {
         description:
           'Chromium, Firefox and WebKit with Playwright; run headed programs (VS Code, Electron) under xvfb-run -a.',
         local: {
-          image: 'ghcr.io/jairjosafath/theos/env-browser:0.30.0',
+          image: 'ghcr.io/jairjosafath/thopus/env-browser:0.30.0',
           resources: { requests: { cpu: '500m', memory: '1Gi' }, limits: { cpu: '2', memory: '4Gi' } },
         },
         limits: { maxLeases: 2, maxLeaseMinutes: 180 },
@@ -1316,7 +1316,7 @@ export function demoStory(now: number): StoryData {
         description:
           'An Android 16 emulator (API 36, Google APIs, x86_64) with the SDK and JDK 17; boot it with android-emulator start, then run Gradle or adb.',
         local: {
-          image: 'ghcr.io/jairjosafath/theos/env-android:0.30.0',
+          image: 'ghcr.io/jairjosafath/thopus/env-android:0.30.0',
           resources: { requests: { cpu: '2', memory: '4Gi' }, limits: { cpu: '4', memory: '8Gi' } },
           devices: { 'devices.kubevirt.io/kvm': '1' },
         },

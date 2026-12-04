@@ -20,8 +20,8 @@ import (
 	"reflect"
 	"testing"
 
-	c4v1beta1 "github.com/JairJosafath/theos/api/v1beta1"
-	"github.com/JairJosafath/theos/internal/model"
+	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 )
 
 // A Crew's Implement Tasks name its verifier, or their route's; a spec and a

@@ -27,10 +27,10 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/JairJosafath/theos/internal/adapters/packages"
-	"github.com/JairJosafath/theos/internal/model"
-	"github.com/JairJosafath/theos/internal/oci"
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/adapters/packages"
+	"github.com/JairJosafath/thopus/internal/model"
+	"github.com/JairJosafath/thopus/internal/oci"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // The Registry port on GitLab (#299): the owner's images in the project's

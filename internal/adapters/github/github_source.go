@@ -27,7 +27,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/JairJosafath/theos/internal/ports"
+	"github.com/JairJosafath/thopus/internal/ports"
 )
 
 // gitPath is /repos/{owner}/{repo}/git/ and its rest.

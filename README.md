@@ -81,7 +81,7 @@ against pinned checksums. `hack/quickstart.sh --down` removes all of it.
 
 It installs a published release, and asks for its chart before it makes
 anything. Until a release is on the
-[releases page](https://github.com/JairJosafath/theos/releases) with public
+[releases page](https://github.com/JairJosafath/thopus/releases) with public
 packages, it stops there and says so; an account that may read the private
 packages runs it as `GHCR_USER=you GHCR_TOKEN=... hack/quickstart.sh`.
 
@@ -101,9 +101,9 @@ laptop or on the web: the session is the lead, theos says what is next,
 Claude Code subagents implement and review, and a person merges.
 [docs/no-cluster.md](docs/no-cluster.md) is the guide. It needs the `theos`
 binary: `theos-<os>-<arch>` for Linux or macOS from a release on the
-[releases page](https://github.com/JairJosafath/theos/releases), checked
+[releases page](https://github.com/JairJosafath/thopus/releases), checked
 against its `SHA256SUMS`, or
-`go install github.com/JairJosafath/theos/cmd/theos@<tag>`.
+`go install github.com/JairJosafath/thopus/cmd/theos@<tag>`.
 
 ### An agent outside the cluster
 
@@ -284,7 +284,7 @@ issue.
 
 To set one up:
 
-1. Clone `JairJosafath/theos` on Linux or WSL and run `./dev setup --lite` in
+1. Clone `JairJosafath/thopus` on Linux or WSL and run `./dev setup --lite` in
    it; the choice is remembered, and VS Code runs `./dev setup` on every open
    after that. Run `gh auth login` and then `gh auth setup-git`: the git
    credential helper gives `hack/lib/github.sh` its token.
@@ -297,7 +297,7 @@ on every device.
 
 ## Report an issue
 
-[Open an issue](https://github.com/JairJosafath/theos/issues/new/choose) and
+[Open an issue](https://github.com/JairJosafath/thopus/issues/new/choose) and
 pick the form: a bug, a feature or improvement, or a catalog template. A
 vulnerability goes to [SECURITY.md](SECURITY.md) instead.
 
@@ -307,7 +307,7 @@ heading and the name under it gets the labels `source/user` and
 `user/team-a`.
 
 ```
-gh issue create -R JairJosafath/theos --title "Crew stalls" --label source/user --body-file report.md
+gh issue create -R JairJosafath/thopus --title "Crew stalls" --label source/user --body-file report.md
 ```
 
 ## Contributing
