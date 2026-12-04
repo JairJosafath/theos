@@ -115,6 +115,11 @@ func (c *caller) run(ctx context.Context, argv []string) (int, error) {
 	req.Header.Set(headerDir, strings.TrimSuffix(prefix, "/"))
 	resp, err := client.Do(req)
 	if err != nil {
+		var unverified *tls.CertificateVerificationError
+		if c.ca != "" && errors.As(err, &unverified) {
+			return 0, fmt.Errorf("environment %s's certificate isn't the one %s pins: %w", c.name,
+				model.TestEnvVar(c.name, model.TestEnvCA), err)
+		}
 		return 0, fmt.Errorf("reaching environment %s: %w", c.name, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
@@ -197,9 +202,12 @@ func (c *caller) report(written []treeFile) {
 
 // client is the HTTP client for the environment: one that trusts the
 // environment's certificate alone when it has one. The certificate is
-// pinned, not a host name: a remote machine's address comes after its
-// certificate is made (model.TestEnvCertificate), so the server must show
-// that certificate, or one it signed, whatever address it answers on.
+// pinned, not the address: a remote machine's address comes after its
+// certificate is made (model.TestEnvCertificate), so TLS verifies the
+// certificate in full against the pinned one as the only root, for
+// model.TestEnvServerName, the one name that certificate carries, whatever
+// address the server answers on. Nothing skips verification (CodeQL
+// go/disabled-certificate-check).
 func (c *caller) client() (*http.Client, error) {
 	if c.ca == "" {
 		return &http.Client{}, nil
@@ -210,23 +218,7 @@ func (c *caller) client() (*http.Client, error) {
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12,
-		InsecureSkipVerify: true, //nolint:gosec // VerifyConnection checks the chain against the pinned certificate
-		VerifyConnection: func(cs tls.ConnectionState) error {
-			if len(cs.PeerCertificates) == 0 {
-				return fmt.Errorf("environment %s sent no certificate", c.name)
-			}
-			intermediates := x509.NewCertPool()
-			for _, cert := range cs.PeerCertificates[1:] {
-				intermediates.AddCert(cert)
-			}
-			_, err := cs.PeerCertificates[0].Verify(x509.VerifyOptions{Roots: pool, Intermediates: intermediates,
-				KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}})
-			if err != nil {
-				return fmt.Errorf("environment %s's certificate isn't the one %s pins: %w", c.name,
-					model.TestEnvVar(c.name, model.TestEnvCA), err)
-			}
-			return nil
-		}}
+		RootCAs: pool, ServerName: model.TestEnvServerName}
 	return &http.Client{Transport: transport}, nil
 }
 

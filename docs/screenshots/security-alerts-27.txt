@@ -1,0 +1,17 @@
+# CodeQL alert 27 (go/disabled-certificate-check, cmd/thopus-env/run.go)
+
+## go test ./cmd/thopus-env/ -run 'Pin|Client' -count=1 -v
+=== RUN   TestRunPinsARemoteEnvironmentsCertificate
+--- PASS: TestRunPinsARemoteEnvironmentsCertificate (0.18s)
+=== RUN   TestClientVerifiesThePinnedCertificate
+--- PASS: TestClientVerifiesThePinnedCertificate (0.00s)
+ok  	github.com/JairJosafath/thopus/cmd/thopus-env	0.187s
+
+## grep -rn InsecureSkipVerify --include=*.go .
+./cmd/thopus-env/main_test.go:244:	if config.InsecureSkipVerify {
+
+## CodeQL on pull request #456 (head b6a47c2), the repository's codeql.yml
+CodeQL Go: success
+CodeQL TypeScript: success
+CodeQL: success, "No new alerts in code changed by this pull request"
+(No local CodeQL run: this session's permission policy refused running the downloaded bundle.)

@@ -216,8 +216,40 @@ func TestRunPinsARemoteEnvironmentsCertificate(t *testing.T) {
 				stdout, stderr)
 		}
 	}
+	if _, _, stderr := run(other); !strings.Contains(stderr, "isn't the one THOPUS_ENV_GPU_CA pins") {
+		t.Errorf("a run pinning another certificate: stderr %q; want it to name the variable that pins it", stderr)
+	}
 	if _, err := os.Stat(filepath.Join(repo, "made.txt")); err == nil {
 		t.Error("a run that pinned the wrong certificate ran")
+	}
+}
+
+// The client for a pinned environment leaves TLS verification on: the pinned
+// certificate is the only root, checked for the one name it carries, not
+// skipped and redone by hand (CodeQL go/disabled-certificate-check, alert 27).
+func TestClientVerifiesThePinnedCertificate(t *testing.T) {
+	pinned, _, err := model.TestEnvCertificate(rand.Text())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := (&caller{name: "gpu", ca: pinned}).client()
+	if err != nil {
+		t.Fatal(err)
+	}
+	transport, ok := client.Transport.(*http.Transport)
+	if !ok || transport.TLSClientConfig == nil {
+		t.Fatalf("client transport = %T, want an *http.Transport with a TLS config", client.Transport)
+	}
+	config := transport.TLSClientConfig
+	if config.InsecureSkipVerify {
+		t.Error("the client skips TLS verification")
+	}
+	if config.ServerName != model.TestEnvServerName {
+		t.Errorf("ServerName = %q, want %q, the name the lease's certificate carries", config.ServerName,
+			model.TestEnvServerName)
+	}
+	if config.RootCAs == nil {
+		t.Error("the client trusts the system roots, not the pinned certificate")
 	}
 }
 
