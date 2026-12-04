@@ -1,5 +1,7 @@
 # thopus
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/JairJosafath/thopus/badge)](https://scorecard.dev/viewer/?uri=github.com/JairJosafath/thopus)
+
 **THE Open Software-factory. Tell the story first; the factory builds the workspace.**
 
 thopus turns an idea into working, scaffolded repositories. You describe your

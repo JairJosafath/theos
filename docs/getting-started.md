@@ -160,6 +160,22 @@ The release requests about 2.1 CPU and 3.4 GiB of memory; on a two-CPU node
 see [the chart's README](../dist/chart/README.md#install) for what to turn
 down.
 
+**Check what you installed.** Every image and the chart a release publishes
+are signed by its *Release* workflow, keyless with cosign, and each image
+carries a signed SPDX SBOM and build provenance (#51). Check the operator's
+image against the workflow's identity on the release's tag:
+
+```bash
+cosign verify "ghcr.io/jairjosafath/thopus/operator:$VERSION" \
+  --certificate-identity "https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/v$VERSION" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+`hack/verify-signatures.sh "v$VERSION"`, in a checkout of a release that has it, checks every image, its
+SBOM and the chart the same way; [the chart's README](../dist/chart/README.md#signed-images)
+shows how to make the cluster refuse an image that doesn't pass. Releases
+from before signing began carry no signature.
+
 ## 2. The agents' token
 
 The agents run Claude Code, which signs in with a long-lived token. Make one
