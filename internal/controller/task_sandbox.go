@@ -675,9 +675,11 @@ func relatedEnv(repos map[string]string) string {
 // gitCredentialsVolume is the volume of the agent Git Secret's credentials.
 const gitCredentialsVolume = "git-credentials"
 
-// gitSecretTokenKey is the key of a Git credential Secret that holds its
-// token, beside "username".
-const gitSecretTokenKey = "token"
+// The keys of a Git credential Secret: its user name and its token.
+const (
+	gitSecretUsernameKey = "username"
+	gitSecretTokenKey    = "token"
+)
 
 // credentialVolumes are the run's credential Secrets as files, which the
 // kubelet keeps up to date: the agent Git Secret's username and token,
@@ -697,7 +699,7 @@ func credentialVolumes(run sandboxRun) ([]corev1.VolumeMount, []corev1.Volume) {
 func gitCredentials(secret string) corev1.Volume {
 	return corev1.Volume{Name: gitCredentialsVolume, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
 		SecretName: secret,
-		Items: []corev1.KeyToPath{{Key: "username", Path: "username"},
+		Items: []corev1.KeyToPath{{Key: gitSecretUsernameKey, Path: gitSecretUsernameKey},
 			{Key: gitSecretTokenKey, Path: gitSecretTokenKey}},
 	}}}
 }
