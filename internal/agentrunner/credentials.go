@@ -39,11 +39,11 @@ const CredentialsEvery = 30 * time.Second
 // mounts the agent Git Secret; ok is false when either is missing or
 // empty, as in a Secret the kubelet is midway through updating.
 func ReadCredentials(dir string) (username, token string, ok bool) {
-	user, err := os.ReadFile(filepath.Join(dir, "username"))
+	user, err := os.ReadFile(filepath.Join(dir, "username")) //nolint:gosec // the folder the sandbox mounts the Secret at
 	if err != nil {
 		return "", "", false
 	}
-	tok, err := os.ReadFile(filepath.Join(dir, "token"))
+	tok, err := os.ReadFile(filepath.Join(dir, "token")) //nolint:gosec // the folder the sandbox mounts the Secret at
 	if err != nil {
 		return "", "", false
 	}
@@ -64,7 +64,7 @@ func readConfigPath(home string) string {
 // the longer match, which git then sends .netrc's credential for.
 func readConfig(job Job, username, token string) (string, error) {
 	own, err := url.Parse(job.RepoURL)
-	if err != nil || own.Host == "" || own.Scheme != "http" && own.Scheme != "https" {
+	if err != nil || own.Host == "" || !strings.HasPrefix(job.RepoURL, "http://") && !strings.HasPrefix(job.RepoURL, "https://") {
 		return "", fmt.Errorf("repository URL %q is no http(s) URL", job.RepoURL)
 	}
 	owner := *own
@@ -99,12 +99,14 @@ func SetUpReadAccess(ctx context.Context, home string, job Job) error {
 	}
 	file := readConfigPath(home)
 	global := filepath.Join(home, ".gitconfig")
+	//nolint:gosec // git, with the home folder's own config file
 	out, _ := exec.CommandContext(ctx, "git", "config", "--file", global, "--get-all", "include.path").Output()
-	for _, included := range strings.Split(string(out), "\n") {
+	for included := range strings.SplitSeq(string(out), "\n") {
 		if strings.TrimSpace(included) == file {
 			return nil
 		}
 	}
+	//nolint:gosec // git, with the home folder's own config file
 	if out, err := exec.CommandContext(ctx, "git", "config", "--file", global, "--add", "include.path",
 		file).CombinedOutput(); err != nil {
 		return fmt.Errorf("including %s in %s: %w: %s", file, global, err, out)

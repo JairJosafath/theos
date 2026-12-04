@@ -21,6 +21,7 @@ import (
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
+	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
@@ -91,4 +92,13 @@ func (r *TaskReconciler) tokenExpires(ctx context.Context, ns, name string) (str
 		return "", err
 	}
 	return string(secret.Data[agentTokenExpires]), nil
+}
+
+// soonerRequeue is result, looked at again within again when that is sooner; an
+// again of zero changes nothing.
+func soonerRequeue(result ctrl.Result, again time.Duration) ctrl.Result {
+	if again > 0 && (result.RequeueAfter == 0 || again < result.RequeueAfter) {
+		result.RequeueAfter = again
+	}
+	return result
 }

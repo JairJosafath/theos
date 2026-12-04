@@ -327,11 +327,7 @@ func (r *TaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 		return turn.result, err
 	}
 	turn.afterWrite(ctx)
-	if again := r.renewRunToken(ctx, status, &container); again > 0 &&
-		(turn.result.RequeueAfter == 0 || again < turn.result.RequeueAfter) {
-		turn.result.RequeueAfter = again
-	}
-	return turn.result, nil
+	return soonerRequeue(turn.result, r.renewRunToken(ctx, status, &container)), nil
 }
 
 // queueForSlot keeps the Task's place in the queue for an agent slot while its
