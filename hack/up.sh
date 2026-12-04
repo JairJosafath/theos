@@ -12,7 +12,7 @@ set -euo pipefail
 CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 NODE="${CLUSTER}-control-plane"
 KUBECTL=(kubectl --context "kind-${CLUSTER}" --request-timeout=10s)
-NAMESPACES=(kube-system local-path-storage gitea agent-sandbox-system thopus-system theos-ui)
+NAMESPACES=(kube-system local-path-storage gitea agent-sandbox-system thopus-system thopus-ui)
 
 # Progress goes to fd 3, so wait_for can silence the commands it runs.
 exec 3>&1

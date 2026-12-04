@@ -1,14 +1,14 @@
 {{/*
 The objects the seed applies in place (hack/seed/catalog.sh): each project's
-GitProvider, catalog entries and bundles, and Agents, rendered into ConfigMap theos-catalog
+GitProvider, catalog entries and bundles, and Agents, rendered into ConfigMap thopus-catalog
 (catalog-configmap.yaml). Not release objects: on an install their kinds exist
 only once the release's CRDs do. Not hooks: Helm re-creates a hook on every
 upgrade, so running Tasks would lose their Agent and Git steps their
 GitProvider, and hand edits would be lost (docs/plans/done/upgrade-in-place.md).
 */}}
-{{- define "theos.catalogObjects" -}}
+{{- define "thopus.catalogObjects" -}}
 {{- if .Values.gitea.enabled }}
-{{- range include "theos.projects" . | fromJsonArray }}
+{{- range include "thopus.projects" . | fromJsonArray }}
 ---
 # Project {{ .name }} scaffolds into its organization in the release's Gitea,
 # with the token the seed stored.
@@ -18,11 +18,11 @@ metadata:
   name: gitea
   namespace: {{ .name }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   provider: gitea
-  url: {{ include "theos.giteaURL" $ | quote }}
+  url: {{ include "thopus.giteaURL" $ | quote }}
   owner: {{ .name | quote }}
   credentialsSecretRef:
     name: gitea-credentials
@@ -30,11 +30,11 @@ spec:
   packages:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  {{- include "theos.gitProviderCI" $ | nindent 2 }}
+  {{- include "thopus.gitProviderCI" $ | nindent 2 }}
 {{- end }}
 {{- end }}
 {{- if and .Values.gitea.enabled .Values.catalog.enabled }}
-{{- range $project := include "theos.projectNames" . | fromJsonArray }}
+{{- range $project := include "thopus.projectNames" . | fromJsonArray }}
 {{- range $.Values.catalog.entries }}
 ---
 # Project {{ $project }}'s catalog entry {{ .name }}: the template the seed
@@ -47,12 +47,12 @@ metadata:
   name: {{ .name }}
   namespace: {{ $project }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   {{- toYaml (omit .spec "template") | nindent 2 }}
   template:
-    url: {{ printf "%s/templates/%s" (include "theos.giteaURL" $) (.template | default .name) | quote }}
+    url: {{ printf "%s/templates/%s" (include "thopus.giteaURL" $) (.template | default .name) | quote }}
     ref: {{ required (printf "catalog.entries: %s needs a ref, a tag the seed pushes" .name) .ref | quote }}
 {{- end }}
 {{- range $.Values.catalog.bundles }}
@@ -65,7 +65,7 @@ metadata:
   name: {{ .name }}
   namespace: {{ $project }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   {{- toYaml (required (printf "catalog.bundles: %s needs a spec with frameworkRef" .name) .spec) | nindent 2 }}
@@ -74,7 +74,7 @@ spec:
 {{- end }}
 {{- if and .Values.gitea.enabled .Values.testEnvironments.browser.enabled }}
 {{- $b := .Values.testEnvironments.browser }}
-{{- range $project := include "theos.projectNames" . | fromJsonArray }}
+{{- range $project := include "thopus.projectNames" . | fromJsonArray }}
 ---
 # Project {{ $project }}'s browser (docs/plans/done/test-environments.md, T14): a
 # pod per lease, which a run of an issue labelled env/browser takes.
@@ -84,7 +84,7 @@ metadata:
   name: browser
   namespace: {{ $project }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   description: {{ $b.description | quote }}
@@ -107,7 +107,7 @@ spec:
 {{- if and .Values.gitea.enabled .Values.agents.enabled }}
 {{- $a := .Values.agents }}
 {{- $image := printf "%s:%s" $a.image.repository ($a.image.tag | default .Chart.AppVersion) }}
-{{- range $project := include "theos.projectNames" . | fromJsonArray }}
+{{- range $project := include "thopus.projectNames" . | fromJsonArray }}
 {{- range $role := list "planner" "designer" "implementer" "reviewer" }}
 {{- $agent := get $a $role }}
 {{- if regexMatch "(?i)fable" $agent.model }}
@@ -122,7 +122,7 @@ metadata:
   name: {{ $role }}
   namespace: {{ $project }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   displayName: {{ printf "Claude Code, %s (%s)" ($agent.model | trimPrefix "claude-" | splitList "-" | first | title) $role | quote }}
@@ -149,7 +149,7 @@ metadata:
   name: stand-in
   namespace: {{ $project }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
   displayName: Stand-in
@@ -175,7 +175,7 @@ runner's image and resources, kept by the operator in the project's
 namespace. Without it a project's checks have no runner: the shared runners
 serve the templates organization only (#1698). Empty when no label has a pool.
 */}}
-{{- define "theos.gitProviderCI" -}}
+{{- define "thopus.gitProviderCI" -}}
 {{- $pools := list }}
 {{- range $label, $r := .Values.runners }}
 {{- if $r.pool }}{{ if gt (int $r.pool.size) 0 }}{{ $pools = append $pools $label }}{{ end }}{{ end }}

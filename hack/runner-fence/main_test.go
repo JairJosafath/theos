@@ -32,14 +32,14 @@ import (
 // registration token as GITEA_RUNNER_REGISTRATION_TOKEN, and a ConfigMap
 // and a comment the check passes over.
 const fenced = `
-# Source: theos/templates/gitea/deployment.yaml
+# Source: thopus/templates/gitea/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: gitea, namespace: gitea}
 spec:
   template:
     metadata:
-      labels: {app.kubernetes.io/name: gitea, app.kubernetes.io/instance: theos}
+      labels: {app.kubernetes.io/name: gitea, app.kubernetes.io/instance: thopus}
     spec:
       containers:
         - name: gitea
@@ -47,7 +47,7 @@ spec:
             - name: GITEA_RUNNER_REGISTRATION_TOKEN
               valueFrom: {secretKeyRef: {name: gitea-runner, key: token}}
 ---
-# Source: theos/templates/gitea/runners.yaml
+# Source: thopus/templates/gitea/runners.yaml
 apiVersion: v1
 kind: ConfigMap
 metadata: {name: gitea-runner-go-env, namespace: gitea}
@@ -121,7 +121,7 @@ spec:
         - {protocol: TCP, port: 53}
     - to:
         - podSelector:
-            matchLabels: {app.kubernetes.io/name: gitea, app.kubernetes.io/instance: theos}
+            matchLabels: {app.kubernetes.io/name: gitea, app.kubernetes.io/instance: thopus}
       ports:
         - {protocol: TCP, port: 3000}
     - to:

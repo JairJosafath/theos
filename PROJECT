@@ -10,7 +10,7 @@ plugins:
   helm.kubebuilder.io/v2-alpha:
     manifests: dist/install.yaml
     output: dist
-projectName: theos
+projectName: thopus
 repo: github.com/JairJosafath/thopus
 resources:
 - api:

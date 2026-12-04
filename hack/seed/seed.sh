@@ -56,7 +56,7 @@ if [[ -n $CREDENTIALS_DIR ]]; then PROJECT_OBJECTS=false; fi
 SHARE_SECRETS=${SHARE_SECRETS:-false}
 if [[ -n $CREDENTIALS_DIR ]]; then SHARE_SECRETS=false; fi
 SHARED_LABEL=factory.thopus.io/shared-secrets
-# The chart's ConfigMap theos-catalog, mounted; empty: none.
+# The chart's ConfigMap thopus-catalog, mounted; empty: none.
 CATALOG=${CATALOG:-}
 if [[ -n $CREDENTIALS_DIR ]]; then CATALOG=""; fi
 

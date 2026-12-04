@@ -130,8 +130,8 @@ function demoChat(created: string): Chat {
       ],
     },
     status: {
-      homeserver: 'http://theos-matrix.thopus-system.svc:8008',
-      bot: `@theos:${server}`,
+      homeserver: 'http://thopus-matrix.thopus-system.svc:8008',
+      bot: `@thopus:${server}`,
       space: { id: `!webshop-space:${server}`, alias: `#theos-webshop:${server}` },
       rooms: purposes.map((purpose) => ({
         purpose,
@@ -310,10 +310,10 @@ export function demoHealth(now: number): FactoryHealth {
         key: 'ui',
         name: 'UI',
         role: 'This page',
-        namespace: 'theos-ui',
+        namespace: 'thopus-ui',
         optional: true,
         state: 'ok',
-        pods: [pod('theos-ui', 'theos-ui-6c9f', 3, 46)],
+        pods: [pod('thopus-ui', 'thopus-ui-6c9f', 3, 46)],
       },
       {
         key: 'dns',
@@ -344,7 +344,7 @@ export function demoHealth(now: number): FactoryHealth {
 }
 
 /** The demo's one node, and what it can allocate: the scale every sample of its hour carries. */
-const DEMO_NODE = 'theos-control-plane'
+const DEMO_NODE = 'thopus-control-plane'
 const DEMO_CPU_MILLI = 12000
 const DEMO_MEMORY_BYTES = 14.7 * 2 ** 30
 

@@ -18,9 +18,9 @@ export interface Prefs {
 
 /** The storage keys; index.html's inline script reads the first two by the same names. */
 export const PREF_KEYS: Record<keyof Prefs, string> = {
-  theme: 'theos.theme',
-  density: 'theos.density',
-  sidebar: 'theos.sidebar',
+  theme: 'thopus.theme',
+  density: 'thopus.density',
+  sidebar: 'thopus.sidebar',
 }
 
 export const THEMES: ThemeChoice[] = ['system', 'light', 'dark']
@@ -140,8 +140,8 @@ export function useMediaQuery(query: string): boolean {
 
 /** What else the page keeps in this browser: the Needs you groups folded, and the Story's side panel. */
 export const STORED_KEYS = {
-  needsFolded: 'theos.needs.folded',
-  storyPanel: 'theos.story.panel',
+  needsFolded: 'thopus.needs.folded',
+  storyPanel: 'thopus.story.panel',
 }
 
 /**

@@ -256,7 +256,7 @@ func TestTestEnvironmentFence(t *testing.T) {
 		t.Fatal(err)
 	}
 	var policy networkingv1.NetworkPolicy
-	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "apps", Name: "theos-test-environment"}, &policy); err != nil {
+	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "apps", Name: "thopus-test-environment"}, &policy); err != nil {
 		t.Fatal(err)
 	}
 	tcp, udp := corev1.ProtocolTCP, corev1.ProtocolUDP

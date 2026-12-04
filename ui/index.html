@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="theos: the story of a project, drawn live from the cluster." />
+    <meta name="description" content="thopus: the story of a project, drawn live from the cluster." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>theos</title>
+    <title>thopus</title>
     <script>
       // The theme and density chosen in this browser (src/lib/prefs.ts), before the first paint.
       ;(function () {
@@ -14,8 +14,8 @@
         var theme = 'system'
         var density = 'comfortable'
         try {
-          var t = window.localStorage.getItem('theos.theme')
-          var d = window.localStorage.getItem('theos.density')
+          var t = window.localStorage.getItem('thopus.theme')
+          var d = window.localStorage.getItem('thopus.density')
           if (t === 'light' || t === 'dark') theme = t
           if (d === 'compact') density = d
         } catch (e) {

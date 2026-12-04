@@ -186,7 +186,7 @@ export function Shell({
         <div className="sidebar-head">
           <div className="brand">
             <LogoMark size={22} />
-            <span className="brand-name">theos</span>
+            <span className="brand-name">thopus</span>
           </div>
           {phone ? (
             <button
@@ -707,7 +707,7 @@ function AboutArea({ versions, chat, chatProblems }: { versions: Versions; chat?
       <section className="panel about">
         <h1 className="panel-title">About this factory</h1>
         <p className="panel-text about-text">
-          This page reads the theos resources in the cluster and updates as they change.{' '}
+          This page reads the thopus resources in the cluster and updates as they change.{' '}
           {acts === 'none'
             ? 'It can change only three things: create a Brief from an app idea, add a prompt to a Brief, and pause or resume a Brief.'
             : "With actions on, it also changes Brief and Crew settings, retries a Container, reruns a release, starts a Task and moves a Standard's template ref."}{' '}

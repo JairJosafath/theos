@@ -805,7 +805,7 @@ remote member's `CredentialsValid` is True.
   ServiceAccount token, no user Secret, not privileged, its devices only
   through the cluster's device plugins (`local.devices`, a setting), and the
   lease's deadline as its own. The project's NetworkPolicy
-  `theos-test-environment` selects `app.kubernetes.io/component:
+  `thopus-test-environment` selects `app.kubernetes.io/component:
   test-environment` and lets in only the project's agent sandboxes, on
   `thopus-env`'s port, and out only cluster DNS and public HTTPS: no Git host,
   no model proxy, no private range. Each lease has a token of its own, which

@@ -45,13 +45,13 @@ const (
 	c4Group     = "factory.thopus.io"
 	uiActionsOn = "ui.actions.enabled=true"
 	uiIngress   = "ui.allowedHosts={factory.example.com}"
-	oidcSecret  = "theos-ui-oidc"
+	oidcSecret  = "thopus-ui-oidc"
 )
 
 // uiAuthOIDC are the settings ui.auth.oidc needs.
 var uiAuthOIDC = []string{
 	"ui.auth.oidc.issuerURL=https://issuer.example",
-	"ui.auth.oidc.clientID=theos-ui",
+	"ui.auth.oidc.clientID=thopus-ui",
 	"ui.auth.oidc.existingSecret=" + oidcSecret,
 }
 
@@ -241,7 +241,7 @@ func TestUIOIDCSettings(t *testing.T) {
 	}
 	defaults := map[string]string{
 		"OIDC_ISSUER_URL":      "https://issuer.example",
-		"OIDC_CLIENT_ID":       "theos-ui",
+		"OIDC_CLIENT_ID":       "thopus-ui",
 		"OIDC_SCOPES":          "openid email profile",
 		"OIDC_USERNAME_CLAIM":  "email",
 		"OIDC_USERNAME_PREFIX": "oidc:",

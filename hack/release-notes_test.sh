@@ -48,7 +48,7 @@ for name in $images; do
   case " $listed " in *" $name "*) ok=yes ;; *) ok=no ;; esac
   check "  the image list names $name" $ok yes
 done
-has "the install command names the version" "helm install theos oci://ghcr.io/o/thopus/charts/theos --version 1.2.0 \\"
+has "the install command names the version" "helm install thopus oci://ghcr.io/o/thopus/charts/thopus --version 1.2.0 \\"
 has "the guide link names the tag" "[docs/getting-started.md](https://github.com/o/thopus/blob/v1.2.0/docs/getting-started.md)"
 hasnt "no report in the release's tree: no link to one (#66)" "The factory's numbers for this release"
 
@@ -124,14 +124,14 @@ PATH="$T/bin:$PATH" "$NOTES" >"$T/out" 2>&1
 check "from git, previous tag to HEAD: drafts" $? 0
 has "  lists what merged after the newest tag" "- after the tag (#6)"
 hasnt "  not what came before it" "(#2)"
-has "  the version is a placeholder off a tag" "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version X.Y.Z \\"
+has "  the version is a placeholder off a tag" "helm install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version X.Y.Z \\"
 
 PATH="$T/bin:$PATH" "$NOTES" v0.3.0 >"$T/out" 2>&1
 check "from git, a tag to the one before it: drafts" $? 0
 check "  each pull request in its section" "$(grep -E '^(###|- )' "$T/out")" "$(printf -- '### Added\n- a new kind (#2)\n### Changed\n- **Breaking:** the API (#4)\n### Security\n- escape names (#3)')"
 hasnt "  not before the previous tag" "(#1)"
 hasnt "  not after the tag" "(#6)"
-has "  the version comes from the tag" "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version 0.3.0 \\"
+has "  the version comes from the tag" "helm install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version 0.3.0 \\"
 
 # The factory's numbers (#66): the notes link the release's report when its
 # tree has the page, between the changes and the images.
@@ -180,7 +180,7 @@ for tag in v0.4.0-rc.1 v0.4.0+build.5; do
     "$numbers [docs/results/$tag.md](https://github.com/JairJosafath/thopus/blob/$tag/docs/results/$tag.md)."
   check "  once" "$(grep -c "The factory's numbers for this release" "$T/out")" 1
   has "  the version is the tag's, whole" \
-    "helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version ${tag#v} \\"
+    "helm install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version ${tag#v} \\"
 done
 PATH="$T/bin:$PATH" "$NOTES" v0.4.0-rc.1 >"$T/out" 2>&1
 hasnt "  the candidate's notes don't link the build's report" "v0.4.0+build.5"

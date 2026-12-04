@@ -48,8 +48,8 @@ func TestGitEventsURL(t *testing.T) {
 	tests := []struct {
 		base, namespace, name, want string
 	}{
-		{base: "http://theos-git-events.thopus-system.svc:8082", namespace: "shop", name: "git",
-			want: "http://theos-git-events.thopus-system.svc:8082/git-events/shop/git"},
+		{base: "http://thopus-git-events.thopus-system.svc:8082", namespace: "shop", name: "git",
+			want: "http://thopus-git-events.thopus-system.svc:8082/git-events/shop/git"},
 		{base: "https://factory.example/", namespace: "shop", name: "git",
 			want: "https://factory.example/git-events/shop/git"},
 		{base: "https://factory.example/theos", namespace: "a", name: "b",

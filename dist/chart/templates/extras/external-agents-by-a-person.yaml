@@ -1,7 +1,7 @@
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "external-agents-by-a-person" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "external-agents-by-a-person" "context" $) }}
   namespace: {{ .Release.Namespace }}
 spec:
   failurePolicy: Fail
@@ -18,11 +18,11 @@ spec:
       - agents
   validations:
   - expression: '!variables.changed || !variables.machine'
-    messageExpression: 'request.userInfo.username + '' may not set or change spec.external: ''
-      + ''a person registers an external Agent, as themselves'''
+    messageExpression: 'request.userInfo.username + '' may not set or change spec.external:
+      '' + ''a person registers an external Agent, as themselves'''
     reason: Forbidden
-  - expression: '!variables.changed || !variables.hasNew || object.spec.external.delegateOf ==
-      request.userInfo.username'
+  - expression: '!variables.changed || !variables.hasNew || object.spec.external.delegateOf
+      == request.userInfo.username'
     messageExpression: '''spec.external.delegateOf must name the writer, '' + request.userInfo.username
       + '': a person registers an external Agent as their own delegate, not '' + object.spec.external.delegateOf
       + "''s"'
@@ -35,5 +35,6 @@ spec:
   - expression: variables.hasNew != variables.hasOld || (variables.hasNew && object.spec.external
       != oldObject.spec.external)
     name: changed
-  - expression: request.userInfo.username.startsWith('system:serviceaccount:') || request.userInfo.username.startsWith('system:node:')
+  - expression: request.userInfo.username.startsWith('system:serviceaccount:') ||
+      request.userInfo.username.startsWith('system:node:')
     name: machine

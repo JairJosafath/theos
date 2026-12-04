@@ -11,10 +11,10 @@ metadata:
 {{- end }}
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
-  name: {{ include "theos.resourceName" (dict "suffix" "domain-viewer-role" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "domain-viewer-role" "context" $) }}
 rules:
 - apiGroups:
   - factory.thopus.io

@@ -1,7 +1,7 @@
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "chat-people-are-themselves" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "chat-people-are-themselves" "context" $) }}
   namespace: {{ .Release.Namespace }}
 spec:
   failurePolicy: Fail
@@ -32,16 +32,16 @@ spec:
       : []'
     name: old
   - expression: '(has(object.spec.people) ? object.spec.people : []).filter(p, !variables.old.exists(o,
-      o.matrixID == p.matrixID && o.user == p.user && (has(o.groups) ? o.groups : [])
-      == (has(p.groups) ? p.groups : [])) && !(p.user == request.userInfo.username &&
-      (!has(p.groups) || p.groups.all(g, g in request.userInfo.groups))))'
+      o.matrixID == p.matrixID && o.user == p.user && (has(o.groups) ? o.groups :
+      []) == (has(p.groups) ? p.groups : [])) && !(p.user == request.userInfo.username
+      && (!has(p.groups) || p.groups.all(g, g in request.userInfo.groups))))'
     name: foreign
   - expression: 'oldObject != null && has(oldObject.spec.slack) && has(oldObject.spec.slack.people)
       ? oldObject.spec.slack.people : []'
     name: oldSlack
   - expression: '(has(object.spec.slack) && has(object.spec.slack.people) ? object.spec.slack.people
-      : []).filter(p, !variables.oldSlack.exists(o, o.slackID == p.slackID && o.user ==
-      p.user && (has(o.groups) ? o.groups : []) == (has(p.groups) ? p.groups : [])) &&
-      !(p.user == request.userInfo.username && (!has(p.groups) || p.groups.all(g, g in
-      request.userInfo.groups))))'
+      : []).filter(p, !variables.oldSlack.exists(o, o.slackID == p.slackID && o.user
+      == p.user && (has(o.groups) ? o.groups : []) == (has(p.groups) ? p.groups :
+      [])) && !(p.user == request.userInfo.username && (!has(p.groups) || p.groups.all(g,
+      g in request.userInfo.groups))))'
     name: foreignSlack

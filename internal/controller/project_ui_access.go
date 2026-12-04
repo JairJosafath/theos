@@ -30,7 +30,7 @@ import (
 // and their metrics, of a project namespace: its agent sandboxes, for the
 // Factory view's health. The UI reads pods nowhere else but in the factory's
 // own namespaces, where the chart binds the same rules.
-const UIPodReaderName = "theos-ui-pods"
+const UIPodReaderName = "thopus-ui-pods"
 
 // UIPodReaderRules are the rules of UIPodReaderName. The operator holds them
 // itself, which is what lets it grant them.

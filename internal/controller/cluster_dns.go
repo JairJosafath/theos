@@ -67,7 +67,7 @@ func ParseClusterDNS(entry string) (networkingv1.NetworkPolicyPeer, error) {
 		return networkingv1.NetworkPolicyPeer{}, fmt.Errorf("cluster DNS %q: namespace %q: %s", entry, namespace, errs[0])
 	}
 	// The pod labels are exactly key=value pairs, the grammar the chart's
-	// theos.clusterDNSPeers helper accepts, so one value renders the same
+	// thopus.clusterDNSPeers helper accepts, so one value renders the same
 	// peer for both fences: no ==, no !=, no set expression, no spaces.
 	pods := map[string]string{}
 	for pair := range strings.SplitSeq(selector, ",") {

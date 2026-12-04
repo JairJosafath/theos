@@ -35,14 +35,14 @@ import (
 // namespace reach the port, and Gitea's webhook allow-list set to the
 // Service's host alone; without it, none of them.
 const (
-	gitEventsName    = "theos-git-events"
+	gitEventsName    = "thopus-git-events"
 	gitEventsPort    = 8082
 	gitEventsHost    = gitEventsName + "." + releaseNS + ".svc"
 	gitEventsURL     = "http://" + gitEventsHost + ":8082"
 	gitEventsBindArg = "--git-events-bind-address="
 	gitEventsURLArg  = "--git-events-url="
 	allowedHostKey   = "GITEA__webhook__ALLOWED_HOST_LIST"
-	managerName      = "theos-controller-manager"
+	managerName      = "thopus-controller-manager"
 	// config/default's kustomize install names every object with its
 	// namePrefix, thopus- (#398), where the chart names them after itself.
 	kustomizeGitEventsHost = "thopus-git-events." + releaseNS + ".svc"

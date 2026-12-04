@@ -47,7 +47,7 @@ func TestReleasedChartNamesItsSessionClient(t *testing.T) {
 		"--destination", dir).CombinedOutput(); err != nil {
 		t.Fatalf("helm package: %v\n%s", err, out)
 	}
-	pkg := filepath.Join(dir, "theos-"+version+".tgz")
+	pkg := filepath.Join(dir, "thopus-"+version+".tgz")
 	manager := "templates/manager/manager.yaml"
 	github := "https://github.com/JairJosafath/thopus/releases/download/v" + version + "/thopus-session-linux-${arch}"
 

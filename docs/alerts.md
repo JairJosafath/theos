@@ -12,7 +12,7 @@ closes nothing. Why each rule is as it is:
 [plans/done/alerts.md](plans/done/alerts.md).
 
 This page sets up one sender of each type. It assumes the chart is
-installed as release `theos` in namespace `thopus-system`
+installed as release `thopus` in namespace `thopus-system`
 ([getting-started.md](getting-started.md)), and a Project in namespace
 `webshop` with Container `orders-api`.
 
@@ -25,8 +25,8 @@ deliveries (`gitEvents.enabled`, on by default), at
 POST /alerts/<namespace>/<alertsource>
 ```
 
-on Service `theos-git-events`, port 8082:
-`http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager`
+on Service `thopus-git-events`, port 8082:
+`http://thopus-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager`
 from inside the cluster. Without an AlertSource of that name every path
 answers 404.
 
@@ -64,7 +64,7 @@ alerts:
       cert-manager.io/cluster-issuer: letsencrypt
     # the certificate's Secret, made by you or by cert-manager; empty: the
     # Ingress controller's default certificate
-    tlsSecretName: theos-alerts-tls
+    tlsSecretName: thopus-alerts-tls
 ```
 
 A NetworkPolicy fences a port, not a path, so a peer in `alerts.from` can
@@ -84,7 +84,7 @@ cluster delivers to when there is one, else the in-cluster one:
 
 The in-cluster address stays valid for senders inside the cluster, such as
 Alertmanager, whichever address `status.url` shows: give them
-`http://theos-git-events.thopus-system.svc:8082/alerts/<namespace>/<alertsource>`.
+`http://thopus-git-events.thopus-system.svc:8082/alerts/<namespace>/<alertsource>`.
 
 Alerts the operator took and has not filed when it is stopped are filed
 for `alerts.drainTimeout` (default `5s`) before it exits; keep it under
@@ -172,7 +172,7 @@ receivers:
   - name: default
   - name: theos
     webhook_configs:
-      - url: http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
+      - url: http://thopus-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
         send_resolved: true
         http_config:
           authorization:
@@ -198,7 +198,7 @@ spec:
   receivers:
     - name: theos
       webhookConfigs:
-        - url: http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
+        - url: http://thopus-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
           sendResolved: true
           httpConfig:
             authorization:
@@ -321,7 +321,7 @@ curl -sS -i https://alerts.example.com/alerts/webshop/probe \
 Sign the exact bytes you send. With a `token` in the Secret instead of a
 `secret`, send `-H "Authorization: Bearer $token"` and no signature. From a
 machine with `kubectl` and no Ingress,
-`kubectl -n thopus-system port-forward svc/theos-git-events 8082` and
+`kubectl -n thopus-system port-forward svc/thopus-git-events 8082` and
 `http://localhost:8082/alerts/webshop/probe` reach the same receiver.
 
 ## What the receiver answers

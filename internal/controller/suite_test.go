@@ -90,7 +90,7 @@ const (
 
 // testUIAccount is the UI's ServiceAccount, in the operator's namespace, that
 // the Project reconciler lets read each project namespace's pods.
-const testUIAccount = "theos-ui"
+const testUIAccount = "thopus-ui"
 
 // testScaffoldTimeout bounds a scaffold attempt in tests; the fake Git host answers at once.
 const testScaffoldTimeout = 3 * time.Second
@@ -183,7 +183,7 @@ const (
 	testModelProxyURL = "http://c4-model-proxy.thopus-system.svc:8080"
 	// testGitEventsURL is the suite operator's --git-events-url, the chart's
 	// receiver Service (docs/plans/done/git-events.md, decision 10).
-	testGitEventsURL = "http://theos-git-events.thopus-system.svc:8082"
+	testGitEventsURL = "http://thopus-git-events.thopus-system.svc:8082"
 	// noEventsOwnerPrefix starts the owner of a GitProvider whose adapter
 	// has no events in the suite (fakeGitClient).
 	noEventsOwnerPrefix = "no-events-"

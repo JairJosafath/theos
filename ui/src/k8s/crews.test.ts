@@ -77,7 +77,7 @@ describe('a Crew’s release settings as a patch', () => {
     ])
   })
 
-  it('starts with the test of the resourceVersion, also when a switch changed too (theos#31)', () => {
+  it('starts with the test of the resourceVersion, also when a switch changed too (thopus#31)', () => {
     // server.mjs looks for the test first, and refused the save with the switch's op before it.
     const read: Crew = { ...publishing, metadata: { ...publishing.metadata, resourceVersion: '41' } }
     const test = { op: 'test', path: '/metadata/resourceVersion', value: '41' }

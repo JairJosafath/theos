@@ -26,7 +26,7 @@ render() {
 		--set "gitea.projects={apps}${1:+,$1}" >"$T/out" 2>&1
 }
 # doc SOURCE: the rendered documents of template SOURCE.
-doc() { awk -v s="# Source: theos/templates/$1" '/^---/ { p = 0 } $0 == s { p = 1 } p' "$T/out"; }
+doc() { awk -v s="# Source: thopus/templates/$1" '/^---/ { p = 0 } $0 == s { p = 1 } p' "$T/out"; }
 ok() { echo "ok   $1"; }
 bad() {
 	echo "FAIL $1"
@@ -74,10 +74,10 @@ if grep -q '^kind: Ingress$' <<<"$ing" &&
 	grep -q '^      secretName: alerts-tls$' <<<"$ing" &&
 	[ "$(grep -c '^ *- path: ' <<<"$ing")" = 1 ] &&
 	grep -q '^          - path: /alerts/$' <<<"$ing" &&
-	grep -q '^                name: theos-git-events$' <<<"$ing"; then
+	grep -q '^                name: thopus-git-events$' <<<"$ing"; then
 	ok "the Ingress serves /alerts/ alone, with TLS for its host, to the git-events Service"
 else
-	bad "the Ingress is not /alerts/ alone with TLS to theos-git-events:"
+	bad "the Ingress is not /alerts/ alone with TLS to thopus-git-events:"
 	echo "$ing" | sed 's/^/     /'
 fi
 if ! render "$PEER,alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com"; then

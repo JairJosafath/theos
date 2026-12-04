@@ -10,14 +10,14 @@ kind: NetworkPolicy
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
-  name: {{ include "theos.gitEventsName" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
+  name: {{ include "thopus.gitEventsName" . }}
   namespace: {{ .Release.Namespace }}
 spec:
   podSelector:
     matchLabels:
       control-plane: controller-manager
-      app.kubernetes.io/name: {{ include "theos.name" . }}
+      app.kubernetes.io/name: {{ include "thopus.name" . }}
   policyTypes:
     - Ingress
   ingress:
@@ -27,7 +27,7 @@ spec:
         {{- else }}
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: {{ include "theos.giteaNamespace" . }}
+              kubernetes.io/metadata.name: {{ include "thopus.giteaNamespace" . }}
         {{- end }}
       ports:
         - port: {{ .Values.gitEvents.port }}

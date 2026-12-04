@@ -52,7 +52,7 @@ func TestChartNamesTheCIImages284(t *testing.T) {
 		sets  []string
 		want  map[string]string
 	}{
-		{"a released chart names its release's images", filepath.Join(dir, "theos-"+version+".tgz"), nil,
+		{"a released chart names its release's images", filepath.Join(dir, "thopus-"+version+".tgz"), nil,
 			map[string]string{"go": model.ToolchainRegistry + "/go:" + version,
 				"base": model.ToolchainRegistry + "/base:" + version}},
 		{"the committed chart names the release it follows", chartDir, nil,

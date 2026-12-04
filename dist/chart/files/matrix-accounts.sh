@@ -53,7 +53,7 @@ register() {
 # login USER PASSWORD: prints a new access token of the account.
 login() {
 	NAME=$1 PASSWORD=$2 jq -n '{type: "m.login.password", identifier: {type: "m.id.user", user: env.NAME},
-		password: env.PASSWORD, initial_device_display_name: "theos"}' |
+		password: env.PASSWORD, initial_device_display_name: "thopus"}' |
 		curl -fsS -m 10 -X POST -H 'Content-Type: application/json' --data-binary @- \
 			"$HOMESERVER/_matrix/client/v3/login" | jq -er .access_token
 }

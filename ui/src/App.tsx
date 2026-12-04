@@ -257,7 +257,7 @@ export default function App() {
   )
 
   const project = data.project
-  const pageTitle = `${objectPage ? `${url.kind} ${url.name}` : areaLabel(area)}${demo ? ' (demo)' : ''} · theos`
+  const pageTitle = `${objectPage ? `${url.kind} ${url.name}` : areaLabel(area)}${demo ? ' (demo)' : ''} · thopus`
   useEffect(() => {
     document.title = pageTitle
   }, [pageTitle])

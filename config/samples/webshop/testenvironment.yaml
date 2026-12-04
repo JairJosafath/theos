@@ -2,7 +2,7 @@
 # agent sandbox lacks one (docs/plans/done/test-environments.md): a pod per lease
 # in this namespace, on the release's env-browser image (Playwright's
 # browsers and a virtual display), fenced like an agent sandbox by the
-# project's NetworkPolicy theos-test-environment. A run gets it when its
+# project's NetworkPolicy thopus-test-environment. A run gets it when its
 # issue is labelled env/browser, or its Standard or Framework lists it, and
 # runs `thopus-env run browser -- <command>` there. A local lease costs
 # nothing; limits cap how many run at once and for how long. In the Kind

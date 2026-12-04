@@ -51,7 +51,7 @@ func TestProbesWaitForABusyHost(t *testing.T) {
 
 	for file, name := range map[string]string{
 		"config/manager/manager.yaml": "controller-manager",
-		"config/ui/deployment.yaml":   "theos-ui",
+		"config/ui/deployment.yaml":   "thopus-ui",
 	} {
 		b, err := os.ReadFile(filepath.Join("..", "..", file))
 		if err != nil {

@@ -60,7 +60,7 @@ describe('a Crew page’s actions', () => {
       actions: 'oidc',
       oidc: oidcFromEnv({
         OIDC_ISSUER_URL: 'https://issuer.invalid',
-        OIDC_CLIENT_ID: 'theos-ui',
+        OIDC_CLIENT_ID: 'thopus-ui',
         OIDC_CLIENT_SECRET: 'not-a-secret',
       }),
     })
@@ -197,7 +197,7 @@ describe('a Crew page’s actions', () => {
     await publishing.waitFor()
     assert.equal(await publishing.isChecked(), true, 'it keeps the target the Brief set')
     const count = api.writes.length
-    // A switch and the target in one save: the test still leads the patch (theos#31).
+    // A switch and the target in one save: the test still leads the patch (thopus#31).
     await form.getByLabel('Prepare releases').uncheck()
     await form.getByLabel('Token Secret').fill('orders-api-own-token')
     await form.getByRole('button', { name: 'Save release settings' }).click()

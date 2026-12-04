@@ -1,7 +1,7 @@
 {{- with .Values.gitProviders }}
 {{- $seed := $.Values.gitea.seed }}
-# Applies ConfigMap theos-gitproviders' GitProviders in place with the seed
-# image's catalog.sh (server-side apply, field manager theos-chart), after
+# Applies ConfigMap thopus-gitproviders' GitProviders in place with the seed
+# image's catalog.sh (server-side apply, field manager thopus-chart), after
 # every install and upgrade: an upgrade changes them in place, keeping their
 # UIDs and the fields the chart doesn't set, and the first one takes over the
 # hook objects an older chart made. An object the chart stops rendering stays.
@@ -12,10 +12,10 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
   namespace: {{ $.Release.Namespace }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
   annotations:
     helm.sh/hook: post-install,post-upgrade
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
@@ -25,11 +25,11 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 8 }}
+        {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+      serviceAccountName: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
       restartPolicy: Never
-      {{- include "theos.imagePullSecrets" $ | nindent 6 }}
+      {{- include "thopus.imagePullSecrets" $ | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -60,15 +60,15 @@ spec:
           emptyDir: {}
         - name: gitproviders
           configMap:
-            name: theos-gitproviders
+            name: thopus-gitproviders
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
   namespace: {{ $.Release.Namespace }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
 {{- $namespaces := list }}
 {{- range . }}
 {{- $namespaces = append $namespaces .namespace }}
@@ -79,10 +79,10 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
   namespace: {{ . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
 rules:
   - apiGroups: [factory.thopus.io]
     resources: [gitproviders]
@@ -91,17 +91,17 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
   namespace: {{ . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
 subjects:
   - kind: ServiceAccount
-    name: {{ include "theos.resourceName" (dict "suffix" "gitproviders" "context" $) }}
+    name: {{ include "thopus.resourceName" (dict "suffix" "gitproviders" "context" $) }}
     namespace: {{ $.Release.Namespace }}
 {{- end }}
 {{- end }}

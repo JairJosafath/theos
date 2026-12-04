@@ -3,22 +3,22 @@ The receiver of the Git host's deliveries (docs/plans/done/git-events.md, decisi
 */}}
 
 {{/* The receiver's Service. */}}
-{{- define "theos.gitEventsName" -}}
-{{- include "theos.resourceName" (dict "suffix" "git-events" "context" .) }}
+{{- define "thopus.gitEventsName" -}}
+{{- include "thopus.resourceName" (dict "suffix" "git-events" "context" .) }}
 {{- end }}
 
 {{/* Where the Git host delivers: gitEvents.url, else the Service's cluster name. */}}
-{{- define "theos.gitEventsURL" -}}
+{{- define "thopus.gitEventsURL" -}}
 {{- if .Values.gitEvents.url }}
 {{- .Values.gitEvents.url | trimSuffix "/" }}
 {{- else }}
-{{- printf "http://%s.%s.svc:%v" (include "theos.gitEventsName" .) .Release.Namespace .Values.gitEvents.port }}
+{{- printf "http://%s.%s.svc:%v" (include "thopus.gitEventsName" .) .Release.Namespace .Values.gitEvents.port }}
 {{- end }}
 {{- end }}
 
 {{/* The URL's host without its port: the one host the chart's Gitea delivers webhooks to. */}}
-{{- define "theos.gitEventsHost" -}}
-{{- $host := (urlParse (include "theos.gitEventsURL" .)).host }}
+{{- define "thopus.gitEventsHost" -}}
+{{- $host := (urlParse (include "thopus.gitEventsURL" .)).host }}
 {{- if not $host }}
 {{- fail (printf "gitEvents.url %q has no host; give an absolute http(s) URL" .Values.gitEvents.url) }}
 {{- end }}
@@ -30,7 +30,7 @@ Where senders outside the cluster deliver alerts, --alerts-url (#240):
 alerts.url, else https://<alerts.ingress.host> with the alert Ingress on,
 else empty, and AlertSource status.url shows the in-cluster address.
 */}}
-{{- define "theos.alertsURL" -}}
+{{- define "thopus.alertsURL" -}}
 {{- if .Values.alerts.url }}
 {{- if not (regexMatch "^https?://[^/?#@[:space:]]+(/[^?#[:space:]]*)?$" .Values.alerts.url) }}
 {{- fail (printf "alerts.url %q must be an http or https address, with no user, query or fragment" .Values.alerts.url) }}
@@ -48,7 +48,7 @@ on it, or unless it is under manager.terminationGracePeriodSeconds (30 when
 null; a drain timeout of 0 counts as the receiver's 5s default): the kill at
 the end of the grace period would cut the drain.
 */}}
-{{- define "theos.alertDrainTimeout" -}}
+{{- define "thopus.alertDrainTimeout" -}}
 {{- $d := toString .Values.alerts.drainTimeout }}
 {{- if not (regexMatch "^(0|([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+)$" $d) }}
 {{- fail (printf "alerts.drainTimeout %q is no Go duration; give one such as 5s" $d) }}
@@ -79,7 +79,7 @@ The alert Ingress's checks: it routes to the git-events Service, so it needs
 gitEvents.enabled; it needs a host to serve TLS for; and the NetworkPolicy on
 the port admits the Ingress controller only from alerts.from.
 */}}
-{{- define "theos.alertsIngressChecks" -}}
+{{- define "thopus.alertsIngressChecks" -}}
 {{- if not .Values.gitEvents.enabled }}
 {{- fail "alerts.ingress.enabled needs gitEvents.enabled: the alert receiver is the Git events listener" }}
 {{- end }}

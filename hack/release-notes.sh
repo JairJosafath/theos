@@ -149,7 +149,7 @@ kubectl -n agent-sandbox-system patch deployment agent-sandbox-controller --type
 for ns in thopus-system gitea; do
   kubectl create namespace \$ns --dry-run=client -o yaml | kubectl apply -f -
 done
-helm install theos oci://$REGISTRY/charts/theos --version $VERSION \\
+helm install thopus oci://$REGISTRY/charts/thopus --version $VERSION \\
   -n thopus-system --wait --timeout 10m \\
   --set gitea.createNamespace=false \\
   --set 'gitea.projects={webshop}'

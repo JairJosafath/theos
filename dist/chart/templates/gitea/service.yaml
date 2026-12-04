@@ -3,9 +3,9 @@ apiVersion: v1
 kind: Service
 metadata:
   name: gitea
-  namespace: {{ include "theos.giteaNamespace" . }}
+  namespace: {{ include "thopus.giteaNamespace" . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
 spec:
   selector:
     app.kubernetes.io/name: gitea

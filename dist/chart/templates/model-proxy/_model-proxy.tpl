@@ -8,19 +8,19 @@ The names are fixed, not the release's: a sandbox reaches the proxy at
 http://c4-model-proxy.<release namespace>.svc:8080 (decision 4) and the
 agent fence names its pods by app.kubernetes.io/name (decision 6).
 */}}
-{{- define "theos.modelProxyName" -}}
+{{- define "thopus.modelProxyName" -}}
 c4-model-proxy
 {{- end }}
 
-{{- define "theos.modelProxySelectorLabels" -}}
+{{- define "thopus.modelProxySelectorLabels" -}}
 app.kubernetes.io/name: c4-model-proxy
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "theos.modelProxyLabels" -}}
-{{ include "theos.modelProxySelectorLabels" . }}
+{{- define "thopus.modelProxyLabels" -}}
+{{ include "thopus.modelProxySelectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: {{ include "theos.name" . }}
+app.kubernetes.io/part-of: {{ include "thopus.name" . }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 {{- end }}
 
@@ -28,7 +28,7 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 The operator image: the proxy is its second binary (Dockerfile), so a release
 builds and signs no image of its own for it.
 */}}
-{{- define "theos.modelProxyImage" -}}
+{{- define "thopus.modelProxyImage" -}}
 {{- $repo := .Values.manager.image.repository | default "controller" -}}
 {{- $repo }}{{- if not (contains "@" $repo) }}:{{ .Values.manager.image.tag | default .Chart.AppVersion }}{{- end }}
 {{- end }}

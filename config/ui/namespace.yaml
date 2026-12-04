@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: theos-ui
+  name: thopus-ui
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
     # The UI runs as the "restricted" Pod Security Standard requires.
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest

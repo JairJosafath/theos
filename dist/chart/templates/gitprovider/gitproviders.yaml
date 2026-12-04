@@ -5,24 +5,24 @@ alone); the chart renders none, so no token lands in a values file or in Helm's
 release record. Not release objects: on an install their kind exists only once
 the release's CRDs do. Not hooks: Helm re-creates a hook on every upgrade, and
 a Git step in the gap fails for want of its GitProvider. They are rendered into
-ConfigMap theos-gitproviders, which Job gitproviders (apply.yaml) applies in
-place after every install and upgrade, as the seed does theos-catalog
+ConfigMap thopus-gitproviders, which Job gitproviders (apply.yaml) applies in
+place after every install and upgrade, as the seed does thopus-catalog
 (docs/plans/done/upgrade-in-place.md).
 */}}
 {{- with .Values.gitProviders }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: theos-gitproviders
+  name: thopus-gitproviders
   namespace: {{ $.Release.Namespace }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitproviders" "context" $) | nindent 4 }}
 data:
   objects.yaml: |
-    {{- include "theos.gitProviderObjects" $ | trim | nindent 4 }}
+    {{- include "thopus.gitProviderObjects" $ | trim | nindent 4 }}
 {{- end }}
 
-{{- define "theos.gitProviderObjects" -}}
+{{- define "thopus.gitProviderObjects" -}}
 {{- range $i, $gp := .Values.gitProviders }}
 {{- $ns := required (printf "gitProviders[%d].namespace is required" $i) $gp.namespace }}
 {{- $name := $gp.name | default "git" }}
@@ -36,7 +36,7 @@ metadata:
   name: {{ $name }}
   namespace: {{ $ns }}
   labels:
-    app.kubernetes.io/managed-by: theos-chart
+    app.kubernetes.io/managed-by: thopus-chart
     app.kubernetes.io/instance: {{ $.Release.Name }}
 {{- $provider := $gp.provider | default "gitea" }}
 spec:
@@ -54,7 +54,7 @@ spec:
   {{- end }}
   {{- /* A pool of Gitea Actions runners is Gitea's: a GitLab provider's jobs run on GitLab's runners (#299), a GitHub provider's on GitHub's (#81). */}}
   {{- if eq $provider "gitea" }}
-  {{- include "theos.gitProviderCI" $ | nindent 2 }}
+  {{- include "thopus.gitProviderCI" $ | nindent 2 }}
   {{- end }}
 {{- end }}
 {{- end }}

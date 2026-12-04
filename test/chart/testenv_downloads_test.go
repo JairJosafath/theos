@@ -46,7 +46,7 @@ func TestReleaseAttachesWhatRemoteMachinesDownload(t *testing.T) {
 		"--destination", dir).CombinedOutput(); err != nil {
 		t.Fatalf("helm package: %v\n%s", err, out)
 	}
-	out, err := exec.Command(helm, "template", release, filepath.Join(dir, "theos-"+version+".tgz"),
+	out, err := exec.Command(helm, "template", release, filepath.Join(dir, "thopus-"+version+".tgz"),
 		"--namespace", releaseNS, "--show-only", "templates/manager/manager.yaml").Output()
 	if err != nil {
 		t.Fatalf("helm template: %v", err)

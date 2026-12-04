@@ -3,16 +3,16 @@ kind: RoleBinding
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
-  name: {{ include "theos.resourceName" (dict "suffix" "leader-election-rolebinding" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "leader-election-rolebinding" "context" $) }}
   namespace: {{ .Release.Namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: {{ include "theos.resourceName" (dict "suffix" "leader-election-role" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "leader-election-role" "context" $) }}
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.serviceAccountName" . }}
+  name: {{ include "thopus.serviceAccountName" . }}
   namespace: {{ .Release.Namespace }}

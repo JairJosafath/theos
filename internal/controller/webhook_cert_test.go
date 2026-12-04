@@ -49,14 +49,14 @@ var _ = Describe("Webhook certificate", func() {
 			Strategy: apiextensionsv1.WebhookConverter,
 			Webhook: &apiextensionsv1.WebhookConversion{ConversionReviewVersions: []string{"v1"},
 				ClientConfig: &apiextensionsv1.WebhookClientConfig{Service: &apiextensionsv1.ServiceReference{
-					Namespace: operatorNamespace, Name: "theos-webhook-service", Path: new("/convert")}}},
+					Namespace: operatorNamespace, Name: "thopus-webhook-service", Path: new("/convert")}}},
 		}
 		Expect(k8sClient.Update(ctx, &crd)).To(Succeed())
 
 		operator, err := client.New(managerCfg, client.Options{Scheme: scheme.Scheme})
 		Expect(err).NotTo(HaveOccurred())
 		w := &WebhookCert{Client: operator, Namespace: operatorNamespace,
-			Secret: "theos-webhook-cert", Service: "theos-webhook-service"}
+			Secret: "thopus-webhook-cert", Service: "thopus-webhook-service"}
 		Expect(w.Ensure(ctx)).To(Succeed())
 		_, err = w.GetCertificate(nil)
 		Expect(err).NotTo(HaveOccurred())

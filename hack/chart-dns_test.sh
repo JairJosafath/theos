@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests of the chart's theos.clusterDNSPeers helper
+# Tests of the chart's thopus.clusterDNSPeers helper
 # (dist/chart/templates/_helpers.tpl): it accepts exactly the clusterDNS
 # entries the operator's --cluster-dns accepts (internal/controller/cluster_dns.go,
 # ParseClusterDNS; its TestParseClusterDNS table is mirrored here), so a value

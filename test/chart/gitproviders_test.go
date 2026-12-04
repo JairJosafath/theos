@@ -29,15 +29,15 @@ import (
 )
 
 const (
-	gitProvidersConfigMap = "theos-gitproviders"
+	gitProvidersConfigMap = "thopus-gitproviders"
 	gitProvidersSource    = "templates/gitprovider/gitproviders.yaml"
 	gitProvidersApply     = "templates/gitprovider/apply.yaml"
 	gitProvidersAccount   = release + "-gitproviders"
 )
 
 // TestGitProvidersApplyInPlace renders the chart without Gitea as two
-// releases apart, and applies ConfigMap theos-gitproviders' objects with
-// hack/seed/catalog.sh, as Job theos-gitproviders' ServiceAccount under
+// releases apart, and applies ConfigMap thopus-gitproviders' objects with
+// hack/seed/catalog.sh, as Job thopus-gitproviders' ServiceAccount under
 // the rendered RBAC, against envtest's API server: the second apply keeps
 // every GitProvider's UID, changes its url in place and keeps a label a
 // person set. A GitProvider an older chart made as a Helm hook is taken over,

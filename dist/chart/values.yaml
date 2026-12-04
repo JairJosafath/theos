@@ -303,7 +303,7 @@ prometheus:
   ## The factory's own numbers (docs/monitoring.md): the manager serves them
   ## on /metrics as thopus_* series whatever these say.
   ##
-  ## dashboard: a ConfigMap with the Grafana dashboard "theos: how well the
+  ## dashboard: a ConfigMap with the Grafana dashboard "thopus: how well the
   ## factory works". Grafana's dashboard sidecar loads ConfigMaps with the
   ## label below; set namespace when the sidecar watches one namespace only.
   ## It needs no prometheus-operator, and no prometheus.enabled.
@@ -369,7 +369,7 @@ clusterDNS:
 ## Empty sets none: a devcontainer then registers a Session only if it has Go
 ## and can go install the client.
 ##
-sessionBinaryURL: '{{ include "theos.sessionBinaryURL" . }}'
+sessionBinaryURL: '{{ include "thopus.sessionBinaryURL" . }}'
 
 ## Network policies for controlling traffic flow.
 ## Enable to restrict ingress to the controller manager.
@@ -451,8 +451,8 @@ ui:
   auth: {}
   #   oidc:
   #     issuerURL: https://dex.example.com
-  #     clientID: theos-ui
-  #     existingSecret: theos-ui-oidc
+  #     clientID: thopus-ui
+  #     existingSecret: thopus-ui-oidc
   #     scopes: [openid, email, profile, groups]
   #     actionGroups: [factory-actors]
 
@@ -505,9 +505,9 @@ ui:
 ## that Secret before the install; the chart renders none:
 ##
 ##   kubectl -n webshop create secret generic git-credentials \
-##     --from-literal=username=theos --from-literal=token="$GIT_TOKEN"
+##     --from-literal=username=thopus --from-literal=token="$GIT_TOKEN"
 ##
-## Job theos-gitproviders (on the seed image, gitea.seed.image) applies
+## Job thopus-gitproviders (on the seed image, gitea.seed.image) applies
 ## them in place after every install and upgrade, so an upgrade keeps them, and
 ## `helm uninstall` leaves them in place. With gitea.enabled, gitea.projects
 ## makes these instead.
@@ -967,7 +967,7 @@ catalog:
       ref: v1.2.0
       spec:
         displayName: The factory's own standard
-        description: "For the theos's own repository, adopted: the make check CI and nothing else. Its protected paths are the fence agents may not change (docs/plans/self-hosting.md, decision 5)."
+        description: "For the thopus's own repository, adopted: the make check CI and nothing else. Its protected paths are the fence agents may not change (docs/plans/self-hosting.md, decision 5)."
         supportedTypes: [operator]
         supportedFrameworks: [go-kubebuilder]
         # The fence: the runner and prompt, the model credential, the sandbox and
@@ -1261,7 +1261,7 @@ testEnvironments:
 
 ## Chat (docs/design.md, Chat): people follow and steer each project from
 ## Matrix rooms. With enabled, Deployment <release>-chat, the operator image
-## running /thopus-chat with its own ServiceAccount: it reads theos's objects,
+## running /thopus-chat with its own ServiceAccount: it reads thopus's objects,
 ## posts in each Chat's rooms and runs its people's commands as them, by
 ## impersonation. A project then makes a Chat naming the bot's token Secret
 ## (config/samples/webshop/chat.yaml), and each person adds themselves to
@@ -1307,7 +1307,7 @@ chat:
       ## change what runs. Empty pulls by the tag alone.
       digest: sha256:0e86c6164d6c9f5b60291938eb61ad8395021c37fe58d47a963ea7edddbedaec
       pullPolicy: IfNotPresent
-    ## The server name in every user and room ID (@theos:<serverName>). Set it
+    ## The server name in every user and room ID (@thopus:<serverName>). Set it
     ## before the first install: it can't change without wiping the volume.
     ##
     serverName: theos.internal
@@ -1328,7 +1328,7 @@ chat:
     ## what a Chat's credentialsSecretRef names there.
     ##
     bot:
-      localpart: theos
+      localpart: thopus
       secretName: matrix-bot
       namespaces: []
     ## People's accounts, by localpart: for each, the Job makes

@@ -203,7 +203,7 @@ describe('server.mjs', () => {
 
     dist = await mkdtemp(path.join(tmpdir(), 'c4ui-dist-'))
     await mkdir(path.join(dist, 'assets'))
-    await writeFile(path.join(dist, 'index.html'), '<!doctype html><title>theos</title>')
+    await writeFile(path.join(dist, 'index.html'), '<!doctype html><title>thopus</title>')
     await writeFile(path.join(dist, 'assets', 'app-123.js'), 'console.log(1)')
     await writeFile(path.join(path.dirname(dist), 'c4ui-secret.txt'), 'outside dist')
     await mkdir(path.join(dist, 'downloads'))
@@ -357,7 +357,7 @@ describe('server.mjs', () => {
         seen.map((r) => [r.method, r.url]),
         [
           ['GET', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/projects'],
-          ['POST', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs?fieldManager=theos-ui'],
+          ['POST', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs?fieldManager=thopus-ui'],
         ],
       )
       const post = seen[1]
@@ -379,7 +379,7 @@ describe('server.mjs', () => {
         seen.map((r) => [r.method, r.url]),
         [
           ['GET', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens'],
-          ['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui'],
+          ['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=thopus-ui'],
         ],
       )
       assert.equal(seen[1].headers['content-type'], 'application/json-patch+json')
@@ -432,7 +432,7 @@ describe('server.mjs', () => {
         assert.equal(res.status, 200)
         assert.deepEqual(
           seen.map((r) => [r.method, r.url]),
-          [['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=theos-ui']],
+          [['PATCH', '/apis/factory.thopus.io/v1beta1/namespaces/webshop/briefs/lens?fieldManager=thopus-ui']],
         )
         assert.deepEqual(seen[0].body, [{ op: 'add', path: '/spec/paused', value }])
       }
@@ -757,7 +757,7 @@ describe('server.mjs', () => {
         assert.equal(res.status, method === 'POST' ? 201 : 200)
         assert.deepEqual(
           seen.map((r) => [r.method, r.url]),
-          [[method, `${api}${p}?fieldManager=theos-ui`]],
+          [[method, `${api}${p}?fieldManager=thopus-ui`]],
         )
         assert.equal(seen[0].headers['content-type'], type)
         assert.equal(seen[0].headers.authorization, undefined)
@@ -793,7 +793,7 @@ describe('server.mjs', () => {
         seen.map((r) => [r.method, r.url]),
         [
           ['GET', `${api}/briefs/lens`],
-          ['PATCH', `${api}/briefs/lens?fieldManager=theos-ui`],
+          ['PATCH', `${api}/briefs/lens?fieldManager=thopus-ui`],
         ],
       )
       assert.deepEqual(seen[1].body, body)
@@ -845,7 +845,7 @@ describe('server.mjs', () => {
         assert.equal(res.status, 200)
         assert.deepEqual(getAndPatch(), [
           ['GET', `${api}/briefs/sourced`],
-          ['PATCH', `${api}/briefs/sourced?fieldManager=theos-ui`],
+          ['PATCH', `${api}/briefs/sourced?fieldManager=thopus-ui`],
         ])
         assert.deepEqual(seen[1].body, forwarded(body))
       }
@@ -858,7 +858,7 @@ describe('server.mjs', () => {
       assert.equal(res.status, 200)
       assert.deepEqual(getAndPatch(), [
         ['GET', `${api}/briefs/texty`],
-        ['PATCH', `${api}/briefs/texty?fieldManager=theos-ui`],
+        ['PATCH', `${api}/briefs/texty?fieldManager=thopus-ui`],
       ])
       assert.deepEqual(seen[1].body, [
         { op: 'test', path: `${SRC}/0/name`, value: 'rnd' },
@@ -1041,7 +1041,7 @@ describe('server.mjs', () => {
           seen.map((r) => [r.method, r.url]),
           [
             ['GET', `${api}/crews/orders-api`],
-            ['PATCH', `${api}/crews/orders-api?fieldManager=theos-ui`],
+            ['PATCH', `${api}/crews/orders-api?fieldManager=thopus-ui`],
           ],
         )
         assert.deepEqual(seen[1].body, body)
@@ -1073,7 +1073,7 @@ describe('server.mjs', () => {
         seen.map((r) => [r.method, r.url]),
         [
           ['GET', `${api}/crews/timed`],
-          ['PATCH', `${api}/crews/timed?fieldManager=theos-ui`],
+          ['PATCH', `${api}/crews/timed?fieldManager=thopus-ui`],
         ],
       )
       assert.equal(seen[1].headers['content-type'], JP)
@@ -1113,7 +1113,7 @@ describe('server.mjs', () => {
         seen.map((r) => [r.method, r.url]),
         [
           ['GET', `${api}/crews/moving`],
-          ['PATCH', `${api}/crews/moving?fieldManager=theos-ui`],
+          ['PATCH', `${api}/crews/moving?fieldManager=thopus-ui`],
           ['GET', `${api}/crews/moving`],
         ],
       )
@@ -1837,14 +1837,14 @@ describe('server.mjs', () => {
         assert.equal(res.status, status)
         const answer = await res.json()
         assert.equal(answer.kind, 'Status')
-        if (status === 403 && !headers) assert.match(answer.message, /The theos UI writes/)
+        if (status === 403 && !headers) assert.match(answer.message, /The thopus UI writes/)
         assert.equal(seen.length, 0, `${what}: ${seen.map((r) => r.method).join()}`)
       })
     }
   })
 
   describe('the action table behind an Ingress (UI_ACTIONS=oidc), as the person signed in', () => {
-    const clientID = 'theos-ui'
+    const clientID = 'thopus-ui'
     /** The client secret only the UI server and the issuer know. */
     const clientSecret = randomBytes(18).toString('base64url')
     const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -2399,7 +2399,7 @@ describe('server.mjs', () => {
       base,
       'GET',
       '/downloads/thopus-session-linux-arm64',
-      'theos-ui.thopus-system.svc:8080',
+      'thopus-ui.thopus-system.svc:8080',
     )
     assert.equal(byService.status, 200)
     assert.equal(byService.text, 'ELF arm64')
@@ -2453,7 +2453,7 @@ describe('server.mjs', () => {
         ]) {
           const res = await request(base, method, p, host, body)
           assert.equal(res.status, 421, `${method} ${p}`)
-          assert.doesNotMatch(res.text, /theos|ProjectList/)
+          assert.doesNotMatch(res.text, /thopus|ProjectList/)
         }
         assert.deepEqual(seen, [])
       })

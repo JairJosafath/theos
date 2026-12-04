@@ -111,7 +111,7 @@ deployment gitea gitea-runner-base "CI runner" "make runner-base"
 deployment agent-sandbox-system agent-sandbox-controller "Agent Sandbox" "make agent-sandbox"
 deployment kube-system coredns "Cluster DNS"
 deployment kube-system metrics-server "metrics-server" "make metrics-server"
-deployment theos-ui theos-ui "UI" "make ui"
+deployment thopus-ui thopus-ui "UI" "make ui"
 if "${KUBECTL[@]}" get --raw /apis/metrics.k8s.io/v1beta1/nodes >/dev/null 2>&1; then
   ok "CPU and memory figures are available"
 else

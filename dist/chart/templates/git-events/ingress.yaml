@@ -1,5 +1,5 @@
 {{- if .Values.alerts.ingress.enabled }}
-{{- include "theos.alertsIngressChecks" . }}
+{{- include "thopus.alertsIngressChecks" . }}
 # Alerts from senders outside the cluster (docs/alerts.md): https://<host>/alerts/
 # to the Git events listener, with TLS, and no other path: /git-events/ stays
 # inside the cluster. A bearer token over plain HTTP would be readable on the
@@ -9,14 +9,14 @@ kind: Ingress
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
   {{- with .Values.alerts.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  name: {{ include "theos.resourceName" (dict "suffix" "alerts" "context" .) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "alerts" "context" .) }}
   namespace: {{ .Release.Namespace }}
 spec:
   {{- with .Values.alerts.ingress.className }}
@@ -36,7 +36,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ include "theos.gitEventsName" . }}
+                name: {{ include "thopus.gitEventsName" . }}
                 port:
                   name: http
 {{- end }}

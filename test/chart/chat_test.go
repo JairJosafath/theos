@@ -126,10 +126,10 @@ func TestChatChartIsOffByDefault(t *testing.T) {
 	}
 }
 
-// TestChatChartRunsTheosChatWithConfigChatsRBAC: chat.enabled installs
+// TestChatChartRunsThopusChatWithConfigChatsRBAC: chat.enabled installs
 // thopus-chat on the operator image, as its own ServiceAccount, bound to a
 // ClusterRole whose rules are config/chat/rbac.yaml's.
-func TestChatChartRunsTheosChatWithConfigChatsRBAC(t *testing.T) {
+func TestChatChartRunsThopusChatWithConfigChatsRBAC(t *testing.T) {
 	helm := helmBinary(t)
 	out := mustRender(t, helm, chatOn)
 	objs := objects(t, out)
@@ -236,10 +236,10 @@ func TestChatChartLinksToTheUI(t *testing.T) {
 		{"an Ingress", []string{"ui.allowedHosts={factory.example.com}"}, uiURLArg + "https://factory.example.com"},
 		{"an Ingress without TLS", []string{"ui.allowedHosts={factory.example.com}", "ui.sessionBinaryScheme=http"},
 			uiURLArg + "http://factory.example.com"},
-		{"chat.uiURL", []string{"ui.allowedHosts={factory.example.com}", "chat.uiURL=https://theos.example.com/"},
-			uiURLArg + "https://theos.example.com"},
-		{"chat.uiURL without the UI", []string{"ui.enabled=false", "chat.uiURL=https://theos.example.com/ui"},
-			uiURLArg + "https://theos.example.com/ui"},
+		{"chat.uiURL", []string{"ui.allowedHosts={factory.example.com}", "chat.uiURL=https://thopus.example.com/"},
+			uiURLArg + "https://thopus.example.com"},
+		{"chat.uiURL without the UI", []string{"ui.enabled=false", "chat.uiURL=https://thopus.example.com/ui"},
+			uiURLArg + "https://thopus.example.com/ui"},
 		{"no UI", []string{"ui.enabled=false"}, ""},
 	} {
 		out := mustRender(t, helm, append([]string{chatOn}, tt.sets...)...)
@@ -375,9 +375,9 @@ func TestChatChartRefuses(t *testing.T) {
 	for _, sets := range [][]string{
 		{homeserverOn},
 		{chatOn, "chat.homeserverURL=matrix.example.com"},
-		{chatOn, "chat.uiURL=theos.example.com"},
-		{chatOn, "chat.uiURL=https://theos.example.com/?area=work"},
-		{chatOn, "chat.uiURL=https://ada:secret@theos.example.com"},
+		{chatOn, "chat.uiURL=thopus.example.com"},
+		{chatOn, "chat.uiURL=https://thopus.example.com/?area=work"},
+		{chatOn, "chat.uiURL=https://ada:secret@thopus.example.com"},
 		{chatOn, homeserverOn, "chat.homeserver.accounts={Ada}"},
 		{chatOn, homeserverOn, "chat.homeserver.image.digest=latest"},
 		{chatOn, homeserverOn, "chat.homeserver.bot.localpart=The Bot"},

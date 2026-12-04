@@ -225,7 +225,7 @@ func main() {
 		"Atlassian's API gateway, which a Brief's request source on Jira Cloud is read and answered at, "+
 			"with the site's cloud ID: <url>/ex/jira/<cloudID>.")
 	flag.StringVar(&gitEventsURL, "git-events-url", "",
-		"The base address the Git host delivers events to, such as http://theos-git-events.<namespace>.svc:8082: "+
+		"The base address the Git host delivers events to, such as http://thopus-git-events.<namespace>.svc:8082: "+
 			"each GitProvider's hook delivers to <url>/git-events/<namespace>/<name>. None: no hook, and the "+
 			"operator polls the host.")
 	flag.StringVar(&alertsURL, "alerts-url", "",

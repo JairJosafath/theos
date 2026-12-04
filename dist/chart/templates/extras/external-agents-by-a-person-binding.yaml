@@ -1,9 +1,9 @@
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
 metadata:
-  name: {{ include "theos.resourceName" (dict "suffix" "external-agents-by-a-person-binding" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "external-agents-by-a-person-binding" "context" $) }}
   namespace: {{ .Release.Namespace }}
 spec:
-  policyName: {{ include "theos.resourceName" (dict "suffix" "external-agents-by-a-person" "context" $) }}
+  policyName: {{ include "thopus.resourceName" (dict "suffix" "external-agents-by-a-person" "context" $) }}
   validationActions:
   - Deny

@@ -217,11 +217,11 @@ describe('a TestEnvironment’s page', () => {
         type: 'Ready',
         status: 'False',
         reason: 'FenceMissing',
-        message: 'NetworkPolicy theos-test-environment, which fences the environment’s pods, is missing',
+        message: 'NetworkPolicy thopus-test-environment, which fences the environment’s pods, is missing',
       },
     ]
     const t = text(page('TestEnvironment', 'browser', data))
-    expect(t).toContain('Ready Fence missing NetworkPolicy theos-test-environment')
+    expect(t).toContain('Ready Fence missing NetworkPolicy thopus-test-environment')
   })
 })
 

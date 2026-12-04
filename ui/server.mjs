@@ -62,7 +62,7 @@ const PAUSE_RUNS_PATH = '/spec/pauseRuns'
 const MAX_WRITE_BYTES = 64 * 1024
 
 /** Who the API server records as writing the UI's changes. */
-const FIELD_MANAGER = 'theos-ui'
+const FIELD_MANAGER = 'thopus-ui'
 
 /** Most watches one /k8s-watch request may carry. */
 const MAX_WATCHES = 32
@@ -770,7 +770,7 @@ async function actionWrite(req, res, apiPath, upstream, log, table, mode, oidc) 
   const writes = table.map((entry) => `${entry.method} ${entry.what}`).join('; ')
   const entries = table.filter((entry) => entry.method === req.method && entry.path.test(apiPath))
   if (!entries.length) {
-    return sendStatus(res, 403, 'Forbidden', `The theos UI writes only these: ${writes}`)
+    return sendStatus(res, 403, 'Forbidden', `The thopus UI writes only these: ${writes}`)
   }
   if (isCrossSite(req)) return sendStatus(res, 403, 'Forbidden', 'Writes come only from the UI itself')
   const as = mode === 'oidc' ? oidc?.who(req) : undefined
@@ -793,7 +793,7 @@ async function actionWrite(req, res, apiPath, upstream, log, table, mode, oidc) 
     return write({ res, upstream, log, apiPath, namespace, name, entry, body: checked, as })
   }
   const here = typed.map((entry) => entry.what).join('; or ')
-  return sendStatus(res, 403, 'Forbidden', `The theos UI writes here only: ${here}`)
+  return sendStatus(res, 403, 'Forbidden', `The thopus UI writes here only: ${here}`)
 }
 
 /** Creates a Brief, once the namespace is known to hold a Project. */
@@ -1105,7 +1105,7 @@ export function createApiHandler({
     }
     if (url.pathname === '/factory/health') {
       if (req.method !== 'GET') {
-        sendStatus(res, 405, 'MethodNotAllowed', 'The theos UI is read-only: only GET is allowed', {
+        sendStatus(res, 405, 'MethodNotAllowed', 'The thopus UI is read-only: only GET is allowed', {
           allow: 'GET',
         })
         return true
@@ -1153,7 +1153,7 @@ export function createApiHandler({
     }
     if (req.method !== 'GET') {
       const only = actions ? 'the writes GET /ui/session lists' : 'Briefs'
-      sendStatus(res, 405, 'MethodNotAllowed', `Only GET is allowed here: the theos UI writes nothing but ${only}`, {
+      sendStatus(res, 405, 'MethodNotAllowed', `Only GET is allowed here: the thopus UI writes nothing but ${only}`, {
         allow: 'GET',
       })
       return true
@@ -1272,7 +1272,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const sampleEveryMs = Number(process.env.FACTORY_SAMPLE_SECONDS ?? 15) * 1000
   const server = createServer({ upstream, sampleEveryMs })
   server.listen(port, () => {
-    console.log(`theos UI on http://localhost:${port} (Kubernetes API: ${upstream.url.origin}, ${upstream.mode})`)
+    console.log(`thopus UI on http://localhost:${port} (Kubernetes API: ${upstream.url.origin}, ${upstream.mode})`)
   })
   const shutdown = () => {
     server.close(() => process.exit(0))

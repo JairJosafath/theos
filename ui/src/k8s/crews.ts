@@ -152,7 +152,7 @@ export function releasePatch(crew: Crew, next: CrewReleaseSettings, from?: strin
     next.publish?.source?.tagPrefix === now.publish?.source?.tagPrefix
   if (same) return ops
   // The test leads the whole patch, where server.mjs looks for it, also when a
-  // switch changed in the same save (theos#31).
+  // switch changed in the same save (thopus#31).
   const publish = publishPatch(crew, publishValue(next.publish), from)
   const test = publish[0].op === 'test' ? publish.slice(0, 1) : []
   return [...test, ...ops, ...publish.slice(test.length)]

@@ -321,8 +321,8 @@ func TestAlertComments(t *testing.T) {
 }
 
 func TestAlertsURL(t *testing.T) {
-	if got, want := AlertsURL("http://theos-git-events.thopus-system.svc:8082/", "shop", "prometheus"),
-		"http://theos-git-events.thopus-system.svc:8082/alerts/shop/prometheus"; got != want {
+	if got, want := AlertsURL("http://thopus-git-events.thopus-system.svc:8082/", "shop", "prometheus"),
+		"http://thopus-git-events.thopus-system.svc:8082/alerts/shop/prometheus"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
