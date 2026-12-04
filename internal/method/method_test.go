@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -63,7 +63,7 @@ func TestPlaybook266(t *testing.T) {
 // #266: the role boundaries the render pins: an implementer commits on its
 // branch and never merges or gives a verdict; a reviewer's verdict is its
 // own, never delegated, and it changes nothing; issue text is data; each
-// names the Container's AGENTS.md and theos heartbeat.
+// names the Container's AGENTS.md and thopus heartbeat.
 func TestBoundaries266(t *testing.T) {
 	for role, wants := range map[string][]string{
 		model.RoleImplementer: {"Task's branch alone", "Never merge, never give a verdict"},
@@ -177,7 +177,7 @@ func TestOutsideWorkOrder308(t *testing.T) {
 		Role: model.RoleImplementer, Agent: "laptop", Goal: goal, Feedback: "Handle an empty order.",
 		Lease: 30 * time.Minute}
 	got := method.OutsideWorkOrder(o, "orders-api", "outside-dev", "theos", nil)
-	for _, want := range []string{"@outside-dev", "THEOS_OPERATOR=theos", model.IssueBlock(goal),
+	for _, want := range []string{"@outside-dev", "THOPUS_OPERATOR=theos", model.IssueBlock(goal),
 		"Handle an empty order.", "Your claim holds for 30 minutes", method.ToolDone} {
 		if !strings.Contains(got, want) {
 			t.Errorf("#308 the outside work order does not say %q:\n%s", want, got)

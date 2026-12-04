@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ type TestEnvironmentSpec struct {
 
 	// deviceFarm runs test packages, rather than commands, on real phones
 	// in AWS Device Farm, in the user's AWS account: a run asks with
-	// `theos-env test <name>`, over its Git host, and the operator, which
+	// `thopus-env test <name>`, over its Git host, and the operator, which
 	// alone holds the credential, starts the run and gives the report back
 	// (T12). Its runs cost what Device Farm charges per device minute, so it
 	// needs limits.budgetUSDPerDay.
@@ -69,7 +69,7 @@ type TestEnvironmentSpec struct {
 	Limits TestEnvironmentLimits `json:"limits,omitzero"`
 
 	// ci runs the project's CI jobs labelled env-<name> on the environment's
-	// tools, so CI checks what the agents ran with theos-env
+	// tools, so CI checks what the agents ran with thopus-env
 	// (docs/plans/done/test-environments.md, T8). A local environment keeps a
 	// pool of runner pods; a remote one, set to {}, leases a machine for
 	// each job that waits, within its limits and budget, which it shares
@@ -104,8 +104,8 @@ type TestEnvironmentCI struct {
 }
 
 // TestEnvironmentLocal is a pod per lease on the cluster the operator runs
-// in (T7). The operator copies theos-env into it with an init container and
-// runs `theos-env serve` there, so any image with the tools works.
+// in (T7). The operator copies thopus-env into it with an init container and
+// runs `thopus-env serve` there, so any image with the tools works.
 type TestEnvironmentLocal struct {
 	// image has the environment's tools, such as
 	// ghcr.io/jairjosafath/thopus/env-browser:<version>. It is pinned: a tag
@@ -149,9 +149,9 @@ type TestEnvironmentLocal struct {
 // TestEnvironmentAWS is an EC2 machine per lease in the user's AWS account
 // (T9, T11): launched from imageId in subnetId with a public address, with
 // no instance role, under a security group of the operator's own that lets
-// in theos-env's port alone and lets out only DNS and public HTTPS, and the
+// in thopus-env's port alone and lets out only DNS and public HTTPS, and the
 // metadata service turned off before the run gets it (T5); an EC2 Mac on a
-// dedicated host the operator keeps (mac). User data downloads theos-env
+// dedicated host the operator keeps (mac). User data downloads thopus-env
 // (the operator's --test-environment-tools-url, Linux's or darwin's), serves
 // it over HTTPS with a certificate the run pins, and shuts the machine down,
 // which terminates it, at the lease's deadline. Return terminates it.
@@ -238,9 +238,9 @@ type TestEnvironmentMac struct {
 // app's test packages (docs/plans/done/test-environments.md, T12, step 10). A
 // lease runs nothing itself: the run that holds it pushes a request, the
 // app and its test package, to the lease's branch on its Git host with
-// `theos-env test`; the operator checks it against the lease's token, runs
+// `thopus-env test`; the operator checks it against the lease's token, runs
 // it on devicePoolArn's devices, pushes the report, screenshots and logs to
-// the same branch, where theos-env writes them into the run's working
+// the same branch, where thopus-env writes them into the run's working
 // tree, and comments the outcome on the Task's pull request. The
 // credential never leaves the operator.
 type TestEnvironmentDeviceFarm struct {

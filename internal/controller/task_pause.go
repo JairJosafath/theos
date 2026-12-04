@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ import (
 // docs/plans/self-hosting.md). A Crew's or Brief's spec.pauseRuns makes the
 // operator set factory.thopus.io/pause on the pod template of each working run's
 // Sandbox; Agent Sandbox copies a template's annotations onto the running
-// pod, and the pod sees its own through the downward API. theos-agent's pause
+// pod, and the pod sees its own through the downward API. thopus-agent's pause
 // guard then stops the agent, saves a clean checkpoint and reports Paused;
 // the operator suspends the Sandbox as it does an interrupted run's, with no
 // round, rerun or resume spent. Unset, each paused run resumes in place.

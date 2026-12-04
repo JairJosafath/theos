@@ -64,7 +64,7 @@ chmod +x "$T/fakes"/*
 quick() {
   : >"$T/log"
   : >"$T/applied"
-  env PATH="$T/fakes:$PATH" HOME="$T/userhome" THEOS_HOME="$T/home" GHCR_USER="${GHCR_USER:-}" \
+  env PATH="$T/fakes:$PATH" HOME="$T/userhome" THOPUS_HOME="$T/home" GHCR_USER="${GHCR_USER:-}" \
     GHCR_TOKEN="${GHCR_TOKEN:-}" "$QUICK" "$@" >"$T/out" 2>&1
 }
 # forwarded PORT: waits until the UI's port-forward, which the script leaves
@@ -87,18 +87,18 @@ check "it asks for the chart first, before anything is made (#53)" \
   "$(grep -v '^docker info$' "$T/log" | sed -n 1p)" \
   "helm $kubeconfig show chart oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version"
 check "it makes a cluster of its own, with its own kubeconfig" \
-  "$(grep -c "^kind create cluster --name theos-quickstart $kubeconfig --wait 120s$" "$T/log")" 1
+  "$(grep -c "^kind create cluster --name thopus-quickstart $kubeconfig --wait 120s$" "$T/log")" 1
 check "it installs Agent Sandbox at the guide's version" \
   "$(grep -c "^kubectl $kubeconfig apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.4/sandbox.yaml$" "$T/log")" 1
 check "and turns its leader election off, as the guide does" \
   "$(grep -c "^kubectl $kubeconfig -n agent-sandbox-system patch deployment agent-sandbox-controller .*--leader-elect=false" "$T/log")" 1
 check "it makes the release's and Gitea's namespaces" \
-  "$(grep -c "^kubectl $kubeconfig create namespace \(theos-system\|gitea\) --dry-run=client -o yaml$" "$T/log")" 2
+  "$(grep -c "^kubectl $kubeconfig create namespace \(thopus-system\|gitea\) --dry-run=client -o yaml$" "$T/log")" 2
 check "it installs the chart's own version from GHCR, with the project" \
-  "$(grep -c "^helm $kubeconfig upgrade --install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version -n theos-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
+  "$(grep -c "^helm $kubeconfig upgrade --install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version -n thopus-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
 check "it waits for the Brief's plan" \
   "$(grep -c "^kubectl $kubeconfig -n webshop wait brief/stand-in-demo --for=jsonpath={.status.phase}=Planned --timeout=15m$" "$T/log")" 1
-check "it forwards the UI" "$(grep -c "^kubectl $kubeconfig -n theos-system port-forward svc/theos-ui 8080:8080$" "$T/log")" 1
+check "it forwards the UI" "$(grep -c "^kubectl $kubeconfig -n thopus-system port-forward svc/theos-ui 8080:8080$" "$T/log")" 1
 check "every kubectl and helm call names its own kubeconfig" \
   "$(grep '^\(kubectl\|helm\) ' "$T/log" | grep -vc -- "$kubeconfig")" 0
 check "no login and no pull secret without GHCR_USER" "$(grep -c 'registry login\|docker-registry' "$T/log")" 0
@@ -109,12 +109,12 @@ check "and how to remove it" "$(grep -c -- '--down' "$T/out")" 1
 sample=$(grep -v '^#' "$ROOT/config/samples/brief/stand-in.yaml")
 check "the Brief is config/samples/brief/stand-in.yaml" "$(grep -v '^kind: Fake$' "$T/applied")" "$sample"
 
-echo theos-quickstart >"$T/clusters"
+echo thopus-quickstart >"$T/clusters"
 quick
 forwarded 8080
 check "a cluster that exists is used, not made again" "$(grep -c '^kind create cluster' "$T/log")" 0
 check "and its kubeconfig is written" \
-  "$(grep -c "^kind export kubeconfig --name theos-quickstart $kubeconfig$" "$T/log")" 1
+  "$(grep -c "^kind export kubeconfig --name thopus-quickstart $kubeconfig$" "$T/log")" 1
 rm -f "$T/clusters"
 
 GHCR_USER=ada GHCR_TOKEN=t0ken quick
@@ -135,16 +135,16 @@ check "a chart that can't be pulled ends the script" "$?" 1
 check "nothing was made" "$(grep -vc '^docker info$\|^helm .* show chart ' "$T/log")" 0
 check "it shows helm's words" "$(grep -c 'DENIED: requested access to the resource is denied' "$T/out")" 1
 check "and says the two reasons and what to do" \
-  "$(grep -c "^quickstart: can't pull the chart of theos $chart_version from ghcr.io/jairjosafath/thopus, and nothing was made. Either that release isn't published there (THEOS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
+  "$(grep -c "^quickstart: can't pull the chart of theos $chart_version from ghcr.io/jairjosafath/thopus, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN" "$T/out")" 1
 rm -f "$T/nochart"
 
-env THEOS_PROJECT=shop THEOS_UI_PORT=9090 THEOS_VERSION=9.9.9 PATH="$T/fakes:$PATH" THEOS_HOME="$T/home" "$QUICK" >"$T/out" 2>&1
+env THOPUS_PROJECT=shop THOPUS_UI_PORT=9090 THOPUS_VERSION=9.9.9 PATH="$T/fakes:$PATH" THOPUS_HOME="$T/home" "$QUICK" >"$T/out" 2>&1
 forwarded 9090
-check "THEOS_PROJECT, THEOS_VERSION and THEOS_UI_PORT are used" \
+check "THOPUS_PROJECT, THOPUS_VERSION and THOPUS_UI_PORT are used" \
   "$(grep -c -- '--version 9.9.9 .*gitea.projects={shop}$\|-n shop wait brief\|port-forward svc/theos-ui 9090:8080$' "$T/log")" 3
 
 quick --down
-check "--down removes the cluster" "$(cat "$T/log")" "kind delete cluster --name theos-quickstart"
+check "--down removes the cluster" "$(cat "$T/log")" "kind delete cluster --name thopus-quickstart"
 check "and its kubeconfig" "$([ -e "$T/home/kubeconfig" ] && echo there)" ""
 
 quick --dry-run
@@ -170,7 +170,7 @@ while [ \$# -gt 0 ]; do [ "\$1" = -o ] && { echo "not kind" >"\$2"; break; }; sh
 FAKE
 chmod +x "$T/bare/curl"
 : >"$T/log"
-env -i PATH="$T/bare:$T/min" HOME="$T/userhome" THEOS_HOME="$T/dl" "$T/min/bash" "$QUICK" >"$T/out" 2>&1
+env -i PATH="$T/bare:$T/min" HOME="$T/userhome" THOPUS_HOME="$T/dl" "$T/min/bash" "$QUICK" >"$T/out" 2>&1
 check "a download with another sha256 fails" "$?" 1
 check "it says which sha256 it wanted, and stops at the first tool" \
   "$(grep -c 'kind-.* has sha256 [0-9a-f]\{64\}, not the pinned [0-9a-f]\{64\}; nothing was installed' "$T/out")" 1
@@ -180,7 +180,7 @@ check "nothing was installed" "$(ls "$T/dl/bin" 2>/dev/null | wc -l)" 0
 check "and no cluster was made" "$(grep -c 'create cluster' "$T/log")" 0
 
 # What it pins is what the repository pins.
-check "its default version is the chart's" "$(sed -n 's/^VERSION=${THEOS_VERSION:-\(.*\)}$/\1/p' "$QUICK")" "$chart_version"
+check "its default version is the chart's" "$(sed -n 's/^VERSION=${THOPUS_VERSION:-\(.*\)}$/\1/p' "$QUICK")" "$chart_version"
 check "its Agent Sandbox is the guide's" \
   "$(grep -c "agent-sandbox/releases/download/$(sed -n 's/^AGENT_SANDBOX_VERSION=//p' "$QUICK")/sandbox.yaml" "$ROOT/docs/getting-started.md")" 1
 helm_version=$(sed -n 's/^HELM_VERSION ?= //p' "$ROOT/Makefile")

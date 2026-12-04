@@ -12,7 +12,7 @@ closes nothing. Why each rule is as it is:
 [plans/done/alerts.md](plans/done/alerts.md).
 
 This page sets up one sender of each type. It assumes the chart is
-installed as release `theos` in namespace `theos-system`
+installed as release `theos` in namespace `thopus-system`
 ([getting-started.md](getting-started.md)), and a Project in namespace
 `webshop` with Container `orders-api`.
 
@@ -26,7 +26,7 @@ POST /alerts/<namespace>/<alertsource>
 ```
 
 on Service `theos-git-events`, port 8082:
-`http://theos-git-events.theos-system.svc:8082/alerts/webshop/alertmanager`
+`http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager`
 from inside the cluster. Without an AlertSource of that name every path
 answers 404.
 
@@ -84,7 +84,7 @@ cluster delivers to when there is one, else the in-cluster one:
 
 The in-cluster address stays valid for senders inside the cluster, such as
 Alertmanager, whichever address `status.url` shows: give them
-`http://theos-git-events.theos-system.svc:8082/alerts/<namespace>/<alertsource>`.
+`http://theos-git-events.thopus-system.svc:8082/alerts/<namespace>/<alertsource>`.
 
 Alerts the operator took and has not filed when it is stopped are filed
 for `alerts.drainTimeout` (default `5s`) before it exits; keep it under
@@ -123,8 +123,8 @@ spec:
   secretRef:
     name: alertmanager-webhook
   # The label (Alertmanager), tag (Sentry) or field (generic) that names
-  # the Container. Default theos_container.
-  containerLabel: theos_container
+  # the Container. Default thopus_container.
+  containerLabel: thopus_container
   # The label that names the namespace an app runs in; a Prometheus that
   # relabels has exported_namespace. Default namespace.
   namespaceLabel: namespace
@@ -151,7 +151,7 @@ where to deliver from outside the cluster, or from inside it when nothing
 outside reaches the receiver ([above](#where-alerts-are-delivered)), and
 `deliveries`, `unmatched` and `unread` count what came. A delivery that
 fails the check writes nothing to the AlertSource; the operator's metric
-`theos_alert_deliveries_total` counts it, by `result`.
+`thopus_alert_deliveries_total` counts it, by `result`.
 
 ## Alertmanager
 
@@ -166,13 +166,13 @@ route:
   routes:
     - receiver: theos
       matchers:
-        - theos_container=~".+"
+        - thopus_container=~".+"
       continue: true
 receivers:
   - name: default
   - name: theos
     webhook_configs:
-      - url: http://theos-git-events.theos-system.svc:8082/alerts/webshop/alertmanager
+      - url: http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
         send_resolved: true
         http_config:
           authorization:
@@ -192,13 +192,13 @@ spec:
   route:
     receiver: theos
     matchers:
-      - name: theos_container
+      - name: thopus_container
         matchType: =~
         value: .+
   receivers:
     - name: theos
       webhookConfigs:
-        - url: http://theos-git-events.theos-system.svc:8082/alerts/webshop/alertmanager
+        - url: http://theos-git-events.thopus-system.svc:8082/alerts/webshop/alertmanager
           sendResolved: true
           httpConfig:
             authorization:
@@ -224,7 +224,7 @@ label:
   expr: sum(rate(http_requests_total{job="orders-api",code=~"5.."}[5m])) > 1
   for: 10m
   labels:
-    theos_container: orders-api
+    thopus_container: orders-api
   annotations:
     summary: orders-api answers 5xx
 ```
@@ -272,7 +272,7 @@ spec:
 ```
 
 A Sentry issue is one alert, every event of it the same. Its Container is
-the tag `theos_container` (`sentry_sdk.set_tag("theos_container",
+the tag `thopus_container` (`sentry_sdk.set_tag("thopus_container",
 "orders-api")`, or the SDK's `initialScope` tags), else a route by the
 project's slug, else the Container named like the project. Every other
 webhook Sentry sends is answered 202 and does nothing, so the integration
@@ -321,7 +321,7 @@ curl -sS -i https://alerts.example.com/alerts/webshop/probe \
 Sign the exact bytes you send. With a `token` in the Secret instead of a
 `secret`, send `-H "Authorization: Bearer $token"` and no signature. From a
 machine with `kubectl` and no Ingress,
-`kubectl -n theos-system port-forward svc/theos-git-events 8082` and
+`kubectl -n thopus-system port-forward svc/theos-git-events 8082` and
 `http://localhost:8082/alerts/webshop/probe` reach the same receiver.
 
 ## What the receiver answers

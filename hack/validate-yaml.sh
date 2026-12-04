@@ -297,12 +297,12 @@ want "ClusterRole theos-ui-pods doesn't grant pods" "$(doc "$OUT/chart-gitea.yam
 	'^  resources: \[pods\]$'
 bound=$(awk '/^---/ { k = 0; n = 0 } /^kind: RoleBinding$/ { k = 1 } k && $0 == "  name: theos-ui-pods" { n = 1 }
 	k && n && /^  namespace: / { print $2; k = 0 }' "$OUT/chart-gitea.yaml" | sort | tr '\n' ' ')
-if [ "$bound" != "agent-sandbox-system gitea kube-system theos-system " ]; then
+if [ "$bound" != "agent-sandbox-system gitea kube-system thopus-system " ]; then
 	echo "The chart binds theos-ui-pods in [$bound], not in its components' namespaces" >&2
 	exit 1
 fi
 want "the operator doesn't let the UI read project namespaces' pods" "$manager" \
-	'^        - --ui-service-account=theos-system/theos-ui$'
+	'^        - --ui-service-account=thopus-system/theos-ui$'
 if grep -qF -- '--ui-service-account' <<<"$(doc "$OUT/chart-gitea-bare.yaml" Deployment theos-controller-manager)"; then
 	echo "The chart: the operator names a UI ServiceAccount with ui.enabled=false" >&2
 	exit 1
@@ -310,8 +310,8 @@ fi
 echo "The chart lets the UI read pods only in its components' namespaces and, through the operator, the projects'"
 
 # Chat (docs/plans/done/chat-matrix.md): off by default, chart-gitea.yaml has
-# no theos-chat, homeserver or --chat-homeserver; chart-chat.yaml, with
-# chat.enabled and chat.homeserver.enabled, has theos-chat, the homeserver on
+# no thopus-chat, homeserver or --chat-homeserver; chart-chat.yaml, with
+# chat.enabled and chat.homeserver.enabled, has thopus-chat, the homeserver on
 # an image pinned by digest with federation and registration off, its
 # accounts Job, and the operator naming it (a flag make chart drops from the
 # manager template). test/chart/chat_test.go checks the rest.
@@ -327,7 +327,7 @@ if grep -qF -- '--chat-homeserver' <<<"$(doc "$OUT/chart-gitea.yaml" Deployment 
 	exit 1
 fi
 want "the operator isn't told the in-cluster homeserver" "$(doc "$OUT/chart-chat.yaml" Deployment theos-controller-manager)" \
-	'^        - --chat-homeserver=http://theos-matrix\.theos-system\.svc:8008$'
+	'^        - --chat-homeserver=http://theos-matrix\.thopus-system\.svc:8008$'
 homeserver=$(doc "$OUT/chart-chat.yaml" StatefulSet theos-matrix)
 want "the homeserver's image isn't pinned by digest" "$homeserver" '^ *image: "[^"@]+:[^"@]+@sha256:[0-9a-f]{64}"$'
 off=$(grep -A1 -e '- name: TUWUNEL_ALLOW_FEDERATION$' -e '- name: TUWUNEL_ALLOW_REGISTRATION$' <<<"$homeserver" |
@@ -336,7 +336,7 @@ if [ "$off" != 2 ]; then
 	echo "The chart: the homeserver's federation or registration isn't off" >&2
 	exit 1
 fi
-echo "The chart installs Chat only with chat.enabled: theos-chat, the pinned homeserver and the operator's --chat-homeserver"
+echo "The chart installs Chat only with chat.enabled: thopus-chat, the pinned homeserver and the operator's --chat-homeserver"
 
 # The alert Ingress's address (#240): chart-alerts.yaml, with
 # alerts.ingress.enabled and host alerts.example.com, tells the operator
@@ -371,11 +371,11 @@ echo "The manager shares claude-credentials into the labeled sample namespaces"
 
 # #41: config/default's metrics patch adds --metrics-bind-address to the manager
 # alone: the model proxy it deploys too has no such flag and crash-loops on it.
-manager=$(doc "$OUT/kustomize-default.yaml" Deployment theos-controller-manager)
-proxy=$(doc "$OUT/kustomize-default.yaml" Deployment theos-model-proxy)
+manager=$(doc "$OUT/kustomize-default.yaml" Deployment thopus-controller-manager)
+proxy=$(doc "$OUT/kustomize-default.yaml" Deployment thopus-model-proxy)
 want "config/default's manager has no --metrics-bind-address" "$manager" '^ *- --metrics-bind-address=:8443$'
 if [ -z "$proxy" ]; then
-	echo "config/default renders no Deployment theos-model-proxy" >&2
+	echo "config/default renders no Deployment thopus-model-proxy" >&2
 	exit 1
 fi
 if grep -qF -- '--metrics-bind-address' <<<"$proxy"; then

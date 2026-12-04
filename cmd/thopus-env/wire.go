@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,15 +38,15 @@ import (
 // frames: output as it comes, then the files the command changed or added
 // as a gzip'd tar, then the exit code, last.
 const (
-	headerCommand = "Theos-Command"
-	headerDir     = "Theos-Dir"
+	headerCommand = "Thopus-Command"
+	headerDir     = "Thopus-Dir"
 )
 
 // The kinds of frame.
 const (
 	frameStdout  = 'o'
 	frameStderr  = 'e'
-	frameMessage = 'm' // theos-env's own words, shown on the caller's stderr
+	frameMessage = 'm' // thopus-env's own words, shown on the caller's stderr
 	frameFiles   = 'f' // a piece of the changed files' tar
 	frameExit    = 'x' // the exit code, in decimal: the last frame
 )

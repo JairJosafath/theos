@@ -13,8 +13,8 @@
     # the toolchain image of the factory release this file was rendered with,
     # pinned to its tag, so a repository the operator sets nothing for runs
     # its check too (#263).
-    runs-on: {{`${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
-    container: {{ printf "${{ vars.THEOS_CI_IMAGE_BASE || '%s' }}" .CIImages.Base }}
+    runs-on: {{`${{ vars.THOPUS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
+    container: {{ printf "${{ vars.THOPUS_CI_IMAGE_BASE || '%s' }}" .CIImages.Base }}
     timeout-minutes: 60
     steps:
       - name: Check out
@@ -42,11 +42,11 @@
         # module or a package of another private repository needs a token
         # that reads it.
         env:
-          NPM_SCOPE: {{`${{ vars.THEOS_NPM_SCOPE }}`}}
-          NPM_REGISTRY: {{`${{ vars.THEOS_NPM_REGISTRY }}`}}
-          NPM_TOKEN: {{`${{ secrets.THEOS_NPM_TOKEN }}`}}
-          PYPI_INDEX: {{`${{ vars.THEOS_PYPI_INDEX }}`}}
-          PYPI_TOKEN: {{`${{ secrets.THEOS_PYPI_TOKEN }}`}}
+          NPM_SCOPE: {{`${{ vars.THOPUS_NPM_SCOPE }}`}}
+          NPM_REGISTRY: {{`${{ vars.THOPUS_NPM_REGISTRY }}`}}
+          NPM_TOKEN: {{`${{ secrets.THOPUS_NPM_TOKEN }}`}}
+          PYPI_INDEX: {{`${{ vars.THOPUS_PYPI_INDEX }}`}}
+          PYPI_TOKEN: {{`${{ secrets.THOPUS_PYPI_TOKEN }}`}}
           SERVER: {{`${{ github.server_url }}`}}
           OWNER: {{`${{ github.repository_owner }}`}}
           TOKEN: {{`${{ github.token }}`}}

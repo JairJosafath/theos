@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -32,12 +32,12 @@ import (
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
-const adoptUsage = `theos-session adopt reads a repository you already have and proposes the model
+const adoptUsage = `thopus-session adopt reads a repository you already have and proposes the model
 that has the factory adopt it (docs/plans/done/adopt-existing.md). It applies
 nothing and talks to no cluster.
 
 Usage:
-  theos-session adopt --project <namespace> --git-provider <name> [flags] > model.yaml
+  thopus-session adopt --project <namespace> --git-provider <name> [flags] > model.yaml
 
 It prints the model as YAML: a SoftwareSystem, the Container that adopts the
 repository with the check command and the CI checks it found, and a Crew that
@@ -58,7 +58,7 @@ type adoptFlags struct {
 // kubeName is a name the API server takes for a Container: a DNS label.
 var kubeName = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
 
-// adoptMain runs theos-session adopt with args, and returns its exit code.
+// adoptMain runs thopus-session adopt with args, and returns its exit code.
 func adoptMain(args []string, stdout, stderr io.Writer) int {
 	var f adoptFlags
 	set := flag.NewFlagSet("adopt", flag.ContinueOnError)
@@ -82,7 +82,7 @@ func adoptMain(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if err := adopt(f, stdout, stderr); err != nil {
-		_, _ = io.WriteString(stderr, "theos-session adopt: "+err.Error()+"\n")
+		_, _ = io.WriteString(stderr, "thopus-session adopt: "+err.Error()+"\n")
 		return 1
 	}
 	return 0

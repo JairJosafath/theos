@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ import (
 
 // envToken is the variable serve reads the lease's token from; the
 // commands it runs never see it.
-const envToken = "THEOS_ENV_TOKEN" //nolint:gosec // an environment variable's name
+const envToken = "THOPUS_ENV_TOKEN" //nolint:gosec // an environment variable's name
 
 // serveMain serves runs until it is killed: the lease pod's process.
 func serveMain(args []string, stderr io.Writer, getenv func(string) string) int {
@@ -60,11 +60,11 @@ func serveMain(args []string, stderr io.Writer, getenv func(string) string) int 
 	}
 	token := getenv(envToken)
 	if token == "" {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %s is unset; serve takes runs with the lease's token alone\n", envToken)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %s is unset; serve takes runs with the lease's token alone\n", envToken)
 		return exitFailed
 	}
 	if err := os.MkdirAll(*work, 0o750); err != nil {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 		return exitFailed
 	}
 	srv := &http.Server{Addr: *listen, Handler: &server{token: token, work: *work, max: model.TestEnvMaxTree},
@@ -73,15 +73,15 @@ func serveMain(args []string, stderr io.Writer, getenv func(string) string) int 
 	if *useTLS {
 		config, err := serveTLS(token)
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 			return exitFailed
 		}
 		srv.TLSConfig = config
 		serve, scheme = func() error { return srv.ListenAndServeTLS("", "") }, "https"
 	}
-	_, _ = fmt.Fprintf(stderr, "theos-env: serving runs over %s on %s in %s\n", scheme, *listen, *work)
+	_, _ = fmt.Fprintf(stderr, "thopus-env: serving runs over %s on %s in %s\n", scheme, *listen, *work)
 	if err := serve(); err != nil {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 	}
 	return exitFailed
 }

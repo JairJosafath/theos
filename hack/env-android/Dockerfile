@@ -7,7 +7,7 @@
 # needs KVM: the TestEnvironment asks the cluster's KVM device plugin for
 # /dev/kvm on an x86_64 node (config/samples/webshop/testenvironment-android.yaml),
 # and android-emulator start boots it once per lease (emulator.sh). The
-# operator runs theos-env serve in it, copied in from the theos-agent image by
+# operator runs thopus-env serve in it, copied in from the thopus-agent image by
 # the lease pod's init container, so this image holds nothing of the
 # factory's; a CI pool's pods run their jobs on it with its bash and git.
 # Published as theos/env-android with each release.

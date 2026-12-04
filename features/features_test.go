@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 )
 
 func TestTheosSession(t *testing.T) {
-	tree, err := TheosSession()
+	tree, err := ThopusSession()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestTheosSession(t *testing.T) {
 	if err := json.Unmarshal(tree["devcontainer-feature.json"].Data, &meta); err != nil {
 		t.Fatal(err)
 	}
-	if meta.ID != "theos-session" || meta.PostStartCommand != "theos-session-start" {
+	if meta.ID != "thopus-session" || meta.PostStartCommand != "thopus-session-start" {
 		t.Errorf("feature = %+v", meta)
 	}
 	for _, opt := range []string{"binaryUrl", "version", "actor", "summary", "signerIdentity", "signerIssuer"} {
@@ -48,15 +48,15 @@ func TestTheosSession(t *testing.T) {
 }
 
 func TestScaffoldOptions(t *testing.T) {
-	local, err := ScaffoldOptions(SessionFeatureLocal, "http://example.com/theos-session-${arch}")
+	local, err := ScaffoldOptions(SessionFeatureLocal, "http://example.com/thopus-session-${arch}")
 	if err != nil {
 		t.Fatal(err)
 	}
-	settings, ok := local.Features["./theos-session"].(map[string]any)
-	if !ok || settings["binaryUrl"] != "http://example.com/theos-session-${arch}" {
+	settings, ok := local.Features["./thopus-session"].(map[string]any)
+	if !ok || settings["binaryUrl"] != "http://example.com/thopus-session-${arch}" {
 		t.Errorf("local features = %v", local.Features)
 	}
-	if _, ok := local.DevcontainerFiles["theos-session/install.sh"]; !ok {
+	if _, ok := local.DevcontainerFiles["thopus-session/install.sh"]; !ok {
 		t.Errorf("local files = %v", local.DevcontainerFiles.Paths())
 	}
 
@@ -65,8 +65,8 @@ func TestScaffoldOptions(t *testing.T) {
 		t.Errorf("none = %+v", none)
 	}
 
-	oci, _ := ScaffoldOptions("ghcr.io/example/features/theos-session:0", "")
-	if _, ok := oci.Features["ghcr.io/example/features/theos-session:0"]; !ok || len(oci.DevcontainerFiles) != 0 {
+	oci, _ := ScaffoldOptions("ghcr.io/example/features/thopus-session:0", "")
+	if _, ok := oci.Features["ghcr.io/example/features/thopus-session:0"]; !ok || len(oci.DevcontainerFiles) != 0 {
 		t.Errorf("oci = %+v", oci)
 	}
 }

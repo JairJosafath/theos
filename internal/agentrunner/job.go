@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package agentrunner is the logic of theos-agent, the program that runs inside an
+// Package agentrunner is the logic of thopus-agent, the program that runs inside an
 // agent's sandbox. It reads one job from its environment, clones the Container's
 // repository (or, planning, the Brief's) with a token scoped to that
 // repository, runs the agent, and returns one Result. It has no Kubernetes credentials: the operator reads the Result from
@@ -60,85 +60,85 @@ const scoreBranch = "score"
 
 // Environment variables the operator sets on the sandbox.
 const (
-	EnvRole         = "THEOS_ROLE"
-	EnvRepoURL      = "THEOS_REPO_URL"
-	EnvBranch       = "THEOS_BRANCH"
-	EnvBase         = "THEOS_BASE"
-	EnvGoal         = "THEOS_GOAL"
-	EnvFeedback     = "THEOS_FEEDBACK"
-	EnvProject      = "THEOS_PROJECT"
-	EnvContainer    = "THEOS_CONTAINER"
-	EnvTask         = "THEOS_TASK"
-	EnvRound        = "THEOS_ROUND"
-	EnvMaxRounds    = "THEOS_MAX_ROUNDS"
-	EnvGitUsername  = "THEOS_GIT_USERNAME"
-	EnvGitToken     = "THEOS_GIT_TOKEN" //nolint:gosec // an environment variable's name
-	EnvCheckCommand = "THEOS_CHECK_COMMAND"
-	EnvContext      = "THEOS_CONTEXT"
+	EnvRole         = "THOPUS_ROLE"
+	EnvRepoURL      = "THOPUS_REPO_URL"
+	EnvBranch       = "THOPUS_BRANCH"
+	EnvBase         = "THOPUS_BASE"
+	EnvGoal         = "THOPUS_GOAL"
+	EnvFeedback     = "THOPUS_FEEDBACK"
+	EnvProject      = "THOPUS_PROJECT"
+	EnvContainer    = "THOPUS_CONTAINER"
+	EnvTask         = "THOPUS_TASK"
+	EnvRound        = "THOPUS_ROUND"
+	EnvMaxRounds    = "THOPUS_MAX_ROUNDS"
+	EnvGitUsername  = "THOPUS_GIT_USERNAME"
+	EnvGitToken     = "THOPUS_GIT_TOKEN" //nolint:gosec // an environment variable's name
+	EnvCheckCommand = "THOPUS_CHECK_COMMAND"
+	EnvContext      = "THOPUS_CONTEXT"
 	// EnvProtectedPaths lists the paths the agent must not change, the
 	// platform's and the Standard's, comma-separated.
-	EnvProtectedPaths = "THEOS_PROTECTED_PATHS"
+	EnvProtectedPaths = "THOPUS_PROTECTED_PATHS"
 	// EnvAllowedPaths lists the protected paths an approved Standard change lets
 	// this Task change, comma-separated.
-	EnvAllowedPaths = "THEOS_ALLOWED_PATHS"
+	EnvAllowedPaths = "THOPUS_ALLOWED_PATHS"
 	// EnvResumed is "true" when the Task resumes after its Standard change merged.
-	EnvResumed = "THEOS_RESUMED"
+	EnvResumed = "THOPUS_RESUMED"
 	// EnvIssue is the number of the issue the goal comes from, if any.
-	EnvIssue = "THEOS_ISSUE"
+	EnvIssue = "THOPUS_ISSUE"
 	// EnvSpecPath is the spec file of a Spec Task's issue, docs/specs/<issue>.md:
 	// its implement run writes the spec there and changes nothing else, and
 	// its review run reviews that spec.
-	EnvSpecPath = "THEOS_SPEC_PATH"
+	EnvSpecPath = "THOPUS_SPEC_PATH"
 	// EnvPullRequest is the number of the Task's open pull request, when an
 	// implement run's branch already has one.
-	EnvPullRequest = "THEOS_PULL_REQUEST"
+	EnvPullRequest = "THOPUS_PULL_REQUEST"
 	// EnvHarness and EnvModel say which agent program runs, with which model.
-	EnvHarness = "THEOS_HARNESS"
-	EnvModel   = "THEOS_MODEL"
+	EnvHarness = "THOPUS_HARNESS"
+	EnvModel   = "THOPUS_MODEL"
 	// EnvModelBaseURL is the model proxy's URL, set by the operator for a
 	// sandbox on the shared key, whatever its harness; each harness turns it
 	// into its CLI's own setting (docs/plans/harnesses.md, decision 4).
-	EnvModelBaseURL = "THEOS_MODEL_BASE_URL"
+	EnvModelBaseURL = "THOPUS_MODEL_BASE_URL"
 	// EnvModelUpstream names the proxy's upstream the harness calls instead
 	// of its own (Agent.spec.upstream, decision 4); set only with
 	// EnvModelBaseURL.
-	EnvModelUpstream = "THEOS_MODEL_UPSTREAM"
+	EnvModelUpstream = "THOPUS_MODEL_UPSTREAM"
 	// EnvRelated lists the repositories of related Containers, as
 	// name=url pairs, comma-separated. They are cloned read-only.
-	EnvRelated = "THEOS_RELATED"
+	EnvRelated = "THOPUS_RELATED"
 	// EnvBrief is the Brief a plan run plans.
-	EnvBrief = "THEOS_BRIEF"
+	EnvBrief = "THOPUS_BRIEF"
 	// EnvGoRegistry is the owner's Go package registry, where GoProxy sends
 	// the factory's module paths.
-	EnvGoRegistry = "THEOS_GO_REGISTRY"
+	EnvGoRegistry = "THOPUS_GO_REGISTRY"
 	// EnvNpmScope is the scope the owner's npm packages are named under, and
 	// EnvNpmRegistry the registry that serves it; both or neither.
-	EnvNpmScope    = "THEOS_NPM_SCOPE"
-	EnvNpmRegistry = "THEOS_NPM_REGISTRY"
+	EnvNpmScope    = "THOPUS_NPM_SCOPE"
+	EnvNpmRegistry = "THOPUS_NPM_REGISTRY"
 	// EnvNpmToken installs from a registry on another host than the Git
 	// host; the Git host's own registry takes the agent's Git token.
-	EnvNpmToken = "THEOS_NPM_TOKEN" //nolint:gosec // an environment variable's name
+	EnvNpmToken = "THOPUS_NPM_TOKEN" //nolint:gosec // an environment variable's name
 	// EnvPyPIIndex is the simple index the owner's Python packages are
 	// installed from, and EnvPyPIToken installs from one on another host
 	// than the Git host.
-	EnvPyPIIndex = "THEOS_PYPI_INDEX"
-	EnvPyPIToken = "THEOS_PYPI_TOKEN" //nolint:gosec // an environment variable's name
+	EnvPyPIIndex = "THOPUS_PYPI_INDEX"
+	EnvPyPIToken = "THOPUS_PYPI_TOKEN" //nolint:gosec // an environment variable's name
 	// EnvSessionTokenLimit is the Agent's sessionTokenLimit: the size at which
 	// an agent session hands off to a fresh one.
-	EnvSessionTokenLimit = "THEOS_AGENT_SESSION_TOKEN_LIMIT" //nolint:gosec // an environment variable's name
+	EnvSessionTokenLimit = "THOPUS_AGENT_SESSION_TOKEN_LIMIT" //nolint:gosec // an environment variable's name
 	// EnvCheckpointDir is where the sandbox mounts its checkpoint volume:
-	// theos-agent saves an interrupted run there and goes on from it in the
+	// thopus-agent saves an interrupted run there and goes on from it in the
 	// sandbox's next pod (checkpoint.go). Unset: no checkpoints.
-	EnvCheckpointDir = "THEOS_CHECKPOINT_DIR"
+	EnvCheckpointDir = "THOPUS_CHECKPOINT_DIR"
 	// EnvCriteria is a judge run's criteria, a JSON array of strings: what
 	// the Scorer asks, kept apart from the evidence in the goal, which the
 	// judge reads as data.
-	EnvCriteria = "THEOS_CRITERIA"
+	EnvCriteria = "THOPUS_CRITERIA"
 	// EnvEnvironments are the test environments the run leased, a JSON
 	// array of {"name", "description"}: the prompt lists them, and
-	// theos-env run reaches each at THEOS_ENV_<NAME>_URL
+	// thopus-env run reaches each at THOPUS_ENV_<NAME>_URL
 	// (docs/plans/done/test-environments.md, T4 and T13).
-	EnvEnvironments = "THEOS_ENVIRONMENTS"
+	EnvEnvironments = "THOPUS_ENVIRONMENTS"
 )
 
 // TestEnvironment is a test environment a run leased, as the prompt names it.
@@ -146,7 +146,7 @@ type TestEnvironment struct {
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
 	// TestRuns means the environment runs test packages on devices, with
-	// `theos-env test`, rather than commands (T12).
+	// `thopus-env test`, rather than commands (T12).
 	TestRuns bool `json:"testRuns,omitempty"`
 }
 

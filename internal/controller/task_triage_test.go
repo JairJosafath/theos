@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -155,11 +155,11 @@ var _ = Describe("Crew triage", func() {
 			g.Expect(getTask(g, ns, fmt.Sprintf("orders-api-%d", ready)).Spec.Kind).To(Equal(c4v1beta1.TaskImplement))
 			env := sandboxEnv(g, ns, firstTask+"-r1-triage")
 			g.Expect(env).To(ContainElements(
-				map[string]any{"name": "THEOS_ROLE", "value": "triage"},
-				map[string]any{"name": "THEOS_ISSUE", "value": fmt.Sprint(first)},
-				map[string]any{"name": "THEOS_MODEL", "value": "claude-haiku-5-5"},
+				map[string]any{"name": "THOPUS_ROLE", "value": "triage"},
+				map[string]any{"name": "THOPUS_ISSUE", "value": fmt.Sprint(first)},
+				map[string]any{"name": "THOPUS_MODEL", "value": "claude-haiku-5-5"},
 			))
-			g.Expect(env).To(ContainElement(And(HaveKeyWithValue("name", "THEOS_GOAL"),
+			g.Expect(env).To(ContainElement(And(HaveKeyWithValue("name", "THOPUS_GOAL"),
 				HaveKeyWithValue("value", ContainSubstring(fmt.Sprintf("Issue #%d: Export orders", first))))))
 			crew := getCrew(g, ns)
 			g.Expect(crew.Status.ActiveTasks).To(ContainElement(firstTask))
@@ -217,7 +217,7 @@ var _ = Describe("Crew triage", func() {
 		n, name := triageOne(clearIssue)
 		pod := sandboxPodSpec(Default, sandboxExists(Default, ns, name+"-r1-triage"))
 		Expect(envVar(pod, agentrunner.EnvEnvironments)).To(HaveField("Value", ContainSubstring(`"name":"browser"`)))
-		Expect(envVar(pod, "THEOS_ENV_BROWSER_URL")).To(BeNil(), "the triager leases nothing")
+		Expect(envVar(pod, "THOPUS_ENV_BROWSER_URL")).To(BeNil(), "the triager leases nothing")
 		finishSandbox(ns, name+"-r1-triage", name, triageResult(model.Triage{Decision: model.TriageReady,
 			Reason: "Its pictures need a browser.", Environments: []string{"browser", "android"}}), "")
 		Eventually(func(g Gomega) {
@@ -230,7 +230,7 @@ var _ = Describe("Crew triage", func() {
 		By("leasing the browser for the issue's run")
 		Eventually(func(g Gomega) {
 			pod := sandboxPodSpec(g, sandboxExists(g, ns, fmt.Sprintf("orders-api-%d-r1-implement", n)))
-			g.Expect(envVar(pod, "THEOS_ENV_BROWSER_URL")).NotTo(BeNil())
+			g.Expect(envVar(pod, "THOPUS_ENV_BROWSER_URL")).NotTo(BeNil())
 		}, "20s").Should(Succeed())
 	})
 

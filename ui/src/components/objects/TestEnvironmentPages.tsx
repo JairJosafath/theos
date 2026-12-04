@@ -485,7 +485,7 @@ export function TestEnvironmentPage({ env }: { env: TestEnvironment }) {
                       Framework names it, gets a lease for each implementer’s and verifier’s run, which asks for a test
                       run of an app and its test package over its Git host:
                     </p>
-                    <CommandLine command={`theos-env test ${name} --type <type> --app <file> --tests <file>`} />
+                    <CommandLine command={`thopus-env test ${name} --type <type> --app <file> --tests <file>`} />
                     <p className="panel-note">
                       The operator, which alone holds the credential, runs it on the device pool, gives the report,
                       screenshots and logs back to the run’s working tree, and comments the outcome on the Task’s pull
@@ -499,7 +499,7 @@ export function TestEnvironmentPage({ env }: { env: TestEnvironment }) {
                       Framework names it, gets a lease for each implementer’s and verifier’s run, which runs commands
                       there:
                     </p>
-                    <CommandLine command={`theos-env run ${name} -- <command>`} />
+                    <CommandLine command={`thopus-env run ${name} -- <command>`} />
                   </>
                 )}
                 <dl className="facts">
@@ -573,8 +573,8 @@ export function TaskEnvironments({ task }: { task: Task }) {
             ))}
           </ul>
           <p className="panel-note">
-            The run reaches each with <span className="mono">theos-env run &lt;name&gt; -- &lt;command&gt;</span>, or
-            asks a Device Farm one for a test run with <span className="mono">theos-env test &lt;name&gt;</span>; the
+            The run reaches each with <span className="mono">thopus-env run &lt;name&gt; -- &lt;command&gt;</span>, or
+            asks a Device Farm one for a test run with <span className="mono">thopus-env test &lt;name&gt;</span>; the
             lease is returned when the run ends or is suspended.
           </p>
         </>

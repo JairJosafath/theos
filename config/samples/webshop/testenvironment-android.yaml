@@ -9,8 +9,8 @@
 # issue is labelled env/android, or its Standard or Framework lists it, and
 # boots the emulator once, which keeps running for the rest of the lease:
 #
-#   theos-env run android -- android-emulator start
-#   theos-env run android -- ./gradlew connectedDebugAndroidTest
+#   thopus-env run android -- android-emulator start
+#   thopus-env run android -- ./gradlew connectedDebugAndroidTest
 #
 # Not in kustomization.yaml: it needs an x86_64 node with KVM and the device
 # plugin. Whether the emulator boots there is a person's run on such a node.

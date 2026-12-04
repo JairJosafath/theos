@@ -65,8 +65,8 @@ where the runner points `GOCACHE`: the `go-release` pod's own.
 writes `.github/workflows/release.yaml`, which does what the Gitea one does
 against the tag's GitHub release, through the API with the workflow's token
 (`contents: write`, `packages: read`): the `release` job runs in the Go
-toolchain image (`THEOS_CI_IMAGE_GO`, else the factory release's pinned one,
-#263) on GitHub's runners or the organization's (`THEOS_CI_RUNS_ON`), says
+toolchain image (`THOPUS_CI_IMAGE_GO`, else the factory release's pinned one,
+#263) on GitHub's runners or the organization's (`THOPUS_CI_RUNS_ON`), says
 where the owner's packages are with the Standards' own step, runs `make dist`
 and attaches `dist/`. The `image` job runs on the runner itself and builds with
 `docker buildx` as k8s-manifests' GitHub workflow does, labelling the image
@@ -82,7 +82,7 @@ image's, the operator's push reports `TagTaken`); anything else fails.
 **On GitLab CI** (since v1.11.0, #296) it writes
 `.gitlab/workflows/release.yaml`, which the `.gitlab-ci.yml` theos writes
 takes in: the `release` job runs `make dist` in the Go toolchain image
-(`THEOS_CI_IMAGE_GO`, else the factory release's pinned one) after the
+(`THOPUS_CI_IMAGE_GO`, else the factory release's pinned one) after the
 Standards' packages step, uploads each file of `dist/` to the project's
 generic package registry under `release/<tag>` and links it from the tag's
 GitLab release, created when missing, with the job's token. A Container that

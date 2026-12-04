@@ -192,6 +192,52 @@ left open, and why:
   registry, so for that one release it finds none there; the group rename
   of step 2 had already made that upgrade impossible.
 
+### Step 4, as built (#398)
+
+`cmd/theos`, `theos-agent`, `theos-chat`, `theos-env` and `theos-session`
+moved to `cmd/thopus*` with `git mv`, and every name of a program followed:
+the binaries in `Dockerfile`, `Makefile`, `hack/agent/Dockerfile`,
+`ui/Dockerfile` and the release (`thopus-linux-amd64`, ...), the
+devcontainer feature (`features/src/thopus-session`, `features.ThopusSession`),
+the invocations (`thopus status`, `thopus mcp`), the MCP server (`thopus`,
+its tools `thopus_next` ... `thopus_status`, `mcp__thopus__*` in the
+subagents, `.mcp.json` and `.codex/config.toml`), thopus-env's work
+directory `.thopus-env/` and its `Thopus-Command` header. `THEOS_*` became
+`THOPUS_*` everywhere, the Actions variables and secrets the operator and the
+templates name included. The metrics and the `thopus_container` label, the
+alerts (`ThopusTasksFailing`, ...), the rules group and the dashboard
+(`dist/chart/files/thopus-dashboard.json`, uid `thopus-factory`) followed.
+The namespace is `thopus-system`, and config/default's `namePrefix` is
+`thopus-`, so a kustomize install's Deployment is `thopus-controller-manager`
+and its Services `thopus-git-events`, `thopus-model-proxy`, .... The Kind
+pool is `thopus`, `thopus-2`, ..., the quickstart's cluster
+`thopus-quickstart`. The copyright line is "The thopus Authors". Choices the
+plan left open, and why:
+
+- **The chart's own names wait for step 5.** Under the chart, a Deployment's
+  name comes from the release and the chart's name (`theos-controller-manager`,
+  `theos-chat`, `theos-git-events`), so the chart's tests and the docs that
+  install it keep those until step 5 renames the chart and the release; only
+  the namespace moved. `HELM_RELEASE` stays `theos` with it.
+- **What no row names stays,** for the step that takes its files or for step 7
+  to sweep: the CRD category `theos` (`kubectl get theos`), the local image
+  tags `theos/<image>:dev`, the cache directories (`/var/cache/theos`,
+  `~/.cache/theos`), the hosts `theos.local` and `theos.internal`, the Gitea
+  user `theos-bot` and the fixtures' `theos-shop`, the subagents' prefix
+  (`theos-implementer`), the Linear operation names, `X-Theos-Signature`, the
+  GitHub runners' labels `theos` and `theos-kind` (renaming those needs every
+  device's runners registered again), uv's index `theos`
+  (`UV_INDEX_THEOS_*`, step 6's templates name it), and the project's name
+  in prose and comments.
+- **Upgrading a running install** (step 8): the operator reads only
+  `THOPUS_*`, so an environment or a Gitea Actions variable or secret set by
+  hand under a `THEOS_*` name must be set again under the new one, and so
+  must the Git hosts' Actions variables and secrets of that name the
+  scaffolded CI reads (`THOPUS_CI_IMAGE_GO`, `THOPUS_NPM_TOKEN`, ...). A
+  kustomize install moves to `thopus-system`; a chart install keeps the
+  namespace it is installed into. Prometheus series and alerts start anew
+  under `thopus_*` and `Thopus*`.
+
 ### Step 8: what a person does
 
 No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session

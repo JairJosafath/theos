@@ -7,12 +7,12 @@
 # the UI reads project namespaces' pods as (#1080), the webhook's flags and
 # port (#1614), the Git events receiver's flags and port (#1223) and its
 # alert receiver's --alert-drain-timeout (#64), the
-# --test-environment-tools-image local test environments copy theos-env from,
+# --test-environment-tools-image local test environments copy thopus-env from,
 # and the --test-environment-tools-url and --test-environment-runner-url
-# remote ones download theos-env and the CI runner from
+# remote ones download thopus-env and the CI runner from
 # (docs/plans/done/test-environments.md), the --ci-image-go and
 # --ci-image-base a scaffolded GitHub check falls back to (#284), and the
-# THEOS_CHART_VERSION
+# THOPUS_CHART_VERSION
 # the Project status reports, the chart's version. kubebuilder's helm
 # plugin regenerates that template without them; make chart keeps the file,
 # and this check catches a hand edit that loses them (#543).
@@ -59,12 +59,12 @@ need "the --ci-image-go flag" -E '^ *- --ci-image-go=[^ ]+/go:[^ ]+$'
 need "the --ci-image-base flag" -E '^ *- --ci-image-base=[^ ]+/base:[^ ]+$'
 need "the POD_NAMESPACE env from metadata.namespace" -Pzo \
 	'\n *- name: POD_NAMESPACE\n *valueFrom:\n *fieldRef:\n *fieldPath: metadata\.namespace\n'
-need "THEOS_CHART_VERSION set to the chart's version, $version" -Pzo \
-	"\n *- name: THEOS_CHART_VERSION\n *value: \"${version//./\\.}\"\n"
+need "THOPUS_CHART_VERSION set to the chart's version, $version" -Pzo \
+	"\n *- name: THOPUS_CHART_VERSION\n *value: \"${version//./\\.}\"\n"
 need "the /tmp volume mount" -Pzo '\n *- name: tmp\n *mountPath: /tmp\n'
 need "the tmp emptyDir volume" -Pzo '\n *- name: tmp\n *emptyDir:'
 if [ "$fail" -ne 0 ]; then
 	echo "kubebuilder's helm plugin drops these; restore them in dist/chart/$SOURCE." >&2
 	exit 1
 fi
-echo "The chart's manager Deployment keeps /tmp, POD_NAMESPACE, THEOS_CHART_VERSION, the shared Secrets, the model proxy URL, the UI's ServiceAccount, the webhook, the Git events receiver, the test environments' tools image and downloads and the CI images"
+echo "The chart's manager Deployment keeps /tmp, POD_NAMESPACE, THOPUS_CHART_VERSION, the shared Secrets, the model proxy URL, the UI's ServiceAccount, the webhook, the Git events receiver, the test environments' tools image and downloads and the CI images"

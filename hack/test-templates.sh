@@ -89,7 +89,7 @@ ln -s "$GOLANGCI_LINT" "$T/bin/golangci-lint"
 unset GOLANGCI_LINT
 export PATH="$T/bin:$PATH"
 # The rendered repos' make is their own, not a sub-make of this repository's.
-unset MAKEFLAGS MFLAGS MAKELEVEL MAKEOVERRIDES THEOS_HEAVY_SLOT
+unset MAKEFLAGS MFLAGS MAKELEVEL MAKEOVERRIDES THOPUS_HEAVY_SLOT
 
 git() { command git -c user.name="test-templates" -c user.email="test@theos.local" \
 	-c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"; }

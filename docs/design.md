@@ -360,7 +360,7 @@ hand waits with that reason. A Container that neither adopts nor has a
 Standard has no checks to require: its Tasks fail, as before. The operator
 follows a change of `checkContexts` and never takes a rule away.
 
-**Proposing the model** (#96). `theos-session adopt --project <ns>
+**Proposing the model** (#96). `thopus-session adopt --project <ns>
 --git-provider <name>` reads a clone and prints the model that adopts it:
 a SoftwareSystem, the Container with `adopt: true` and the check command
 and contexts it found, and a Crew whose approval rules hold every change
@@ -469,7 +469,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   lists them on the pull request and the issue. Any `introduced` finding, a
   hole that can't be filed, or a request naming neither fails the Task and
   hands the issue back `status/needs-human`, the failure saying why. A spec
-  and a Standard change never merge this way. theos-agent reports the
+  and a Standard change never merge this way. thopus-agent reports the
   approval (the review's summary headed by why), and the engine reads a raw
   result the same way, so every runtime agrees.
 - **Issues are the work.** The operator labels the issue
@@ -507,7 +507,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   ends this way: not a spec, a Standard change, a Benchmark's Task, or a
   Task that has a pull request, whose branch the reviewer judges as it is.
   Such a Task merged nothing: no release waits for its merge commit,
-  `theos_tasks_merged` doesn't count it, and no Scorer judges it. A round
+  `thopus_tasks_merged` doesn't count it, and no Scorer judges it. A round
   with no change and neither line fails with the end of the agent's summary.
   When the check fails on the base too, the implementer is sent back once
   first, in a fresh session whose prompt is the round's own, the issue
@@ -538,11 +538,11 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   `--sandbox-checkpoint-storage-class`, the chart's `checkpointStorageClass`):
   empty is the cluster's default class, and `none` gives sandboxes no volume,
   for a cluster without a class to provision one; their interrupted runs are
-  rerun. Told to stop, theos-agent ends the agent's session, then saves a `hard`
+  rerun. Told to stop, thopus-agent ends the agent's session, then saves a `hard`
   checkpoint: the working tree as a git bundle of the commits the remote
   lacks (uncommitted changes as a commit inside it, never pushed), the
   session's Claude Code transcript (each session starts
-  with a `--session-id` theos-agent records), and `state.json` (format version,
+  with a `--session-id` thopus-agent records), and `state.json` (format version,
   the run's step, session ID, handoffs, model, cost and tokens so far,
   `clean` or `hard`). The workspace stays in memory. When the infrastructure
   interrupts a run whose sandbox has the volume, the operator counts what the
@@ -551,7 +551,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   current Agent's image and env and the run's remaining time (its timeout
   less what its pods ran, at least ten minutes) into the pod template, clears
   `status.sandboxPod` and sets it `Running`: a resumed run gets the current
-  runner and fence. The new pod's theos-agent restores the
+  runner and fence. The new pod's thopus-agent restores the
   bundle after its clone and goes on at the recorded step in a fresh session,
   told what the stopped one left (the note it writes for a session it ended);
   an unreadable checkpoint, or one of an unknown version, starts the run over.
@@ -570,12 +570,12 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   half way puts the clone back as it was cloned before the run starts over.
   A `clean` checkpoint is saved when a run pauses at a tool boundary (below);
   on the same model it resumes the same session with `claude -p --resume`.
-  Between tool calls, `pause-guard` also has theos-agent save a `hard`
+  Between tool calls, `pause-guard` also has thopus-agent save a `hard`
   checkpoint when the last is 10 minutes old, and the session goes on; a
   pod lost without warning (a power loss, `wsl --shutdown`) resumes from it.
-- **An unavailable agent's run waits, suspended.** theos-agent saves a
+- **An unavailable agent's run waits, suspended.** thopus-agent saves a
   checkpoint before it reports `Unavailable`: `clean` when the agent ended
-  on the service's error, its transcript whole, `hard` when theos-agent had to
+  on the service's error, its transcript whole, `hard` when thopus-agent had to
   stop it. Its result says it saved one (`checkpoint`). The operator counts
   what the run cost so far, suspends the Sandbox as for an interruption,
   marked with when the agent is back (`factory.thopus.io/agent-back-at`: the
@@ -594,10 +594,10 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   `hack/record-harness.sh`) or `stand-in`, one table in
   `internal/agentrunner` that the API's enum must match; the one agent image
   carries every harness's CLI, pinned. A sandbox on the shared key gets the
-  model proxy's URL as `THEOS_MODEL_BASE_URL`, and the harness turns it into
+  model proxy's URL as `THOPUS_MODEL_BASE_URL`, and the harness turns it into
   its CLI's setting: Codex goes to the proxy's `openai` upstream with a
   placeholder key. An Agent's `upstream` names another of the proxy's
-  upstreams, such as a model served in the cluster (`THEOS_MODEL_UPSTREAM`);
+  upstreams, such as a model served in the cluster (`THOPUS_MODEL_UPSTREAM`);
   only a harness that calls a model may name one, and the operator doesn't
   check the name against the proxy's. Only Claude Code keeps sessions: the others run one
   session to its end, with no session handoff and no pause between tool
@@ -644,7 +644,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   "Past the limit" counts use the Agent's current limit and the Task's current
   Agent, since a run records neither, so changing either rejudges past runs.
 - **A long session hands off.** Past its Agent's `sessionTokenLimit` (default
-  130000) a session writes where it stands and stops; the runner, `theos-agent`,
+  130000) a session writes where it stands and stops; the runner, `thopus-agent`,
   starts a fresh one with that note (`status.tokens.sessionHandoffs`).
 
 ### The fence
@@ -675,7 +675,7 @@ into a project namespace, and deletes the copies an earlier release made. An
 Agent naming a Secret of its own gets that Secret's keys as the sandbox's
 environment, readable inside it. A test environment a run leases runs the
 agents' code too and is fenced the same way (*Test environments*); the
-sandbox fence lets out one more port, `theos-env`'s, to the project's own
+sandbox fence lets out one more port, `thopus-env`'s, to the project's own
 environment pods.
 
 On GitHub the Git host's part of the fence is made of other pieces
@@ -789,15 +789,15 @@ remote member's `CredentialsValid` is True.
   (paused, agent unavailable, interrupted); a resumed run leases again.
   Waiting for a lease costs no round. An environment keeps no state between
   leases, so letting one go loses nothing.
-- **How the sandbox uses it.** The sandbox gets `THEOS_ENV_<NAME>_URL` and
+- **How the sandbox uses it.** The sandbox gets `THOPUS_ENV_<NAME>_URL` and
   `_TOKEN` (and `_CA`, the certificate an environment over public HTTPS is
-  pinned to) per lease, and runs `theos-env run <name> -- <command>`. That
+  pinned to) per lease, and runs `thopus-env run <name> -- <command>`. That
   sends the working tree's tracked and untracked, not ignored, files (512 MiB
   at most), runs the command in the same folder of a fresh `/work`, streams
   its output and exit code back, and writes the files it changed or added,
   the ignored ones left out, into the sandbox's tree, where the agent commits
-  them. The environment runs `theos-env serve`, a static binary an init
-  container copies in from the theos-agent image, so any image with the tools
+  them. The environment runs `thopus-env serve`, a static binary an init
+  container copies in from the thopus-agent image, so any image with the tools
   works; within a lease its own background processes (an emulator booted
   once) keep running.
 - **The fence.** An environment runs the agents' code, so it is fenced like
@@ -807,7 +807,7 @@ remote member's `CredentialsValid` is True.
   lease's deadline as its own. The project's NetworkPolicy
   `theos-test-environment` selects `app.kubernetes.io/component:
   test-environment` and lets in only the project's agent sandboxes, on
-  `theos-env`'s port, and out only cluster DNS and public HTTPS: no Git host,
+  `thopus-env`'s port, and out only cluster DNS and public HTTPS: no Git host,
   no model proxy, no private range. Each lease has a token of its own, which
   the operator makes and gives only to the run that holds the lease, so one
   Task can't use another's environment. A remote environment is reached over
@@ -817,7 +817,7 @@ remote member's `CredentialsValid` is True.
   role and no SSH key, its metadata service is turned off before a run gets
   it (on at boot only to hand the machine its user data, IMDSv2, one hop),
   and its security group, the operator's own and its only one, lets in only
-  `theos-env`'s port and lets out only DNS and HTTPS to public addresses.
+  `thopus-env`'s port and lets out only DNS and HTTPS to public addresses.
 - **The chart's browser.** The seed makes a local `browser` in each
   project it sets up (`testEnvironments.browser.enabled`, on by default),
   on the release's `env-browser` image, with no CI pool: a fresh install
@@ -834,7 +834,7 @@ remote member's `CredentialsValid` is True.
   `CredentialRefused`). The aws provider launches an EC2 machine per lease
   from the environment's AMI in its subnet, tagged with the lease, its
   holder and the environment, so a restarted operator finds it; its user
-  data downloads `theos-env` (the chart's `testEnvironments.toolsURL`,
+  data downloads `thopus-env` (the chart's `testEnvironments.toolsURL`,
   checked against `SHA256SUMS`), serves it with TLS, and shuts the machine
   down, which terminates it, at the lease's deadline; `Return` terminates
   it, and deleting the environment terminates its machines and deletes its
@@ -850,15 +850,15 @@ remote member's `CredentialsValid` is True.
 - **Test packages on real devices.** A `deviceFarm` environment runs an
   app's test packages on AWS Device Farm's phones, not commands. The run
   can't reach the operator, which holds the credential, and the credential
-  never reaches the run, so the run asks over its Git host: `theos-env test
+  never reaches the run, so the run asks over its Git host: `thopus-env test
   <name> --type <type> --app <file> --tests <file>` pushes a request commit,
   the request signed with the lease's token, the app and the test package,
-  its parent the run's commit, to the lease's branch `theos-env/<lease>`,
-  which is the lease's endpoint (`git:theos-env/<lease>`). The operator
+  its parent the run's commit, to the lease's branch `thopus-env/<lease>`,
+  which is the lease's endpoint (`git:thopus-env/<lease>`). The operator
   reads it on its poll, as it reads CI's checks, starts the run on the
   environment's device pool when the token signed it and the day's budget
   allows, pushes the report (each device's result, the tests that didn't
-  pass) and the screenshots and logs to the same branch, where theos-env
+  pass) and the screenshots and logs to the same branch, where thopus-env
   writes them into the run's working tree to commit, and comments the
   outcome on the Task's pull request, where the reviewer and people see it.
   A lease holds no device: it is a tag on the Device Farm project, and costs
@@ -874,7 +874,7 @@ remote member's `CredentialsValid` is True.
 - **CI on the same tools.** An environment with `ci.size` adds a runner pool
   for the label `env-<name>` to the project's Gitea Actions pool, built from
   the environment's image and devices under the CI fence, so a Standard's
-  workflow runs on `env-browser` what the agent ran with `theos-env run`.
+  workflow runs on `env-browser` what the agent ran with `thopus-env run`.
   Each pod registers, and gets its runner copied in, from `ci.runnerImage`,
   else the image of the GitProvider's first runner; the jobs run on the
   environment's image. A `ci` block that names `env-<name>` itself makes
@@ -886,7 +886,7 @@ remote member's `CredentialsValid` is True.
   registration token never leaves the operator; the machine gets the
   runner's own credential, which takes that one job and goes with the
   runner when the job ends, and the operator deletes the runner when it
-  returns the lease. The machine serves `theos-env` only until its metadata
+  returns the lease. The machine serves `thopus-env` only until its metadata
   service is off, then starts the runner, and shuts down, which terminates
   it, when the runner exits. The lease's holder is the runner
   (`ci/<GitProvider>/<id>`), held while it runs its job, or waits to take
@@ -930,8 +930,8 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
   sets the annotation `factory.thopus.io/pause: <reason>` on the pod template of
   each running Task's Sandbox, the one thing it changes under a running
   agent; Agent Sandbox copies it onto the pod, and the pod sees its own
-  annotations through a downward API volume at `/etc/theos-agent/podinfo`.
-  theos-agent's `pause-guard` hook stops the agent after its current tool (a tool
+  annotations through a downward API volume at `/etc/thopus-agent/podinfo`.
+  thopus-agent's `pause-guard` hook stops the agent after its current tool (a tool
   still running five minutes on is ended as on `SIGTERM`), saves a `clean`
   checkpoint and reports `Paused`. The operator counts what the run cost so
   far, suspends the Sandbox as it does an interrupted run's and drops its
@@ -994,7 +994,7 @@ run (`OverBudget`) until the cap is raised, and unset means no cap.
   issue needs no acceptance criteria yet. It runs the implement flow with
   the spec writer's prompt (and a Standard's `docs/agents/spec-writer.md`):
   the agent writes `docs/specs/<issue>.md`, the problem, the approach and an
-  *Acceptance criteria* checklist, and nothing else. theos-agent refuses a
+  *Acceptance criteria* checklist, and nothing else. thopus-agent refuses a
   round that changes another file, and so does the operator, once the
   round's checks pass, for a pull request with another file or a spec
   without criteria, as a scope refusal: two in a row stop the Task. The pull
@@ -1292,14 +1292,14 @@ be judged by numbers the factory keeps itself.
   stage, and cost per merged Task by size, per period and per
   configuration: *How well it works*, in the Work area. No metrics store:
   the manager serves the same numbers as Prometheus series on `/metrics`
-  (`theos_tasks`, `theos_tasks_merged`, `theos_task_seconds`,
-  `theos_agent_runs_cost_usd` and the rest, [monitoring.md](monitoring.md)),
+  (`thopus_tasks`, `thopus_tasks_merged`, `thopus_task_seconds`,
+  `thopus_agent_runs_cost_usd` and the rest, [monitoring.md](monitoring.md)),
   computed from the Tasks that exist at each scrape by one rule in
   `internal/model`, so they are gauges, a restart counts nothing twice, and
   keeping history is the Prometheus's job (#59). The chart installs a
   Grafana dashboard and alert rules on them, each behind a value.
 - **A release publishes the numbers** (#66, [plans/results-report.md](plans/results-report.md)).
-  `theos-session report --name <tag> [--from <time>] [--to <time>]` reads
+  `thopus-session report --name <tag> [--from <time>] [--to <time>]` reads
   the Tasks and Containers of the cluster its kubeconfig names, changes
   nothing there, and writes one page and one JSON document,
   `docs/results/<tag>.md` and `<tag>.json` (`--dir` for a repository that
@@ -1342,7 +1342,7 @@ be judged by numbers the factory keeps itself.
   (`budgetUSD`); it judges only Tasks that finish after it was made. For each,
   the operator makes a Task of kind `Score`, owned by the Scorer and named
   after the pair, so none is judged twice: one `score` run of the judge on a
-  clone that pushes nothing, told the criteria (`THEOS_CRITERIA`) apart from
+  clone that pushes nothing, told the criteria (`THOPUS_CRITERIA`) apart from
   the evidence in its goal (the outcome, the issue's title, the summary, the
   review, the merge commit to `git show`), which it reads as data. Its
   verdicts, `Pass`, `Fail` or `Unclear` per criterion with the judge's why,
@@ -1701,10 +1701,10 @@ named its purpose (a channel's one name is `<aliasPrefix>-<purpose>`), and an
 characters). What a host means to a Chat (whether it has Spaces, the keys of
 its Secret, the markup of a post, the list its people are in) is one row per
 host in `internal/model` (`model.ChatSystem`), which the operator and
-`theos-chat` ask. A Chat on a host the operator runs no adapter for (one
+`thopus-chat` ask. A Chat on a host the operator runs no adapter for (one
 newer than the operator) is left alone before its Secret is read or a host
 called, `Ready=False` with reason `HostNotSupported` naming the host, and
-`theos-chat` does nothing for it.
+`thopus-chat` does nothing for it.
 
 - **The operator makes the rooms and only reports.** On Matrix it makes one
   Space, named after the Project, with six rooms (`updates`, `general`,
@@ -1722,7 +1722,7 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   `AliasTaken`. The people of `slack.people` are invited by member ID. Slack's
   address is the operator's `--chat-slack-api-url` (by default
   `https://slack.com/api`; GovSlack names its own), which it writes into
-  `status.homeserver`, the chat host's address, where `theos-chat` reaches it.
+  `status.homeserver`, the chat host's address, where `thopus-chat` reaches it.
   The Secret, which the user creates, holds the bot token under `botToken` and
   the app-level token under `appToken`; the operator checks both are there
   (`SecretIncomplete` names the missing key) and uses `botToken` alone, and a
@@ -1760,15 +1760,15 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   writes only from chat: `factory.thopus.io/approve-spec` (the head commit),
   `factory.thopus.io/spec-changes` and `factory.thopus.io/answer` on a Task,
   each with its companion `<annotation>-by` naming the writer's Kubernetes
-  user. `theos-chat` sends it as the person, by impersonation, and posts the
+  user. `thopus-chat` sends it as the person, by impersonation, and posts the
   API server's refusal, or what was done, back in the thread. The operator
   acts on the three as *Spec* and *Triage* say. A change its Crew's approval
   rules hold for a person takes the first two as a spec does (*Approval
   rules*): its thread is in `reviews`, where `approve` and `changes: <text>`
   are said, beside a deploy's `approve <version>`; the thread's item says
   which of the two an `approve` is for (#92).
-- **`theos-chat` posts and listens.** A separate binary
-  (`cmd/theos-chat`, `internal/chatbot`) with its own ServiceAccount
+- **`thopus-chat` posts and listens.** A separate binary
+  (`cmd/thopus-chat`, `internal/chatbot`) with its own ServiceAccount
   (`config/chat`), for each Ready Chat: a thread per item that needs a
   decision (a spec waiting for a person, a change its Crew's approval rules
   hold for one, a parked issue's question, a deploy waiting for approval, a
@@ -1777,12 +1777,12 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   deploys and Brief rounds batched into one `updates` message per
   `digestMinutes`. Its first pass tells no history: only live threads. What
   it posted (item key to event ID) and where it read the rooms up to (the
-  `/sync` token) are in its ConfigMap `theos-chat` in the namespace, so a
+  `/sync` token) are in its ConfigMap `thopus-chat` in the namespace, so a
   restart says nothing twice and runs no command twice; a homeserver or room
   error is retried with backoff and keeps the other rooms going. Only a
   Chat's `people` (on Slack its `slack.people`) are obeyed, each command sent
   as the Kubernetes user its sender's entry names; anyone else gets a
-  one-line refusal. On Slack, a post goes out in mrkdwn and `theos-chat`
+  one-line refusal. On Slack, a post goes out in mrkdwn and `thopus-chat`
   alone reads the channels, over a Socket Mode connection it opens with the
   app-level token on its first read; the operator opens none, and of two
   replicas only the leader holds one, since Slack sends each event to one
@@ -1793,16 +1793,16 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   messages; a reply to an older thread said while no connection was open is
   not read, and the person says it again (decision 8).
   Each post about a Task or a Container links to its page in the UI under
-  `theos-chat`'s `--ui-url` (the chart's `chat.uiURL`, by default the UI's
+  `thopus-chat`'s `--ui-url` (the chart's `chat.uiURL`, by default the UI's
   own address), next to the Git host's links; without it, it links to the
   Git host alone.
-- **Nobody acts in someone else's name.** `theos-chat` may impersonate users
+- **Nobody acts in someone else's name.** `thopus-chat` may impersonate users
   and groups, so two admission policies (`config/policy`) bound it: an entry
   of a Chat's `people`, or of its `slack.people`, names only its writer's own
   user and groups (`request.userInfo`), unless that exact entry was there
   before, so each person adds themselves; and the three chat annotations and their `-by`
   are written only by a person, never a `system:` identity (the operator's
-  ServiceAccount, `theos-chat`'s acting as itself, an agent's), and each
+  ServiceAccount, `thopus-chat`'s acting as itself, an agent's), and each
   `-by` names the writer. The operator counts a word only with its `-by`.
 - **Matrix and Slack are behind the ChatHost port;** the Matrix adapter
   speaks the client-server API over `net/http`, with no SDK, and tests run on
@@ -1811,7 +1811,7 @@ called, `Ready=False` with reason `HostNotSupported` naming the host, and
   `golang.org/x/net/websocket`, on a fake workspace
   (`internal/adapters/slack/slacktest`). No end-to-end encryption on Matrix
   until it is built.
-- **The chart** installs `theos-chat` with `chat.enabled` (off by default)
+- **The chart** installs `thopus-chat` with `chat.enabled` (off by default)
   and gives the operator `--chat-homeserver`: `chat.homeserverURL` (your own
   homeserver, or matrix.org), else, with `chat.homeserver.enabled`, an
   in-cluster [Tuwunel](https://github.com/matrix-construct/tuwunel), pinned
@@ -1882,7 +1882,7 @@ controllers call, not by one product's API;
   operator reads the GitProvider's, a Brief's (its releases entries' and its
   request sources' Linear and Jira credentials) and a DeployTarget's
   Secrets, and a registry Secret's `token`; never an agent, CI or
-  `theos-chat`. The one exception is a registry Secret's
+  `thopus-chat`. The one exception is a registry Secret's
   `readToken`, which the user makes for installs alone: it reaches agent
   pods and CI as the agent bot's token does.
 - **A port is swappable only once its fake and two real adapters pass its
@@ -1890,7 +1890,7 @@ controllers call, not by one product's API;
   ChatHost is: its fake, Matrix (`internal/adapters/matrix`) and Slack
   (`internal/adapters/slack`, on its fake workspace `slacktest`, the Space
   and the rename skipped since a workspace has neither), which the operator
-  and `theos-chat` run for a Chat with `host: slack`
+  and `thopus-chat` run for a Chat with `host: slack`
   ([plans/requests-and-chat.md](plans/requests-and-chat.md), step 8). The
   Git host's ports (GitHost, Issues, CI, AgentAccess, Registry, Events)
   have their fake and three adapters, Gitea's, GitLab's (#299) and
@@ -1946,7 +1946,7 @@ code or writes rollouts ([plans/done/deploy.md](plans/done/deploy.md)).
   monitors no app, it listens to the tools that do. An `AlertSource` in the
   Project's namespace names one sender (`alertmanager`, `sentry` or
   `generic`), the Secret that checks its deliveries, and how an alert finds
-  its Container: the label `theos_container`, else a route, the namespace an `argoCD`
+  its Container: the label `thopus_container`, else a route, the namespace an `argoCD`
   target deploys to, or the Sentry project. The receiver of the Git host's
   deliveries takes them on `/alerts/<namespace>/<alertsource>`; none is
   taken unauthenticated. The chart lets only the senders `alerts.from`
@@ -2133,7 +2133,7 @@ sessions do the work.
   does, and is the one file with a format of its own. A cluster takes
   these manifests only where it can host: its `provider` is `gitea` alone
   today.
-- **The same repositories.** `theos scaffold` renders a Container's
+- **The same repositories.** `thopus scaffold` renders a Container's
   repository through the function the operator calls, once, with the same
   `.theos.yaml` and the same first commit: what an operator with the same
   settings scaffolds. The settings are the operator's scaffold flags (the
@@ -2153,7 +2153,7 @@ sessions do the work.
 - **The Crew is read in both runtimes.** `model/setup.yaml` holds the
   Crews and Agents. The lead runtime honours a Crew's implementer,
   reviewer, routes, `parallel` and `paused`, and an Agent's `model` and
-  `maxRounds`. `theos status` names every other field it was given, with
+  `maxRounds`. `thopus status` names every other field it was given, with
   its reason word.
 - **The Git host coordinates.** theos starts a Task by creating its
   branch, the operator's `task/<container>-<issue>`, which the host lets
@@ -2166,14 +2166,14 @@ sessions do the work.
   next command posts the offer. Sessions in any tool work one repository
   at once this way, and all state is on the host, so a cloud session that
   goes away loses only what it didn't push.
-- **A person merges.** Either with `theos merge` from their terminal,
+- **A person merges.** Either with `thopus merge` from their terminal,
   which merges through the host adapter and wants an approving verdict
   from a session other than the author's, or in the host's pages. Agents
   merge under the host's rules with `merge: rules`: the branch rule then
   asks for one approval by the reviewing account and lets the merging
   account merge, and binds both, so the host holds the review, the checks
   and the protected paths at that merge; a reviewer's approving verdict
-  is also its approval on the host, and the lead runs `theos merge` as
+  is also its approval on the host, and the lead runs `thopus merge` as
   the merging account. It is for Gitea and Forgejo, where the host holds
   the protected paths, and for a project with three accounts of the
   person's, named in `model/settings.yaml`: their own, one that opens and
@@ -2187,7 +2187,7 @@ no push and a change arrives as a pull request; on Gitea and Forgejo, also
 the Standard's required checks and the protected paths. The account that
 protected `main` can merge past the checks and the paths, and by default
 the agents' sessions hold that account's credential. What the mode is
-without, each under the reason word `theos status` prints:
+without, each under the reason word `thopus status` prints:
 
 | Reason | Without a cluster |
 | --- | --- |
@@ -2197,8 +2197,8 @@ without, each under the reason word `theos status` prints:
 | `CostUnreported` | no cost, tokens, metrics, Scorers or Benchmarks: the record is the issue and its pull request |
 | `PersonMerges` | no operator merges: a person does |
 | `AgentHoldsOwnerCredential` | the agents act with the person's credential until a second account's is given: they can merge past a branch rule, change or remove it, and reach every repository that credential does |
-| `ReviewNotEnforced` | no host is asked for a review: `theos merge` wants a verdict from another session, and a session's name is its own word |
-| `ChecksByMerge`, `ProtectedPathsByMerge` | on GitHub the host holds neither: `theos merge` does, or the eye of the person who merges in the host's pages |
+| `ReviewNotEnforced` | no host is asked for a review: `thopus merge` wants a verdict from another session, and a session's name is its own word |
+| `ChecksByMerge`, `ProtectedPathsByMerge` | on GitHub the host holds neither: `thopus merge` does, or the eye of the person who merges in the host's pages |
 | `NoSandbox`, `NoScheduler`, `HarnessNotBuilt` | a Crew's or an Agent's field the lead runtime doesn't honour, named field by field ([plans/lead-runtime.md](plans/lead-runtime.md), decision 6) |
 | `RulesNotValidated` | the CRDs' create-time rules are checked here; the admission policy, the rules that compare an update with the object before it and the GitProvider provider enum (the host is checked by theos itself) run only once the model reaches a cluster |
 
@@ -2251,12 +2251,12 @@ the first offer, waits for the checks, runs the reviewer and merges.
   counted marker: its first line names the Task, the round, the role, the
   Agent, the account, the lease and the grace, and the text after it
   mentions the account. `theos`, told the operator's login
-  (`THEOS_OPERATOR`, which the GitProvider's `status.operatorLogin`
+  (`THOPUS_OPERATOR`, which the GitProvider's `status.operatorLogin`
   holds), lists and claims only an issue whose last offer from that login
   names the credential's account, with a claim on the branch as it is: it
   runs no tick, makes no branch and never takes a `status/ready` issue,
   which is the Crew's to start. An implementer's `done` names the
-  branch's head, and `theos merge` merges nothing there. Nothing but the
+  branch's head, and `thopus merge` merges nothing there. Nothing but the
   client makes an agent check the offer's author (`OfferIsAComment`).
 - **What the Task shows.** It waits `WaitingForAccess` until the account
   has its access, `WaitingForAgent` while the offer is unclaimed,
@@ -2333,7 +2333,7 @@ its images on GHCR. The release installs:
 | Gitea and its CI runners `base` and `go` | `gitea.namespace` | `gitea.enabled`, on by default; secrets generated in the cluster, never rendered by Helm |
 | Seed job | Gitea's namespace | after every install and upgrade: templates, a GitProvider and Project per `gitea.projects` entry, the catalog and Agents applied in place |
 | Project namespaces | each of `gitea.projects` | made when missing, labeled `factory.thopus.io/shared-secrets: "true"`, kept on uninstall |
-| theos-chat | release namespace | `chat.enabled`, off by default; the operator image, its own ServiceAccount, and the operator's `--chat-homeserver` |
+| thopus-chat | release namespace | `chat.enabled`, off by default; the operator image, its own ServiceAccount, and the operator's `--chat-homeserver` |
 | Matrix homeserver | release namespace | `chat.homeserver.enabled`, off by default: Tuwunel pinned by digest, federation and registration off, its volume kept on uninstall; a Job makes its accounts and the bot's token Secrets |
 | Shared Secrets | copied from the release namespace | the pull Secrets; a project's own Secret of that name wins. The Agents' token is read by the model proxy there and never copied |
 | GitProviders | named namespaces | `gitProviders`, for a Gitea the release doesn't run |

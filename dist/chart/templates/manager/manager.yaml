@@ -118,11 +118,11 @@ spec:
         - --shared-pull-secret={{ .name }}
         {{- end }}
         {{- with .Values.testEnvironments.toolsImage }}
-        # A local TestEnvironment's lease pods copy theos-env in from it.
+        # A local TestEnvironment's lease pods copy thopus-env in from it.
         - --test-environment-tools-image={{ .repository }}:{{ .tag | default $.Chart.AppVersion }}
         {{- end }}
         {{- with .Values.testEnvironments.toolsURL }}
-        # A remote TestEnvironment's machines download theos-env from it.
+        # A remote TestEnvironment's machines download thopus-env from it.
         - --test-environment-tools-url={{ tpl . $ }}
         {{- end }}
         {{- with .Values.testEnvironments.runnerURL }}
@@ -133,11 +133,11 @@ spec:
         {{- /* An unreleased chart (appVersion dev) names the release it follows. */}}
         {{- $ciTag := ternary .Chart.Version .Chart.AppVersion (eq .Chart.AppVersion "dev") }}
         {{- with include "manager.ciImage" (dict "toolchain" "go" "image" .Values.ciImages.go "tag" $ciTag) }}
-        # A scaffolded GitHub check runs in it when THEOS_CI_IMAGE_GO is empty.
+        # A scaffolded GitHub check runs in it when THOPUS_CI_IMAGE_GO is empty.
         - --ci-image-go={{ . }}
         {{- end }}
         {{- with include "manager.ciImage" (dict "toolchain" "base" "image" .Values.ciImages.base "tag" $ciTag) }}
-        # A scaffolded GitHub check runs in it when THEOS_CI_IMAGE_BASE is empty.
+        # A scaffolded GitHub check runs in it when THOPUS_CI_IMAGE_BASE is empty.
         - --ci-image-base={{ . }}
         {{- end }}
         # How often a Task whose run is outside the cluster reads its issue's
@@ -178,7 +178,7 @@ spec:
               fieldPath: metadata.namespace
         # The chart this operator was installed with, reported in Project
         # status for the UI's version line.
-        - name: THEOS_CHART_VERSION
+        - name: THOPUS_CHART_VERSION
           value: {{ .Chart.Version | quote }}
         image: "{{ .Values.manager.image.repository | default "controller" }}{{- if not (contains "@" (.Values.manager.image.repository | default "controller")) }}:{{ .Values.manager.image.tag | default .Chart.AppVersion }}{{- end }}"
         {{- with .Values.manager.image.pullPolicy }}

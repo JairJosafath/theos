@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -30,17 +30,17 @@ import (
 
 // TokenVar is the environment variable theos reads a Git host's token from
 // before it asks git credential fill (decision 9).
-const TokenVar = "THEOS_GIT_TOKEN" //nolint:gosec // the variable's name
+const TokenVar = "THOPUS_GIT_TOKEN" //nolint:gosec // the variable's name
 
 // Runner runs a command with stdin and returns what it wrote to stdout.
-// cmd/theos runs real commands; tests give a fake.
+// cmd/thopus runs real commands; tests give a fake.
 type Runner interface {
 	Run(ctx context.Context, stdin, name string, args ...string) ([]byte, error)
 }
 
 // Credential is the credential theos reaches the GitProvider url hostURL
 // with, where b, the one place the credential is for (CredentialHost),
-// lets it go (Bound.Check): THEOS_GIT_TOKEN from getenv, else what git
+// lets it go (Bound.Check): THOPUS_GIT_TOKEN from getenv, else what git
 // credential fill gives for b's host. A url the credential may not go to
 // gets none, and git credential fill is asked for b's host only. The
 // credential is never stored, and no error carries it. A token alone names

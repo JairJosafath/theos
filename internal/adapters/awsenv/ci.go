@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,8 +38,8 @@ import (
 // A machine that runs one CI job (docs/plans/done/test-environments.md, step 8):
 // leased, fenced, tagged and returned as any lease's machine, but its user
 // data starts the CI runner the CI registered for that job instead of
-// serving an agent's runs. It serves theos-env only until the operator,
-// finding the lease's own theos-env there, has turned the metadata service
+// serving an agent's runs. It serves thopus-env only until the operator,
+// finding the lease's own thopus-env there, has turned the metadata service
 // off; the runner starts after, so the job never reads the machine's user
 // data, and the machine shuts down, which terminates it, when the runner
 // exits after its one job, or at the lease's deadline.
@@ -114,10 +114,10 @@ var (
 )
 
 // RunnerUserData is the script a machine that runs runner runs at its first
-// boot: shut down at the lease's deadline; download theos-env from toolsURL
+// boot: shut down at the lease's deadline; download thopus-env from toolsURL
 // and the CI runner from runnerURL, each checked against the SHA256SUMS
 // next to it; write runner's files into model.RemoteRunnerDir, readable by
-// root alone; serve theos-env with the lease's token until the metadata
+// root alone; serve thopus-env with the lease's token until the metadata
 // service stops answering, which the operator turns off once it answered;
 // then run the runner with its arguments there, and shut down when it
 // exits. It holds the runner's own credential, which is good for its one
@@ -177,7 +177,7 @@ func downloadAddress(url string) (string, error) {
 
 const runnerUserDataScript = `#!/bin/sh
 # A theos test environment's machine that runs one CI job
-# (docs/plans/done/test-environments.md, step 8): it serves theos-env until the
+# (docs/plans/done/test-environments.md, step 8): it serves thopus-env until the
 # operator, finding the lease's own there, has turned the metadata service
 # off; then the CI runner registered for the job takes it, and the machine
 # shuts down, which terminates it, when the runner exits, or at the lease's
@@ -196,7 +196,7 @@ case "$(uname -m)" in
 x86_64 | amd64) arch=amd64 ;;
 aarch64 | arm64) arch=arm64 ;;
 *)
-	echo "theos-env: no build for $(uname -m)" >&2
+	echo "thopus-env: no build for $(uname -m)" >&2
 	exit 1
 	;;
 esac
@@ -210,7 +210,7 @@ fetch() {
 	install -m 0755 "$dir/$name" "$2"
 	rm -rf "$dir"
 }
-fetch @TOOLS@ /usr/local/bin/theos-env
+fetch @TOOLS@ /usr/local/bin/thopus-env
 fetch @RUNNER@ /usr/local/bin/theos-ci-runner
 umask 077
 mkdir -p /work @DIR@
@@ -219,7 +219,7 @@ cat >/usr/local/sbin/theos-ci-job <<'EOF'
 #!/bin/sh
 # The job's runner starts once the metadata service, which holds this
 # machine's user data, stops answering three times in a row.
-THEOS_ENV_TOKEN=@TOKEN@ /usr/local/bin/theos-env serve --listen :@PORT@ --work /work --tls &
+THOPUS_ENV_TOKEN=@TOKEN@ /usr/local/bin/thopus-env serve --listen :@PORT@ --work /work --tls &
 serve=$!
 off=0
 while [ "$off" -lt 3 ]; do

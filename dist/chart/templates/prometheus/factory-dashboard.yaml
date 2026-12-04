@@ -15,6 +15,6 @@ metadata:
   name: {{ include "theos.resourceName" (dict "suffix" "factory-dashboard" "context" $) }}
   namespace: {{ .Values.prometheus.dashboard.namespace | default .Release.Namespace }}
 data:
-  theos-factory.json: |-
-    {{- .Files.Get "files/theos-dashboard.json" | nindent 4 }}
+  thopus-factory.json: |-
+    {{- .Files.Get "files/thopus-dashboard.json" | nindent 4 }}
 {{- end }}

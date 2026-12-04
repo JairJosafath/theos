@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -42,7 +42,7 @@ type Settings struct {
 	// Claimants are the accounts whose markers count; the credential's own
 	// login unless set (decision 10).
 	Claimants []string `json:"claimants,omitempty"`
-	// Merge is who merges: person, the default, with theos merge or on the
+	// Merge is who merges: person, the default, with thopus merge or on the
 	// host's pages; rules lets the host's rule merge with no person (#298).
 	Merge string `json:"merge,omitempty"`
 	// MergeAccount and ReviewAccount are, for merge: rules, the logins of
@@ -65,7 +65,7 @@ type OperatorSettings struct {
 	// SessionFeature is how a devcontainer gets the Session client: local
 	// (the default), none, or a feature reference.
 	SessionFeature string `json:"sessionFeature,omitempty"`
-	// SessionBinaryURL is where the feature downloads theos-session; "" for none.
+	// SessionBinaryURL is where the feature downloads thopus-session; "" for none.
 	SessionBinaryURL string `json:"sessionBinaryURL,omitempty"`
 	// CIImageGo and CIImageBase are the images a GitHub check falls back to;
 	// "" for the release's own (model.CIImages.OrDefault).

@@ -19,4 +19,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
-          THEOS_GITHUB_REPO: ${{ github.repository }}
+          THOPUS_GITHUB_REPO: ${{ github.repository }}

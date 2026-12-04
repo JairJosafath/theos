@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -61,7 +61,7 @@ func TestParseAlertmanager(t *testing.T) {
 			"The budget is 1%.",
 		StartsAt: time.Date(2026, 11, 12, 8, 14, 30, 123000000, time.UTC),
 		Labels: map[string]string{"alertname": "HighErrorRate", "severity": "critical", "namespace": "shop-prod",
-			"service": "orders-api", "theos_container": "orders-api"},
+			"service": "orders-api", "thopus_container": "orders-api"},
 		Annotations: map[string]string{"summary": "More than 5% of requests fail",
 			"description": "orders-api answered 7.4% of its requests with a 5xx over the last 10 minutes. " +
 				"The budget is 1%.",
@@ -236,7 +236,7 @@ func TestParseAlertmanagerHugeAndMissing(t *testing.T) {
 	}
 	t.Run("huge fields are cut", func(t *testing.T) {
 		body := alertmanagerBody(
-			`{"labels":{"alertname":"` + huge + `","theos_container":"` + huge + `","namespace":"` + huge + `"},
+			`{"labels":{"alertname":"` + huge + `","thopus_container":"` + huge + `","namespace":"` + huge + `"},
 			  "annotations":{"summary":"` + huge + `","description":"` + huge + `"},"generatorURL":"http://p/` + huge + `"}`,
 		)
 		alerts, _, err := ParseAlertmanager(body, AlertLabels{})
@@ -404,7 +404,7 @@ func TestParseSentry(t *testing.T) {
 		Summary:  "?(checkout)",
 		StartsAt: time.Date(2026, 11, 12, 8, 58, 37, 391000000, time.UTC),
 		Labels: map[string]string{"browser": "Chrome 131.0.0", "environment": "production", "level": "error",
-			"theos_container": "orders-web", "url": "https://shop.example.com/checkout"},
+			"thopus_container": "orders-web", "url": "https://shop.example.com/checkout"},
 		Annotations: map[string]string{"rule": "Send a notification for new issues", "level": "error",
 			"platform": "javascript", "release": "orders-web@1.4.2", "environment": "production",
 			"event": "e4874d664c3540c1a32eab185f12c5ab"},
@@ -585,7 +585,7 @@ func TestParseGenericAlert(t *testing.T) {
 		a.Key == alerts[0].Key || a.Resolved {
 		t.Errorf("keys %q and %q: without a key the title is the key, and no status is firing", a.Key, b.Key)
 	}
-	labelled := one(`{"title":"T","labels":{"theos_container":"orders-api","namespace":"shop-prod"}}`)
+	labelled := one(`{"title":"T","labels":{"thopus_container":"orders-api","namespace":"shop-prod"}}`)
 	if labelled.Container != "orders-api" || labelled.Namespace != "shop-prod" {
 		t.Errorf("container %q, namespace %q: the labels name them when the fields don't",
 			labelled.Container, labelled.Namespace)

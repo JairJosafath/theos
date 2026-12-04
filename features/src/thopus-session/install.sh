@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs theos-session, the theos Session client, and theos-session-start, which
+# Installs thopus-session, the thopus Session client, and thopus-session-start, which
 # the feature's postStartCommand runs on every start. It never fails the build:
 # without the client the devcontainer still works, it just isn't a Session.
 # A downloaded binary is checked against the SHA256SUMS served next to it, and
@@ -21,12 +21,12 @@ SUMMARY="${SUMMARY:-}"
 # version tag, through GitHub Actions; a fork that releases its own sets both.
 SIGNER_IDENTITY="${SIGNERIDENTITY:-^https://github\.com/JairJosafath/thopus/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$}"
 SIGNER_ISSUER="${SIGNERISSUER:-https://token.actions.githubusercontent.com}"
-MODULE="github.com/JairJosafath/thopus/cmd/theos-session"
+MODULE="github.com/JairJosafath/thopus/cmd/thopus-session"
 # Where the client and the start script go; a test points it elsewhere.
-BIN_DIR="${THEOS_SESSION_BIN_DIR:-/usr/local/bin}"
-DEST=$BIN_DIR/theos-session
+BIN_DIR="${THOPUS_SESSION_BIN_DIR:-/usr/local/bin}"
+DEST=$BIN_DIR/thopus-session
 
-warn() { echo "theos-session feature: $*" >&2; }
+warn() { echo "thopus-session feature: $*" >&2; }
 
 arch() {
     case "$(uname -m)" in
@@ -71,7 +71,7 @@ verify() {
         warn "checksum mismatch for $2: SHA256SUMS says $want, the download is $got; refusing it"
         return 1
     fi
-    echo "theos-session feature: $2 matches SHA256SUMS"
+    echo "thopus-session feature: $2 matches SHA256SUMS"
 }
 
 # verify_signature SUMS URL: when cosign is on PATH and the origin serves
@@ -80,11 +80,11 @@ verify() {
 # cosign or a signature it says so and goes on: the checksum still holds.
 verify_signature() {
     if ! command -v cosign >/dev/null 2>&1; then
-        echo "theos-session feature: cosign is not on PATH; SHA256SUMS's signature was not checked"
+        echo "thopus-session feature: cosign is not on PATH; SHA256SUMS's signature was not checked"
         return 0
     fi
     if ! download "$2.sigstore.json" "$DEST.bundle" 2>/dev/null; then
-        echo "theos-session feature: no SHA256SUMS.sigstore.json next to SHA256SUMS; its signature was not checked"
+        echo "thopus-session feature: no SHA256SUMS.sigstore.json next to SHA256SUMS; its signature was not checked"
         return 0
     fi
     if ! cosign verify-blob --bundle "$DEST.bundle" \
@@ -94,7 +94,7 @@ verify_signature() {
         warn "SHA256SUMS's signature doesn't verify as $SIGNER_IDENTITY's; refusing the download"
         return 1
     fi
-    echo "theos-session feature: SHA256SUMS's signature verifies as the release's"
+    echo "thopus-session feature: SHA256SUMS's signature verifies as the release's"
 }
 
 install_client() {
@@ -102,9 +102,9 @@ install_client() {
         url=$(echo "$BINARY_URL" | sed "s/\${arch}/$(arch)/g")
         name=${url##*/}
         sums=${url%/*}/SHA256SUMS
-        echo "theos-session feature: downloading $url"
+        echo "thopus-session feature: downloading $url"
         download "$url" "$DEST.tmp" || return 1
-        echo "theos-session feature: verifying against $sums"
+        echo "thopus-session feature: verifying against $sums"
         if ! download "$sums" "$DEST.sums"; then
             warn "no SHA256SUMS next to the binary; refusing the download"
             return 1
@@ -113,7 +113,7 @@ install_client() {
         verify "$DEST.tmp" "$name" "$DEST.sums" || return 1
         chmod 0755 "$DEST.tmp" && mv "$DEST.tmp" "$DEST"
     elif command -v go >/dev/null 2>&1; then
-        echo "theos-session feature: go install $MODULE@$VERSION"
+        echo "thopus-session feature: go install $MODULE@$VERSION"
         GOBIN=$BIN_DIR go install "$MODULE@$VERSION"
     else
         warn "set the binaryUrl option or add Go to install the client"
@@ -123,20 +123,20 @@ install_client() {
 
 if ! install_client; then
     rm -f "$DEST.tmp"
-    warn "theos-session was not installed; this devcontainer won't show up as a Session"
+    warn "thopus-session was not installed; this devcontainer won't show up as a Session"
 fi
 rm -f "$DEST.sums" "$DEST.bundle" "$DEST.cosign"
 
 # The start script bakes in the options. Values are single-quoted for the shell.
 quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
-cat > "$BIN_DIR/theos-session-start" <<SCRIPT
+cat > "$BIN_DIR/thopus-session-start" <<SCRIPT
 #!/bin/sh
-# Written by the theos-session devcontainer feature; run as its postStartCommand.
-if ! command -v theos-session >/dev/null 2>&1; then
-    echo "theos-session is not installed; this devcontainer won't show up as a Session"
+# Written by the thopus-session devcontainer feature; run as its postStartCommand.
+if ! command -v thopus-session >/dev/null 2>&1; then
+    echo "thopus-session is not installed; this devcontainer won't show up as a Session"
     exit 0
 fi
-exec theos-session start --actor $(quote "$ACTOR") --summary $(quote "$SUMMARY")
+exec thopus-session start --actor $(quote "$ACTOR") --summary $(quote "$SUMMARY")
 SCRIPT
-chmod 0755 "$BIN_DIR/theos-session-start"
+chmod 0755 "$BIN_DIR/thopus-session-start"
 exit 0

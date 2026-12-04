@@ -28,10 +28,10 @@ fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GOWORK=off
-unset TEST_ALL FORCE TEST_BASE GENERATED_PATHS THEOS_HEAVY_SLOT MAKE CHECK_STEPS
+unset TEST_ALL FORCE TEST_BASE GENERATED_PATHS THOPUS_HEAVY_SLOT MAKE CHECK_STEPS
 
 (cd "$REPO" && go build -o "$T/gta" ./hack/gta) || { echo "FAIL hack/gta does not build"; exit 1; }
-export THEOS_GTA=$T/gta
+export THOPUS_GTA=$T/gta
 
 # A make that logs its goals and variables, without its flags; FAKE_FAILS is
 # a goal it fails, FAKE_GENERATES a file make manifests writes.
@@ -277,7 +277,7 @@ FAKE_GENERATES=config/crd/bases/a.yaml run
 check "a CRD make manifests regenerates: validate-yaml, the shell tests and the UI's check too" "$(states)" "ran ran ran ran ran ran ran ran"
 
 change internal/other/other.go
-THEOS_GTA=false run
+THOPUS_GTA=false run
 check "gta fails: every package is formatted, vetted and linted" "$(grep -c '^vet GO_PACKAGES=./...$' "$T/calls")" 1
 check "gta fails: every package is tested" "$(grep -c "^test TEST_PACKAGES=$all_pkgs\$" "$T/calls")" 1
 check "gta fails: says so" "$(grep -c '^  vet  *ran  *[0-9]*s; every package: gta could not select them' "$T/out")" 1
@@ -373,7 +373,7 @@ check "test-gitea is no step of a plain make check" "$(grep -c '^test-gitea' "$T
 # The Makefile of this repository: make check runs hack/check.sh, a dry run
 # runs nothing of it, and a check that is idle takes no heavy-job slot.
 cd "$REPO" || exit 1
-unset CHECK_MAKE CALLS TEST_READERS THEOS_GTA
+unset CHECK_MAKE CALLS TEST_READERS THOPUS_GTA
 export HEAVY_SLOTS_DIR=$T/slots HEAVY_JOBS=1 HEAVY_POLL=0.2 CHECK_CACHE_DIR=$T/checks-make
 out=$(HEAVY_JOBS=0 TEST_ALL=1 timeout 120 make -n check 2>&1)
 check "make -n check: prints the recipe, hack/check.sh" "$(grep -c 'hack/check.sh$' <<<"$out")" 1

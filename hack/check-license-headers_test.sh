@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for hack/check-license-headers.sh and the files that name theos's
+# Tests for hack/check-license-headers.sh and the files that name thopus's
 # license (#47): every Go file of the repository carries the Apache-2.0
 # header, LICENSE is the Apache License 2.0, NOTICE names the authors, and
 # the UI's package and the chart say Apache-2.0; a Go file without the
@@ -20,14 +20,14 @@ check "every Go file of the repository has the license header (#47)" "$?" 0
 check "LICENSE is the Apache License 2.0" "$(grep -c '^ *Apache License$' "$ROOT/LICENSE")" 1
 check "LICENSE says version 2.0" "$(grep -c 'Version 2.0, January 2004' "$ROOT/LICENSE")" 1
 check "LICENSE grants no rights back to one holder alone" "$(grep -ci 'all rights reserved' "$ROOT/LICENSE")" 0
-check "NOTICE names the authors" "$(grep -c '^Copyright 2026 The theos Authors$' "$ROOT/NOTICE")" 1
+check "NOTICE names the authors" "$(grep -c '^Copyright 2026 The thopus Authors$' "$ROOT/NOTICE")" 1
 check "the boilerplate is the Apache-2.0 header" \
   "$(grep -c 'Licensed under the Apache License, Version 2.0' "$ROOT/hack/boilerplate.go.txt")" 1
-check "the boilerplate keeps YEAR for controller-gen" "$(grep -c '^Copyright YEAR The theos Authors\.$' "$ROOT/hack/boilerplate.go.txt")" 1
+check "the boilerplate keeps YEAR for controller-gen" "$(grep -c '^Copyright YEAR The thopus Authors\.$' "$ROOT/hack/boilerplate.go.txt")" 1
 check "the UI's package says Apache-2.0" "$(grep -c '^  "license": "Apache-2.0",$' "$ROOT/ui/package.json")" 1
 check "the chart says Apache-2.0" "$(grep -c 'artifacthub.io/license: Apache-2.0' "$ROOT/dist/chart/Chart.yaml")" 1
-check "nothing of theos's own says proprietary" \
-  "$(cd "$ROOT" && git grep -il 'which is proprietary\|theos is proprietary' -- ':!docs/plans/done' ':!docs/design-history.md' ':!docs/screenshots' ':!hack/check-license-headers_test.sh' | wc -l)" 0
+check "nothing of thopus's own says proprietary" \
+  "$(cd "$ROOT" && git grep -il 'which is proprietary\|thopus is proprietary' -- ':!docs/plans/done' ':!docs/design-history.md' ':!docs/screenshots' ':!hack/check-license-headers_test.sh' | wc -l)" 0
 
 header=$(sed 's/YEAR/2026/' "$ROOT/hack/boilerplate.go.txt")
 tree() {

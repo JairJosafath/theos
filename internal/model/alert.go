@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -56,7 +56,7 @@ func AlertsURL(base, namespace, name string) string {
 
 // DefaultAlertContainerLabel is the label, tag or field of an alert that
 // names its Container, unless the AlertSource names another (decision 4).
-const DefaultAlertContainerLabel = "theos_container"
+const DefaultAlertContainerLabel = "thopus_container"
 
 // DefaultAlertNamespaceLabel is the label of an alert that names the
 // namespace its app runs in, unless the AlertSource names another: the one

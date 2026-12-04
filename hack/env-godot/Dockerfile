@@ -7,7 +7,7 @@
 # driver the node's runtime class mounts (an NVIDIA GPU's, which
 # NVIDIA_DRIVER_CAPABILITIES asks for), else with Mesa's software renderers
 # (config/samples/webshop/testenvironment-godot.yaml). The operator runs
-# theos-env serve in it, copied in from the theos-agent image by the lease
+# thopus-env serve in it, copied in from the thopus-agent image by the lease
 # pod's init container, so this image holds nothing of the factory's; a CI
 # pool's pods run their jobs on it with its bash and git. No export
 # templates: a project that exports installs them over public HTTPS, which

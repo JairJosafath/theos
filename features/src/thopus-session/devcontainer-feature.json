@@ -1,14 +1,14 @@
 {
-  "id": "theos-session",
+  "id": "thopus-session",
   "version": "0.2.0",
-  "name": "theos Session client",
-  "description": "Installs theos-session and, while the devcontainer runs, registers it as a Session on its Container in theos.",
-  "documentationURL": "https://github.com/JairJosafath/thopus/tree/main/features/src/theos-session",
+  "name": "thopus Session client",
+  "description": "Installs thopus-session and, while the devcontainer runs, registers it as a Session on its Container in thopus.",
+  "documentationURL": "https://github.com/JairJosafath/thopus/tree/main/features/src/thopus-session",
   "options": {
     "binaryUrl": {
       "type": "string",
       "default": "",
-      "description": "URL of a linux theos-session binary; ${arch} becomes amd64 or arm64. Its directory must also serve SHA256SUMS, which the download is checked against. Empty: go install it when Go is present."
+      "description": "URL of a linux thopus-session binary; ${arch} becomes amd64 or arm64. Its directory must also serve SHA256SUMS, which the download is checked against. Empty: go install it when Go is present."
     },
     "version": {
       "type": "string",
@@ -37,7 +37,7 @@
       "description": "OIDC issuer of the certificate that signs SHA256SUMS."
     }
   },
-  "postStartCommand": "theos-session-start",
+  "postStartCommand": "thopus-session-start",
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils",
     "ghcr.io/devcontainers/features/go"

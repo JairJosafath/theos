@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ import (
 )
 
 const (
-	toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-${os}-${arch}"
+	toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-${os}-${arch}"
 	account  = "123456789012"
 	region   = "eu-west-1"
 	subnet   = "subnet-0123456789abcdef0"
@@ -135,7 +135,7 @@ func (w *world) get(t *testing.T, env ports.Environment, id string) ports.Lease 
 
 // The contract every provider meets (T6), on a fake EC2: a lease is one
 // machine however often it is asked for, Ready with an HTTPS endpoint once
-// it runs and theos-env answers, Failed once it stopped; Return terminates
+// it runs and thopus-env answers, Failed once it stopped; Return terminates
 // it, and Leases finds the environment's machines by tag.
 func TestTestEnvironmentsContract(t *testing.T) {
 	w := newWorld()
@@ -206,7 +206,7 @@ func TestLaunchInputIsFenced(t *testing.T) {
 
 // The machine, its volumes and its network interface are tagged with the
 // lease, its holder, the environment, the deadline, the price and the key
-// theos-env serves with; the user data holds the lease's token and none of
+// thopus-env serves with; the user data holds the lease's token and none of
 // the credential (T9, T11).
 func TestLaunchInputTagsTheLease(t *testing.T) {
 	req, in := launchInput(t)
@@ -228,7 +228,7 @@ func TestLaunchInputTagsTheLease(t *testing.T) {
 		t.Errorf("tagged %v, want the machine, its volumes and its network interface", resources)
 	}
 	data, err := base64.StdEncoding.DecodeString(aws.ToString(in.UserData))
-	if err != nil || !strings.Contains(string(data), "THEOS_ENV_TOKEN="+req.Token) {
+	if err != nil || !strings.Contains(string(data), "THOPUS_ENV_TOKEN="+req.Token) {
 		t.Errorf("user data %q, want the script that serves the lease's token", data)
 	}
 	for _, key := range []string{"accessKeyId", "secretAccessKey"} {
@@ -238,7 +238,7 @@ func TestLaunchInputTagsTheLease(t *testing.T) {
 	}
 }
 
-// The user data shuts the machine down at the deadline, installs theos-env
+// The user data shuts the machine down at the deadline, installs thopus-env
 // for the machine's system and architecture after checking it against
 // SHA256SUMS, and serves it with TLS on HTTPS's port, on Linux and on macOS
 // (step 9: shasum, launchd and a work folder off the read-only root); it
@@ -249,17 +249,17 @@ func TestUserData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	serve := "/usr/local/bin/theos-env serve --listen :443 --work \"$work\" --tls"
+	serve := "/usr/local/bin/thopus-env serve --listen :443 --work \"$work\" --tls"
 	for _, want := range []string{
 		"#!/bin/sh\n", "set -eu\n", "shutdown -h +45 ",
 		"Linux) os=linux ;;\n", "Darwin) os=darwin ;;\n",
-		"url='https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-'\"$os\"'-'\"$arch\"''\n",
+		"url='https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-'\"$os\"'-'\"$arch\"''\n",
 		`"${url%/*}/SHA256SUMS"`, "check='sha256sum -c -'", "check='shasum -a 256 -c -'",
-		"install -m 0755 \"$dir/$name\" /usr/local/bin/theos-env",
-		"work=/work\n", "work=/private/var/theos-env/work\n", "mkdir -p \"$work\"\n",
-		"--setenv=THEOS_ENV_TOKEN=" + token + " " + serve + "\n",
-		"launchctl submit -l theos-env -- /usr/bin/env THEOS_ENV_TOKEN=" + token + " " + serve + "\n",
-		"THEOS_ENV_TOKEN=" + token + " nohup " + serve,
+		"install -m 0755 \"$dir/$name\" /usr/local/bin/thopus-env",
+		"work=/work\n", "work=/private/var/thopus-env/work\n", "mkdir -p \"$work\"\n",
+		"--setenv=THOPUS_ENV_TOKEN=" + token + " " + serve + "\n",
+		"launchctl submit -l thopus-env -- /usr/bin/env THOPUS_ENV_TOKEN=" + token + " " + serve + "\n",
+		"THOPUS_ENV_TOKEN=" + token + " nohup " + serve,
 	} {
 		if !strings.Contains(script, want) {
 			t.Errorf("user data lacks %q:\n%s", want, script)
@@ -288,13 +288,13 @@ func TestUserData(t *testing.T) {
 		t.Fatalf("download lines %q, want the address, the name and the check", lines)
 	}
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte("0a1b  theos-env-linux-amd64\n"+
-		"2c3d  theos-env-linux-arm64\n4e5f  theos-env-darwin-arm64\n6a7b  theos-session-linux-arm64\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte("0a1b  thopus-env-linux-amd64\n"+
+		"2c3d  thopus-env-linux-arm64\n4e5f  thopus-env-darwin-arm64\n6a7b  thopus-session-linux-arm64\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, tt := range []struct{ os, arch, line string }{
-		{"linux", "arm64", "2c3d  theos-env-linux-arm64"},
-		{"darwin", "arm64", "4e5f  theos-env-darwin-arm64"},
+		{"linux", "arm64", "2c3d  thopus-env-linux-arm64"},
+		{"darwin", "arm64", "4e5f  thopus-env-darwin-arm64"},
 	} {
 		probe := "os=" + tt.os + "\narch=" + tt.arch + "\n" + lines[0] + "\n" + lines[1] +
 			"\necho \"$url\"\necho \"${url%/*}/SHA256SUMS\"\n" +
@@ -302,16 +302,16 @@ func TestUserData(t *testing.T) {
 		cmd := exec.Command(sh, "-c", probe) //nolint:gosec // the test's own script
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
-		if want := "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-" + tt.os + "-" +
+		if want := "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-" + tt.os + "-" +
 			tt.arch + "\nhttps://github.com/JairJosafath/thopus/releases/download/v0.31.0/SHA256SUMS\n" + tt.line +
 			"\n"; err != nil || string(out) != want {
 			t.Errorf("on %s the script's download lines give %q, %v; want %q", tt.os, out, err, want)
 		}
 	}
 	for _, bad := range []struct{ url, token string }{
-		{"http://downloads.example.com/theos-env-linux-${arch}", token},
-		{"https://example.com/it's/theos-env-${arch}", token},
-		{"https://example.com/theos-env\nreboot", token},
+		{"http://downloads.example.com/thopus-env-linux-${arch}", token},
+		{"https://example.com/it's/thopus-env-${arch}", token},
+		{"https://example.com/thopus-env\nreboot", token},
 		{toolsURL, "$(reboot)"},
 		{toolsURL, ""},
 	} {
@@ -322,7 +322,7 @@ func TestUserData(t *testing.T) {
 }
 
 // The environment's security group is made in its subnet's VPC with the
-// fence's rules alone: theos-env's port in; DNS, and HTTPS to public
+// fence's rules alone: thopus-env's port in; DNS, and HTTPS to public
 // addresses, out; the new group's allow-all egress revoked. A rule added by
 // hand is revoked on the next launch (T5).
 func TestSecurityGroupIsTheFence(t *testing.T) {
@@ -348,7 +348,7 @@ func TestSecurityGroupIsTheFence(t *testing.T) {
 		t.Errorf("group in %s tagged %v, want the subnet's VPC and the environment", aws.ToString(g.sg.VpcId), g.sg.Tags)
 	}
 	if !slices.Contains(ingress, rule{"tcp", 443, 443, "ipv4:0.0.0.0/0"}) || len(ingress) != 1 {
-		t.Errorf("ingress %v, want theos-env's port alone", ingress)
+		t.Errorf("ingress %v, want thopus-env's port alone", ingress)
 	}
 	for _, r := range egress {
 		if r.protocol == "tcp" && r.from == 443 && slices.ContainsFunc(model.PrivateRanges(), func(p string) bool {
@@ -385,7 +385,7 @@ func sameRules(a, b []rule) bool {
 	return true
 }
 
-// The metadata service goes off only once theos-env answers with the
+// The metadata service goes off only once thopus-env answers with the
 // lease's key, and the lease is Ready only once that applied: no run reaches
 // a machine whose metadata service is on (T5).
 func TestMetadataServiceIsOffBeforeReady(t *testing.T) {
@@ -398,18 +398,18 @@ func TestMetadataServiceIsOffBeforeReady(t *testing.T) {
 	w.aws.metadataPending = true
 	w.aws.run(env.UID, req.ID)
 	l := w.get(t, env, req.ID)
-	if l.State != model.LeasePending || !strings.Contains(l.Message, "theos-env doesn't answer") {
-		t.Errorf("Get = %+v, want Pending until theos-env answers", l)
+	if l.State != model.LeasePending || !strings.Contains(l.Message, "thopus-env doesn't answer") {
+		t.Errorf("Get = %+v, want Pending until thopus-env answers", l)
 	}
 	if n := w.aws.count("ModifyInstanceMetadataOptions"); n != 0 {
-		t.Errorf("the metadata service was turned off %d times before theos-env answered", n)
+		t.Errorf("the metadata service was turned off %d times before thopus-env answered", n)
 	}
 	w.aws.answer(env.UID, req.ID)
 	if l = w.get(t, env, req.ID); l.State != model.LeasePending || !strings.Contains(l.Message, "metadata service off") {
 		t.Errorf("Get = %+v, want Pending while the metadata service goes off", l)
 	}
 	if w.aws.machine(env.UID, req.ID).inst.MetadataOptions.HttpEndpoint != types.InstanceMetadataEndpointStateDisabled {
-		t.Error("the metadata service is still on once theos-env answered")
+		t.Error("the metadata service is still on once thopus-env answered")
 	}
 	w.aws.applyMetadata(env.UID, req.ID)
 	l, err := w.p.Lease(context.Background(), req)
@@ -432,9 +432,9 @@ func TestMetadataServiceIsOffBeforeReady(t *testing.T) {
 	other := request(env, "add-shadows-r1-verify")
 	w.lease(t, other)
 	w.aws.ready(env.UID, other.ID)
-	w.aws.machine(env.UID, other.ID).userData = "THEOS_ENV_TOKEN=" + rand.Text()
+	w.aws.machine(env.UID, other.ID).userData = "THOPUS_ENV_TOKEN=" + rand.Text()
 	if l := w.get(t, env, other.ID); l.State != model.LeasePending || !strings.Contains(l.Message, "isn't the lease's") {
-		t.Errorf("Get = %+v, want Pending: what answers isn't the lease's theos-env", l)
+		t.Errorf("Get = %+v, want Pending: what answers isn't the lease's thopus-env", l)
 	}
 }
 
@@ -643,7 +643,7 @@ func TestLeaseOf(t *testing.T) {
 		{name: "no public address", state: types.InstanceStateNameRunning, md: on, want: model.LeasePending,
 			inMessage: "no public address"},
 		{name: "metadata on", state: types.InstanceStateNameRunning, ip: ip, md: on, want: model.LeasePending,
-			inMessage: "theos-env to answer"},
+			inMessage: "thopus-env to answer"},
 		{name: "metadata going off", state: types.InstanceStateNameRunning, ip: ip, md: turning,
 			want: model.LeasePending, inMessage: "metadata service off"},
 		{name: "ready", state: types.InstanceStateNameRunning, ip: ip, md: off, want: model.LeaseReady,
@@ -702,7 +702,7 @@ func TestOnDemandHourly(t *testing.T) {
 	}
 }
 
-// The probe takes an answer only from the lease's own theos-env: the
+// The probe takes an answer only from the lease's own thopus-env: the
 // certificate its token makes, whatever address it answers on.
 func TestPinnedProbe(t *testing.T) {
 	token := rand.Text()
@@ -730,7 +730,7 @@ func TestPinnedProbe(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := PinnedProbe(context.Background(), serve(t, token), pin); err != nil {
-		t.Errorf("PinnedProbe of the lease's theos-env = %v", err)
+		t.Errorf("PinnedProbe of the lease's thopus-env = %v", err)
 	}
 	if err := PinnedProbe(context.Background(), serve(t, rand.Text()), pin); err == nil {
 		t.Error("PinnedProbe took a server with another certificate")

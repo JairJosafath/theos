@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,15 +28,15 @@ import (
 
 // Test environments (docs/plans/done/test-environments.md): a named set of tools,
 // such as browser, a run leases from a provider while it works, and runs
-// commands in through theos-env. These are the rules the operator, the
-// providers and theos-env share.
+// commands in through thopus-env. These are the rules the operator, the
+// providers and thopus-env share.
 
 // The provider members of a TestEnvironment, by field name.
 const (
 	TestEnvMemberLocal = "local"
 )
 
-// TestEnvPort is the port theos-env serve listens on in every environment;
+// TestEnvPort is the port thopus-env serve listens on in every environment;
 // the fences open it from the project's sandboxes and CI runner pods alone
 // (T5).
 const TestEnvPort = 7070
@@ -50,7 +50,7 @@ const TestEnvComponent = "test-environment"
 // environment pods (T5).
 const TestEnvNetworkPolicy = "theos-test-environment"
 
-// TestEnvMaxTree is how many bytes of files `theos-env run` sends at most:
+// TestEnvMaxTree is how many bytes of files `thopus-env run` sends at most:
 // the working tree's tracked and untracked, not ignored, files (T4).
 const TestEnvMaxTree = 512 << 20
 
@@ -85,10 +85,10 @@ const (
 )
 
 // TestEnvVar is the variable of environment name's suffix in a sandbox:
-// THEOS_ENV_<NAME>_<SUFFIX>, the name upper-cased and its dashes made
-// underscores (THEOS_ENV_BROWSER_URL).
+// THOPUS_ENV_<NAME>_<SUFFIX>, the name upper-cased and its dashes made
+// underscores (THOPUS_ENV_BROWSER_URL).
 func TestEnvVar(name, suffix string) string {
-	return "THEOS_ENV_" + strings.ToUpper(strings.ReplaceAll(name, "-", "_")) + "_" + suffix
+	return "THOPUS_ENV_" + strings.ToUpper(strings.ReplaceAll(name, "-", "_")) + "_" + suffix
 }
 
 // pinnedDigest and pinnedTag are an image reference that ends in a digest,

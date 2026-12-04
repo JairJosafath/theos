@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -41,23 +41,23 @@ import (
 // TestGiteaGoProxyIntegration checks what an agent's pod relies on to fetch
 // the factory's released Go modules: the owner's Go package registry serves a
 // module to the go command as a restricted agent account, through the .netrc
-// theos-agent writes, and answers a module it lacks with a 404, so the go command
+// thopus-agent writes, and answers a module it lacks with a 404, so the go command
 // goes on to the next proxy. Uploading needs the admin's password: the seeded
 // token has no package scope. Like TestGiteaIntegration.
 func TestGiteaGoProxyIntegration(t *testing.T) {
-	base := os.Getenv("THEOS_GITEA_URL")
+	base := os.Getenv("THOPUS_GITEA_URL")
 	if base == "" {
-		t.Skip("THEOS_GITEA_URL not set")
+		t.Skip("THOPUS_GITEA_URL not set")
 	}
-	password := os.Getenv("THEOS_GITEA_PASSWORD")
+	password := os.Getenv("THOPUS_GITEA_PASSWORD")
 	if password == "" {
-		t.Skip("THEOS_GITEA_PASSWORD not set")
+		t.Skip("THOPUS_GITEA_PASSWORD not set")
 	}
 	goBin, err := exec.LookPath("go")
 	if err != nil {
 		t.Skip("no go command")
 	}
-	creds := ports.Credentials{Username: os.Getenv("THEOS_GITEA_USERNAME"), Token: os.Getenv("THEOS_GITEA_TOKEN")}
+	creds := ports.Credentials{Username: os.Getenv("THOPUS_GITEA_USERNAME"), Token: os.Getenv("THOPUS_GITEA_TOKEN")}
 	admin := ports.Credentials{Username: creds.Username, Token: password}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -163,10 +163,10 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 		})
 	}
 
-	// What the pod's go command asks: theos-agent's proxy, which sends the factory's
+	// What the pod's go command asks: thopus-agent's proxy, which sends the factory's
 	// modules to the registry and nothing of them to the public proxy, here a
 	// fake that records what it is asked.
-	t.Run("the go command fetches through theos-agent's proxy", func(t *testing.T) {
+	t.Run("the go command fetches through thopus-agent's proxy", func(t *testing.T) {
 		var leaked atomic.Int32
 		public := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.Contains(r.URL.Path, "theos.local") {

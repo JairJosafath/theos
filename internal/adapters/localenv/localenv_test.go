@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -102,22 +102,22 @@ func TestBuildPodIsFenced(t *testing.T) {
 	}
 }
 
-// theos-env comes from the tools image, read-only to the environment, and
+// thopus-env comes from the tools image, read-only to the environment, and
 // serves on the environment's image, not privileged, with the lease's token
 // from its own Secret alone (T4, T5).
 func TestBuildPodRunsTheosEnv(t *testing.T) {
 	req, pod := leasePod(t)
 	spec := pod.Spec
 	if len(spec.InitContainers) != 1 || spec.InitContainers[0].Image != toolsImage ||
-		!reflect.DeepEqual(spec.InitContainers[0].Command, []string{"/usr/local/bin/theos-env", "install", Binary}) {
-		t.Fatalf("init containers %+v, want theos-env copied in from the tools image", spec.InitContainers)
+		!reflect.DeepEqual(spec.InitContainers[0].Command, []string{"/usr/local/bin/thopus-env", "install", Binary}) {
+		t.Fatalf("init containers %+v, want thopus-env copied in from the tools image", spec.InitContainers)
 	}
 	if len(spec.Containers) != 1 {
 		t.Fatalf("containers %d, want the env container", len(spec.Containers))
 	}
 	c := spec.Containers[0]
 	if c.Image != req.Env.Local.Image || c.Command[0] != Binary || c.Command[1] != "serve" {
-		t.Errorf("env container %s %v, want theos-env serve on the environment's image", c.Image, c.Command)
+		t.Errorf("env container %s %v, want thopus-env serve on the environment's image", c.Image, c.Command)
 	}
 	if sc := c.SecurityContext; sc == nil || sc.Privileged == nil || *sc.Privileged || sc.Capabilities != nil {
 		t.Errorf("securityContext %+v, want not privileged and no capability added", sc)
@@ -127,11 +127,11 @@ func TestBuildPodRunsTheosEnv(t *testing.T) {
 		t.Errorf("env %+v from %+v, want only the token, from the lease's own Secret", c.Env, c.EnvFrom)
 	}
 	if len(c.Ports) != 1 || c.Ports[0].ContainerPort != model.TestEnvPort {
-		t.Errorf("ports %v, want theos-env's %d", c.Ports, model.TestEnvPort)
+		t.Errorf("ports %v, want thopus-env's %d", c.Ports, model.TestEnvPort)
 	}
 	for _, m := range c.VolumeMounts {
 		if m.Name == toolsVolume && !m.ReadOnly {
-			t.Error("the env container may write theos-env")
+			t.Error("the env container may write thopus-env")
 		}
 	}
 }
@@ -193,7 +193,7 @@ func TestLeaseOf(t *testing.T) {
 			pod: corev1.Pod{Status: corev1.PodStatus{Phase: corev1.PodRunning, PodIP: "fd00::7", Conditions: ready}}},
 		{name: "past its deadline", state: model.LeaseFailed, inMessage: "deadline",
 			pod: corev1.Pod{Status: corev1.PodStatus{Phase: corev1.PodFailed, Reason: "DeadlineExceeded"}}},
-		{name: "theos-env not copied", state: model.LeaseFailed, inMessage: "container theos-env ended with exit code 127",
+		{name: "thopus-env not copied", state: model.LeaseFailed, inMessage: "container thopus-env ended with exit code 127",
 			pod: corev1.Pod{Status: corev1.PodStatus{Phase: corev1.PodFailed, InitContainerStatuses: []corev1.ContainerStatus{{
 				Name: installContainer, State: corev1.ContainerState{Terminated: &corev1.ContainerStateTerminated{ExitCode: 127}}}}}}},
 		{name: "ended", state: model.LeaseEnded, pod: corev1.Pod{Status: corev1.PodStatus{Phase: corev1.PodSucceeded}}},

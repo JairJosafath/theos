@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -407,7 +407,7 @@ var _ = Describe("Task with a Standard change", func() {
 		Eventually(func(g Gomega) {
 			g.Expect(getTask(g, ns, "orders-api-1").Status.StandardChange).To(PointTo(HaveField("ResumedRound", int32(1))))
 			g.Expect(sandboxEnv(g, ns, "orders-api-1-r1-implement-s1")).To(ContainElement(
-				map[string]any{"name": "THEOS_RESUMED", "value": "true"}))
+				map[string]any{"name": "THOPUS_RESUMED", "value": "true"}))
 		}).Should(Succeed(), fmt.Sprintf("resumed after Standard change #%d", m))
 
 		By("the resumed run changing the branch, so a pull request is opened and reviewed")
@@ -430,7 +430,7 @@ var _ = Describe("Task with a Standard change", func() {
 		}).Should(Succeed())
 		Eventually(func(g Gomega) {
 			g.Expect(sandboxEnv(g, ns, "orders-api-1-r1-implement-s2")).NotTo(ContainElement(
-				map[string]any{"name": "THEOS_RESUMED", "value": "true"}))
+				map[string]any{"name": "THOPUS_RESUMED", "value": "true"}))
 		}).Should(Succeed())
 	})
 
@@ -590,7 +590,7 @@ func finishResumed(ns string, round int) {
 	GinkgoHelper()
 	name := fmt.Sprintf("orders-api-1-r%d-implement-s1", round)
 	Eventually(func(g Gomega) {
-		g.Expect(sandboxEnv(g, ns, name)).To(ContainElement(map[string]any{"name": "THEOS_RESUMED", "value": "true"}))
+		g.Expect(sandboxEnv(g, ns, name)).To(ContainElement(map[string]any{"name": "THOPUS_RESUMED", "value": "true"}))
 	}).Should(Succeed())
 	finishSandbox(ns, name, "orders-api-1", &agentrunner.Result{Role: "implement", Empty: true}, "")
 }
@@ -606,7 +606,7 @@ var _ = Describe("Crew with a Standard change", func() {
 		mustCreate(crew)
 		Eventually(func(g Gomega) {
 			g.Expect(sandboxEnv(g, ns, "orders-api-1-r1-implement")).
-				NotTo(ContainElement(HaveKeyWithValue("name", "THEOS_ALLOWED_PATHS")), "an ordinary issue is ungated")
+				NotTo(ContainElement(HaveKeyWithValue("name", "THOPUS_ALLOWED_PATHS")), "an ordinary issue is ungated")
 		}).Should(Succeed())
 		Expect(getTask(Default, ns, "orders-api-1").Spec.AllowedProtectedPaths).To(BeEmpty())
 		gitFake.PushBranchHead(ns, "orders-api", "task/orders-api-1", "sha-1")
@@ -620,7 +620,7 @@ var _ = Describe("Crew with a Standard change", func() {
 			g.Expect(gated.Spec.AllowedProtectedPaths).To(Equal([]string{"Makefile"}))
 			g.Expect(gated.Labels).To(HaveKeyWithValue(LabelCrew, "orders-api"))
 			g.Expect(sandboxEnv(g, ns, "orders-api-2-r1-implement")).
-				To(ContainElement(map[string]any{"name": "THEOS_ALLOWED_PATHS", "value": "Makefile"}))
+				To(ContainElement(map[string]any{"name": "THOPUS_ALLOWED_PATHS", "value": "Makefile"}))
 			g.Expect(getCrew(g, ns).Status.ActiveTasks).To(ConsistOf("orders-api-1", "orders-api-2"))
 		}).Should(Succeed())
 	})

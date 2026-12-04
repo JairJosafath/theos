@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Command theos-agent runs inside an agent's sandbox. It reads its job from the
+// Command thopus-agent runs inside an agent's sandbox. It reads its job from the
 // environment, does it with the agent, and writes one JSON result to the
 // termination message file, where the operator reads it. It exits 0 when it
 // could report; the result says whether the work succeeded.
@@ -62,7 +62,7 @@ func main() {
 func run(ctx context.Context, workdir string) agentrunner.Result {
 	job, err := agentrunner.JobFromEnv(os.Getenv)
 	if err != nil {
-		return agentrunner.Result{Role: os.Getenv(agentrunner.EnvRole), Error: "theos-agent: " + err.Error()}
+		return agentrunner.Result{Role: os.Getenv(agentrunner.EnvRole), Error: "thopus-agent: " + err.Error()}
 	}
 	slog.Info("Starting job", "role", job.Role, "container", job.Container, "brief", job.Brief, "branch", job.Branch,
 		"round", job.Round)
@@ -76,15 +76,15 @@ func run(ctx context.Context, workdir string) agentrunner.Result {
 		err = agentrunner.WriteNetrc(home, job)
 	}
 	if err != nil {
-		return agentrunner.Result{Role: job.Role, Error: "theos-agent: .netrc: " + err.Error()}
+		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: .netrc: " + err.Error()}
 	}
 	// For npm's installs of the owner's scope.
 	if err := agentrunner.WriteNpmrc(home, job); err != nil {
-		return agentrunner.Result{Role: job.Role, Error: "theos-agent: .npmrc: " + err.Error()}
+		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: .npmrc: " + err.Error()}
 	}
 	stopProxy, err := serveGoProxy(job)
 	if err != nil {
-		return agentrunner.Result{Role: job.Role, Error: "theos-agent: Go module proxy: " + err.Error()}
+		return agentrunner.Result{Role: job.Role, Error: "thopus-agent: Go module proxy: " + err.Error()}
 	}
 	defer stopProxy()
 	return agentrunner.Run(ctx, job, agentFor(job), workdir)
@@ -107,11 +107,11 @@ func serveGoProxy(job agentrunner.Job) (func(), error) {
 }
 
 // agentFor picks the job's agent by its harness (agentrunner.AgentFor), with
-// theos-agent itself as the guard of a harness that guards its sessions.
+// thopus-agent itself as the guard of a harness that guards its sessions.
 func agentFor(job agentrunner.Job) agentrunner.Agent {
 	self, err := os.Executable()
 	if err != nil {
-		slog.Error("Running sessions unguarded, and paused only between steps: theos-agent can't find itself",
+		slog.Error("Running sessions unguarded, and paused only between steps: thopus-agent can't find itself",
 			"error", err)
 		self = ""
 	}

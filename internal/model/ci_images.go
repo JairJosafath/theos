@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -50,7 +50,7 @@ const legacyToolchainRelease = "0.32.0"
 // CIImages are the toolchain images a CI job runs in when the CI system
 // itself names none, one per toolchain: Go for the Standards whose own
 // runners carry the go label, Base for those on base. A Standard's GitHub
-// check runs in the image its Actions variable (THEOS_CI_IMAGE_GO or THEOS_CI_IMAGE_BASE)
+// check runs in the image its Actions variable (THOPUS_CI_IMAGE_GO or THOPUS_CI_IMAGE_BASE)
 // names, else in this one, so a repository without the operator, in a
 // personal account, rendered by hack/render or adopted by hand, still runs
 // its check. The operator takes them from --ci-image-go and --ci-image-base,

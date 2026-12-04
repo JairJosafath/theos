@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import (
 // sandbox lacks: a browser, a phone emulator, a GPU
 // (docs/plans/done/test-environments.md, T6). One provider serves one member of
 // TestEnvironment.spec; cmd/main.go maps each member's name to its adapter,
-// as it does for DeployTargets. A lease runs `theos-env serve`, and the run
+// as it does for DeployTargets. A lease runs `thopus-env serve`, and the run
 // that holds it reaches it at Endpoint with the token it was leased with.
 type TestEnvironments interface {
 	// Lease takes a place for req, or returns the one taken before for its
@@ -155,7 +155,7 @@ type Lease struct {
 	ID string
 	// State is model.LeasePending, LeaseReady, LeaseFailed or LeaseEnded.
 	State string
-	// Endpoint is where theos-env serve answers, http(s)://host:port, once
+	// Endpoint is where thopus-env serve answers, http(s)://host:port, once
 	// Ready.
 	Endpoint string
 	// CA is the PEM certificate an https Endpoint is pinned to; "" for an

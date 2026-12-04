@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 )
 
 // #204: one rule says what a merged change is, and the Prometheus series and
-// theos-session report both read it. A Task that ended DoneByStandardChange is
+// thopus-session report both read it. A Task that ended DoneByStandardChange is
 // the Standard change's merge, which its record in status names, and not its
 // own pull request, which an earlier round closed.
 func TestMergedChange(t *testing.T) {

@@ -212,12 +212,12 @@ open() { paged >"$T/gh/open.json"; }
 # The repository first gets the branches GitHub lists, and then what moved
 # since: the push that lands while the script decides. DRY_RUN is empty, as
 # on the workflow's schedule, unless the case sets it; DRY_RUN=unset and
-# REMOTE_URL=unset leave the script without DRY_RUN and THEOS_GIT_REMOTE,
+# REMOTE_URL=unset leave the script without DRY_RUN and THOPUS_GIT_REMOTE,
 # and SERVER_URL is its GITHUB_SERVER_URL, which it otherwise doesn't have.
 run() {
   local s n vars=()
   [ "${DRY_RUN:-}" = unset ] || vars+=(DRY_RUN="${DRY_RUN:-}")
-  [ "${REMOTE_URL:-}" = unset ] || vars+=(THEOS_GIT_REMOTE="${REMOTE_URL:-$REMOTE}")
+  [ "${REMOTE_URL:-}" = unset ] || vars+=(THOPUS_GIT_REMOTE="${REMOTE_URL:-$REMOTE}")
   [ -z "${SERVER_URL:-}" ] || vars+=(GITHUB_SERVER_URL="$SERVER_URL")
   : >"$T/calls"
   : >"$T/paths"
@@ -235,8 +235,8 @@ run() {
       *) git -C "$REMOTE" update-ref "refs/heads/$n" "$s" ;;
     esac
   done <"$T/gh/moved"
-  (cd "$T" && env -u DRY_RUN -u THEOS_GIT_REMOTE -u GITHUB_SERVER_URL PATH="$T/fakes:$PATH" GH_TOKEN="$TOKEN" \
-    GIT_CONFIG_GLOBAL="$T/gitconfig" GIT_ALLOW_PROTOCOL=file THEOS_GITHUB_REPO=o/r THEOS_KEEP_BRANCHES="${KEEP:-}" \
+  (cd "$T" && env -u DRY_RUN -u THOPUS_GIT_REMOTE -u GITHUB_SERVER_URL PATH="$T/fakes:$PATH" GH_TOKEN="$TOKEN" \
+    GIT_CONFIG_GLOBAL="$T/gitconfig" GIT_ALLOW_PROTOCOL=file THOPUS_GITHUB_REPO=o/r THOPUS_KEEP_BRANCHES="${KEEP:-}" \
     "${vars[@]}" "$SCRIPT" "$@" >"$T/out" 2>&1)
 }
 # deleted: the listed branches the repository no longer has.
@@ -296,9 +296,9 @@ check "a branch's rules are read 100 to a page (#118)" "$(grep -c '^/rules/branc
 check "a fork's open pull request doesn't keep this repository's branch of that name" \
   "$(grep -c "^deleted patch-1 " "$T/out")" 1
 check "a branch a glob of the keep-list matches is kept, with the glob (#118)" \
-  "$(grep -c "^kept long/lived/1 $(sha 9): THEOS_KEEP_BRANCHES names it (long/\*)$" "$T/out")" 1
+  "$(grep -c "^kept long/lived/1 $(sha 9): THOPUS_KEEP_BRANCHES names it (long/\*)$" "$T/out")" 1
 check "a branch the keep-list names is kept, and one that only starts like it is not" \
-  "$(grep -c "^kept dev $(sha 10): THEOS_KEEP_BRANCHES names it (dev)$" "$T/out")" 1
+  "$(grep -c "^kept dev $(sha 10): THOPUS_KEEP_BRANCHES names it (dev)$" "$T/out")" 1
 check "nothing is deleted by its name alone through the API (#118)" "$(cat "$T/calls")" ""
 
 KEEP=$'long/*\ndev' DRY_RUN=true run sweep
@@ -341,7 +341,7 @@ check "a credential helper the runner has set up is neither asked for the token 
 world
 branch a "$(sha 2)" | branches
 REMOTE_URL='unset' run sweep
-check "with no THEOS_GIT_REMOTE the delete goes to the repository on github.com, by a URL that holds no credential (#118)" \
+check "with no THOPUS_GIT_REMOTE the delete goes to the repository on github.com, by a URL that holds no credential (#118)" \
   "$(grep -c -- " -- https://github.com/o/r.git :refs/heads/a$" "$T/git-args")" 1
 check "and the branch is deleted there" "$(deleted)" a
 check "the token is in no argument of git then either (#118)" "$(grep -c -F "$TOKEN" "$T/git-args")" 0
@@ -419,12 +419,12 @@ world
 KEEP=$'long/*\r\ndev\r\n' run sweep
 check "a keep-list saved with CRLF line ends keeps the branches of every pattern, not of the last one (#118)" "$(deleted)" developer
 check "the run prints the patterns it read (#118)" \
-  "$(grep -c '^THEOS_KEEP_BRANCHES: 2 pattern(s): \[long/\*\] \[dev\]$' "$T/out")" 1
+  "$(grep -c '^THOPUS_KEEP_BRANCHES: 2 pattern(s): \[long/\*\] \[dev\]$' "$T/out")" 1
 KEEP='"long/* dev"' run sweep
 check "a keep-list typed in quotes shows them in the patterns the run read, where they match nothing (#118)" \
-  "$(grep -c '^THEOS_KEEP_BRANCHES: 2 pattern(s): \["long/\*\] \[dev"\]$' "$T/out") $(deleted)" "1 long/lived/1 dev developer"
+  "$(grep -c '^THOPUS_KEEP_BRANCHES: 2 pattern(s): \["long/\*\] \[dev"\]$' "$T/out") $(deleted)" "1 long/lived/1 dev developer"
 run sweep
-check "an empty keep-list is printed as no pattern" "$(grep -c '^THEOS_KEEP_BRANCHES: no pattern$' "$T/out")" 1
+check "an empty keep-list is printed as no pattern" "$(grep -c '^THOPUS_KEEP_BRANCHES: no pattern$' "$T/out")" 1
 
 # Only DRY_RUN=false, or none, deletes.
 world
@@ -560,7 +560,7 @@ check "a merged head pushed to after the run read it is kept with its new commit
   "$(grep -c "^kept feat/raced $(sha 61): pushed to since this run read it at $(sha 15)$" "$T/out")" 1
 check "and is still there" "$(at feat/raced)" "$(sha 61)"
 check "a merged head the keep-list names is kept (#118)" \
-  "$(grep -c "^kept feat/kept $(sha 16): THEOS_KEEP_BRANCHES names it (feat/k?pt)$" "$T/out")" 1
+  "$(grep -c "^kept feat/kept $(sha 16): THOPUS_KEEP_BRANCHES names it (feat/k?pt)$" "$T/out")" 1
 check "a protected head is kept" "$(grep -c "^kept release $(sha 7): a protected branch$" "$T/out")" 1
 check "a fork's head is kept, and this repository's branch of that name with it" \
   "$(grep -c "^kept patch-1: pull request #26 came from a fork (stranger/r)" "$T/out")" 1
@@ -631,9 +631,9 @@ check "no run: step holds a \${{ }} expression: the event reaches the script thr
     "$(grep -c '^          DRY_RUN: \${{ inputs.dry_run }}$' <<<"$sweep")" 1
   check "a push always deletes: no dry run reaches the merged mode" "$(grep -c 'DRY_RUN' <<<"$merged")" 0
   check "both modes get the keep-list from the repository variable, through env (#118)" \
-    "$(grep -c '^          THEOS_KEEP_BRANCHES: \${{ vars.KEEP_BRANCHES }}$' <<<"$merged"$'\n'"$sweep")" 2
+    "$(grep -c '^          THOPUS_KEEP_BRANCHES: \${{ vars.KEEP_BRANCHES }}$' <<<"$merged"$'\n'"$sweep")" 2
   check "and the job's token, the repository and the pushed commit" \
-    "$(grep -c -e '^          GH_TOKEN: \${{ github.token }}$' -e '^          THEOS_GITHUB_REPO: \${{ github.repository }}$' -e '^          SHA: \${{ github.sha }}$' <<<"$merged"$'\n'"$sweep")" 5
+    "$(grep -c -e '^          GH_TOKEN: \${{ github.token }}$' -e '^          THOPUS_GITHUB_REPO: \${{ github.repository }}$' -e '^          SHA: \${{ github.sha }}$' <<<"$merged"$'\n'"$sweep")" 5
 }
 
 exit $fail

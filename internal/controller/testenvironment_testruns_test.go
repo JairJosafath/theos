@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ func devicesCredential(ns string) *corev1.Secret {
 const testedCommit = "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567"
 
 // pushTestRun pushes a request to run an app's instrumentation tests,
-// signed with token, to lease's branch of orders-api in ns, as `theos-env
+// signed with token, to lease's branch of orders-api in ns, as `thopus-env
 // test` does, and returns the request commit.
 func pushTestRun(ns, lease, token string) string {
 	GinkgoHelper()
@@ -69,7 +69,7 @@ func pushTestRun(ns, lease, token string) string {
 			model.TestRunRequestFile:                            {Data: data},
 			model.TestRunAppDir + "app-debug.apk":               {Data: app},
 			model.TestRunTestsDir + "app-debug-androidTest.apk": {Data: tests},
-		}, nil, "theos-env test devices", ports.Signature{Name: "t", Email: "t@example.com", When: time.Now()})
+		}, nil, "thopus-env test devices", ports.Signature{Name: "t", Email: "t@example.com", When: time.Now()})
 	Expect(err).NotTo(HaveOccurred())
 	return sha
 }
@@ -121,8 +121,8 @@ var _ = Describe("TestEnvironment that runs test packages", func() {
 		Eventually(func(g Gomega) {
 			pod = sandboxPodSpec(g, sandboxExists(g, ns, run))
 		}, "20s").Should(Succeed())
-		Expect(envVar(pod, "THEOS_ENV_DEVICES_URL")).To(HaveField("Value", "git:theos-env/"+lease))
-		Expect(envVar(pod, "THEOS_ENV_DEVICES_CA")).To(BeNil())
+		Expect(envVar(pod, "THOPUS_ENV_DEVICES_URL")).To(HaveField("Value", "git:thopus-env/"+lease))
+		Expect(envVar(pod, "THOPUS_ENV_DEVICES_CA")).To(BeNil())
 		Expect(envVar(pod, agentrunner.EnvEnvironments)).To(HaveField("Value", ContainSubstring(`"testRuns":true`)))
 		for _, e := range pod.Containers[0].Env {
 			Expect(e.Value).NotTo(ContainSubstring("accessKeyId"), "the credential never reaches the sandbox")

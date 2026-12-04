@@ -1,5 +1,5 @@
 {{- if .Values.chat.enabled }}
-# theos-chat (cmd/theos-chat): the operator image's third binary, so a release
+# thopus-chat (cmd/thopus-chat): the operator image's third binary, so a release
 # builds no image of its own for it. One replica: it elects no leader, and
 # its ConfigMaps keep what it posted, so a restart posts nothing twice.
 apiVersion: apps/v1
@@ -40,7 +40,7 @@ spec:
         imagePullPolicy: {{ . }}
         {{- end }}
         command:
-        - /theos-chat
+        - /thopus-chat
         args:
         - --health-probe-bind-address=:8081
         - --interval={{ .Values.chat.interval }}

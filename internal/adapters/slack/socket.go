@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -485,7 +485,7 @@ func (c *Client) dialSocket(ctx context.Context) (*websocket.Conn, error) {
 		return nil, err
 	}
 	// The address holds the socket's ticket, a credential: no error names
-	// more of it than its host, as theos-chat logs what Sync returns.
+	// more of it than its host, as thopus-chat logs what Sync returns.
 	cfg, err := websocket.NewConfig(answer.URL, c.origin())
 	if err != nil {
 		return nil, errors.New("slack: apps.connections.open gave no socket address the adapter can dial")

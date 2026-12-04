@@ -3,7 +3,7 @@
 # the operator's, which shares it with every labeled project namespace, or a
 # project's, for a token of its own. make claude-secret runs it.
 #
-#   KUBECTL="kubectl --context kind-theos" hack/claude-secret.sh NAMESPACE
+#   KUBECTL="kubectl --context kind-thopus" hack/claude-secret.sh NAMESPACE
 #
 # The token comes from CLAUDE_TOKEN in the environment when it is set, else from
 # the file CLAUDE_TOKEN_FILE (make sets the device's .dev/secrets/claude-token),

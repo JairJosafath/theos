@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -56,7 +56,7 @@ import (
 
 const (
 	release    = "theos"
-	releaseNS  = "theos-system"
+	releaseNS  = "thopus-system"
 	giteaNS    = "gitea"
 	hookName   = "gitea-keep-secrets"
 	keepSource = "templates/gitea/keep-secrets.yaml"

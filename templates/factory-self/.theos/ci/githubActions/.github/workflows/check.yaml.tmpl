@@ -29,8 +29,8 @@ jobs:
     # for an organization. Without the image's, the job runs in the toolchain
     # image of the factory release this file was rendered with, pinned to its
     # tag (#263).
-    runs-on: {{`${{ vars.THEOS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
-    container: {{ printf "${{ vars.THEOS_CI_IMAGE_GO || '%s' }}" .CIImages.Go }}
+    runs-on: {{`${{ vars.THOPUS_CI_RUNS_ON || 'ubuntu-latest' }}`}}
+    container: {{ printf "${{ vars.THOPUS_CI_IMAGE_GO || '%s' }}" .CIImages.Go }}
     timeout-minutes: 60
     steps:
       - name: Check out

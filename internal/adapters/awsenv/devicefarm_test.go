@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -100,7 +100,7 @@ func TestDeviceFarmLeaseIsItsBranch(t *testing.T) {
 	env := w.devices()
 	req := request(env, "add-share-sheet-r1-implement")
 	l := w.lease(t, req)
-	if l.State != model.LeaseReady || l.Endpoint != "git:theos-env/"+req.ID || l.CA != "" {
+	if l.State != model.LeaseReady || l.Endpoint != "git:thopus-env/"+req.ID || l.CA != "" {
 		t.Errorf("Lease = %+v, want Ready at its branch, with no certificate", l)
 	}
 	branch, ok := model.TestRunBranchOf(l.Endpoint)

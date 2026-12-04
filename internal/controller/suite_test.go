@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -175,15 +175,15 @@ var testPrices = model.Prices{testPricedModel: {Input: 1, Output: 10}}
 
 // The operator's namespace in the suite, and the Secrets it shares from there.
 const (
-	operatorNamespace = "theos-system"
+	operatorNamespace = "thopus-system"
 	sharedToken       = "shared-token"
 	sharedPullSecret  = "shared-pull"
 	// testModelProxyURL is the chart's real configuration: the model proxy's
 	// Service in the release namespace (dist/chart/templates/model-proxy).
-	testModelProxyURL = "http://c4-model-proxy.theos-system.svc:8080"
+	testModelProxyURL = "http://c4-model-proxy.thopus-system.svc:8080"
 	// testGitEventsURL is the suite operator's --git-events-url, the chart's
 	// receiver Service (docs/plans/done/git-events.md, decision 10).
-	testGitEventsURL = "http://theos-git-events.theos-system.svc:8082"
+	testGitEventsURL = "http://theos-git-events.thopus-system.svc:8082"
 	// noEventsOwnerPrefix starts the owner of a GitProvider whose adapter
 	// has no events in the suite (fakeGitClient).
 	noEventsOwnerPrefix = "no-events-"
@@ -216,12 +216,12 @@ func TestControllers(t *testing.T) {
 	if deadline, ok := t.Deadline(); ok {
 		suiteConfig.Timeout = time.Until(deadline) - 30*time.Second
 	}
-	if s := os.Getenv("THEOS_TEST_SHARD"); s != "" {
+	if s := os.Getenv("THOPUS_TEST_SHARD"); s != "" {
 		if _, err := fmt.Sscanf(s, "%d/%d", &shard.index, &shard.total); err != nil || shard.index < 1 || shard.index > shard.total {
-			t.Fatalf("THEOS_TEST_SHARD=%q: want i/n, 1 <= i <= n", s)
+			t.Fatalf("THOPUS_TEST_SHARD=%q: want i/n, 1 <= i <= n", s)
 		}
 		if len(suiteConfig.FocusFiles) > 0 {
-			t.Fatal("THEOS_TEST_SHARD focuses the shard's files; drop -ginkgo.focus-file, or THEOS_TEST_SHARD")
+			t.Fatal("THOPUS_TEST_SHARD focuses the shard's files; drop -ginkgo.focus-file, or THOPUS_TEST_SHARD")
 		}
 		suiteConfig.FocusFiles, shard.specs = shardFocus(PreviewSpecs(suiteName), shard.index, shard.total)
 	}
@@ -231,8 +231,8 @@ func TestControllers(t *testing.T) {
 const suiteName = "Controller Suite"
 
 // shard is this process's part of the suite. hack/go-test.sh runs the suite as
-// THEOS_TEST_PROCS processes at once, each with its own control plane and
-// manager, THEOS_TEST_SHARD=i/n naming which part (#1283); go test's cache
+// THOPUS_TEST_PROCS processes at once, each with its own control plane and
+// manager, THOPUS_TEST_SHARD=i/n naming which part (#1283); go test's cache
 // answers each part on its own. Unset, the process runs the whole suite.
 var shard struct {
 	index, total int
@@ -304,12 +304,12 @@ var _ = ReportAfterSuite("the shard ran its specs", func(report Report) {
 // slowestSpecs is how many specs the report names.
 const slowestSpecs = 10
 
-// When THEOS_SLOWEST_SPECS names a file, the suite writes its slowest specs there,
+// When THOPUS_SLOWEST_SPECS names a file, the suite writes its slowest specs there,
 // so the Tests job's log names what made a slow run slow (go test shows no
 // output of a package that passes). A shard writes FILE.i, which
 // hack/go-test.sh merges into FILE.
 var _ = ReportAfterSuite("slowest specs", func(report Report) {
-	path := os.Getenv("THEOS_SLOWEST_SPECS")
+	path := os.Getenv("THOPUS_SLOWEST_SPECS")
 	if path == "" {
 		return
 	}
@@ -401,7 +401,7 @@ var _ = BeforeSuite(func() {
 	By("making the operator's namespace, the source of shared Secrets")
 	Expect(k8sClient.Create(ctx, &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: operatorNamespace}})).To(Succeed())
 
-	By("binding theos-chat's role to its ServiceAccount, there")
+	By("binding thopus-chat's role to its ServiceAccount, there")
 	Expect(applyManifests(ctx, filepath.Join("..", "..", "config", "chat", "rbac.yaml"))).To(Succeed())
 
 	By("starting the manager with every reconciler, as that ServiceAccount")

@@ -5,8 +5,8 @@
 # write a word in someone else's name:
 # - a write that sets, changes or removes one of them, or a companion, must
 #   come from a person: no system: identity, so neither the operator's own
-#   ServiceAccount nor theos-chat's acting as itself, nor any agent's
-#   (theos-chat writes them impersonating the person, whose user is never a
+#   ServiceAccount nor thopus-chat's acting as itself, nor any agent's
+#   (thopus-chat writes them impersonating the person, whose user is never a
 #   system: one, Chat's CEL rules say);
 # - an annotation set or changed must come with its companion naming the
 #   writer, request.userInfo.username, which only the API server says.

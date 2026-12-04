@@ -18,7 +18,7 @@ agents, CI and review meet.
 
 - **ChatHost has one adapter, Matrix** (`internal/adapters/matrix`), picked
   with no choice: `matrix.Hosts(nil)` in `cmd/main.go:554` and
-  `cmd/theos-chat/main.go:93`. Its suite is `contract.ChatHost`
+  `cmd/thopus-chat/main.go:93`. Its suite is `contract.ChatHost`
   (`internal/ports/contract/chathost.go:137`, 15 subtests), run on the fake
   homeserver `internal/adapters/matrix/matrixtest`. There is no ChatHost in
   `internal/ports/fake` (`internal/ports/fake/contracts_test.go:37-84` runs
@@ -129,16 +129,16 @@ corrects this plan where it differs.
    before it when the two differ, a mention `@` and the member ID, and the
    entities their characters, last. Without it `brief` with a link in the
    idea, or `changes: a < b`, would reach the Brief and the issue mangled.
-7. **Socket Mode, opened only by `theos-chat`.** The cluster needs no
+7. **Socket Mode, opened only by `thopus-chat`.** The cluster needs no
    Ingress and no Service: the adapter asks `apps.connections.open` for a
    WebSocket address with the app-level token and dials out. It needs
-   outbound HTTPS to Slack from the operator and `theos-chat`; the chart
+   outbound HTTPS to Slack from the operator and `thopus-chat`; the chart
    puts no NetworkPolicy on either (none under
    `dist/chart/templates/chat/`), so a cluster with its own egress rules
    allows the hosts Slack lists. Slack sends each event to any one of an
    app's open connections, so the socket is opened on the first `Sync` and
-   never by the operator, which calls no `Sync`; of two `theos-chat`
-   replicas only the leader reconciles (`cmd/theos-chat/main.go:59-60`), so
+   never by the operator, which calls no `Sync`; of two `thopus-chat`
+   replicas only the leader reconciles (`cmd/thopus-chat/main.go:59-60`), so
    only it holds one. The WebSocket client is `golang.org/x/net/websocket`,
    a module the build already requires (`go.mod:31`): no new dependency.
    Its limit is that it reads no proxy setting (nothing in the package
@@ -179,7 +179,7 @@ corrects this plan where it differs.
    channel's members), `groups:history` (the `message.groups` event and the
    catch-up read), `chat:write` and `reactions:write`; and `appToken`
    (`xapp-…`) with `connections:write`. The operator reads `botToken` alone;
-   `theos-chat` reads both, as it reads the Matrix token today
+   `thopus-chat` reads both, as it reads the Matrix token today
    (`internal/chatbot/bot.go:139-147`). A missing key is `SecretIncomplete`
    naming it; a scope Slack says is missing is a new reason, `ScopeMissing`,
    with the scope in the message.
@@ -192,8 +192,8 @@ corrects this plan where it differs.
 11. **Slack's address is a setting.** The operator's `--chat-slack-api-url`
     (the chart's `chat.slack.apiURL`), by default `https://slack.com/api`;
     GovSlack names its own. The operator writes the address it reached into
-    `status.homeserver`, which `theos-chat` already reads
-    (`bot.go:148`), so `theos-chat` gets no flag; the field keeps its name
+    `status.homeserver`, which `thopus-chat` already reads
+    (`bot.go:148`), so `thopus-chat` gets no flag; the field keeps its name
     and its comment says it is the chat host's address.
 
 ### Requests from Linear and Jira
@@ -345,7 +345,7 @@ corrects this plan where it differs.
     against a fake shaped like it, as Teams is not.
 20. **Where the credentials live.** A Secret the user creates in the
     Brief's namespace, named by the entry's `credentialsSecretRef`, read by
-    the operator alone, never by an agent, CI or `theos-chat`
+    the operator alone, never by an agent, CI or `thopus-chat`
     (docs/design.md, "A user's credential never reaches code the agents
     wrote"). Linear: `token`, an API key of an account made for the
     factory, with read and write, limited to the team where Linear offers
@@ -407,7 +407,7 @@ corrects this plan where it differs.
 | A comment's ID is an `int64` | `intake.go:85`; nothing in `internal/controller/brief_request*.go` reads it | Step 1: a string. Linear's is a UUID. |
 | `TeamMember` is GitHub's teams | `intake.go:126`; `internal/controller/brief_requests.go:297` | Step 1: an optional capability, `ports.TeamMembers`, with its three subtests in a suite of their own (docs/design.md, "What a host lacks"). Linear and Jira don't have it (decision 13). |
 | The ChatHost port names Matrix | `internal/ports/chathost.go:25-31`, `:61-65`, `:95-110`, `:134-135`; `internal/model/chat_word.go:167-177` | Step 2. `ChatConfig{Address, Token, AppToken}`, still comparable since it is a map key (`internal/chatbot/bot.go:75`); `ChatMessage.Formatted`; `model.ChatPerson.ID`; comments and the error's text. |
-| No ChatHost fake in `internal/ports/fake` | `internal/ports/fake/contracts_test.go:37-84` | Step 3: do it, and an IssueTracker fake with it. The ChatHost fake takes its shape as options (no Spaces, one name per channel) and runs the suite in both, which commits the Slack-shaped host #131 tried and did not commit. The Slack specs of the Chat controller and `theos-chat` run on it; the Matrix specs stay on `matrixtest`. |
+| No ChatHost fake in `internal/ports/fake` | `internal/ports/fake/contracts_test.go:37-84` | Step 3: do it, and an IssueTracker fake with it. The ChatHost fake takes its shape as options (no Spaces, one name per channel) and runs the suite in both, which commits the Slack-shaped host #131 tried and did not commit. The Slack specs of the Chat controller and `thopus-chat` run on it; the Matrix specs stay on `matrixtest`. |
 | Does `internal/chatbot` assume event IDs are unique? | `internal/chatbot/state.go:71-81` matches an event with its room; `commands.go:99-105` answers with the event's room; `bot.go:219`, `:240`, `:259`, `:268` keep and use the room beside each ID; `commands.go:63-71` dedupes nothing and relies on `Sync`'s "each once" | No change: every use pairs an ID with its room, which is what Slack gives (a `ts` is unique in its channel, and an edit carries the edited message's own, which `Amend` in the suite already allows). Step 3 pins it: a spec on the fake where two rooms hold a message of one ID. Deliveries sent twice are the adapter's to drop (decision 8). |
 | Three fake GitHubs for intake | `internal/controller/fakegithub_issues_test.go:33-58`; `internal/adapters/github/github_issues_test.go:40-80`; `internal/adapters/github/githubtest/issues.go:57-70` | Two become one, the third stays. Step 4 moves the Brief's request specs to the port's fake tracker and deletes the controller's fake; the client's own stays, since it holds GitHub's paging, ETag and status codes. `githubtest` models another slice (labels, milestones, dependencies, no author, no ETag) for GitHub as a Git host, and #57's unmerged steps edit it: folding the client's fake into it is left to [github-host.md](github-host.md), not done here. |
 
@@ -437,13 +437,13 @@ step that adds API fields runs `make manifests generate`, and
 | Step | Needs | What | Done when | Tier | Change to docs/design.md |
 | --- | --- | --- | --- | --- | --- |
 | 1. The intake port names no product | none | Rename the types and reasons of `internal/ports/intake.go` as the table above says; `Key` on an issue, a string ID on a comment; `TeamMember` becomes the optional `ports.TeamMembers` with its own suite; the guard test. The docs that spell the three reasons: `docs/architecture.md:147` and `docs/getting-started.md:944` (split: `TrackerNotFound` has its own row) and `:946`. No CRD change and no UI change: the UI reads none of the three. | The GitHub client passes both suites; `docs/architecture.md` and `docs/getting-started.md` name the three new reason values and no old one for requests; the guard fails on a product's name in the port. | 1 (`make test`) | "Factory components": the Issues row says request intake is a port of its own, with any tracker behind it. |
-| 2. The chat port names no product | none | `ChatConfig{Address, Token, AppToken}`, `ChatMessage.Formatted`, `model.ChatPerson.ID`, the per-host row in `internal/model` with Matrix alone in it, the controller and `theos-chat` taking a map from host to `ports.ChatHosts`. No CRD change. | The Matrix adapter passes `contract.ChatHost` unchanged; the Chat's and `theos-chat`'s envtest pass unchanged; the guard of step 1 covers `chathost.go`, whichever of the two merges last adding it. | 1 and 4 | None. |
-| 3. Fakes of the two ports | 1, 2 | `fake.ChatHost` (shaped by options) and `fake.IssueTracker` in `internal/ports/fake`, each run by its suite in `contracts_test.go`, the ChatHost twice. `fake.IssueTracker` also implements `ports.TeamMembers` and runs `contract.TeamMembers`, and has a shape without teams, so that `inTeams`' "tracker has no teams" failure is reached. A `theos-chat` spec with one message ID in two rooms. | Both suites pass on the fakes with `-race -shuffle=on`; the Slack shape skips only the two subtests of decision 22. | 1 and 4 | "A port is a narrow Go interface with one fake": ChatHost and request intake now have theirs. |
+| 2. The chat port names no product | none | `ChatConfig{Address, Token, AppToken}`, `ChatMessage.Formatted`, `model.ChatPerson.ID`, the per-host row in `internal/model` with Matrix alone in it, the controller and `thopus-chat` taking a map from host to `ports.ChatHosts`. No CRD change. | The Matrix adapter passes `contract.ChatHost` unchanged; the Chat's and `thopus-chat`'s envtest pass unchanged; the guard of step 1 covers `chathost.go`, whichever of the two merges last adding it. | 1 and 4 | None. |
+| 3. Fakes of the two ports | 1, 2 | `fake.ChatHost` (shaped by options) and `fake.IssueTracker` in `internal/ports/fake`, each run by its suite in `contracts_test.go`, the ChatHost twice. `fake.IssueTracker` also implements `ports.TeamMembers` and runs `contract.TeamMembers`, and has a shape without teams, so that `inTeams`' "tracker has no teams" failure is reached. A `thopus-chat` spec with one message ID in two rooms. | Both suites pass on the fakes with `-race -shuffle=on`; the Slack shape skips only the two subtests of decision 22. | 1 and 4 | "A port is a narrow Go interface with one fake": ChatHost and request intake now have theirs. |
 | 4. A Brief reads any tracker through one seam | 3 | `IssueTrackers` builds a tracker for a source, not `GitHubIssues`; the Brief's request specs run on `fake.IssueTracker`, the team spec (`brief_requests_test.go:200`) on its `ports.TeamMembers`; `internal/controller/fakegithub_issues_test.go` goes. | The request specs pass on the fake with the same assertions; a spec that asserted GitHub's HTTP is in the client's tests or was already there. | 4 | None. |
 | 5. The Slack adapter | 2, 3 | `internal/adapters/slack` and `slacktest`: decisions 4 to 9, with `ScopeMissing` on the port, after Slack's reference is read for what decision 6 and the scopes take from memory. Adds `slack`, `linear` and `jira` to `adapters-stay-out-of-kubernetes` in `.golangci.yml` (`:65-72`, which lists each adapter), a protected path: an owner's session. Wired to nothing. | `contract.ChatHost` passes on `slacktest` with the two skips; the adapter's tests hold the catch-up read, a delivery sent twice, a message that arrives late from another channel, two readers with their own `since` each given every message once, a dial again after Slack's `disconnect`, the socket opened by `Sync` alone, inbound text decoded (the entities, a labelled link, a mention), a taken name and a missing scope. | 1 | "A port is swappable only once its fake and two real adapters pass its contract; none is yet" (`docs/design.md:1573`): ChatHost is. |
 | 6. The Linear and Jira adapters | 1, 3 | `internal/adapters/linear` with `lineartest`, then `internal/adapters/jira` with `jiratest`, one pull request each, side by side: decisions 13 (what open is), 14 and 17 to 20, after each reference is read for what they take from memory. Wired to nothing. | `contract.IssueTracker` passes on each fake with the two skips, and Jira's third; each adapter's tests hold its ETag, its way to close, an item whose label is taken off, a moved item, and for Jira the flattened description, the address with the cloud ID, a status and a resolution named in `close`, a closed item left as it is and `CannotClose`. | 1 | The same line (`docs/design.md:1573`): request intake is, with Linear's pull request. |
 | 7. The Chat API takes Slack | none | `spec.host`, `spec.slack.people`, the CEL of decision 3, the admission policy over `spec.slack.people`, the sample and `test/invalid/` files; `make manifests generate`. Read by nothing. An owner's session: the CRD's copy under `dist/chart/templates/crd/` and the policy's copy, `dist/chart/templates/extras/chat-people-are-themselves.yaml`, which is kept by hand, are protected paths. | envtest refuses each failing case (`slack` without `host: slack`; `homeserver`, `space`, `people` or a renamed room with it; a prefix Slack won't take; `host` changed; a Slack person naming someone else); a Chat stored before the field still validates; `test/compat` passes; the chart's policy holds the same rules as `config/policy/`'s, read side by side, since nothing compares them. | 2 and 4 | "Chat": the heading loses "in Matrix"; `host`, the `slack` block and the policy's second list. |
-| 8. The operator and `theos-chat` run a Slack Chat | 2, 3, 5, 7 | The Slack row in `internal/model` (no Space, the two keys, mrkdwn), the controller and `theos-chat` on it, `--chat-slack-api-url`, `ScopeMissing`; `cmd` wires the adapter. | envtest on the Slack-shaped fake: six channels and no Space, people invited, a thread opened, edited and marked done, `approve` sent as the person, a stranger refused, a missing key and a missing scope on `Ready`. | 1 and 4 | "Chat": a room is a private channel, no Space, Socket Mode and what a restart reads again; the ports table's ChatHost row names Slack. |
+| 8. The operator and `thopus-chat` run a Slack Chat | 2, 3, 5, 7 | The Slack row in `internal/model` (no Space, the two keys, mrkdwn), the controller and `thopus-chat` on it, `--chat-slack-api-url`, `ScopeMissing`; `cmd` wires the adapter. | envtest on the Slack-shaped fake: six channels and no Space, people invited, a thread opened, edited and marked done, `approve` sent as the person, a stranger refused, a missing key and a missing scope on `Ready`. | 1 and 4 | "Chat": a room is a private channel, no Space, Socket Mode and what a restart reads again; the ports table's ChatHost row names Slack. |
 | 9. The Brief API takes `spec.requestSources` | 1 | The list and its CEL (decisions 12 and 13), the `jira` entry's `cloudID` and `close` (decisions 17 and 20) once Atlassian's reference is read as decision 20 says, the status fields of decision 15, the model's request identity and names, the sample and `test/invalid/` files; `make manifests generate`. Read by nothing. An owner's session: the CRD's copy under `dist/chart/templates/crd/` is a protected path. | envtest refuses each failing case (both or neither of `linear` and `jira`, a `site` that isn't https, a `jira` entry without `cloudID`, one team twice, a number accepted and declined); `internal/model` table tests name a source's request; `test/compat` passes. | 1, 2 and 4 | "Briefs": requests come from a releases repository's GitHub issues or from a source in `spec.requestSources`. |
 | 10. A Brief reads and answers a tracker's requests | 4, 6, 9 | The controller reads each source and answers as decision 16 says, the merged pull requests and the link back for every source; the planner's workspace names the source, and `brief.md` a tracker's request by source and key (decision 15); `--linear-api-url` and `--jira-api-url`; `cmd` wires the two adapters. | envtest on the fake tracker: a labelled item waits in `needsYou` with its title and author and none of its description, is accepted, planned, answered and closed at each stage; its text reaches the planner in `model/requests.yaml` and nowhere else; a declined one; `On`; an item whose label is taken off leaves `status.requests` and is written to no more; `CannotClose` and `TrackerNotFound` on `Requests`; nothing is read with `mode: Off`. | 1 and 4 | "Briefs": what is written to the item and when, that its text is data, and what taking the label off does; "A user's credential…" names the sources' Secrets; the Issues row names Linear and Jira. |
 | 11. The UI shows a Slack Chat | 7 | The chat panel shows a Slack Chat's channels and its people from `spec.slack.people`. | The UI's tests on the fixture with a Slack Chat. | the UI's check | None. |
@@ -486,21 +486,21 @@ What the step chose where the plan says nothing:
 
 - **The row is `model.ChatSystem`, in `internal/model/chat_system.go`.**
   Its fields are `Spaces`, `TokenKey`, `AppTokenKey` and `Markup`, with
-  `Format` writing a post in that markup. The operator and `theos-chat`
+  `Format` writing a post in that markup. The operator and `thopus-chat`
   take `map[string]ports.ChatHosts`, keyed by the row's `Name`, and
-  `cmd/main.go` and `cmd/theos-chat` give it one entry, `matrix`.
+  `cmd/main.go` and `cmd/thopus-chat` give it one entry, `matrix`.
 - **How a Chat picks its host today.** It doesn't: every Chat is on
   `model.ChatSystemDefault`, which is `matrix`. The Chat controller's
-  `Reconcile` and `theos-chat`'s `Bot.host` look that name up. Step 7 adds
+  `Reconcile` and `thopus-chat`'s `Bot.host` look that name up. Step 7 adds
   `spec.host`, and step 8 reads it in those two places. A name that has no
   adapter is a plain reconcile error, retried with backoff and shown in no
   condition: until step 8, no Chat can name such a host. When step 8 reads
   `spec.host`, it turns that into a `Ready=False` reason a person can read,
   as a missing deployer shows (`ports.Deployers.For`,
   `internal/controller/container_deploy.go`).
-- **The operator passes no `AppToken`.** It reads no rooms. `theos-chat`
+- **The operator passes no `AppToken`.** It reads no rooms. `thopus-chat`
   reads `AppTokenKey` only when the row names one, and a missing key is
-  the same error as a missing `TokenKey`. `theos-chat` keeps one built host
+  the same error as a missing `TokenKey`. `thopus-chat` keeps one built host
   per host name and `ChatConfig`, so two hosts at one address with one
   token never share an adapter.
 - **The Ready messages still use Matrix's words.** They name the Space and
@@ -534,7 +534,7 @@ What the step chose where the plan says nothing:
   `matrixtest`. Step 8 gives the Slack row the fake shaped as Slack.
 - **The spec pins the room, and fails without it.** The ID collides in
   `specs` and `reviews`, where `approve` is a command in a thread: a
-  `theos-chat` that matched a thread by its ID alone would approve the spec
+  `thopus-chat` that matched a thread by its ID alone would approve the spec
   from a person's thread in `reviews`. With the room dropped from
   `state.thread` the spec failed; nothing in `internal/chatbot` changed.
 
@@ -676,7 +676,7 @@ method and event pages named):
 - **A reaction has no ID of its own:** `React` returns the message's ts.
   Its emoji names are a table in the adapter (`✅` is `white_check_mark`).
 - **`Client.Close`** closes the socket; the port has no Close, and
-  `theos-chat` keeps a host as long as it runs.
+  `thopus-chat` keeps a host as long as it runs.
 - **The fake waits for an acknowledgement.** `slacktest` sends an event to
   the newest open socket and returns from `Post` once it is acknowledged,
   as the suite's "returns only once the host would deliver it" asks; a
@@ -925,7 +925,7 @@ What the step chose where the plan says nothing:
   else but `Duplicate`, and a Chat on a host it has no row or no adapter
   for gets `Ready=False`, that reason, a message naming the host, and no
   requeue, since `host` never changes. A missing adapter for a known host
-  is the same reason, where it was an error before. `theos-chat` checks
+  is the same reason, where it was an error before. `thopus-chat` checks
   the same before `Ready` and reads no Secret for such a Chat, even one
   whose status reads Ready (an operator that ran Slack). envtest holds both
   (`chat_controller_test.go`, `chatbot_test.go`, `#158`); each failed on the
@@ -950,7 +950,7 @@ What the step chose where the plan says nothing:
 - **The operator checks both keys and uses one.** Decision 9 has the
   operator read `botToken` alone; it also checks that `appToken` is in the
   Secret, so a missing app-level token is `SecretIncomplete` naming it on
-  `Ready`, where it would otherwise surface only as an error in `theos-chat`'s
+  `Ready`, where it would otherwise surface only as an error in `thopus-chat`'s
   log. Only `botToken` reaches the adapter; the operator calls no `Sync`, so
   it never opens the socket.
 - **One map of addresses, by host.** `ChatReconciler.Homeserver` became
@@ -964,7 +964,7 @@ What the step chose where the plan says nothing:
   not-Ready reason, so a scope added (the app reinstalled) is picked up in a
   minute.
 - **The people's list is picked by host name** in two small functions, the
-  controller's `chatPeopleIDs` and `theos-chat`'s `people`, since
+  controller's `chatPeopleIDs` and `thopus-chat`'s `people`, since
   `api/v1beta1` holds the two lists and `internal/model` may not import it.
 - **Nobody who left a channel is pulled back (#159, #234).** On Slack an
   invite is a join, not a pending invite as on Matrix, so inviting a person
@@ -997,7 +997,7 @@ What the step chose where the plan says nothing:
   room's while `status.invited` is empty (the first pass, which invites
   everyone to every room anyway), so a first pass that fails halfway, on
   `AliasTaken` say, still keeps what it made in status. The `Ready=False`
-  pass loses nothing: `theos-chat` acts only on a `Ready` Chat, so it never
+  pass loses nothing: `thopus-chat` acts only on a `Ready` Chat, so it never
   reads the old ID in the meantime. This also covers the #234 case without
   `conversations.members`: a channel left half made never reached status.
   No API change (`TestSlackChatInvitesToAChannelRemadeAfterAFailedInvite`,
@@ -1029,7 +1029,7 @@ What the step chose where the plan says nothing:
 - **The port has `Close` (#234).** `ChatHost.Close()` lets go of what the
   value holds open: Slack's socket (`Client.Close`, which was there), nothing
   on Matrix or the fake (which counts its open values, `fake.ChatHost.Open`).
-  `theos-chat` remembers which built host each Chat used; when a Chat's
+  `thopus-chat` remembers which built host each Chat used; when a Chat's
   tokens change, or the Chat is gone, it closes the host no Chat uses any
   more, and keeps one another Chat still uses. The operator closes the host
   it builds at the end of each reconcile. Before, a client replaced after a
@@ -1044,7 +1044,7 @@ What the step chose where the plan says nothing:
 - **`HostNotSupported` keeps its specs, without Slack in the map.** The
   suite's operator runs Slack now, so an operator built without its adapter
   is a reconciler whose map has no `slack`, run on a fake client
-  (`TestChatOnAHostWithoutAnAdapter`); `theos-chat`'s spec deletes `slack`
+  (`TestChatOnAHostWithoutAnAdapter`); `thopus-chat`'s spec deletes `slack`
   from its map. The CRD's enum takes no third host to test with.
 
 ## #251 as built
@@ -1098,7 +1098,7 @@ What the step chose where the plan says nothing:
   once their account is back they are asked to it alone and not pulled
   back into a room they left (`TestSlackChatRemadeChannelRefusingAnInvitedPerson`).
 - **Ready stays True; `Invited` names the refusal.** One misspelt member
-  must not silence the Chat, and `theos-chat` acts only on a `Ready` Chat,
+  must not silence the Chat, and `thopus-chat` acts only on a `Ready` Chat,
   so the refusal shows on a condition of its own: `Invited`, True with
   reason `Invited`, or False with `InviteRefused` naming each person and
   code ("<host> refused to invite <id> (<code>); the other N people in
@@ -1156,7 +1156,7 @@ its test (`slack_234_test.go`, `TestChatPostMrkdwn`):
   socket's reader, and `receive` for a payload of the wrong shape, drop it with
   one line, "A frame on the Slack socket could not be read and was dropped",
   and the running count, through the logger in the context of the latest
-  `Sync` (`theos-chat`'s). The line holds nothing of the frame, and not the
+  `Sync` (`thopus-chat`'s). The line holds nothing of the frame, and not the
   decoder's error, which quotes it.
 - **A reader whose position the buffer dropped is told.** `Sync` still reads
   from the oldest message kept, and logs "Messages were dropped from the Slack
@@ -1197,7 +1197,7 @@ The follow-ups of #234's review, each with its test:
   is harmless, since a pair cannot reach past its block. Test: the #261
   cases of `TestChatPostMrkdwn`.
 - **A command the reader lost shows in the log alone; decided, not built.**
-  A Chat condition or event was weighed and left: `theos-chat` writes no
+  A Chat condition or event was weighed and left: `thopus-chat` writes no
   status and emits no events (the operator owns the Chat's status), so
   either would give it a new writer and RBAC for a loss that needs more than
   10000 messages to come in between two of its passes, which follow each

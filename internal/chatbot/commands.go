@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ import (
 
 // commands reads what was said in chat's rooms since the last pass and runs
 // each command. The first pass only marks where the rooms stand: what was
-// said before theos-chat read them is not run. Each message is read once:
+// said before thopus-chat read them is not run. Each message is read once:
 // the sync token moves on even when an answer couldn't be posted, so a
 // command never runs twice.
 func (b *Bot) commands(ctx context.Context, chat *c4v1beta1.Chat, host chatHost, st *state) error {
@@ -95,7 +95,7 @@ func people(chat *c4v1beta1.Chat, system model.ChatSystem) []model.ChatPerson {
 }
 
 // command runs one message said in room purpose: words outside a thread
-// theos-chat started that aren't a command are people talking, and left
+// thopus-chat started that aren't a command are people talking, and left
 // alone; a sender who isn't one of the Chat's people gets a one-line
 // refusal; a person's command becomes its one request (model.ChatCommandRequest),
 // sent as them, and the API server's answer goes back in the thread.
@@ -193,7 +193,7 @@ func (b *Bot) context(ctx context.Context, namespace string, cmd model.ChatComma
 	return c, nil
 }
 
-// send makes req in namespace as person: theos-chat's own credentials,
+// send makes req in namespace as person: thopus-chat's own credentials,
 // impersonating the person's Kubernetes user and groups, so the cluster's
 // RBAC and admission decide. It returns the HTTP status, the name of an
 // object made, and the API server's refusal.

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,8 +35,8 @@ import (
 	"github.com/JairJosafath/thopus/internal/model"
 )
 
-// chatUser is theos-chat's ServiceAccount in config/chat/rbac.yaml.
-const chatUser = "system:serviceaccount:theos-system:theos-chat"
+// chatUser is thopus-chat's ServiceAccount in config/chat/rbac.yaml.
+const chatUser = "system:serviceaccount:thopus-system:thopus-chat"
 
 // The roles a person gets in these specs: editing Chats, so they add
 // themselves; writing Tasks, so their word from chat lands; and writing
@@ -117,14 +117,14 @@ func revoke(user, role string) {
 		ObjectMeta: metav1.ObjectMeta{Name: name}}))).To(Succeed())
 }
 
-// theosChatConfig is theos-chat's own rest.Config: a client certificate of
+// thopusChatConfig is thopus-chat's own rest.Config: a client certificate of
 // its ServiceAccount's user, bound to config/chat/rbac.yaml's role, so it
 // may impersonate only as that role allows.
-func theosChatConfig() *rest.Config {
+func thopusChatConfig() *rest.Config {
 	GinkgoHelper()
 	chatCfgOnce.Do(func() {
 		u, err := testEnv.AddUser(envtest.User{Name: chatUser,
-			Groups: []string{"system:serviceaccounts", "system:serviceaccounts:theos-system"}}, cfg)
+			Groups: []string{"system:serviceaccounts", "system:serviceaccounts:thopus-system"}}, cfg)
 		Expect(err).NotTo(HaveOccurred())
 		chatCfg = u.Config()
 	})
@@ -257,7 +257,7 @@ var _ = Describe("Chat admission policies", func() {
 			return wordAs(operator, task, approve, "abc", managerUser)
 		}).Should(MatchError(ContainSubstring(managerUser + " may not write factory.thopus.io/approve-spec")))
 
-		By("refusing theos-chat's ServiceAccount acting as itself, even were it let write Tasks")
+		By("refusing thopus-chat's ServiceAccount acting as itself, even were it let write Tasks")
 		grant(chatUser, roleTaskWord)
 		DeferCleanup(revoke, chatUser, roleTaskWord)
 		Eventually(func() error {

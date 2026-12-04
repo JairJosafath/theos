@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -67,13 +67,13 @@ func TestHost268(t *testing.T) {
 }
 
 // #268: a GitProvider whose url is on another host than the credential's
-// is refused before any request, naming both hosts and THEOS_GIT_HOST: no
+// is refused before any request, naming both hosts and THOPUS_GIT_HOST: no
 // GitHost is built, no template fetched, git credential fill never asked,
 // and the token is in no error or output. The url forms that only look
 // like the credential's host are refused the same way; one holding the
 // credential's host as its user is refused for holding a user.
 func TestOtherHostRefused268(t *testing.T) {
-	for _, from := range []string{"THEOS_GIT_TOKEN", "git credential fill"} {
+	for _, from := range []string{"THOPUS_GIT_TOKEN", "git credential fill"} {
 		for _, url := range []string{
 			"https://git.example.org",
 			"http://HOST@git.example.org",
@@ -121,9 +121,9 @@ func TestOtherHostRefused268(t *testing.T) {
 	}
 }
 
-// #268: the credential's host comes from THEOS_GIT_HOST, else the origin
+// #268: the credential's host comes from THOPUS_GIT_HOST, else the origin
 // remote; with neither, each command refuses before any request, saying to
-// set THEOS_GIT_HOST, and git credential fill is never asked.
+// set THOPUS_GIT_HOST, and git credential fill is never asked.
 func TestNoCredentialHost268(t *testing.T) {
 	for name, command := range commands {
 		w := newWorld(t)
@@ -145,14 +145,14 @@ func TestNoCredentialHost268(t *testing.T) {
 	}
 }
 
-// #268: THEOS_GIT_HOST naming the model's host, in another case or with the
+// #268: THOPUS_GIT_HOST naming the model's host, in another case or with the
 // default port, or an origin remote on it, lets the scaffold through, and
 // the credential reaches that host only; git credential fill is asked for
 // that host alone.
 func TestModelsHostScaffolds268(t *testing.T) {
 	for name, set := range map[string]func(w *world, host string){
-		"THEOS_GIT_HOST": func(*world, string) {},
-		"THEOS_GIT_HOST in upper case": func(w *world, host string) {
+		"THOPUS_GIT_HOST": func(*world, string) {},
+		"THOPUS_GIT_HOST in upper case": func(w *world, host string) {
 			w.vars[nocluster.HostVar] = "HTTP://" + strings.ToUpper(host) + "/"
 			w.provider().Spec.URL = strings.ToUpper(w.provider().Spec.URL)
 		},
@@ -286,8 +286,8 @@ func TestScaffoldFetchesThroughTemplatesFor268(t *testing.T) {
 	}
 }
 
-// #268: CredentialHost reads THEOS_GIT_HOST before the origin remote, and
-// refuses a THEOS_GIT_HOST with a user or password in it, or an origin
+// #268: CredentialHost reads THOPUS_GIT_HOST before the origin remote, and
+// refuses a THOPUS_GIT_HOST with a user or password in it, or an origin
 // remote naming no host, quoting neither.
 func TestCredentialHost268(t *testing.T) {
 	ctx := context.Background()
@@ -320,12 +320,12 @@ func TestCredentialHost268(t *testing.T) {
 		t.Errorf("#268 from an http origin remote: %+v, %v", b, err)
 	}
 	for name, tc := range map[string]struct{ host, origin string }{
-		"#268 THEOS_GIT_HOST with a password": {host: "https://deploy:" + secret + "@git.example.com"},
-		"#268 THEOS_GIT_HOST naming no host":  {host: "https:///" + secret},
+		"#268 THOPUS_GIT_HOST with a password": {host: "https://deploy:" + secret + "@git.example.com"},
+		"#268 THOPUS_GIT_HOST naming no host":  {host: "https:///" + secret},
 		// A scheme with one slash is a URL misspelt, not a host named http.
-		"#268 THEOS_GIT_HOST with a scheme of one slash": {host: "http:/git.example.com"},
-		"#268 an origin naming no host":                  {origin: "/srv/" + secret + ".git"},
-		"#268 an origin naming no owner":                 {origin: "https://deploy:" + secret + "@git.example.com"},
+		"#268 THOPUS_GIT_HOST with a scheme of one slash": {host: "http:/git.example.com"},
+		"#268 an origin naming no host":                   {origin: "/srv/" + secret + ".git"},
+		"#268 an origin naming no owner":                  {origin: "https://deploy:" + secret + "@git.example.com"},
 	} {
 		_, err := nocluster.CredentialHost(ctx, env(tc.host), &runner{origin: tc.origin}, ".")
 		if err == nil || strings.Contains(err.Error(), secret) || !strings.Contains(err.Error(), nocluster.HostVar) {
@@ -382,8 +382,8 @@ func TestHostOutsideASCII268(t *testing.T) {
 	}
 }
 
-// #268: a GitProvider url whose host is outside ASCII, or a THEOS_GIT_HOST
-// that is, is refused before any request, for THEOS_GIT_TOKEN and git
+// #268: a GitProvider url whose host is outside ASCII, or a THOPUS_GIT_HOST
+// that is, is refused before any request, for THOPUS_GIT_TOKEN and git
 // credential fill alike: no GitHost built, no template fetched, git
 // credential fill never asked.
 func TestHostOutsideASCIIRefused268(t *testing.T) {
@@ -415,20 +415,20 @@ func TestHostOutsideASCIIRefused268(t *testing.T) {
 	}
 }
 
-// #268: the credential goes over https unless THEOS_GIT_HOST, or the
+// #268: the credential goes over https unless THOPUS_GIT_HOST, or the
 // origin remote, says http, or the host is the machine itself. A
 // GitProvider url on http without that, or on any other scheme, is refused
-// before any request, naming THEOS_GIT_HOST=http:// as the way.
+// before any request, naming THOPUS_GIT_HOST=http:// as the way.
 func TestSchemeOfTheCredential268(t *testing.T) {
 	ctx := context.Background()
 	for name, set := range map[string]func(w *world, host, hostname string){
-		"#268 http with a bare THEOS_GIT_HOST": func(w *world, host, _ string) {
+		"#268 http with a bare THOPUS_GIT_HOST": func(w *world, host, _ string) {
 			w.vars[nocluster.HostVar] = host
 		},
-		"#268 http with THEOS_GIT_HOST on https": func(w *world, host, _ string) {
+		"#268 http with THOPUS_GIT_HOST on https": func(w *world, host, _ string) {
 			w.vars[nocluster.HostVar] = "https://" + host
 		},
-		"#268 http with THEOS_GIT_HOST on ssh": func(w *world, host, _ string) {
+		"#268 http with THOPUS_GIT_HOST on ssh": func(w *world, host, _ string) {
 			w.vars[nocluster.HostVar] = "ssh://" + host
 		},
 		"#268 http with an ssh origin remote": func(w *world, _, hostname string) {
@@ -464,14 +464,14 @@ func TestSchemeOfTheCredential268(t *testing.T) {
 		sentNothing(t, w, err)
 	}
 	for name, set := range map[string]func(w *world, host string){
-		"#268 THEOS_GIT_HOST=http://": func(w *world, host string) { w.vars[nocluster.HostVar] = "http://" + host },
+		"#268 THOPUS_GIT_HOST=http://": func(w *world, host string) { w.vars[nocluster.HostVar] = "http://" + host },
 		"#268 an http origin remote": func(w *world, host string) {
 			delete(w.vars, nocluster.HostVar)
 			delete(w.vars, nocluster.TokenVar)
 			w.run.origin = "http://" + host + "/webshop/theos-webshop.git"
 			w.run.out = "password=" + w.token + "\n"
 		},
-		"#268 https with THEOS_GIT_HOST=http://": func(w *world, host string) {
+		"#268 https with THOPUS_GIT_HOST=http://": func(w *world, host string) {
 			w.vars[nocluster.HostVar] = "http://" + host
 			w.provider().Spec.URL = "https://" + host
 		},
@@ -517,8 +517,8 @@ func TestSchemeOfTheCredential268(t *testing.T) {
 	}
 }
 
-// #268: THEOS_GIT_TOKEN goes only to THEOS_GIT_HOST, which is set beside
-// it: with the token and no THEOS_GIT_HOST each command refuses before any
+// #268: THOPUS_GIT_TOKEN goes only to THOPUS_GIT_HOST, which is set beside
+// it: with the token and no THOPUS_GIT_HOST each command refuses before any
 // request, without reading the origin remote. Without the token, git
 // credential fill is asked for the origin remote's host.
 func TestTokenNeedsItsHost268(t *testing.T) {

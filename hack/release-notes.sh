@@ -43,7 +43,7 @@
 #   REPO      owner/name, for the links (default JairJosafath/thopus)
 #   RESULTS   the directory the repository keeps the factory's reports in (default docs/results)
 #
-# The factory's numbers (#66): theos-session report writes a release's as
+# The factory's numbers (#66): thopus-session report writes a release's as
 # RESULTS/<tag>.md, and the notes link that page when the release's tree has
 # it. A release with no report has no such line.
 set -euo pipefail
@@ -146,11 +146,11 @@ release's namespace and Gitea's, then the chart with the projects in
 kubectl apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.4/sandbox.yaml
 kubectl -n agent-sandbox-system patch deployment agent-sandbox-controller --type=json \\
   -p '[{"op":"replace","path":"/spec/template/spec/containers/0/args/0","value":"--leader-elect=false"}]'
-for ns in theos-system gitea; do
+for ns in thopus-system gitea; do
   kubectl create namespace \$ns --dry-run=client -o yaml | kubectl apply -f -
 done
 helm install theos oci://$REGISTRY/charts/theos --version $VERSION \\
-  -n theos-system --wait --timeout 10m \\
+  -n thopus-system --wait --timeout 10m \\
   --set gitea.createNamespace=false \\
   --set 'gitea.projects={webshop}'
 \`\`\`

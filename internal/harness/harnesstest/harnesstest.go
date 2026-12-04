@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -63,7 +63,7 @@ func Run(t *testing.T, h harness.Harness) {
 // a name; and, for LeadFiles, files at local paths, each once, the same at
 // every render, the playbook whole in one of them, each Agent's boundaries
 // whole in one that names its subagent (and its model, where the harness
-// runs each role on its own), theos mcp named where the harness speaks
+// runs each role on its own), thopus mcp named where the harness speaks
 // MCP, and the generated marker in each file but JSON. Where the harness
 // enforces each role's tools (RoleGrants), no role starts agents, the
 // reviewer, the triager and the verifier write nothing, the triager runs
@@ -94,9 +94,9 @@ func Check(h harness.Harness) []string {
 	c.files(files, again)
 	c.roles(p, files, h.Capabilities())
 	if h.Capabilities().MCP && !slices.ContainsFunc(files, func(f harness.File) bool {
-		return bytes.Contains(f.Data, []byte(`"theos"`)) && bytes.Contains(f.Data, []byte(`"mcp"`))
+		return bytes.Contains(f.Data, []byte(`"thopus"`)) && bytes.Contains(f.Data, []byte(`"mcp"`))
 	}) {
-		c.fail("no file starts theos mcp, though the harness speaks MCP")
+		c.fail("no file starts thopus mcp, though the harness speaks MCP")
 	}
 	return c.problems
 }

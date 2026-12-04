@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -173,7 +173,7 @@ var _ = Describe("A Task outside the cluster", func() {
 			g.Expect(offers).To(HaveLen(1))
 			g.Expect(offers[0]).To(ContainSubstring("account=" + outsideAccount))
 			g.Expect(offers[0]).To(ContainSubstring("@" + outsideAccount))
-			g.Expect(offers[0]).To(ContainSubstring("THEOS_OPERATOR=c4admin"))
+			g.Expect(offers[0]).To(ContainSubstring("THOPUS_OPERATOR=c4admin"))
 			g.Expect(offers[0]).To(HaveSuffix(model.OutsideLossLine() + "\n"))
 			g.Expect(gitFake.BranchExists(ns, "orders-api", "task/"+name)).To(BeTrue())
 		}).Should(Succeed())

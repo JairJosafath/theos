@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# The agent image: theos-agent and Claude Code on a toolchain image (BASE: the minimal
+# The agent image: thopus-agent and Claude Code on a toolchain image (BASE: the minimal
 # one in hack/toolchain-base by default, or hack/toolchain-go), so the agent
 # checks its work with exactly the tools CI uses. Tasks run it in an Agent Sandbox.
-# It holds theos-env too: the agent runs commands in a leased test environment
+# It holds thopus-env too: the agent runs commands in a leased test environment
 # with it, and a local environment's lease pod copies it in from this image
 # (docs/plans/done/test-environments.md, T4).
 # Build from the repository root: docker build -f hack/agent/Dockerfile .
@@ -17,8 +17,8 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     && retry go mod download
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -o /theos-agent ./cmd/theos-agent \
-    && CGO_ENABLED=0 go build -o /theos-env ./cmd/theos-env
+    CGO_ENABLED=0 go build -o /thopus-agent ./cmd/thopus-agent \
+    && CGO_ENABLED=0 go build -o /thopus-env ./cmd/thopus-env
 
 FROM ${BASE}
 ARG CLAUDE_CODE_VERSION=2.1.286
@@ -27,8 +27,8 @@ RUN npm install -g --fetch-retries=5 "@anthropic-ai/claude-code@${CLAUDE_CODE_VE
 # (docs/plans/harnesses.md, decision 9). Codex is experimental (step 4).
 ARG CODEX_VERSION=0.173.0
 RUN npm install -g --fetch-retries=5 "@openai/codex@${CODEX_VERSION}" && npm cache clean --force
-COPY --from=build /theos-agent /usr/local/bin/theos-agent
-COPY --from=build /theos-env /usr/local/bin/theos-env
+COPY --from=build /thopus-agent /usr/local/bin/thopus-agent
+COPY --from=build /thopus-env /usr/local/bin/thopus-env
 # IS_SANDBOX: the pod is the sandbox, so Claude Code may skip permission prompts
 # as root. The rest keeps the CLI from updating itself or phoning home for
 # anything but the model.
@@ -36,4 +36,4 @@ ENV IS_SANDBOX=1 \
     DISABLE_AUTOUPDATER=1 \
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
     DISABLE_TELEMETRY=1
-ENTRYPOINT ["/usr/local/bin/theos-agent"]
+ENTRYPOINT ["/usr/local/bin/thopus-agent"]

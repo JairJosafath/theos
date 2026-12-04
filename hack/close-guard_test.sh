@@ -8,7 +8,7 @@
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 HOOK="$(cd "$(dirname "$0")" && pwd)/close-guard.sh"
-export GH_TOKEN=x FAKE=$T/github CALLED=$T/called THEOS_GITHUB_REPO=JairJosafath/thopus
+export GH_TOKEN=x FAKE=$T/github CALLED=$T/called THOPUS_GITHUB_REPO=JairJosafath/thopus
 unset IS_SANDBOX # an agent sandbox sets it; the hook does nothing there (#1894)
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2] want [$3]"; fail=1; fi; }
@@ -164,7 +164,7 @@ hook "gh api -X POST repos/JairJosafath/thopus/issues/467/comments -f body='set 
 check "api: a comment, allowed, no gh call" "$(decision) $(calls)" "none 0"
 hook 'gh api -X PATCH repos/someone/else/issues/467 -f state=closed'
 check "api: another repository's issue, no gh call" "$(decision) $(calls)" "none 0"
-hook 'gh api -X PATCH "repos/$THEOS_GITHUB_REPO/issues/$n" -f state=closed'
+hook 'gh api -X PATCH "repos/$THOPUS_GITHUB_REPO/issues/$n" -f state=closed'
 check "api: an issue it can't name is denied" "$(decision) $(reason | grep -c 'could not tell which issue')" "deny 1"
 hook 'hack/lib/github.sh duplicate 467 300'
 check "duplicate: a parent with an open step, denied" "$(decision) $(reason | grep -c 'its step #475 is open')" "deny 1"

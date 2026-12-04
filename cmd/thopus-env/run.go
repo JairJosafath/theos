@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -59,7 +59,7 @@ func runMain(args []string, stdout, stderr io.Writer, getenv func(string) string
 		max: model.TestEnvMaxTree, stdout: stdout, stderr: stderr}
 	code, err := c.run(context.Background(), argv)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 		return exitFailed
 	}
 	return code
@@ -156,7 +156,7 @@ func (c *caller) follow(r io.Reader, root *os.Root) (int, error) {
 		case frameStderr:
 			_, _ = c.stderr.Write(payload)
 		case frameMessage:
-			_, _ = fmt.Fprintf(c.stderr, "theos-env: %s: %s\n", c.name, payload)
+			_, _ = fmt.Fprintf(c.stderr, "thopus-env: %s: %s\n", c.name, payload)
 		case frameFiles:
 			if !started {
 				start()
@@ -192,7 +192,7 @@ func (c *caller) report(written []treeFile) {
 	if len(written) > len(names) {
 		more = fmt.Sprintf(" and %d more", len(written)-len(names))
 	}
-	_, _ = fmt.Fprintf(c.stderr, "theos-env: %s changed or added %s%s\n", c.name, strings.Join(names, ", "), more)
+	_, _ = fmt.Fprintf(c.stderr, "thopus-env: %s changed or added %s%s\n", c.name, strings.Join(names, ", "), more)
 }
 
 // client is the HTTP client for the environment: one that trusts the

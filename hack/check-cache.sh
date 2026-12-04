@@ -278,7 +278,7 @@ record() {
   [ -s "$claim" ] && agent=$(jq -r '.name // empty' "$claim" 2>/dev/null)
   if ! { mkdir -p "$DIR" &&
     printf 'when=%s\ncheckout=%s\nagent=%s\n' \
-      "$(date '+%Y-%m-%d %H:%M')" "$(git rev-parse --show-toplevel)" "${agent:-${THEOS_AGENT:-}}" >"$DIR/$t.$$" &&
+      "$(date '+%Y-%m-%d %H:%M')" "$(git rev-parse --show-toplevel)" "${agent:-${THOPUS_AGENT:-}}" >"$DIR/$t.$$" &&
     mv "$DIR/$t.$$" "$DIR/$t"; } 2>/dev/null; then
     rm -f "$DIR/$t.$$" 2>/dev/null
     echo "make check: passed on tree $t; warning: $DIR is not writable, pass not recorded" >&2

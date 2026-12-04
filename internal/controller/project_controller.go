@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -69,7 +69,7 @@ type ProjectReconciler struct {
 	// agent fence then lets sandboxes reach the proxy's pods.
 	ModelProxyURL string
 	// OperatorVersion and ChartVersion are written to status.factory:
-	// buildinfo.Version and the chart's THEOS_CHART_VERSION.
+	// buildinfo.Version and the chart's THOPUS_CHART_VERSION.
 	OperatorVersion string
 	ChartVersion    string
 	// UIServiceAccount is the UI's ServiceAccount, let read the pods of every

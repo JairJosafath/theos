@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -140,9 +140,9 @@ var _ = Describe("Crew verify", func() {
 			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskVerifying))
 			g.Expect(task.Status.Round).To(Equal(int32(round)))
 			g.Expect(sandboxEnv(g, ns, fmt.Sprintf("%s-r%d-verify-a1", name, round))).To(ContainElements(
-				map[string]any{"name": "THEOS_ROLE", "value": "verify"},
-				map[string]any{"name": "THEOS_MODEL", "value": "claude-haiku-5-5"},
-				map[string]any{"name": "THEOS_BRANCH", "value": "task/" + name},
+				map[string]any{"name": "THOPUS_ROLE", "value": "verify"},
+				map[string]any{"name": "THOPUS_MODEL", "value": "claude-haiku-5-5"},
+				map[string]any{"name": "THOPUS_BRANCH", "value": "task/" + name},
 			))
 		}).Should(Succeed())
 	}

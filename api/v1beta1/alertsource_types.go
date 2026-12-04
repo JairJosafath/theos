@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ const (
 
 // AlertSourceSpec names one sender of alerts and how its alerts are read
 // (docs/plans/done/alerts.md, decision 1). The label rule below is #187.
-// +kubebuilder:validation:XValidation:rule="(has(self.containerLabel) ? self.containerLabel : 'theos_container') != (has(self.namespaceLabel) ? self.namespaceLabel : 'namespace')",message="containerLabel and namespaceLabel must differ, their defaults theos_container and namespace included: one label can't name both an alert's Container and its namespace"
+// +kubebuilder:validation:XValidation:rule="(has(self.containerLabel) ? self.containerLabel : 'thopus_container') != (has(self.namespaceLabel) ? self.namespaceLabel : 'namespace')",message="containerLabel and namespaceLabel must differ, their defaults thopus_container and namespace included: one label can't name both an alert's Container and its namespace"
 type AlertSourceSpec struct {
 	// type is the sender: alertmanager, sentry or generic. Immutable, since
 	// the type decides what makes two deliveries the same alert.
@@ -55,7 +55,7 @@ type AlertSourceSpec struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=100
 	// +kubebuilder:validation:Pattern=`^[^\p{Z}\p{C}]+$`
-	// +kubebuilder:default=theos_container
+	// +kubebuilder:default=thopus_container
 	// +optional
 	ContainerLabel string `json:"containerLabel,omitempty"`
 

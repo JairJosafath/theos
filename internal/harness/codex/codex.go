@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ limitations under the License.
 // AGENTS.md, which Codex reads from the project root; a custom agent in
 // .codex/agents/theos-<agent>.toml for each Agent a Crew names, on its
 // Agent's model, its role's boundaries its developer instructions; and
-// theos mcp in .codex/config.toml, which Codex loads for a trusted project.
+// thopus mcp in .codex/config.toml, which Codex loads for a trusted project.
 // Written from Codex's documentation of 2026-11 (learn.chatgpt.com/docs:
 // agents-md, subagents, extend/mcp, config-reference).
 //
@@ -40,7 +40,7 @@ import (
 // Harness is Codex.
 type Harness struct{}
 
-// Name is the harness's name, as theos agents -harness takes it.
+// Name is the harness's name, as thopus agents -harness takes it.
 const Name = "codex"
 
 var (
@@ -68,7 +68,7 @@ const (
 func (Harness) Render(p method.Project) ([]harness.File, error) {
 	files := []harness.File{
 		{Path: FileAgents, Data: []byte("<!-- " + harness.Generated + " -->\n\n" + method.Playbook(p))},
-		{Path: FileConfig, Data: []byte("# " + harness.Generated + "\n\n[mcp_servers.theos]\ncommand = \"theos\"\n" +
+		{Path: FileConfig, Data: []byte("# " + harness.Generated + "\n\n[mcp_servers.thopus]\ncommand = \"thopus\"\n" +
 			"args = [\"mcp\"]\n")},
 	}
 	agents, err := harness.AgentRoles(p)

@@ -29,7 +29,7 @@ export default defineConfig({
   base: './',
   // The release this UI is: the image's VERSION build arg (Dockerfile), dev otherwise.
   define: {
-    __C4_UI_VERSION__: JSON.stringify(process.env.THEOS_UI_VERSION || 'dev'),
+    __C4_UI_VERSION__: JSON.stringify(process.env.THOPUS_UI_VERSION || 'dev'),
   },
   plugins: [react(), k8sGateway()],
   test: {

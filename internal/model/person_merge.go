@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import (
 )
 
 // A person's merge in the lead runtime (docs/plans/lead-runtime.md,
-// decision 8; docs/plans/no-cluster.md, decision 10): theos merge merges an
+// decision 8; docs/plans/no-cluster.md, decision 10): thopus merge merges an
 // approved pull request from a person's terminal, and holds what no host
 // is trusted to hold for it there: a counted approving verdict on the
 // pull request's head from a session other than its author's, the checks
@@ -72,7 +72,7 @@ const hostGitHub = "github"
 // them, for no host counts an approval by a pull request's author.
 type MergeAccounts struct {
 	// Person is the protecting account's login, "" where it is not known,
-	// as when theos merge runs as the merging account.
+	// as when thopus merge runs as the merging account.
 	Person, Merger, Reviewer string
 }
 

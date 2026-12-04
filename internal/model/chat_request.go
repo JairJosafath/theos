@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ const (
 	jsonString       = "string"
 )
 
-// ChatRequest is the one write a chat command becomes, made by theos-chat
+// ChatRequest is the one write a chat command becomes, made by thopus-chat
 // as the person who gave it, in the Chat's namespace (docs/plans/done/chat-matrix.md,
 // "The CRDs stay the truth"). CheckChatRequest holds it to the allowlist.
 type ChatRequest struct {
@@ -137,7 +137,7 @@ type ChatDeployView struct {
 	Target, After, Version, Approved string
 }
 
-// ChatItem is what a thread is about, as theos-chat recorded it when it
+// ChatItem is what a thread is about, as thopus-chat recorded it when it
 // posted the root: its event, the object's name, and for a spec the head
 // commit shown, for a deploy the DeployTarget.
 type ChatItem struct {

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -158,7 +158,7 @@ func TestAgentNetworkFence(t *testing.T) {
 			},
 			{To: []networkingv1.NetworkPolicyPeer{{NamespaceSelector: namespace("forge")}}},
 			{To: []networkingv1.NetworkPolicyPeer{{NamespaceSelector: namespace("gitea")}}},
-			// The project's own test environment pods, on theos-env's port,
+			// The project's own test environment pods, on thopus-env's port,
 			// and nothing else of the namespace (docs/plans/done/test-environments.md, T5).
 			{
 				To: []networkingv1.NetworkPolicyPeer{{PodSelector: &metav1.LabelSelector{
@@ -197,12 +197,12 @@ func TestAgentNetworkFence(t *testing.T) {
 
 	// With a model proxy, one more rule: its pods in the release namespace, on
 	// its port, and nothing else of that namespace (#1136).
-	proxied := fence(t, &ProjectReconciler{SourceNamespace: "theos-system",
-		ModelProxyURL: "http://c4-model-proxy.theos-system.svc:8080"})
+	proxied := fence(t, &ProjectReconciler{SourceNamespace: "thopus-system",
+		ModelProxyURL: "http://c4-model-proxy.thopus-system.svc:8080"})
 	proxyPort := intstr.FromInt32(8080)
 	want.Egress = append(want.Egress, networkingv1.NetworkPolicyEgressRule{
 		To: []networkingv1.NetworkPolicyPeer{{
-			NamespaceSelector: namespace("theos-system"),
+			NamespaceSelector: namespace("thopus-system"),
 			PodSelector:       &metav1.LabelSelector{MatchLabels: map[string]string{"app.kubernetes.io/name": "c4-model-proxy"}},
 		}},
 		Ports: []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &proxyPort}},
@@ -242,7 +242,7 @@ func TestAgentNetworkFence(t *testing.T) {
 
 // The project's test environment fence (docs/plans/done/test-environments.md, T5)
 // selects every lease pod the local provider makes, lets in only the
-// project's agent sandboxes on theos-env's port, and lets out only cluster
+// project's agent sandboxes on thopus-env's port, and lets out only cluster
 // DNS and public HTTPS: no Git host, no model proxy, no private range.
 func TestTestEnvironmentFence(t *testing.T) {
 	scheme := fenceScheme(t)
@@ -250,8 +250,8 @@ func TestTestEnvironmentFence(t *testing.T) {
 	forge := &c4v1beta1.GitProvider{ObjectMeta: objectMeta("apps", "forge"),
 		Spec: c4v1beta1.GitProviderSpec{URL: "http://forgejo.forge.svc.cluster.local:3000"}}
 	c := fake.NewClientBuilder().WithScheme(scheme).WithObjects(project, forge).Build()
-	r := &ProjectReconciler{Client: c, Scheme: scheme, SourceNamespace: "theos-system",
-		ModelProxyURL: "http://c4-model-proxy.theos-system.svc:8080"}
+	r := &ProjectReconciler{Client: c, Scheme: scheme, SourceNamespace: "thopus-system",
+		ModelProxyURL: "http://c4-model-proxy.thopus-system.svc:8080"}
 	if err := r.ensureTestEnvironmentNetwork(context.Background(), project); err != nil {
 		t.Fatal(err)
 	}
@@ -306,7 +306,7 @@ func TestTestEnvironmentFence(t *testing.T) {
 	}
 
 	// And the agent fence lets a sandbox out to that pod, in its own
-	// namespace, on theos-env's port alone.
+	// namespace, on thopus-env's port alone.
 	if err := r.ensureAgentNetwork(context.Background(), project); err != nil {
 		t.Fatal(err)
 	}
@@ -327,7 +327,7 @@ func TestTestEnvironmentFence(t *testing.T) {
 			if sel.Matches(labels.Set(pod.Labels)) {
 				reached = true
 				if !reflect.DeepEqual(rule.Ports, []networkingv1.NetworkPolicyPort{{Protocol: &tcp, Port: &envPort}}) {
-					t.Errorf("the sandbox reaches a lease pod on %v, want theos-env's port alone", rule.Ports)
+					t.Errorf("the sandbox reaches a lease pod on %v, want thopus-env's port alone", rule.Ports)
 				}
 			}
 		}

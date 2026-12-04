@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,14 +23,14 @@ import (
 
 func TestTestRunBranch(t *testing.T) {
 	id := LeaseID("devices", "add-share-sheet-r1-implement")
-	if got := TestRunEndpoint(id); got != "git:theos-env/"+id {
+	if got := TestRunEndpoint(id); got != "git:thopus-env/"+id {
 		t.Errorf("TestRunEndpoint = %q", got)
 	}
 	if branch, ok := TestRunBranchOf(TestRunEndpoint(id)); !ok || branch != TestRunBranch(id) {
 		t.Errorf("TestRunBranchOf = %q, %v; want the lease's branch", branch, ok)
 	}
 	for _, endpoint := range []string{"http://browser-0123456789.apps:7070", "https://203.0.113.7:443", "git:main",
-		"git:theos-env/", ""} {
+		"git:thopus-env/", ""} {
 		if _, ok := TestRunBranchOf(endpoint); ok {
 			t.Errorf("TestRunBranchOf(%q) names a test-run branch", endpoint)
 		}

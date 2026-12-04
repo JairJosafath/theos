@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ var sessionFlag = regexp.MustCompile(`(?m)^\s*- --session-binary-url=(\S+)$`)
 
 // TestReleasedChartNamesItsSessionClient packages the chart as Release does
 // and renders it: the operator tells scaffolded devcontainers where to download
-// theos-session. By default that is the UI, whose image carries the client under
+// thopus-session. By default that is the UI, whose image carries the client under
 // /downloads/, so a release of the private repository needs no GitHub login
 // (#1151): the port-forward's localhost, or behind an Ingress the first
 // ui.allowedHosts entry over ui.sessionBinaryScheme, https unless set
@@ -49,19 +49,19 @@ func TestReleasedChartNamesItsSessionClient(t *testing.T) {
 	}
 	pkg := filepath.Join(dir, "theos-"+version+".tgz")
 	manager := "templates/manager/manager.yaml"
-	github := "https://github.com/JairJosafath/thopus/releases/download/v" + version + "/theos-session-linux-${arch}"
+	github := "https://github.com/JairJosafath/thopus/releases/download/v" + version + "/thopus-session-linux-${arch}"
 
 	cases := []struct {
 		name string
 		set  []string
 		want string
 	}{
-		{"default: the UI over port-forward", nil, "http://localhost:8080/downloads/theos-session-linux-${arch}"},
-		{"the UI's port", []string{"ui.service.port=9090"}, "http://localhost:9090/downloads/theos-session-linux-${arch}"},
+		{"default: the UI over port-forward", nil, "http://localhost:8080/downloads/thopus-session-linux-${arch}"},
+		{"the UI's port", []string{"ui.service.port=9090"}, "http://localhost:9090/downloads/thopus-session-linux-${arch}"},
 		{"behind an Ingress: the first allowed host", []string{"ui.allowedHosts={factory.example.com,other.example.com}"},
-			"https://factory.example.com/downloads/theos-session-linux-${arch}"},
+			"https://factory.example.com/downloads/thopus-session-linux-${arch}"},
 		{"#1704: an Ingress without TLS", []string{"ui.allowedHosts={factory.example.com}", "ui.sessionBinaryScheme=http"},
-			"http://factory.example.com/downloads/theos-session-linux-${arch}"},
+			"http://factory.example.com/downloads/thopus-session-linux-${arch}"},
 		{"the UI off: the release's files", []string{"ui.enabled=false"}, github},
 		{"a set value replaces the default", []string{"sessionBinaryURL=https://x.example.com/${arch}"},
 			"https://x.example.com/${arch}"},
@@ -96,22 +96,22 @@ func TestReleasedChartNamesItsSessionClient(t *testing.T) {
 		}
 	}
 	// Both places the chart's default downloads from serve a SHA256SUMS over
-	// both binaries next to them, which the theos-session feature checks the
+	// both binaries next to them, which the thopus-session feature checks the
 	// download against (#1175): the release's files and the UI image's
 	// /downloads/ (ui/Dockerfile; ui/server.mjs serves it, its test shows).
-	// A remote TestEnvironment's machine checks theos-env against the same
+	// A remote TestEnvironment's machine checks thopus-env against the same
 	// SHA256SUMS (docs/plans/done/test-environments.md, step 7), an EC2 Mac its
 	// darwin build (step 9).
 	if !strings.Contains(string(create), " SHA256SUMS") {
 		t.Errorf("release.yml's gh release create doesn't attach SHA256SUMS: %s", create)
 	}
 	sums := regexp.MustCompile(`(?m)^\s*sha256sum (.*) >SHA256SUMS$`).FindSubmatch(workflow)
-	for _, bin := range []string{"theos-session-linux-amd64", "theos-session-linux-arm64",
-		"theos-env-linux-amd64", "theos-env-linux-arm64", "theos-env-darwin-amd64", "theos-env-darwin-arm64"} {
+	for _, bin := range []string{"thopus-session-linux-amd64", "thopus-session-linux-arm64",
+		"thopus-env-linux-amd64", "thopus-env-linux-arm64", "thopus-env-darwin-amd64", "thopus-env-darwin-arm64"} {
 		if sums == nil || !slices.Contains(strings.Fields(string(sums[1])), bin) {
 			t.Errorf("release.yml's SHA256SUMS doesn't cover %s (%q)", bin, sums)
 		}
-		if !strings.HasPrefix(bin, "theos-session-") && !strings.Contains(string(create), " "+bin) {
+		if !strings.HasPrefix(bin, "thopus-session-") && !strings.Contains(string(create), " "+bin) {
 			t.Errorf("release.yml's gh release create doesn't attach %s: %s", bin, create)
 		}
 	}
@@ -120,7 +120,7 @@ func TestReleasedChartNamesItsSessionClient(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The UI image serves the Session client alone.
-	uiSums := "sha256sum theos-session-linux-amd64 theos-session-linux-arm64 >SHA256SUMS"
+	uiSums := "sha256sum thopus-session-linux-amd64 thopus-session-linux-arm64 >SHA256SUMS"
 	if !strings.Contains(string(dockerfile), uiSums) {
 		t.Errorf("ui/Dockerfile doesn't write SHA256SUMS next to the binaries it serves (%s)", uiSums)
 	}

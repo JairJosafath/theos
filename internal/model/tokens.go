@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -133,7 +133,7 @@ type RunRecord struct {
 
 // Record is the record of a run of sandbox in round that ends at, and false
 // for a sandbox that is gone: whoever ended it recorded it. The role is the one
-// theos-agent reported when it is a known role, else the one in the sandbox's name,
+// thopus-agent reported when it is a known role, else the one in the sandbox's name,
 // so a role the Task's status can't hold never fails its status write.
 func (s RunState) Record(round int, sandbox string, at time.Time) (RunRecord, bool) {
 	if !s.Started {

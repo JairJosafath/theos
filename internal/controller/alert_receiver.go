@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -68,7 +68,7 @@ const DefaultAlertDrainTimeout = 5 * time.Second
 // failed, a Git host that is down, before it tries again.
 const alertDrainRetry = 100 * time.Millisecond
 
-// The results theos_alert_deliveries_total counts deliveries by, and
+// The results thopus_alert_deliveries_total counts deliveries by, and
 // alertDropped the alerts that were taken and never filed.
 const (
 	alertAccepted     = "accepted"
@@ -85,7 +85,7 @@ const (
 // delivery nobody authenticated is counted here alone: it writes nothing to
 // the API server.
 var alertDeliveries = prometheus.NewCounterVec(prometheus.CounterOpts{
-	Name: "theos_alert_deliveries_total",
+	Name: "thopus_alert_deliveries_total",
 	Help: "Deliveries to an AlertSource, by result; result=\"dropped\" counts the alerts taken and never filed " +
 		"because the operator stopped first.",
 }, []string{"result"})

@@ -9,7 +9,7 @@
 set -euo pipefail
 
 # Default: the pool cluster this checkout leased (hack/lib/github.sh cluster name), else theos.
-CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo theos)}"
+CLUSTER="${KIND_CLUSTER:-$("$(dirname "${BASH_SOURCE[0]}")/lib/github.sh" cluster name 2>/dev/null || echo thopus)}"
 OUT="${OUT:-docs/screenshots}"
 WORK="$(mktemp -d)"
 trap 'kill $(jobs -p) 2>/dev/null || true; rm -rf "$WORK"' EXIT
@@ -135,8 +135,8 @@ m5_active() {
 }
 
 m5_stale() {
-    p "kubectl -n webshop exec session-orders-api -c client -- pkill -KILL theos-session"
-    kubectl -n webshop exec session-orders-api -c client -- pkill -KILL theos-session
+    p "kubectl -n webshop exec session-orders-api -c client -- pkill -KILL thopus-session"
+    kubectl -n webshop exec session-orders-api -c client -- pkill -KILL thopus-session
     echo "Killed the client at $(date -u +%T); watching the Session:"
     for _ in $(seq 1 40); do
         phase=$(kubectl -n webshop get sessions -o jsonpath='{.items[0].status.phase}')

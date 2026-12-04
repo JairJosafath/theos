@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -408,7 +408,7 @@ var _ = Describe("Crew approval rules", func() {
 		Expect(gitFake.PullRequests(ns, "orders-api")[0].Merged).To(BeTrue())
 	})
 
-	// theos-chat on chatFake, as its own ServiceAccount, beside the operator
+	// thopus-chat on chatFake, as its own ServiceAccount, beside the operator
 	// (#92): a waiting change is a thread in reviews, as a waiting spec is
 	// one in specs.
 	It("puts a waiting change up in chat, once, and merges it when a person approves it there, as them", func() {
@@ -429,8 +429,8 @@ var _ = Describe("Crew approval rules", func() {
 		reviews := chatRoom(chat, model.ChatReviews)
 
 		By("posting one thread in reviews for the change, with the rule that holds it")
-		theosChat := newTheosChat()
-		chatPass(theosChat, chat)
+		thopusChat := newThopusChat()
+		chatPass(thopusChat, chat)
 		var root string
 		for id, body := range botPosts(reviews, bot) {
 			if strings.Contains(body, "Change for issue #1") {
@@ -441,13 +441,13 @@ var _ = Describe("Crew approval rules", func() {
 		}
 		Expect(root).NotTo(BeEmpty(), "no thread for the waiting change among %v", botPosts(reviews, bot))
 		posted := len(botPosts(reviews, bot))
-		chatPass(theosChat, chat)
-		chatPass(newTheosChat(), chat)
+		chatPass(thopusChat, chat)
+		chatPass(newThopusChat(), chat)
 		Expect(botPosts(reviews, bot)).To(HaveLen(posted), "nothing more on the next pass, nor after a restart")
 
 		By("refusing a stranger's approve, which changes nothing")
 		chatFake.Post(reviews, malloryID, "approve", root)
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(reviews, bot, "m.thread", root)).To(ConsistOf(ContainSubstring(
 			malloryID + " is not one of Chat chat's people, so nothing was done")))
 		task := &c4v1beta1.Task{}
@@ -456,7 +456,7 @@ var _ = Describe("Crew approval rules", func() {
 
 		By("writing a listed person's approve as that person, and the operator merging the change")
 		chatFake.Post(reviews, adaID, "approve", root)
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(reviews, bot, "m.thread", root)).To(ContainElement(
 			"Done as " + ada + ": approved the change at " + head[:7] + "; the operator merges it."))
 		Expect(k8sClient.Get(ctx, key(ns, name), task)).To(Succeed())
@@ -472,7 +472,7 @@ var _ = Describe("Crew approval rules", func() {
 			ada + " approved it in chat, as the Crew's approval rules ask")))
 
 		By("editing the thread's root as the change merged, and marking it done")
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(reviews, bot, "m.replace", root)).To(ContainElement(ContainSubstring(
 			"Merged: " + ada + " approved it in chat.")))
 		Expect(related(reviews, bot, "m.annotation", root)).To(ConsistOf(model.ChatDoneReaction))
@@ -491,8 +491,8 @@ var _ = Describe("Crew approval rules", func() {
 		Expect(asUser(ada).Create(ctx, chat)).To(Succeed())
 		chatReady(chat, metav1.ConditionTrue, model.ChatReady)
 		reviews := chatRoom(chat, model.ChatReviews)
-		theosChat := newTheosChat()
-		chatPass(theosChat, chat)
+		thopusChat := newThopusChat()
+		chatPass(thopusChat, chat)
 		var root string
 		for id, body := range botPosts(reviews, bot) {
 			if strings.Contains(body, "Change for issue #1") {
@@ -502,7 +502,7 @@ var _ = Describe("Crew approval rules", func() {
 		Expect(root).NotTo(BeEmpty())
 
 		chatFake.Post(reviews, adaID, "changes: Keep the old column for one release.", root)
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(reviews, bot, "m.thread", root)).To(ContainElement(
 			"Done as " + ada + ": asked for changes at " + head[:7] + "; the next round takes them."))
 		Eventually(func(g Gomega) {

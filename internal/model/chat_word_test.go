@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -152,7 +152,7 @@ func TestChatPersonFor(t *testing.T) {
 	}
 }
 
-// What theos-chat answers: a stranger's refusal in one line, the API
+// What thopus-chat answers: a stranger's refusal in one line, the API
 // server's refusal with its words, and what was done as whom.
 func TestChatAnswers(t *testing.T) {
 	refusal := ChatStrangerRefusal("@mallory:example.org", "webshop", "spec.people")

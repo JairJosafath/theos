@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -41,7 +41,7 @@ import (
 const RemoteRunnerDir = "/var/lib/theos-runner"
 
 // CIStartGrace is how long a CI lease's machine may take to start its
-// runner while a job waits: boot, download the runner and theos-env, and
+// runner while a job waits: boot, download the runner and thopus-env, and
 // have its metadata service turned off. One that hasn't called the CI host
 // by then is returned.
 const CIStartGrace = 20 * time.Minute

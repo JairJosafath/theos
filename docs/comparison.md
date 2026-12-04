@@ -1,4 +1,4 @@
-# theos next to Warp's software factory
+# thopus next to Warp's software factory
 
 Last checked: 2026-11-09 (#65). Recheck at each minor release
 ([ROADMAP.md](../ROADMAP.md)); a cell about Warp is only what Warp's own
@@ -43,7 +43,7 @@ current. [README.md](../README.md#the-loop) draws the loop,
 | Loop: monitor | a failed or degraded deploy files a bug, and so does an alert from Alertmanager, Sentry or any tool that posts JSON, counted on its issue when it fires again and folded past a daily limit ([alerts.md](alerts.md)) | listed as a stage of Warp Factories |
 | Who merges | the factory, once CI, the reviewer and the verifier pass; a person approves specs and deploys, and the changes a Crew's `approval` rules hold for one: by path, label and size, with documentation on CI alone if you say so. The triager labels an issue `risk/high` for those rules, and the reviewer can hold a change for you that no rule names, never let one past a rule | a person merges each pull request in the documented workflow; setup asks where people enter, such as high-risk changes |
 | New software | describe a C4-style model or a Brief in plain words; the operator scaffolds each repository from pinned templates, with CI, a devcontainer and agent guides | starts from a repository that exists |
-| Existing software | `spec.adopt` takes over a repository as it is, with no template: its own check command and CI, `theos-session adopt` to propose the model, and a page that walks it ([adopt.md](adopt.md)). **On the factory's own Git host only, until GitHub is one (#57)** | built for it, on GitHub in place |
+| Existing software | `spec.adopt` takes over a repository as it is, with no template: its own check command and CI, `thopus-session adopt` to propose the model, and a page that walks it ([adopt.md](adopt.md)). **On the factory's own Git host only, until GitHub is one (#57)** | built for it, on GitHub in place |
 | Keeping repositories to a standard | Standards: a version bump arrives in every Container as a pull request the operator opens and merges | skills shared across repositories |
 | Agent harness | Claude Code and OpenAI's Codex CLI, picked per Agent on one image, and a scripted stand-in for demos and tests; a Benchmark compares two on the same goals. **Codex is experimental until a real run is recorded; OpenCode and the Gemini CLI: not yet** | Warp Agent, Claude Code, Codex |
 | Models | Claude's and OpenAI's, and a model you host (Ollama, vLLM, LiteLLM) as an upstream of the model proxy; no key enters a sandbox whatever the vendor, and a cost is worked out from tokens where you give a model a price | any, per Warp, open-weight ones included |

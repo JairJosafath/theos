@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -78,7 +78,7 @@ func LeadProject(m *Model) method.Project {
 	return p
 }
 
-// Harnesses are the harnesses theos agents writes the lead's files for, by
+// Harnesses are the harnesses thopus agents writes the lead's files for, by
 // name: the tool the person opens the project in plays the lead, and its
 // subagents every role (decision 7; docs/harness-authoring.md).
 var Harnesses = map[string]harness.LeadFiles{
@@ -134,7 +134,7 @@ func Agents(out io.Writer, m *Model, name string, fsys fs.FS, write func(path st
 }
 
 // agentDrift prints each of the lead's files fsys lacks or holds otherwise
-// than theos agents writes it, for each harness whose files the project
+// than thopus agents writes it, for each harness whose files the project
 // has, else Claude Code's. A model with no Crew has none to check.
 func agentDrift(out io.Writer, m *Model, fsys fs.FS) error {
 	if fsys == nil || len(m.Crews) == 0 {
@@ -166,9 +166,9 @@ func agentDrift(out io.Writer, m *Model, fsys fs.FS) error {
 		}
 	}
 	for _, d := range drifts {
-		says := "changed since theos agents wrote it; theos agents writes it again"
+		says := "changed since thopus agents wrote it; thopus agents writes it again"
 		if d.Missing {
-			says = "not written; theos agents writes it"
+			says = "not written; thopus agents writes it"
 		}
 		if _, err := fmt.Fprintf(out, "%s: %s\n", d.Path, says); err != nil {
 			return err

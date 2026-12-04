@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -65,7 +65,7 @@ type ChatCommand struct {
 }
 
 // ErrChatUnknownCommand is a message that starts with no word the room
-// takes; theos-chat decides whether it was meant for the bot at all.
+// takes; thopus-chat decides whether it was meant for the bot at all.
 var ErrChatUnknownCommand = errors.New("unknown command")
 
 // ErrChatInvalidCommand is a command the room takes, said wrongly or in the

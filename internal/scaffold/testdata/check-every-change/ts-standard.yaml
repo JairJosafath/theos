@@ -57,11 +57,11 @@ jobs:
         # registry lacks fails here instead of being asked of npmjs.org or
         # pypi.org.
         env:
-          NPM_SCOPE: ${{ vars.THEOS_NPM_SCOPE }}
-          NPM_REGISTRY: ${{ vars.THEOS_NPM_REGISTRY }}
-          NPM_TOKEN: ${{ secrets.THEOS_NPM_TOKEN }}
-          PYPI_INDEX: ${{ vars.THEOS_PYPI_INDEX }}
-          PYPI_TOKEN: ${{ secrets.THEOS_PYPI_TOKEN }}
+          NPM_SCOPE: ${{ vars.THOPUS_NPM_SCOPE }}
+          NPM_REGISTRY: ${{ vars.THOPUS_NPM_REGISTRY }}
+          NPM_TOKEN: ${{ secrets.THOPUS_NPM_TOKEN }}
+          PYPI_INDEX: ${{ vars.THOPUS_PYPI_INDEX }}
+          PYPI_TOKEN: ${{ secrets.THOPUS_PYPI_TOKEN }}
           SERVER: ${{ gitea.server_url }}
           OWNER: ${{ gitea.repository_owner }}
           ACTOR: ${{ gitea.actor }}

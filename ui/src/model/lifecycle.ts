@@ -243,7 +243,7 @@ const LIFECYCLES: Record<LifecycleKind, LifecycleDef> = {
         person: 'Nothing: its client stopped sending heartbeats. It turns Active again when they come back.',
       },
     ],
-    moves: 'Its client (theos-session) sends heartbeats; the operator marks it Stale when they stop.',
+    moves: 'Its client (thopus-session) sends heartbeats; the operator marks it Stale when they stop.',
     describe: (phase) => ({
       ...describeSessionPhase(phase as SessionPhase | undefined),
       tone: SESSION_TONES[phase as SessionPhase] ?? 'unknown',

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ import (
 
 // FactoryMetrics serves the factory's numbers on the manager's /metrics
 // (#59, docs/design.md, "Measuring the factory"): at each scrape it lists the
-// Tasks from the manager's cache, reads each as theos-session report does
+// Tasks from the manager's cache, reads each as thopus-session report does
 // (taskfacts.Metric, #142) and hands model.FactoryMetrics' families to
 // Prometheus. It keeps nothing between scrapes, so a restart counts nothing
 // twice.

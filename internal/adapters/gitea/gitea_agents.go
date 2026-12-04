@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ var agentTokenName = func() string {
 
 // agentTokenPrefix starts the name of every token the operator made for an
 // agent bot, with whatever scopes.
-const agentTokenPrefix = "theos-agent"
+const agentTokenPrefix = "thopus-agent"
 
 // ProtectBranch makes branch accept changes only through pull requests whose
 // status checks matching statusContexts (glob patterns) pass, that change no

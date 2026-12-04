@@ -29,7 +29,7 @@ in place is [planned](plans/github-host.md).
 In a clone of theos, with the repository's clone at `~/src/invoices`:
 
 ```bash
-go run ./cmd/theos-session adopt --dir ~/src/invoices \
+go run ./cmd/thopus-session adopt --dir ~/src/invoices \
   --project webshop --git-provider gitea --write-identity > model.yaml
 ```
 
@@ -252,7 +252,7 @@ rule, an administrator of the repository.
 
 Each step above is held by a test that runs with every change to theos, on
 a stand-in Git host: the command and its proposals
-(`cmd/theos-session/adopt_test.go`, `internal/model/adopt_test.go`, and
+(`cmd/thopus-session/adopt_test.go`, `internal/model/adopt_test.go`, and
 `make validate-yaml` on the proposals); the empty repository, the push and
 the retry, and the adoption on the identity alone
 (`internal/controller/container_adopt_test.go`); the protection by your

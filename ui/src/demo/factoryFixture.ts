@@ -130,7 +130,7 @@ function demoChat(created: string): Chat {
       ],
     },
     status: {
-      homeserver: 'http://theos-matrix.theos-system.svc:8008',
+      homeserver: 'http://theos-matrix.thopus-system.svc:8008',
       bot: `@theos:${server}`,
       space: { id: `!webshop-space:${server}`, alias: `#theos-webshop:${server}` },
       rooms: purposes.map((purpose) => ({
@@ -254,11 +254,11 @@ export function demoHealth(now: number): FactoryHealth {
         key: 'operator',
         name: 'Operator',
         role: 'Scaffolds Containers and runs Tasks',
-        namespace: 'theos-system',
+        namespace: 'thopus-system',
         optional: false,
         state: 'ok',
         pods: [
-          pod('theos-system', 'theos-controller-manager-7d9c', 6, 41, {
+          pod('thopus-system', 'thopus-controller-manager-7d9c', 6, 41, {
             restarts: 2,
             lastRestart: { at: at(190), reason: 'Error', exitCode: 1 },
           }),

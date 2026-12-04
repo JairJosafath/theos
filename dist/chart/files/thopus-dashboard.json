@@ -1,11 +1,11 @@
 {
-  "title": "theos: how well the factory works",
-  "uid": "theos-factory",
+  "title": "thopus: how well the factory works",
+  "uid": "thopus-factory",
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
   "tags": [
-    "theos"
+    "thopus"
   ],
   "time": {
     "from": "now-7d",
@@ -28,7 +28,7 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "query": "label_values(theos_tasks, namespace)",
+        "query": "label_values(thopus_tasks, namespace)",
         "includeAll": true,
         "multi": true,
         "allValue": ".*",
@@ -72,7 +72,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(theos_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\",code=\"factory\"}) / sum(theos_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\",code=~\"factory|person\"})"
+          "expr": "sum(thopus_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\",code=\"factory\"}) / sum(thopus_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\",code=~\"factory|person\"})"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(theos_tasks{namespace=~\"$namespace\",kind=\"Implement\",phase=\"Merged\"})"
+          "expr": "sum(thopus_tasks{namespace=~\"$namespace\",kind=\"Implement\",phase=\"Merged\"})"
         }
       ]
     },
@@ -142,7 +142,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(theos_tasks_cost_usd{namespace=~\"$namespace\",kind=\"Implement\"}) / sum(theos_tasks{namespace=~\"$namespace\",kind=\"Implement\",phase=\"Merged\"})"
+          "expr": "sum(thopus_tasks_cost_usd{namespace=~\"$namespace\",kind=\"Implement\"}) / sum(thopus_tasks{namespace=~\"$namespace\",kind=\"Implement\",phase=\"Merged\"})"
         }
       ]
     },
@@ -177,7 +177,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(theos_tasks{namespace=~\"$namespace\",phase=\"AwaitingApproval\"}) or vector(0)"
+          "expr": "sum(thopus_tasks{namespace=~\"$namespace\",phase=\"AwaitingApproval\"}) or vector(0)"
         }
       ]
     },
@@ -211,7 +211,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (phase) (theos_tasks{namespace=~\"$namespace\",phase!~\"Merged|Failed|Approved\"})",
+          "expr": "sum by (phase) (thopus_tasks{namespace=~\"$namespace\",phase!~\"Merged|Failed|Approved\"})",
           "legendFormat": "{{phase}}"
         }
       ]
@@ -246,7 +246,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (phase) (theos_tasks{namespace=~\"$namespace\",kind!=\"Benchmark\",phase=~\"Merged|Failed\"})",
+          "expr": "sum by (phase) (thopus_tasks{namespace=~\"$namespace\",kind!=\"Benchmark\",phase=~\"Merged|Failed\"})",
           "legendFormat": "{{phase}}"
         }
       ]
@@ -281,7 +281,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le, phase) (theos_task_phase_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\"}))",
+          "expr": "histogram_quantile(0.5, sum by (le, phase) (thopus_task_phase_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\"}))",
           "legendFormat": "{{phase}}"
         }
       ]
@@ -316,12 +316,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (theos_task_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}))",
+          "expr": "histogram_quantile(0.5, sum by (le) (thopus_task_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}))",
           "legendFormat": "median"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.9, sum by (le) (theos_task_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}))",
+          "expr": "histogram_quantile(0.9, sum by (le) (thopus_task_seconds_bucket{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}))",
           "legendFormat": "90th"
         }
       ]
@@ -330,7 +330,7 @@
       "id": 9,
       "type": "timeseries",
       "title": "Cost by Agent and model",
-      "description": "What the recorded runs cost. Runs whose agent reported no cost are in theos_agent_runs_without_cost.",
+      "description": "What the recorded runs cost. Runs whose agent reported no cost are in thopus_agent_runs_without_cost.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -356,7 +356,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (agent, model) (theos_agent_runs_cost_usd{namespace=~\"$namespace\"})",
+          "expr": "sum by (agent, model) (thopus_agent_runs_cost_usd{namespace=~\"$namespace\"})",
           "legendFormat": "{{agent}} ({{model}})"
         }
       ]
@@ -391,7 +391,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (type) (theos_agent_runs_tokens{namespace=~\"$namespace\"})",
+          "expr": "sum by (type) (thopus_agent_runs_tokens{namespace=~\"$namespace\"})",
           "legendFormat": "{{type}}"
         }
       ]
@@ -426,7 +426,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(theos_task_rounds_sum{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}) / sum(theos_task_rounds_count{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"})",
+          "expr": "sum(thopus_task_rounds_sum{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"}) / sum(thopus_task_rounds_count{namespace=~\"$namespace\",kind=\"Implement\",outcome=\"Merged\"})",
           "legendFormat": "rounds"
         }
       ]
@@ -461,7 +461,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (role) (theos_agent_runs{namespace=~\"$namespace\"})",
+          "expr": "sum by (role) (thopus_agent_runs{namespace=~\"$namespace\"})",
           "legendFormat": "{{role}}"
         }
       ]
@@ -496,7 +496,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (approved) (theos_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\"})",
+          "expr": "sum by (approved) (thopus_tasks_merged{namespace=~\"$namespace\",kind=\"Implement\"})",
           "legendFormat": "{{approved}}"
         }
       ]

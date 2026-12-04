@@ -13,7 +13,7 @@ const webshop: Chat = {
   metadata: { name: 'webshop', namespace: 'webshop' },
   spec: { credentialsSecretRef: { name: 'matrix-bot' }, rooms: { general: 'lobby' } },
   status: {
-    homeserver: 'http://theos-matrix.theos-system.svc:8008',
+    homeserver: 'http://theos-matrix.thopus-system.svc:8008',
     space: { id: '!s:theos.internal', alias: '#theos-webshop:theos.internal' },
     rooms: [
       { purpose: 'updates', id: '!u:theos.internal', alias: '#theos-webshop-updates:theos.internal' },
@@ -39,7 +39,7 @@ describe('the Chat panel', () => {
 
   it('shows the homeserver, Ready with its message and each room with its matrix.to link', () => {
     const html = render(webshop)
-    expect(html).toContain('http://theos-matrix.theos-system.svc:8008')
+    expect(html).toContain('http://theos-matrix.thopus-system.svc:8008')
     expect(html).toContain('Yes: The Space and its 6 rooms are there')
     expect(html).toContain('href="https://matrix.to/#/%23theos-webshop%3Atheos.internal"')
     expect(html).toContain('href="https://matrix.to/#/%23theos-webshop-general%3Atheos.internal"')
@@ -138,7 +138,7 @@ describe('the Chat panel', () => {
       '<p class="muted small">Follow and steer this project from Matrix. The rooms are invite only: ask to be added to the Chat&#x27;s people.</p>',
       '<dl class="facts chat-facts">',
       '<dt>Homeserver</dt>',
-      '<dd>http://theos-matrix.theos-system.svc:8008</dd>',
+      '<dd>http://theos-matrix.thopus-system.svc:8008</dd>',
       '<dt>Space</dt>',
       '<dd>',
       '<a href="https://matrix.to/#/%23theos-webshop%3Atheos.internal" target="_blank" rel="noreferrer">#theos-webshop:theos.internal <svg/>',

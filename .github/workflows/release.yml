@@ -5,7 +5,7 @@ name: Release
 # ghcr.io/<owner>/<repository>/<name>:X.Y.Z, and the Helm chart, versioned X.Y.Z,
 # to oci://ghcr.io/<owner>/<repository>/charts and to a GitHub release for the tag,
 # with hack/quickstart.sh, which installs that release in one command (#53),
-# the theos-session binaries, theos-env's and theos's for Linux and macOS, the Gitea
+# the thopus-session binaries, thopus-env's and theos's for Linux and macOS, the Gitea
 # runner a remote test environment's CI machine runs, their SHA256SUMS and its keyless cosign
 # signature, SHA256SUMS.sigstore.json, for a chart whose UI is off
 # (#1079, #1175, #1706; theos, the binary a project runs with no cluster, #318); with the UI on, a scaffolded devcontainer downloads its
@@ -170,9 +170,9 @@ jobs:
           cache: false
 
       # The names are the chart's sessionBinaryURL with ${arch} filled in.
-      # SHA256SUMS goes with them: the theos-session feature downloads it from next
+      # SHA256SUMS goes with them: the thopus-session feature downloads it from next
       # to the binary and refuses a binary it doesn't match (#1175).
-      # theos-env goes with them: a remote TestEnvironment's machine downloads
+      # thopus-env goes with them: a remote TestEnvironment's machine downloads
       # it, the chart's testEnvironments.toolsURL, and checks it against the
       # same SHA256SUMS (docs/plans/done/test-environments.md, step 7); an EC2
       # Mac's, darwin's (step 9). So does the Gitea runner one that runs a CI
@@ -181,15 +181,15 @@ jobs:
       # before it is attached. theos goes with them too, stamped with the
       # release's version so its init pins this release's catalog: a Claude Code
       # cloud session's setup script downloads it (docs/no-cluster.md, #318).
-      - name: Build the Session client, theos-env and theos, and fetch the Gitea runner
+      - name: Build the Session client, thopus-env and theos, and fetch the Gitea runner
         run: |
           for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o "theos-session-linux-$arch" ./cmd/theos-session
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o "thopus-session-linux-$arch" ./cmd/thopus-session
             for os in linux darwin; do
-              CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags=-s -o "theos-env-$os-$arch" ./cmd/theos-env
+              CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags=-s -o "thopus-env-$os-$arch" ./cmd/thopus-env
               CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
                 -ldflags="-s -X=github.com/JairJosafath/thopus/internal/buildinfo.Version=$VERSION" \
-                -o "theos-$os-$arch" ./cmd/theos
+                -o "thopus-$os-$arch" ./cmd/thopus
             done
           done
           runner=$(sed -n 's/^ARG RUNNER_VERSION=//p' hack/runner/Dockerfile)
@@ -201,8 +201,8 @@ jobs:
             "$(sed -n 's/^ARG RUNNER_SHA256=//p' hack/runner/Dockerfile)" \
             "$(sed -n 's/^ARG RUNNER_SHA256_ARM64=//p' hack/runner/Dockerfile)" | sha256sum -c -
           chmod 0755 gitea-runner-linux-*
-          sha256sum theos-session-linux-amd64 theos-session-linux-arm64 theos-env-linux-amd64 theos-env-linux-arm64 theos-env-darwin-amd64 theos-env-darwin-arm64 theos-linux-amd64 theos-linux-arm64 theos-darwin-amd64 theos-darwin-arm64 gitea-runner-linux-amd64 gitea-runner-linux-arm64 >SHA256SUMS
-          ls -l theos-session-linux-* theos-env-* theos-linux-* theos-darwin-* gitea-runner-linux-*
+          sha256sum thopus-session-linux-amd64 thopus-session-linux-arm64 thopus-env-linux-amd64 thopus-env-linux-arm64 thopus-env-darwin-amd64 thopus-env-darwin-arm64 thopus-linux-amd64 thopus-linux-arm64 thopus-darwin-amd64 thopus-darwin-arm64 gitea-runner-linux-amd64 gitea-runner-linux-arm64 >SHA256SUMS
+          ls -l thopus-session-linux-* thopus-env-* thopus-linux-* thopus-darwin-* gitea-runner-linux-*
           cat SHA256SUMS
 
       # SHA256SUMS comes from the same origin as the binaries, so it guards the
@@ -210,7 +210,7 @@ jobs:
       # certificate for this workflow's identity on this tag from Sigstore's
       # Fulcio and logs the signature in Rekor, so no key is held anywhere.
       # SHA256SUMS.sigstore.json holds the signature and its certificate; the
-      # theos-session feature verifies it when cosign is on PATH (#1706).
+      # thopus-session feature verifies it when cosign is on PATH (#1706).
       - name: Install cosign
         if: env.PUBLISH == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -237,7 +237,7 @@ jobs:
           helm template theos "theos-$VERSION.tgz" >rendered.yaml
           grep "image: \"$REGISTRY/operator:$VERSION\"" rendered.yaml
           grep "image: \"$REGISTRY/ui:$VERSION\"" rendered.yaml
-          grep -F -- "--session-binary-url=http://localhost:8080/downloads/theos-session-linux-\${arch}" rendered.yaml
+          grep -F -- "--session-binary-url=http://localhost:8080/downloads/thopus-session-linux-\${arch}" rendered.yaml
 
       - name: Push the images and the chart
         if: env.PUBLISH == 'true'
@@ -263,9 +263,9 @@ jobs:
           echo "The notes list what merged since ${prev:-the start of history}."
           REPO=$GITHUB_REPOSITORY hack/release-notes.sh "$GITHUB_REF_NAME" "$prev" >notes.md
           cat notes.md
-          gh release create "$GITHUB_REF_NAME" "theos-$VERSION.tgz" theos-session-linux-amd64 theos-session-linux-arm64 \
-            theos-env-linux-amd64 theos-env-linux-arm64 theos-env-darwin-amd64 theos-env-darwin-arm64 \
-            theos-linux-amd64 theos-linux-arm64 theos-darwin-amd64 theos-darwin-arm64 \
+          gh release create "$GITHUB_REF_NAME" "theos-$VERSION.tgz" thopus-session-linux-amd64 thopus-session-linux-arm64 \
+            thopus-env-linux-amd64 thopus-env-linux-arm64 thopus-env-darwin-amd64 thopus-env-darwin-arm64 \
+            thopus-linux-amd64 thopus-linux-arm64 thopus-darwin-amd64 thopus-darwin-arm64 \
             gitea-runner-linux-amd64 gitea-runner-linux-arm64 \
             SHA256SUMS SHA256SUMS.sigstore.json hack/quickstart.sh \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

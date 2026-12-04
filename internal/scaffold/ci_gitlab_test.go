@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -156,8 +156,8 @@ func TestGitLabReleaseNamesTheImageItPushed296(t *testing.T) {
 			}
 			release := doc["release"]
 			script := strings.Join(release.Script, "\n")
-			if release.Image != "$THEOS_CI_IMAGE_GO" || release.Vars["THEOS_CI_IMAGE_GO"] != in.CIImages.OrDefault().Go {
-				t.Errorf("the release job runs in %q with %v, want THEOS_CI_IMAGE_GO, else the pinned Go image",
+			if release.Image != "$THOPUS_CI_IMAGE_GO" || release.Vars["THOPUS_CI_IMAGE_GO"] != in.CIImages.OrDefault().Go {
+				t.Errorf("the release job runs in %q with %v, want THOPUS_CI_IMAGE_GO, else the pinned Go image",
 					release.Image, release.Vars)
 			}
 			for _, says := range []string{"packages/generic/release/$CI_COMMIT_TAG/", "/assets/links",

@@ -74,7 +74,7 @@ spec:
                 - message: commentInterval must be a duration of at least 1m
                   rule: duration(self) >= duration('1m')
               containerLabel:
-                default: theos_container
+                default: thopus_container
                 description: |-
                   containerLabel is the label, tag or field of an alert that names its
                   Container.
@@ -177,9 +177,9 @@ spec:
             type: object
             x-kubernetes-validations:
             - message: 'containerLabel and namespaceLabel must differ, their defaults
-                theos_container and namespace included: one label can''t name both
+                thopus_container and namespace included: one label can''t name both
                 an alert''s Container and its namespace'
-              rule: '(has(self.containerLabel) ? self.containerLabel : ''theos_container'')
+              rule: '(has(self.containerLabel) ? self.containerLabel : ''thopus_container'')
                 != (has(self.namespaceLabel) ? self.namespaceLabel : ''namespace'')'
           status:
             description: status defines the observed state of AlertSource

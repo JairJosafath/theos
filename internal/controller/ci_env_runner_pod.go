@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import (
 // local TestEnvironment with ci.size keeps single-job runner pods for the
 // label env-<name> in each GitProvider's pool, built from the environment's
 // image and devices, so a Standard's workflow runs on the same tools the
-// agent ran its commands on with theos-env.
+// agent ran its commands on with thopus-env.
 
 // envRunnerInput is what a pool pod of a test environment takes from it.
 type envRunnerInput struct {

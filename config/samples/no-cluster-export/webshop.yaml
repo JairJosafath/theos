@@ -521,7 +521,7 @@ spec:
 # (docs/plans/lead-runtime.md, decision 6). Not in this sample's
 # kustomization: on a cluster the chart makes each project's Agents. The
 # same objects move to a cluster unchanged; there the operator honours every
-# field, and in a session theos status names each one it does not.
+# field, and in a session thopus status names each one it does not.
 apiVersion: factory.thopus.io/v1beta1
 kind: Agent
 metadata:

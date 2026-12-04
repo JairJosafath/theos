@@ -5,10 +5,10 @@
 //   GET /k8s/<api path>   the Kubernetes API, as-is: lists, gets, single watches
 //   GET /k8s-watch?...    several watches over one response (see watchMany)
 //   GET /factory/health   the factory's components, node, agent sandboxes and last hour, summarized (health.mjs)
-//   GET /downloads/theos-session-linux-<amd64|arm64>
+//   GET /downloads/thopus-session-linux-<amd64|arm64>
 //                         the Session client, from downloads/ (the image builds it; #1151)
 //   GET /downloads/SHA256SUMS
-//                         its checksums, which the theos-session feature verifies (#1175)
+//                         its checksums, which the thopus-session feature verifies (#1175)
 //   GET /...              files from dist/
 //
 //   GET /ui/session       whether actions are on, who makes them, who is signed in, and the writes
@@ -69,12 +69,12 @@ const MAX_WATCHES = 32
 
 /**
  * The files under /downloads/: the Session client the image builds for each
- * architecture (ui/Dockerfile), which a scaffolded devcontainer's theos-session
+ * architecture (ui/Dockerfile), which a scaffolded devcontainer's thopus-session
  * feature fetches from the chart's default sessionBinaryURL (#1151), and the
  * SHA256SUMS over both, which the feature checks the download against (#1175).
  * Any other name is 404.
  */
-export const DOWNLOADS = ['theos-session-linux-amd64', 'theos-session-linux-arm64', 'SHA256SUMS']
+export const DOWNLOADS = ['thopus-session-linux-amd64', 'thopus-session-linux-arm64', 'SHA256SUMS']
 
 /** Request headers passed upstream. Everything else, auth and cookies included, is dropped. */
 const FORWARDED_REQUEST_HEADERS = ['accept', 'user-agent']

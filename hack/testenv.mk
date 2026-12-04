@@ -3,7 +3,7 @@
 # The in-cluster test environment from docs/design.md: a Kind cluster, Gitea and
 # the seed Job. Included from the Makefile; the fallbacks below let it run alone
 # (make -f Makefile -f hack/testenv.mk ...). Every target works on the Kind
-# cluster $(KIND_CLUSTER): one of the device's pool (theos, theos-2,
+# cluster $(KIND_CLUSTER): one of the device's pool (theos, thopus-2,
 # ...), by default the one this checkout leased.
 KIND ?= kind
 KUBECTL ?= kubectl
@@ -103,7 +103,7 @@ seed: ## Seed Gitea: orgs, tagged template repos, Secret gitea-credentials.
 	esac
 
 .PHONY: gitea-forward
-gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for theos, 3001 for theos-2 (Ctrl-C to stop).
+gitea-forward: ## Forward Gitea to http://localhost:$(GITEA_PORT): 3000 for theos, 3001 for thopus-2 (Ctrl-C to stop).
 	$(TESTENV_KUBECTL) -n gitea port-forward svc/gitea $(GITEA_PORT):3000
 
 .PHONY: cluster-delete
@@ -111,9 +111,9 @@ cluster-delete: ## Delete the Kind cluster and everything in it.
 	$(KIND) delete cluster --name '$(KIND_CLUSTER)'
 
 .PHONY: test-gitea
-test-gitea: ## Run the Gitea adapter's integration tests: against THEOS_GITEA_URL if set, else a local Gitea (make gitea-local).
-	@if [ -n "$$THEOS_GITEA_URL" ]; then \
-		echo "Testing against THEOS_GITEA_URL=$$THEOS_GITEA_URL"; \
+test-gitea: ## Run the Gitea adapter's integration tests: against THOPUS_GITEA_URL if set, else a local Gitea (make gitea-local).
+	@if [ -n "$$THOPUS_GITEA_URL" ]; then \
+		echo "Testing against THOPUS_GITEA_URL=$$THOPUS_GITEA_URL"; \
 	else \
 		$(MAKE) --no-print-directory gitea-local && hack/gitea-local.sh fixtures && \
 		set -a && . .gitea-local/credentials.env && set +a; \
@@ -124,9 +124,9 @@ test-gitea: ## Run the Gitea adapter's integration tests: against THEOS_GITEA_UR
 test-gitea-kind: ## Run the Gitea adapter's integration tests against the seeded Gitea of the Kind cluster.
 	@$(TESTENV_KUBECTL) -n gitea port-forward svc/gitea $(GITEA_PORT):3000 >/dev/null 2>&1 & pf=$$!; \
 	trap 'kill $$pf 2>/dev/null || true' EXIT; sleep 2; \
-	THEOS_GITEA_URL=http://localhost:$(GITEA_PORT) \
-	THEOS_GITEA_USERNAME="$$($(TESTENV_KUBECTL) -n webshop get secret gitea-credentials -o jsonpath='{.data.username}' | base64 -d)" \
-	THEOS_GITEA_TOKEN="$$($(TESTENV_KUBECTL) -n webshop get secret gitea-credentials -o jsonpath='{.data.token}' | base64 -d)" \
+	THOPUS_GITEA_URL=http://localhost:$(GITEA_PORT) \
+	THOPUS_GITEA_USERNAME="$$($(TESTENV_KUBECTL) -n webshop get secret gitea-credentials -o jsonpath='{.data.username}' | base64 -d)" \
+	THOPUS_GITEA_TOKEN="$$($(TESTENV_KUBECTL) -n webshop get secret gitea-credentials -o jsonpath='{.data.token}' | base64 -d)" \
 	go test -count=1 -v ./internal/adapters/gitea/ -run Integration
 
 ##@ Local Gitea
@@ -170,21 +170,21 @@ kind-load: ## Load this checkout's build of the operator image into the Kind clu
 sample: ## Apply the webshop story (config/samples/webshop).
 	$(TESTENV_KUBECTL) apply -k config/samples
 
-SESSION_IMG ?= theos/theos-session:dev
+SESSION_IMG ?= theos/thopus-session:dev
 
 .PHONY: session-image
 session-image: ## Build the Session client image and load it into the Kind cluster.
 	$(call build-load,$(SESSION_IMG),-f hack/session/Dockerfile .)
 
 .PHONY: session
-session: session-image ## Run the test Session: a pod that clones orders-api and runs theos-session.
+session: session-image ## Run the test Session: a pod that clones orders-api and runs thopus-session.
 	$(TESTENV_KUBECTL) -n webshop delete pod session-orders-api --ignore-not-found --wait=true
 	$(TESTENV_KUBECTL) apply -f hack/session/pod.yaml
 	$(TESTENV_KUBECTL) -n webshop wait pod/session-orders-api --for=condition=Ready --timeout=120s
 
 .PHONY: session-kill
 session-kill: ## Kill the test Session's client abruptly, as a crashed devcontainer would.
-	$(TESTENV_KUBECTL) -n webshop exec session-orders-api -c client -- pkill -KILL theos-session
+	$(TESTENV_KUBECTL) -n webshop exec session-orders-api -c client -- pkill -KILL thopus-session
 
 ##@ Agents
 
@@ -265,7 +265,7 @@ argocd: ## Install Argo CD core (config/argocd, v3.5.6), which deploys the websh
 # factory.thopus.io/shared-secrets=true (config/manager, make seed). A project of its
 # own token: CLAUDE_NAMESPACE=<project>, where a Secret the operator didn't make
 # is left alone.
-CLAUDE_NAMESPACE ?= theos-system
+CLAUDE_NAMESPACE ?= thopus-system
 
 # The Claude token make claude-secret reads when CLAUDE_TOKEN is not given: one
 # file per device, outside git, mode 0600 (docs/dev/testenv.md).

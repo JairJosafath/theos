@@ -13,8 +13,8 @@
 # selected that check's steps (TEST_BASE, TEST_ALL, FORCE, CHECK_STEPS, #127);
 # and with the
 # relay's variables cleared, so a test run from a relay session (hack/relay.sh
-# exports THEOS_HEADLESS, THEOS_RELAY_WORKER and, to its children, THEOS_RELAY_CHILD,
-# THEOS_RELAY_TRIAGE and THEOS_RELAY_MAINTAIN) sees the same environment as one run
+# exports THOPUS_HEADLESS, THOPUS_RELAY_WORKER and, to its children, THOPUS_RELAY_CHILD,
+# THOPUS_RELAY_TRIAGE and THOPUS_RELAY_MAINTAIN) sees the same environment as one run
 # from a shell: under the maintainer session, relay_test.sh's --triage dry run
 # took the maintainer's lock (#1564); and with IS_SANDBOX cleared, so the
 # hooks' tests see the hooks at work when the tests run in an agent sandbox,
@@ -35,9 +35,9 @@ fi
 # seconds in $LOGS/N.rc.
 run() {
   local start=$SECONDS rc
-  env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL -u MAKEOVERRIDES -u THEOS_HEAVY_SLOT \
+  env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL -u MAKEOVERRIDES -u THOPUS_HEAVY_SLOT \
     -u TEST_BASE -u TEST_ALL -u FORCE -u CHECK_STEPS \
-    -u THEOS_HEADLESS -u THEOS_RELAY_WORKER -u THEOS_RELAY_CHILD -u THEOS_RELAY_TRIAGE -u THEOS_RELAY_MAINTAIN -u IS_SANDBOX \
+    -u THOPUS_HEADLESS -u THOPUS_RELAY_WORKER -u THOPUS_RELAY_CHILD -u THOPUS_RELAY_TRIAGE -u THOPUS_RELAY_MAINTAIN -u IS_SANDBOX \
     bash "$1" >"$LOGS/$2.log" 2>&1 </dev/null
   rc=$?
   echo "$rc $((SECONDS - start))" >"$LOGS/$2.rc"

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -230,7 +230,7 @@ func BlockedMessage(note string) string {
 
 // An agent that says, in its blocked note, that it can't see its issue was
 // not given what the factory owes it: the issue's text is in its prompt and
-// in THEOS_GOAL (#2037). That is the runner's fault, not the issue's, so
+// in THOPUS_GOAL (#2037). That is the runner's fault, not the issue's, so
 // the Task fails reason ReasonIssueUnseen, not ReasonBlocked, and the first
 // MaxFreeUnseen such Tasks on an issue cost it no try (TryCounter).
 

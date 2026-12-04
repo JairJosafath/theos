@@ -445,7 +445,7 @@ export interface TestEnvironmentLease {
 
 /**
  * A test package run a deviceFarm environment's lease asked for, over its Git
- * host, with theos-env test (docs/plans/done/test-environments.md, step 10).
+ * host, with thopus-env test (docs/plans/done/test-environments.md, step 10).
  */
 export interface TestEnvironmentTestRun {
   /** The run's ID on the provider: its lease and its request. */
@@ -762,7 +762,7 @@ export interface TaskTransition {
 /** What a Task keeps of one agent run once it ended: its round, role, cost, tokens and handoff sizes. */
 export interface TaskAgentRun {
   round: number
-  /** implement, review, verify or plan; omitted when neither theos-agent nor the sandbox's name said. */
+  /** implement, review, verify or plan; omitted when neither thopus-agent nor the sandbox's name said. */
   role?: string
   sandbox?: string
   /** The Agent, harness and model the run ran on, as they were then; omitted for runs from before they were recorded. */

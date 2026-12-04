@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -400,14 +400,14 @@ func TestEnsureAgentAccess(t *testing.T) {
 func TestEnsureAgentAccessKeepsTokensOfOtherScopes(t *testing.T) {
 	g, p := newAgentGitea(t)
 	g.users["photo-editor-agent"] = true
-	g.botTokens["theos-agent"] = true // made before the token carried read:package
+	g.botTokens["thopus-agent"] = true // made before the token carried read:package
 	repo := p.Repository("photo-editor")
 	for i := range 2 {
 		if _, err := p.EnsureAgentAccess(context.Background(), repo, "photo-editor-agent"); err != nil {
 			t.Fatalf("EnsureAgentAccess() #%d error = %v", i, err)
 		}
 	}
-	if slices.Contains(g.calls, "DELETE /api/v1/users/photo-editor-agent/tokens/theos-agent") {
+	if slices.Contains(g.calls, "DELETE /api/v1/users/photo-editor-agent/tokens/thopus-agent") {
 		t.Error("EnsureAgentAccess revoked the token made with other scopes")
 	}
 	if !g.botTokens[agentTokenName] || len(g.botTokens) != 2 {
@@ -427,8 +427,8 @@ func TestRevokeOldAgentTokens(t *testing.T) {
 		t.Fatalf("RevokeOldAgentTokens() of a missing user error = %v", err)
 	}
 	g.users["photo-editor-agent"] = true
-	g.botTokens["theos-agent"] = true          // made before the token carried read:package
-	g.botTokens["theos-agent-00000000"] = true // made with other scopes
+	g.botTokens["thopus-agent"] = true          // made before the token carried read:package
+	g.botTokens["thopus-agent-00000000"] = true // made with other scopes
 	g.botTokens["someone-else"] = true
 	if _, err := p.EnsureAgentAccess(ctx, p.Repository("photo-editor"), "photo-editor-agent"); err != nil {
 		t.Fatal(err)

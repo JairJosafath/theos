@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -262,9 +262,9 @@ var _ = Describe("Container scaffolding", func() {
 		Expect(json.Unmarshal(repo.Files[".devcontainer/devcontainer.json"].Data, &devcontainer)).To(Succeed())
 		Expect(devcontainer).To(HaveKeyWithValue("name", "Orders API"))
 		Expect(devcontainer).To(HaveKeyWithValue("service", "app"))
-		Expect(devcontainer).To(HaveKeyWithValue("features", HaveKey("./theos-session")),
+		Expect(devcontainer).To(HaveKeyWithValue("features", HaveKey("./thopus-session")),
 			"the Session client is part of every devcontainer")
-		Expect(repo.Files[".devcontainer/theos-session/install.sh"].Executable).To(BeTrue())
+		Expect(repo.Files[".devcontainer/thopus-session/install.sh"].Executable).To(BeTrue())
 
 		identity, err := scaffold.ParseIdentity(repo.Files[scaffold.IdentityPath].Data)
 		Expect(err).NotTo(HaveOccurred())

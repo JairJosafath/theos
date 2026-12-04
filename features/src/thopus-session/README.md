@@ -1,6 +1,6 @@
-# theos-session devcontainer feature
+# thopus-session devcontainer feature
 
-Installs `theos-session`, the theos Session client, and runs `theos-session start` on
+Installs `thopus-session`, the thopus Session client, and runs `thopus-session start` on
 every start of the devcontainer. The client reads the repository's `.theos.yaml`,
 registers a Session on its Container, and sends a heartbeat every 30 seconds.
 
@@ -11,11 +11,11 @@ and whenever a devcontainer dies without a clean stop, the operator marks the
 Session `Stale` two minutes after its last heartbeat.
 
 The operator writes this feature into every repository it scaffolds, as
-`.devcontainer/theos-session/`, and references it as `./theos-session`.
+`.devcontainer/thopus-session/`, and references it as `./thopus-session`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `binaryUrl` | empty | URL of a linux `theos-session` binary; `${arch}` becomes `amd64` or `arm64`. The operator sets it from `--session-binary-url`. The same directory must serve a `SHA256SUMS` (in `sha256sum`'s format) that lists the binary: the download is checked against it and refused on a mismatch or without one. The chart's defaults, the UI's `/downloads/` and the GitHub release, both publish it. |
+| `binaryUrl` | empty | URL of a linux `thopus-session` binary; `${arch}` becomes `amd64` or `arm64`. The operator sets it from `--session-binary-url`. The same directory must serve a `SHA256SUMS` (in `sha256sum`'s format) that lists the binary: the download is checked against it and refused on a mismatch or without one. The chart's defaults, the UI's `/downloads/` and the GitHub release, both publish it. |
 | `version` | `latest` | Module version for `go install`, used when `binaryUrl` is empty and Go is present. |
 | `actor` | `human` | `human` or `agent`. |
 | `summary` | empty | One line about the work. |

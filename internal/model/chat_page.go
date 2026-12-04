@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,12 +22,12 @@ import (
 	"strings"
 )
 
-// theos-chat's posts link to the object's page in the UI
+// thopus-chat's posts link to the object's page in the UI
 // (docs/plans/done/chat-ui-links.md), where the UI's address is a setting:
-// theos-chat's --ui-url, the chart's chat.uiURL. Without one, a post links to
+// thopus-chat's --ui-url, the chart's chat.uiURL. Without one, a post links to
 // the Git host alone, as before.
 
-// ChatUIURL checks raw, the UI's address for theos-chat's links: "" for
+// ChatUIURL checks raw, the UI's address for thopus-chat's links: "" for
 // none, else an absolute http or https address with a host and no user,
 // query or fragment, which it returns without its trailing slashes.
 func ChatUIURL(raw string) (string, error) {
@@ -46,7 +46,7 @@ func ChatUIURL(raw string) (string, error) {
 	case u.User != nil:
 		return "", errors.New("the UI's address must carry no user")
 	case u.RawQuery != "" || u.ForceQuery || u.Fragment != "":
-		return "", errors.New("the UI's address must carry no query or fragment: theos-chat adds the page's")
+		return "", errors.New("the UI's address must carry no query or fragment: thopus-chat adds the page's")
 	}
 	return strings.TrimRight(raw, "/"), nil
 }

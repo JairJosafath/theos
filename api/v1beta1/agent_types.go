@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -40,14 +40,14 @@ type AgentSpec struct {
 	// +optional
 	Description string `json:"description,omitempty"`
 
-	// image runs theos-agent, the agent CLI and the toolchain of the Containers it
+	// image runs thopus-agent, the agent CLI and the toolchain of the Containers it
 	// works on. Every Agent but an external one has an image.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=512
 	// +optional
 	Image string `json:"image,omitempty"`
 
-	// harness is the agent program theos-agent runs: claude-code (Claude Code, headless),
+	// harness is the agent program thopus-agent runs: claude-code (Claude Code, headless),
 	// codex (OpenAI's Codex CLI, headless; experimental: built from its documentation,
 	// no recorded run yet) or stand-in (a scripted change, review and plan from the
 	// catalog, for tests and demos). external is an agent the factory does not run, which works as
@@ -109,7 +109,7 @@ type AgentSpec struct {
 	// +optional
 	Resources corev1.ResourceRequirements `json:"resources,omitempty"`
 
-	// env adds plain settings to the sandbox, such as THEOS_AGENT_FAKE=1 for the stand-in agent.
+	// env adds plain settings to the sandbox, such as THOPUS_AGENT_FAKE=1 for the stand-in agent.
 	// +listType=map
 	// +listMapKey=name
 	// +optional

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -434,7 +434,7 @@ type TaskAgentRun struct {
 	Round int32 `json:"round"`
 
 	// role is implement, review, verify, plan or triage; empty when neither
-	// theos-agent nor the sandbox's name said.
+	// thopus-agent nor the sandbox's name said.
 	// +kubebuilder:validation:MaxLength=32
 	// +optional
 	Role string `json:"role,omitempty"`
@@ -913,7 +913,7 @@ type TaskStatus struct {
 	Sandbox string `json:"sandbox,omitempty"`
 
 	// sandboxPod is the UID of the pod the running sandbox's run started on.
-	// Agent Sandbox replaces a pod that went away without theos-agent ending it (a
+	// Agent Sandbox replaces a pod that went away without thopus-agent ending it (a
 	// forced delete, a lost node); another pod, or none, under the same sandbox
 	// means the run was interrupted.
 	// +optional

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,7 +55,7 @@ type fakeAWS struct {
 	// prices are the on-demand USD an hour by region/instance type, and
 	// hostPrices a dedicated host's by region/family.
 	prices, hostPrices map[string]string
-	// healthy are the machines whose theos-env answers, by public address.
+	// healthy are the machines whose thopus-env answers, by public address.
 	healthy map[string]bool
 	// metadataPending keeps a turned-off metadata service pending until
 	// the test applies it.
@@ -128,7 +128,7 @@ func (f *fakeAWS) machine(uid, id string) *fakeInstance {
 	return nil
 }
 
-// ready makes lease id's machine run with a public address, its theos-env
+// ready makes lease id's machine run with a public address, its thopus-env
 // answering.
 func (f *fakeAWS) ready(uid, id string) {
 	f.mu.Lock()
@@ -140,7 +140,7 @@ func (f *fakeAWS) ready(uid, id string) {
 	}
 }
 
-// run makes lease id's machine run with a public address, its theos-env
+// run makes lease id's machine run with a public address, its thopus-env
 // not answering yet.
 func (f *fakeAWS) run(uid, id string) {
 	f.ready(uid, id)
@@ -151,7 +151,7 @@ func (f *fakeAWS) run(uid, id string) {
 	}
 }
 
-// answer makes the theos-env of lease id's machine answer.
+// answer makes the thopus-env of lease id's machine answer.
 func (f *fakeAWS) answer(uid, id string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -206,9 +206,9 @@ func (f *fakeAWS) count(call string) int {
 	return n
 }
 
-var tokenInUserData = regexp.MustCompile(`THEOS_ENV_TOKEN=([A-Za-z0-9._-]+)`)
+var tokenInUserData = regexp.MustCompile(`THOPUS_ENV_TOKEN=([A-Za-z0-9._-]+)`)
 
-// probe is theos-env answering on the fake's machines: at a healthy
+// probe is thopus-env answering on the fake's machines: at a healthy
 // machine's address, with the key its user data's token makes.
 func (f *fakeAWS) probe(_ context.Context, endpoint, keyPin string) error {
 	f.mu.Lock()
@@ -223,7 +223,7 @@ func (f *fakeAWS) probe(_ context.Context, endpoint, keyPin string) error {
 		}
 		m := tokenInUserData.FindStringSubmatch(i.userData)
 		if m == nil {
-			return errors.New("the machine's user data starts no theos-env")
+			return errors.New("the machine's user data starts no thopus-env")
 		}
 		if pin, _ := model.TestEnvKeyPin(m[1]); pin != keyPin {
 			return errors.New("the server's certificate isn't the lease's")

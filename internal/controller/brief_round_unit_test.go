@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -59,9 +59,9 @@ func briefScheme(t *testing.T) *runtime.Scheme {
 func TestMissingAgentSecretSaysWhereTheTokenGoes(t *testing.T) {
 	const (
 		ns     = "shop"
-		source = "theos-system"
+		source = "thopus-system"
 		secret = "claude-credentials"
-		proxy  = "http://c4-model-proxy.theos-system.svc:8080"
+		proxy  = "http://c4-model-proxy.thopus-system.svc:8080"
 	)
 	tests := []struct {
 		name          string
@@ -84,7 +84,7 @@ func TestMissingAgentSecretSaysWhereTheTokenGoes(t *testing.T) {
 		{
 			name: "no label: label the namespace or make the Secret", shared: true,
 			want: "Secret claude-credentials of Agent coder is missing: label namespace shop " +
-				"factory.thopus.io/shared-secrets=true, so the factory shares it from namespace theos-system, " +
+				"factory.thopus.io/shared-secrets=true, so the factory shares it from namespace thopus-system, " +
 				"or make it in shop for this project only",
 		},
 		{
@@ -94,19 +94,19 @@ func TestMissingAgentSecretSaysWhereTheTokenGoes(t *testing.T) {
 		},
 		{
 			name: "label and no source: make the Secret in the operator's namespace", shared: true, labeled: true,
-			want: "Secret claude-credentials of Agent coder is missing: make it in namespace theos-system, " +
+			want: "Secret claude-credentials of Agent coder is missing: make it in namespace thopus-system, " +
 				"which the factory shares with every project, or in shop for this project only",
 		},
 		{
 			name: "label and no source with the proxy: make the Secret the proxy uses", shared: true, labeled: true,
 			proxied: true,
-			want: "Secret claude-credentials of Agent coder is missing: make it in namespace theos-system " +
+			want: "Secret claude-credentials of Agent coder is missing: make it in namespace thopus-system " +
 				"with the Agents' token, which the factory's model proxy uses for every project",
 		},
 		{
 			name: "label and source: the copy is on its way", shared: true, labeled: true, sourcePresent: true,
 			want: "Secret claude-credentials of Agent coder is not in namespace shop yet: the factory is " +
-				"copying it from namespace theos-system, so the Brief's planner can start",
+				"copying it from namespace thopus-system, so the Brief's planner can start",
 		},
 		{
 			name: "label and source with the proxy: nothing is missing", shared: true, labeled: true,

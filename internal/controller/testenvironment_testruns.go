@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -39,11 +39,11 @@ import (
 // A test-run environment's runs (docs/plans/done/test-environments.md, T12, step
 // 10): the run that holds a lease can't reach the operator, and the
 // provider's credential never reaches the run, so the run asks over its
-// Git host. `theos-env test` pushes a request commit to the lease's
+// Git host. `thopus-env test` pushes a request commit to the lease's
 // branch; the operator reads it on its next poll, as it reads CI's checks,
 // runs it on the provider when the lease's token signed it and the day's
 // budget allows, pushes the report and artifacts to the same branch, where
-// theos-env reads them back, and comments the outcome on the holder Task's
+// thopus-env reads them back, and comments the outcome on the holder Task's
 // pull request, once it has one, where the reviewer and people see it.
 
 // +kubebuilder:rbac:groups=factory.thopus.io,resources=containers;gitproviders,verbs=get;list;watch
@@ -274,7 +274,7 @@ func (r *TestEnvironmentReconciler) answer(ctx context.Context, env *c4v1beta1.T
 		}
 		author := ports.Signature{Name: scaffold.AuthorName, Email: scaffold.AuthorEmail, When: r.now()}
 		sha, err := git.host.PushBranch(ctx, git.repo, base, branch, files, nil,
-			fmt.Sprintf("theos-env: the result of test run %s", t.ID), author)
+			fmt.Sprintf("thopus-env: the result of test run %s", t.ID), author)
 		if err != nil {
 			return err
 		}

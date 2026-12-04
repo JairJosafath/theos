@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -27,16 +27,16 @@ import (
 )
 
 // testEnvDownloadFlag finds the operator's download addresses for a remote
-// TestEnvironment's machines in rendered manifests: theos-env, and the CI
+// TestEnvironment's machines in rendered manifests: thopus-env, and the CI
 // runner one that runs a CI job starts.
 var testEnvDownloadFlag = regexp.MustCompile(`(?m)^\s*- --test-environment-(tools|runner)-url=(\S+)$`)
 
 // TestReleaseAttachesWhatRemoteMachinesDownload packages the chart as
 // Release does and renders it: by default a remote TestEnvironment's
-// machines download theos-env, and one that runs a CI job the CI runner too,
+// machines download thopus-env, and one that runs a CI job the CI runner too,
 // from the release's files, each checked against the SHA256SUMS next to it
 // (docs/plans/done/test-environments.md, steps 7 to 9). Release attaches each
-// build of each, theos-env's for Linux and macOS, and lists them in
+// build of each, thopus-env's for Linux and macOS, and lists them in
 // SHA256SUMS.
 func TestReleaseAttachesWhatRemoteMachinesDownload(t *testing.T) {
 	helm := helmBinary(t)
@@ -68,7 +68,7 @@ func TestReleaseAttachesWhatRemoteMachinesDownload(t *testing.T) {
 			t.Errorf("the chart's --test-environment-%s-url is %q, want one of the release's files, by ${arch}", what, url)
 			continue
 		}
-		// theos-env's address names ${os} too: an EC2 Mac's is darwin's
+		// thopus-env's address names ${os} too: an EC2 Mac's is darwin's
 		// (step 9).
 		systems := []string{""}
 		if strings.Contains(url, "${os}") {

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -287,11 +287,11 @@ func TestMacLeaseCostCountsTheHostsMinimum(t *testing.T) {
 	}
 }
 
-// A Mac needs theos-env's darwin build: a download address that names no
+// A Mac needs thopus-env's darwin build: a download address that names no
 // ${os} fails the lease before any host is allocated.
 func TestMacNeedsTheDarwinBuild(t *testing.T) {
 	w := newWorld()
-	w.p.toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/theos-env-linux-${arch}"
+	w.p.toolsURL = "https://github.com/JairJosafath/thopus/releases/download/v0.31.0/thopus-env-linux-${arch}"
 	env := w.mac(0)
 	l := w.lease(t, request(env, "add-share-sheet-r1-implement"))
 	if l.State != model.LeaseFailed || !strings.Contains(l.Message, "names no ${os}") {
@@ -300,7 +300,7 @@ func TestMacNeedsTheDarwinBuild(t *testing.T) {
 	if n := w.aws.count("AllocateHosts"); n != 0 {
 		t.Errorf("AllocateHosts called %d times", n)
 	}
-	w.p.toolsURL = "https://downloads.example.com/theos-env-darwin-${arch}"
+	w.p.toolsURL = "https://downloads.example.com/thopus-env-darwin-${arch}"
 	if l := w.lease(t, request(env, "add-share-sheet-r1-implement")); l.State != model.LeasePending {
 		t.Errorf("Lease with a darwin address = %+v, want a machine starting", l)
 	}

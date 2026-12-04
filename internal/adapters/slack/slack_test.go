@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -700,7 +700,7 @@ func TestSyncCatchesUpAfterARestart(t *testing.T) {
 	token := got.Next
 	x.c.Close()
 
-	// Said while theos-chat restarts: no socket is open.
+	// Said while thopus-chat restarts: no socket is open.
 	waitFor(t, "the socket is closed", func() bool { return x.ws.Open() == 0 })
 	reply := x.post(t, x.specs, "approve", root)
 	alert := x.post(t, x.alerts, "retry", "")

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -116,9 +116,9 @@ func TestEnvironmentWaitMessage(t *testing.T) {
 
 func TestTestEnvVar(t *testing.T) {
 	for _, tt := range []struct{ name, suffix, want string }{
-		{"browser", TestEnvURL, "THEOS_ENV_BROWSER_URL"},
-		{"android-34", TestEnvToken, "THEOS_ENV_ANDROID_34_TOKEN"},
-		{"godot", TestEnvCA, "THEOS_ENV_GODOT_CA"},
+		{"browser", TestEnvURL, "THOPUS_ENV_BROWSER_URL"},
+		{"android-34", TestEnvToken, "THOPUS_ENV_ANDROID_34_TOKEN"},
+		{"godot", TestEnvCA, "THOPUS_ENV_GODOT_CA"},
 	} {
 		if got := TestEnvVar(tt.name, tt.suffix); got != tt.want {
 			t.Errorf("TestEnvVar(%q, %q) = %q, want %q", tt.name, tt.suffix, got, tt.want)

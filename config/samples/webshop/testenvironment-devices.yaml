@@ -4,12 +4,12 @@
 # an iOS app, on the devices of a device pool. A run gets it when its issue
 # is labelled env/devices, and runs
 #
-#   theos-env test devices --type instrumentation \
+#   thopus-env test devices --type instrumentation \
 #     --app app-debug.apk --tests app-debug-androidTest.apk
 #
 # which pushes the request to the lease's branch on the Git host; the
 # operator, which alone holds the credential, runs it, pushes the report,
-# screenshots and logs back there, where theos-env writes them into
+# screenshots and logs back there, where thopus-env writes them into
 # test-runs/devices/, and comments the outcome on the pull request. Each run
 # costs its metered device minutes against budgetUSDPerDay.
 #
@@ -24,7 +24,7 @@ kind: TestEnvironment
 metadata:
   name: devices
 spec:
-  description: A Pixel 8 and a Galaxy S24 on AWS Device Farm; run instrumentation tests with theos-env test.
+  description: A Pixel 8 and a Galaxy S24 on AWS Device Farm; run instrumentation tests with thopus-env test.
   deviceFarm:
     projectArn: arn:aws:devicefarm:us-west-2:123456789012:project:0b6f3c1e-1d2a-4c5b-9e8f-7a6b5c4d3e2f
     devicePoolArn: arn:aws:devicefarm:us-west-2:123456789012:devicepool:0b6f3c1e-1d2a-4c5b-9e8f-7a6b5c4d3e2f/5e1f0a9d-8c7b-4a6e-9d5c-4b3a2f1e0d9c

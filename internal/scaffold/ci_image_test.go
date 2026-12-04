@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ import (
 
 // containerFallback is a GitHub job's container: the toolchain image an
 // Actions variable names, else the pinned one after ||.
-var containerFallback = regexp.MustCompile(`^\$\{\{ vars\.(THEOS_CI_IMAGE_[A-Z]+) \|\| '([^']*)' \}\}$`)
+var containerFallback = regexp.MustCompile(`^\$\{\{ vars\.(THOPUS_CI_IMAGE_[A-Z]+) \|\| '([^']*)' \}\}$`)
 
 // imageJobs is what a GitHub workflow says of each job's image.
 type imageJobs struct {
@@ -90,12 +90,12 @@ func TestGitHubCheckFallsBackToAPinnedImage263(t *testing.T) {
 					for id, job := range w.Jobs {
 						m := containerFallback.FindStringSubmatch(job.Container)
 						if m == nil {
-							t.Errorf("job %s runs in %q, want ${{ vars.THEOS_CI_IMAGE_<TOOLCHAIN> || '<pinned image>' }}",
+							t.Errorf("job %s runs in %q, want ${{ vars.THOPUS_CI_IMAGE_<TOOLCHAIN> || '<pinned image>' }}",
 								id, job.Container)
 							continue
 						}
 						variable, fallback := m[1], m[2]
-						want := map[string]string{"THEOS_CI_IMAGE_GO": c.want.Go, "THEOS_CI_IMAGE_BASE": c.want.Base}[variable]
+						want := map[string]string{"THOPUS_CI_IMAGE_GO": c.want.Go, "THOPUS_CI_IMAGE_BASE": c.want.Base}[variable]
 						if want == "" {
 							t.Errorf("job %s reads %s, which names no toolchain the factory has", id, variable)
 						}

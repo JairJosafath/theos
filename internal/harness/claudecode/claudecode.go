@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ limitations under the License.
 // Package claudecode is Claude Code as a harness of the lead runtime
 // (docs/plans/lead-runtime.md, decision 7): the main session is the lead,
 // each Agent a Crew names is a subagent, and theos's tools come from
-// theos mcp over stdio.
+// thopus mcp over stdio.
 package claudecode
 
 import (
@@ -62,8 +62,8 @@ const (
 	FileAgents   = "AGENTS.md"
 	FileMCP      = ".mcp.json"
 	agentsDir    = ".claude/agents/"
-	mcpServer    = "theos"
-	theosTools   = "mcp__" + mcpServer + "__*"
+	mcpServer    = "thopus"
+	thopusTools  = "mcp__" + mcpServer + "__*"
 	agentsImport = "@" + FileAgents
 )
 
@@ -73,11 +73,11 @@ const (
 // (Bash) and pushes nothing. The triager has no Bash either: it reads, and
 // writes no file (#337).
 var roleTools = map[string][]string{
-	model.RoleImplementer: {toolRead, toolGrep, toolGlob, toolEdit, toolWrite, toolBash, theosTools},
-	method.RoleSpecWriter: {toolRead, toolGrep, toolGlob, toolEdit, toolWrite, toolBash, theosTools},
-	model.RoleReviewer:    {toolRead, toolGrep, toolGlob, toolBash, theosTools},
-	model.RoleVerifier:    {toolRead, toolGrep, toolGlob, toolBash, theosTools},
-	model.RoleTriager:     {toolRead, toolGrep, toolGlob, theosTools},
+	model.RoleImplementer: {toolRead, toolGrep, toolGlob, toolEdit, toolWrite, toolBash, thopusTools},
+	method.RoleSpecWriter: {toolRead, toolGrep, toolGlob, toolEdit, toolWrite, toolBash, thopusTools},
+	model.RoleReviewer:    {toolRead, toolGrep, toolGlob, toolBash, thopusTools},
+	model.RoleVerifier:    {toolRead, toolGrep, toolGlob, toolBash, thopusTools},
+	model.RoleTriager:     {toolRead, toolGrep, toolGlob, thopusTools},
 }
 
 // Claude Code's tools: those that read, and those Grants reads.
@@ -93,7 +93,7 @@ const (
 
 // Render is the lead's files for p: CLAUDE.md importing AGENTS.md, the
 // playbook in AGENTS.md, a subagent for each Agent a Crew names, and
-// .mcp.json starting theos mcp. An Agent two Crews give two roles is
+// .mcp.json starting thopus mcp. An Agent two Crews give two roles is
 // refused: its one subagent can't have both roles' tools. .mcp.json is
 // JSON, which takes no comment: it is the one file without Generated.
 func (Harness) Render(p method.Project) ([]harness.File, error) {
@@ -114,7 +114,7 @@ func (Harness) Render(p method.Project) ([]harness.File, error) {
 		files = append(files, f)
 	}
 	mcp, err := json.MarshalIndent(map[string]any{"mcpServers": map[string]any{
-		mcpServer: map[string]any{"command": "theos", "args": []string{"mcp"}}}}, "", "  ")
+		mcpServer: map[string]any{"command": "thopus", "args": []string{"mcp"}}}}, "", "  ")
 	if err != nil {
 		return nil, err
 	}

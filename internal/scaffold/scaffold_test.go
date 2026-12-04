@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -289,8 +289,8 @@ func TestBuildRejectsBadInput(t *testing.T) {
 
 func TestDevcontainerWithConnectorsUsesCompose(t *testing.T) {
 	res, err := Build(ordersAPI, webshopLayers(), Options{
-		Features:          map[string]any{"./theos-session": map[string]any{}},
-		DevcontainerFiles: tree("theos-session/install.sh", "#!/bin/sh"),
+		Features:          map[string]any{"./thopus-session": map[string]any{}},
+		DevcontainerFiles: tree("thopus-session/install.sh", "#!/bin/sh"),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -313,7 +313,7 @@ func TestDevcontainerWithConnectorsUsesCompose(t *testing.T) {
 	if _, ok := features["ghcr.io/x/uv:1"]; !ok {
 		t.Error("base features were dropped")
 	}
-	if _, ok := features["./theos-session"]; !ok {
+	if _, ok := features["./thopus-session"]; !ok {
 		t.Error("session feature missing")
 	}
 	if !strings.Contains(string(res.Files[".devcontainer/devcontainer.json"].Data), `"a && b"`) {
@@ -328,13 +328,13 @@ func TestDevcontainerWithConnectorsUsesCompose(t *testing.T) {
 	if err := yaml.Unmarshal(res.Files[".devcontainer/compose.yaml"].Data, &compose); err != nil {
 		t.Fatalf("compose.yaml is not valid YAML: %v", err)
 	}
-	if cmd := compose.Services["app"].Command; len(cmd) != 3 || !strings.Contains(cmd[2], "pkill -TERM -x theos-session") {
+	if cmd := compose.Services["app"].Command; len(cmd) != 3 || !strings.Contains(cmd[2], "pkill -TERM -x thopus-session") {
 		t.Errorf("app command = %q, want it to stop the Session client on SIGTERM", cmd)
 	}
 	if !strings.Contains(string(res.Files[".devcontainer/compose.yaml"].Data), "image: python:3.12") {
 		t.Error("compose.yaml doesn't carry the Framework image")
 	}
-	if _, ok := res.Files[".devcontainer/theos-session/install.sh"]; !ok {
+	if _, ok := res.Files[".devcontainer/thopus-session/install.sh"]; !ok {
 		t.Error("devcontainer files missing")
 	}
 }

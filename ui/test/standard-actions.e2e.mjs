@@ -5,7 +5,7 @@
 // actions on in front of it, and the built UI in Chromium.
 //
 // Needs a build and Chromium:  npm run test:e2e
-// THEOS_UI_SHOTS=DIR also saves the dialog, the refusal and the signed-out page in
+// THOPUS_UI_SHOTS=DIR also saves the dialog, the refusal and the signed-out page in
 // DIR (docs/screenshots).
 
 import assert from 'node:assert/strict'
@@ -72,12 +72,12 @@ async function stop({ api, ui }) {
   await new Promise((r) => api.server.close(r))
 }
 
-/** A picture of the viewport around the actions panel, in THEOS_UI_SHOTS. */
+/** A picture of the viewport around the actions panel, in THOPUS_UI_SHOTS. */
 async function shot(page, name) {
-  if (!process.env.THEOS_UI_SHOTS) return
+  if (!process.env.THOPUS_UI_SHOTS) return
   await page.getByRole('region', { name: 'Act on it' }).scrollIntoViewIfNeeded()
   await page.waitForTimeout(200)
-  await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, name) })
+  await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, name) })
 }
 
 describe('the Standard page’s ref bump', () => {

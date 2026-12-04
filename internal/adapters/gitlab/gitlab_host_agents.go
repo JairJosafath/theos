@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ const ReasonNeedsProjectAccessTokens = "NeedsProjectAccessTokens"
 const agentTokenLife = 2
 
 // agentTokenName is the name of user's tokens on a project.
-func agentTokenName(user string) string { return "theos-agent-" + user }
+func agentTokenName(user string) string { return "thopus-agent-" + user }
 
 type accessTokenBody struct {
 	ID        int64  `json:"id"`

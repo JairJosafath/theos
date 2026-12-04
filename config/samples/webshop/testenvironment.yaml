@@ -4,7 +4,7 @@
 # browsers and a virtual display), fenced like an agent sandbox by the
 # project's NetworkPolicy theos-test-environment. A run gets it when its
 # issue is labelled env/browser, or its Standard or Framework lists it, and
-# runs `theos-env run browser -- <command>` there. A local lease costs
+# runs `thopus-env run browser -- <command>` there. A local lease costs
 # nothing; limits cap how many run at once and for how long. In the Kind
 # test environment, make env-image-browser loads theos/env-browser:dev.
 apiVersion: factory.thopus.io/v1beta1

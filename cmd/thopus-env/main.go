@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,27 +14,27 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Command theos-env runs an agent's commands in a test environment, a place
+// Command thopus-env runs an agent's commands in a test environment, a place
 // with tools the sandbox lacks (docs/plans/done/test-environments.md, T4):
 //
-//	theos-env run <name> [--] <command> [args...]
-//	theos-env test <name> --type <type> --app <file> --tests <file> [--out <dir>]
-//	theos-env serve [--listen :7070] [--work /work] [--tls]
-//	theos-env install <path>
+//	thopus-env run <name> [--] <command> [args...]
+//	thopus-env test <name> --type <type> --app <file> --tests <file> [--out <dir>]
+//	thopus-env serve [--listen :7070] [--work /work] [--tls]
+//	thopus-env install <path>
 //
 // In the sandbox, run sends the working tree's tracked and untracked, not
 // ignored, files to the environment the run leased as name, at
-// THEOS_ENV_<NAME>_URL with THEOS_ENV_<NAME>_TOKEN (and the certificate in
-// THEOS_ENV_<NAME>_CA for one over public HTTPS), runs the command there in
+// THOPUS_ENV_<NAME>_URL with THOPUS_ENV_<NAME>_TOKEN (and the certificate in
+// THOPUS_ENV_<NAME>_CA for one over public HTTPS), runs the command there in
 // the same folder, streams its output, writes the files it changed or added
 // back into the tree, and exits with its exit code. In the environment,
-// serve takes those runs with the lease's token in THEOS_ENV_TOKEN, one at
+// serve takes those runs with the lease's token in THOPUS_ENV_TOKEN, one at
 // a time, each on a fresh /work; with --tls, on a remote machine, over HTTPS
 // with the certificate the token makes, which the run pins (its _CA), the
 // certificate itself, not a host name. test runs an app's test package on
 // the devices of an environment that runs test packages, such as AWS Device
 // Farm's (step 10): it asks the operator over the Git host, by a request
-// commit on the lease's branch, THEOS_ENV_<NAME>_URL git:theos-env/<lease>,
+// commit on the lease's branch, THOPUS_ENV_<NAME>_URL git:thopus-env/<lease>,
 // and writes the report and artifacts the operator answers with into --out
 // (test.go). install copies this binary to path: the lease pod's init
 // container puts it next to the environment's tools. A static binary, so
@@ -48,11 +48,11 @@ import (
 	"path/filepath"
 )
 
-// exitFailed is theos-env's own exit code when it could not run the
+// exitFailed is thopus-env's own exit code when it could not run the
 // command: the command's own codes go through unchanged.
 const exitFailed = 125
 
-// exitUsage is the exit code of a command line theos-env doesn't take.
+// exitUsage is the exit code of a command line thopus-env doesn't take.
 const exitUsage = 2
 
 func main() {
@@ -60,10 +60,11 @@ func main() {
 }
 
 const usage = `usage:
-  theos-env run <name> [--] <command> [args...]
-  theos-env test <name> --type instrumentation|xctest|xctest-ui --app <file> --tests <file> [--out <dir>] [--timeout 3h]
-  theos-env serve [--listen :7070] [--work /work] [--tls]
-  theos-env install <path>
+  thopus-env run <name> [--] <command> [args...]
+  thopus-env test <name> --type instrumentation|xctest|xctest-ui --app <file> --tests <file>
+                  [--out <dir>] [--timeout 3h]
+  thopus-env serve [--listen :7070] [--work /work] [--tls]
+  thopus-env install <path>
 `
 
 func mainWith(args []string, stdout, stderr io.Writer, getenv func(string) string) int {
@@ -92,7 +93,7 @@ func installMain(args []string, stderr io.Writer) int {
 		return exitUsage
 	}
 	if err := install(args[0]); err != nil {
-		_, _ = fmt.Fprintf(stderr, "theos-env: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "thopus-env: %v\n", err)
 		return exitFailed
 	}
 	return 0

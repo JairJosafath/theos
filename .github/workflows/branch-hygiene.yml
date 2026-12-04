@@ -67,8 +67,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
-          THEOS_GITHUB_REPO: ${{ github.repository }}
-          THEOS_KEEP_BRANCHES: ${{ vars.KEEP_BRANCHES }}
+          THOPUS_GITHUB_REPO: ${{ github.repository }}
+          THOPUS_KEEP_BRANCHES: ${{ vars.KEEP_BRANCHES }}
 
       # DRY_RUN is empty on the schedule, which deletes, and the dry_run box
       # of a manual run, ticked unless someone unticks it. The script
@@ -79,5 +79,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run }}
-          THEOS_GITHUB_REPO: ${{ github.repository }}
-          THEOS_KEEP_BRANCHES: ${{ vars.KEEP_BRANCHES }}
+          THOPUS_GITHUB_REPO: ${{ github.repository }}
+          THOPUS_KEEP_BRANCHES: ${{ vars.KEEP_BRANCHES }}

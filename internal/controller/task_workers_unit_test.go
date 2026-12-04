@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -71,7 +71,7 @@ func sandboxWorkersEnv(r *TaskReconciler, play func() client.Client,
 			w = r.workers(task, status, workersRun(task, status))
 			return w, task.Name, int(task.Spec.Issue)
 		},
-		// The session that answers is theos-agent: its pod ends with the
+		// The session that answers is thopus-agent: its pod ends with the
 		// result as its termination message.
 		Answer: func(t *testing.T, _ string, round int, role string, result model.RunResult) {
 			message, err := json.Marshal(agentrunner.Result{Role: role, Commit: result.Commit,

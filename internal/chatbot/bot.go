@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package chatbot is theos-chat's logic (docs/plans/done/chat-matrix.md): for each
+// Package chatbot is thopus-chat's logic (docs/plans/done/chat-matrix.md): for each
 // Ready Chat it posts what the factory does in the Chat's rooms, as
 // internal/model routes it, and runs the commands its people say there, each
 // one request sent as the person, by impersonation, so the cluster's RBAC
@@ -51,19 +51,19 @@ import (
 	"github.com/JairJosafath/thopus/internal/taskfacts"
 )
 
-// Bot is theos-chat: a reconciler of Chats that posts and reads their rooms.
+// Bot is thopus-chat: a reconciler of Chats that posts and reads their rooms.
 type Bot struct {
-	// Client reads theos's objects, from the manager's cache in cmd/theos-chat,
-	// and writes theos-chat's ConfigMaps.
+	// Client reads theos's objects, from the manager's cache in cmd/thopus-chat,
+	// and writes thopus-chat's ConfigMaps.
 	Client client.Client
-	// APIReader reads live: a Chat's Secret, theos-chat's ConfigMap, and the
+	// APIReader reads live: a Chat's Secret, thopus-chat's ConfigMap, and the
 	// objects a command's write is made from.
 	APIReader client.Reader
-	// Config is theos-chat's own; a command's write is sent with a copy that
+	// Config is thopus-chat's own; a command's write is sent with a copy that
 	// impersonates the person.
 	Config *rest.Config
 	// ChatHosts builds the ChatHost of a host and bot, by the name of the
-	// host's model.ChatSystem, as cmd/theos-chat gives the adapters.
+	// host's model.ChatSystem, as cmd/thopus-chat gives the adapters.
 	ChatHosts map[string]ports.ChatHosts
 	// Interval is how often a Chat's rooms are read and its news posted; 0
 	// means five seconds.
@@ -82,7 +82,7 @@ type Bot struct {
 	uses map[types.NamespacedName]hostKey
 }
 
-// The conditions of Tasks and Containers theos-chat reads, as the operator
+// The conditions of Tasks and Containers thopus-chat reads, as the operator
 // names them.
 const (
 	conditionProgressing = "Progressing"
@@ -102,7 +102,7 @@ func (b *Bot) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, err
 		}
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
-	// A Chat on a host theos-chat runs no adapter for is left alone, its
+	// A Chat on a host thopus-chat runs no adapter for is left alone, its
 	// Secret unread and nothing posted: the operator reports it
 	// HostNotSupported, and spec.host never changes, so it is not polled.
 	system, hosts, ok := b.system(&chat)
@@ -169,8 +169,8 @@ type hostKey struct {
 	ports.ChatConfig
 }
 
-// system is the row of the host chat's spec.host names and theos-chat's
-// adapter for it; false when the factory knows no such host or theos-chat
+// system is the row of the host chat's spec.host names and thopus-chat's
+// adapter for it; false when the factory knows no such host or thopus-chat
 // has no adapter for it.
 func (b *Bot) system(chat *c4v1beta1.Chat) (model.ChatSystem, ports.ChatHosts, bool) {
 	system, err := model.ChatSystemByName(model.ChatHostName(string(chat.Spec.Host)))
@@ -357,7 +357,7 @@ func (b *Bot) follow(ctx context.Context, host chatHost, room string, prev *mode
 	return changed, nil
 }
 
-// news is everything theos-chat says of namespace's Tasks, Containers and
+// news is everything thopus-chat says of namespace's Tasks, Containers and
 // Briefs, in a stable order.
 func (b *Bot) news(ctx context.Context, namespace string) ([]model.ChatNews, error) {
 	var (
@@ -473,6 +473,6 @@ func (b *Bot) SetupWithManager(mgr ctrl.Manager) error {
 		Watches(&c4v1beta1.Task{}, toChats).
 		Watches(&c4v1beta1.Container{}, toChats).
 		Watches(&c4v1beta1.Brief{}, toChats).
-		Named("theos-chat").
+		Named("thopus-chat").
 		Complete(b)
 }

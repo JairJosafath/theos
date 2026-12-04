@@ -63,7 +63,7 @@ mkdir -p .dev/secrets && install -m 600 /dev/stdin .dev/secrets/claude-token
 ```
 
 After `make deploy`, `make claude-secret` stores it as Secret
-`claude-credentials` in `CLAUDE_NAMESPACE` (default `theos-system`, the
+`claude-credentials` in `CLAUDE_NAMESPACE` (default `thopus-system`, the
 operator's namespace) of the leased cluster, without the token in its argv or
 transcript. The test environment shares it like the release: `config/manager`
 runs the operator with `--shared-secret=claude-credentials` and `POD_NAMESPACE`,
@@ -90,19 +90,19 @@ the environment wins over the file; `CLAUDE_TOKEN_FILE` names another file.
 ## Sharing the Kind clusters between checkouts
 
 This is the human path: a person who wants to run Kind sets
-`THEOS_HUMAN_CLUSTER=1` in their own shell; without it `cluster acquire` exits 5
+`THOPUS_HUMAN_CLUSTER=1` in their own shell; without it `cluster acquire` exits 5
 and names the opt-in. The relay never sets it and unsets it for its sessions
 (`hack/lib/session-env.sh`), and no prompt or skill tells an agent to. Two humans' checkouts (or a human's worktrees) may still run Kind at
 once. A deploy and its verification take a whole cluster: `make deploy` from a branch
 replaces the operator, CRDs and admission policies another session deployed,
 an outage test or `make down`/`make up` stops the node, and Standard tags land
 in Gitea's shared `templates` org. So the device runs a pool of
-`THEOS_CLUSTERS` Kind clusters (default 2): `theos`, `theos-2`, ...,
+`THOPUS_CLUSTERS` Kind clusters (default 2): `thopus`, `thopus-2`, ...,
 each with its own Gitea and seeded templates, and a checkout leases one only
 around the steps that touch it:
 
 1. Do the work that needs no cluster first (code, `make check`, envtest).
-2. Right before the first cluster step, `THEOS_HUMAN_CLUSTER=1
+2. Right before the first cluster step, `THOPUS_HUMAN_CLUSTER=1
    hack/lib/github.sh cluster acquire`.
    It leases this checkout the cluster it already holds, else a free one that
    exists, else the first free one, which it then creates
@@ -159,10 +159,10 @@ Each cluster's lease is a file in the git common dir (`.git/` of the main
 checkout): `c4-cluster.lease` for `theos`, `c4-cluster-<name>.lease` for
 the others, naming the cluster, agent, issue and worktree. A checkout holds
 at most one. `beat` (the heartbeat hook) refreshes it, and it is stale after
-`THEOS_LEASE_TTL` (2h) or once its worktree is gone; `acquire` takes a stale one
+`THOPUS_LEASE_TTL` (2h) or once its worktree is gone; `acquire` takes a stale one
 over. `release`, `handoff`, `close`, `status N waiting`, `status N
 needs-maintainer` and `status N needs-human` drop it. In the relay and its
-sessions (`THEOS_HEADLESS=1`) `beat` and those commands touch no lease: they
+sessions (`THOPUS_HEADLESS=1`) `beat` and those commands touch no lease: they
 hold none.
 `hack/heavy-guard.sh` denies `make deploy`, `sample`, `e2e`, `test-e2e`, `up`
 and `down` while another checkout holds the cluster the command targets
@@ -170,7 +170,7 @@ and `down` while another checkout holds the cluster the command targets
 `theos`). The memory gates below stay as they are.
 `hack/lib/github_test.sh` and `hack/heavy-guard_test.sh` test the leases.
 
-Raise `THEOS_CLUSTERS` only after measuring: each idle cluster takes about 1.1
+Raise `THOPUS_CLUSTERS` only after measuring: each idle cluster takes about 1.1
 GiB, and up to 4.5 GiB with a Crew running.
 
 ## Removing an installed relay watch
@@ -225,7 +225,7 @@ queue:
   or run it in the background. Waiters get slots first come, first served:
   each holds a numbered ticket, and a waiter that dies loses its turn. One
   job goes first: the `make check` that `land` runs under the merge turn
-  (`THEOS_HEAVY_FIRST=1`, which the Makefile turns into `hack/heavy-slot.sh
+  (`THOPUS_HEAVY_FIRST=1`, which the Makefile turns into `hack/heavy-slot.sh
   acquire --first`) takes the next slot that frees, ahead of every waiter,
   since every device's lands wait on it while the other checks hold up only
   their own. It never takes a held slot, and one pull request at a time holds
@@ -237,13 +237,13 @@ queue:
   docs-only change does (`hack/check.sh --idle`, #127). `hack/heavy-slot.sh status` shows the slots
   and the waiters, the one going first marked `goes first` and the slot it
   took `went first`.
-- The controller suite runs in `THEOS_TEST_PROCS` processes (default 2), each
+- The controller suite runs in `THOPUS_TEST_PROCS` processes (default 2), each
   with its own control plane and manager (#1283). Measured on 2026-10-16 on
   this device (9.6 GiB, `HEAVY_JOBS=1` then), the suite alone, the peak RSS
   of its whole process tree (go test, the test binaries, etcd,
   kube-apiserver):
 
-  | `THEOS_TEST_PROCS` | Wall time | Peak RSS |
+  | `THOPUS_TEST_PROCS` | Wall time | Peak RSS |
   | --- | --- | --- |
   | 1 | 834 s | 1.0 GiB |
   | 2 | 484 s | 2.2 GiB |
@@ -252,16 +252,16 @@ queue:
   Each part costs about 1.1 GiB. Two checks at once at 2 take about 4.4 GiB
   for their suites and leave the device above `RELAY_MIN_MEM_GIB`; at 4 they
   would take 8.8 GiB, more than it has free. So the default is 2, and below
-  `THEOS_TEST_MIN_MEM_GIB` (4 GiB, two parts and the relay's 2 GiB of
+  `THOPUS_TEST_MIN_MEM_GIB` (4 GiB, two parts and the relay's 2 GiB of
   headroom) of `MemAvailable` the suite runs in one process. A device with
-  memory to spare runs `THEOS_TEST_PROCS=4 make check`.
+  memory to spare runs `THOPUS_TEST_PROCS=4 make check`.
 
   One of GitHub's runners has 4 CPUs and 16 GiB to itself, so the *Tests*
   workflow sets 8 there. Measured on 2026-11-13 in the runs of pull requests
   #138 and #177 (785 and 801 specs), the `test` step of a run that reaches
   the suite:
 
-  | `THEOS_TEST_PROCS` | Longest part | The parts together | Slowest spec | The `test` step |
+  | `THOPUS_TEST_PROCS` | Longest part | The parts together | Slowest spec | The `test` step |
   | --- | --- | --- | --- | --- |
   | 2 | 827 s | 1343 s | 10.8 s | 14m58s |
   | 4 | 449 s | 1432 s | 10.8 s | 14m11s, 6.5 minutes of it five go tests compiling the same packages |
@@ -343,7 +343,7 @@ queue:
   every other hook `.claude/settings.json` runs, exits 0 before reading its
   input (#1894). Below `RELAY_MIN_MEM_GIB` it asks the user before the job
   runs, naming the processes with the most memory and the Kind node. A
-  headless session (`THEOS_HEADLESS=1`, set by the relay) gets
+  headless session (`THOPUS_HEADLESS=1`, set by the relay) gets
   that warning in its context and the job runs, since in `claude -p` a
   question nobody can answer blocks the command. When every slot is taken, it
   tells the session a `make` job will wait, and that the wait is not a hang.
@@ -355,7 +355,7 @@ jobs running while a third waits, a slot freed by a job that ends or is killed,
 the oldest waiter taking the next free slot and a dead waiter skipped, a
 `--first` waiter taking the next free slot ahead of older waiters but never a
 held one while the others keep their order, and the Makefile queueing its
-heavy goals, going first only with `THEOS_HEAVY_FIRST`, which its recipes don't
+heavy goals, going first only with `THOPUS_HEAVY_FIRST`, which its recipes don't
 inherit. `hack/check-cache_test.sh` tests the
 check cache: a pass, then a hit on the same tree from another worktree, a miss
 on one changed byte (tracked or untracked), and `FORCE=1` queueing again; and
@@ -403,7 +403,7 @@ it reached, all tested without Docker (`hack/check-workflows_test.sh`,
   check`) fails either workflow without that step, and *Release* with it
   before the push. The base images the Dockerfiles pin stay: local builds
   share them, and only a bump leaves an old one behind.
-- `hack/prune-caches.sh` caps Docker's build cache at `THEOS_PRUNE_DOCKER_MAX_GB`
+- `hack/prune-caches.sh` caps Docker's build cache at `THOPUS_PRUNE_DOCKER_MAX_GB`
   (10 GB, oldest first) on top of the 72h rule, and drops the dangling images,
   every 30 minutes from `hack/relay-watch.sh` and when a worker finds a
   watched filesystem low.

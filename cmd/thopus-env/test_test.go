@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ func operator(t *testing.T, host, branch, token string, report model.TestRunRepo
 		}
 		tree := gitAt(t, host, nil, env, "write-tree")
 		main := gitAt(t, host, nil, env, "rev-parse", "refs/heads/main")
-		answer := gitAt(t, host, nil, env, "-c", "user.name=theos", "-c", "user.email=theos@example.com",
+		answer := gitAt(t, host, nil, env, "-c", "user.name=thopus", "-c", "user.email=thopus@example.com",
 			"commit-tree", tree, "-p", main, "-m", "the result")
 		gitAt(t, host, nil, env, "update-ref", "refs/heads/"+branch, answer)
 		done <- nil
@@ -111,12 +111,12 @@ func operator(t *testing.T, host, branch, token string, report model.TestRunRepo
 	return done
 }
 
-// testIn runs theos-env test devices with args in folder, the lease's
+// testIn runs thopus-env test devices with args in folder, the lease's
 // variables set, and returns its exit code and output.
 func testIn(t *testing.T, folder, url, token string, args ...string) (int, string, string) {
 	t.Helper()
 	t.Chdir(folder)
-	vars := map[string]string{"THEOS_ENV_DEVICES_URL": url, "THEOS_ENV_DEVICES_TOKEN": token}
+	vars := map[string]string{"THOPUS_ENV_DEVICES_URL": url, "THOPUS_ENV_DEVICES_TOKEN": token}
 	var stdout, stderr bytes.Buffer
 	code := mainWith(append([]string{"test", "devices"}, args...), &stdout, &stderr,
 		func(k string) string { return vars[k] })
@@ -134,7 +134,7 @@ func apks(t *testing.T, work string) []string {
 	return []string{"--type", "instrumentation", "--app", "app-debug.apk", "--tests", "app-debug-androidTest.apk"}
 }
 
-// A test run asks over the Git host: theos-env test pushes the request,
+// A test run asks over the Git host: thopus-env test pushes the request,
 // signed with the lease's token, the app and the test package to the
 // lease's branch, its parent the run's commit, and leaves the working tree
 // and its index as they were; it writes the operator's answer, the report
@@ -184,7 +184,7 @@ func TestTestAsksOverTheGitHost(t *testing.T) {
 	bare := []string{"GIT_DIR=" + host}
 	request := gitAt(t, work, nil, bare, "cat-file", "blob", "refs/heads/"+branch+":"+model.TestRunAnswerFile)
 	files := gitAt(t, work, nil, bare, "ls-tree", "-r", "--name-only", request)
-	if files != ".theos-env/app/app-debug.apk\n.theos-env/request.json\n.theos-env/tests/app-debug-androidTest.apk" {
+	if files != ".thopus-env/app/app-debug.apk\n.thopus-env/request.json\n.thopus-env/tests/app-debug-androidTest.apk" {
 		t.Errorf("the request commit holds %q", files)
 	}
 	if parent := gitAt(t, work, nil, bare, "rev-parse", request+"^"); parent != report.Commit {
@@ -199,7 +199,7 @@ func TestTestAsksOverTheGitHost(t *testing.T) {
 }
 
 // A request the lease's token didn't sign is answered with nothing run,
-// and theos-env says why and exits 125.
+// and thopus-env says why and exits 125.
 func TestTestOfAnotherLeasesTokenRunsNothing(t *testing.T) {
 	testRunPoll = 10 * time.Millisecond
 	work, host := hostedRepo(t)
@@ -229,7 +229,7 @@ func TestTestRefusesWhatItCantAskFor(t *testing.T) {
 		says             string
 	}{
 		{"an environment that runs commands", "http://browser-0123456789.apps:7070", "t", args, exitFailed,
-			"runs commands, not test packages: use theos-env run devices"},
+			"runs commands, not test packages: use thopus-env run devices"},
 		{"no lease", "", "", args, exitFailed, "leased no environment devices"},
 		{"an unknown type", model.TestRunEndpoint(lease), "t",
 			[]string{"--type", "espresso", "--app", "app-debug.apk", "--tests", "app-debug-androidTest.apk"}, exitFailed,
@@ -246,7 +246,7 @@ func TestTestRefusesWhatItCantAskFor(t *testing.T) {
 			}
 		})
 	}
-	if refs := gitAt(t, host, nil, []string{"GIT_DIR=" + host}, "for-each-ref", "refs/heads/theos-env/"); refs != "" {
+	if refs := gitAt(t, host, nil, []string{"GIT_DIR=" + host}, "for-each-ref", "refs/heads/thopus-env/"); refs != "" {
 		t.Errorf("a refused request pushed %s", refs)
 	}
 }

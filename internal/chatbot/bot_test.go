@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
-// The posting tests run theos-chat on the fake homeserver and a fake API
+// The posting tests run thopus-chat on the fake homeserver and a fake API
 // server: the commands, impersonation and the operator are the controller
 // suite's (internal/controller/chatbot_test.go, task_spec_test.go).
 
@@ -85,8 +85,8 @@ func newWorld(t *testing.T, objs ...client.Object) *world {
 	return w
 }
 
-// theosChat is a fresh theos-chat on w, as after a restart.
-func (w *world) theosChat() *Bot {
+// thopusChat is a fresh thopus-chat on w, as after a restart.
+func (w *world) thopusChat() *Bot {
 	return &Bot{Client: w.kube, APIReader: w.kube, ChatHosts: map[string]ports.ChatHosts{model.ChatMatrix: matrix.Hosts(nil)},
 		Now: func() time.Time { return w.now }}
 }
@@ -132,7 +132,7 @@ func merged(name string, pr int32) *c4v1beta1.Task {
 // and a restart posts none of it again.
 func TestDigestBatchesUpdates(t *testing.T) {
 	w := newWorld(t, merged("old", 1))
-	if err := w.pass(w.theosChat()); err != nil {
+	if err := w.pass(w.thopusChat()); err != nil {
 		t.Fatal(err)
 	}
 	if got := w.posts(model.ChatUpdates); len(got) != 0 {
@@ -140,7 +140,7 @@ func TestDigestBatchesUpdates(t *testing.T) {
 	}
 
 	w.create(merged("a", 2))
-	if err := w.pass(w.theosChat()); err != nil {
+	if err := w.pass(w.thopusChat()); err != nil {
 		t.Fatal(err)
 	}
 	if got := w.posts(model.ChatUpdates); len(got) != 1 || !strings.Contains(got[0], "Merged pull request #2") {
@@ -150,14 +150,14 @@ func TestDigestBatchesUpdates(t *testing.T) {
 	w.create(merged("b", 3))
 	w.create(merged("c", 4))
 	w.now = w.now.Add(9 * time.Minute)
-	if err := w.pass(w.theosChat()); err != nil {
+	if err := w.pass(w.thopusChat()); err != nil {
 		t.Fatal(err)
 	}
 	if got := w.posts(model.ChatUpdates); len(got) != 1 {
 		t.Fatalf("news within the window was posted: %q", got)
 	}
 	w.now = w.now.Add(time.Minute)
-	if err := w.pass(w.theosChat()); err != nil {
+	if err := w.pass(w.thopusChat()); err != nil {
 		t.Fatal(err)
 	}
 	got := w.posts(model.ChatUpdates)
@@ -167,7 +167,7 @@ func TestDigestBatchesUpdates(t *testing.T) {
 	}
 	w.now = w.now.Add(time.Hour)
 	for range 2 {
-		if err := w.pass(w.theosChat()); err != nil {
+		if err := w.pass(w.thopusChat()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -184,7 +184,7 @@ func TestMissingRoomIsRetried(t *testing.T) {
 		Spec:   c4v1beta1.TaskSpec{Kind: c4v1beta1.TaskImplement, Issue: 6},
 		Status: c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskFailed}}
 	w := newWorld(t)
-	bot := w.theosChat()
+	bot := w.thopusChat()
 	if err := w.pass(bot); err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,7 @@ func TestMissingRoomIsRetried(t *testing.T) {
 		t.Fatalf("the other rooms' news waited: %q", got)
 	}
 	w.hs.Join(alerts, w.bot)
-	if err := w.pass(w.theosChat()); err != nil {
+	if err := w.pass(w.thopusChat()); err != nil {
 		t.Fatal(err)
 	}
 	if got := w.posts(model.ChatAlerts); len(got) != 1 || !strings.Contains(got[0], "Task api-6 on issue #6 failed") {
@@ -214,7 +214,7 @@ func TestChatNotReadyWaits(t *testing.T) {
 	if err := w.kube.Update(context.Background(), w.chat); err != nil {
 		t.Fatal(err)
 	}
-	res, err := w.theosChat().Reconcile(context.Background(), ctrl.Request{NamespacedName: types.NamespacedName{
+	res, err := w.thopusChat().Reconcile(context.Background(), ctrl.Request{NamespacedName: types.NamespacedName{
 		Namespace: ns, Name: "chat"}})
 	if err != nil || res.RequeueAfter != 5*time.Second {
 		t.Fatalf("Reconcile = %+v, %v", res, err)
@@ -232,7 +232,7 @@ func TestPostsLinkToTheUI(t *testing.T) {
 		Spec:   c4v1beta1.TaskSpec{Kind: c4v1beta1.TaskImplement, Issue: 6},
 		Status: c4v1beta1.TaskStatus{Phase: c4v1beta1.TaskFailed}}
 	w := newWorld(t)
-	bot := w.theosChat()
+	bot := w.thopusChat()
 	bot.UIURL = "https://theos.example.com"
 	if err := w.pass(bot); err != nil {
 		t.Fatal(err)

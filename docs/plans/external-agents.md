@@ -54,7 +54,7 @@ any Task: the pull request, the checks, the review and the merge.
 | --- | --- |
 | #266 the method bundle | kept: the operator posts its work order for the role (no-cluster decision 5) |
 | #267 claims | kept, as no-cluster's step 3 reshapes it: its markers, lease and claim table in `internal/model` are the ones used here; step 3 adds rows and five markers in that form, not a protocol |
-| #268 `cmd/theos`, #294 `theos mcp` | kept: step 6 teaches `next`, `claim`, `heartbeat`, `done` and `release` to answer an operator's offer (decision 14) |
+| #268 `cmd/thopus`, #294 `thopus mcp` | kept: step 6 teaches `next`, `claim`, `heartbeat`, `done` and `release` to answer an operator's offer (decision 14) |
 | #269 hosts, #292, #293, #295 to #300 | kept as filed; nothing here changes them |
 | #121 the chart's Gitea has no address outside the cluster | kept: once it has one, an agent anywhere reaches the chart's Gitea; nothing here waits for it |
 | #57, #58, #259 | kept: an agent on GitHub waits for #81 (`provider: github`); #58's harnesses run in the sandbox and are entries of the runner's table, where `external` is in the enum and not in that table (step 1); #259, closed since by #301, ships the Standards' `.claude/agents/`, which an outside Claude Code session opened in the Container's worktree finds (no-cluster decision 6) |
@@ -263,7 +263,7 @@ any Task: the pull request, the checks, the review and the merge.
     stops, `ExternalNotAllowed`.
 14. **The operator schedules; an outside agent only answers.** The offer
     mentions the account, so the host tells its holder, and an agent asks
-    `theos next`: with the operator's login set (`THEOS_OPERATOR`) it
+    `thopus next`: with the operator's login set (`THOPUS_OPERATOR`) it
     lists the offers that name the account, that no counted `done`,
     `blocked`, `nothing` or `ended` has closed, and that no live claim
     holds.
@@ -549,8 +549,8 @@ Protected path changed: `dist/chart/` (the policy's two new templates).
 
 ## Step 6, as built
 
-#310. `theos next`, `claim`, `heartbeat`, `release` and `done`, and their
-MCP tools, answer an operator's offer once `THEOS_OPERATOR` names the
+#310. `thopus next`, `claim`, `heartbeat`, `release` and `done`, and their
+MCP tools, answer an operator's offer once `THOPUS_OPERATOR` names the
 operator's login; without it they are the lead runtime's, unchanged.
 Choices the plan left open, and why:
 
@@ -585,16 +585,16 @@ Choices the plan left open, and why:
   the Task's branch and names it; `-commit` may be left out, and one that
   is not the head is refused with nothing posted, as the operator would
   only wait on it (decision 3, *Done*). A triager's names no commit.
-- **theos merge refuses.** With `THEOS_OPERATOR` set the operator merges;
-  theos merge says so and merges nothing.
+- **thopus merge refuses.** With `THOPUS_OPERATOR` set the operator merges;
+  thopus merge says so and merges nothing.
 - **The login is a variable, not read from the cluster.** Step 2 puts the
   operator's login in the GitProvider's status; an outside agent holds
   nothing of the cluster (decision 2), so its person copies it into
-  `THEOS_OPERATOR`.
+  `THOPUS_OPERATOR`.
 
 Tests: `TestReadOutsideOffer310` and `TestOutsideOfferBounds310` in
 `internal/model`; `TestOutsideClient310` and `TestOutsideTools310` in
-`cmd/theos`, on the ports' fake with the operator's login set. Output in
+`cmd/thopus`, on the ports' fake with the operator's login set. Output in
 [docs/screenshots/external-agents-step6-310.txt](../screenshots/external-agents-step6-310.txt).
 No protected path is changed.
 
@@ -642,13 +642,13 @@ the plan left open, and why:
   a `done` with none, or one that cannot be applied, fails the Triage Task
   with the issue's comment, and the Crew tries again, up to three. A
   silent triager is ended and offered again, twice, as an implementer is.
-- **`theos next` reads proposed issues too.** Step 6's client read only
+- **`thopus next` reads proposed issues too.** Step 6's client read only
   `status/in-progress` issues, but a Triage Task's issue stays
   `status/proposed` while it is triaged, so an outside triager never saw
   its offer. `next` now reads both labels; a `status/ready` issue is
   still never read. Claim and done already worked: a Triage Task's work
   branch is `main`, and a triager's `done` names no commit.
-  `TestOutsideTriage311` in `cmd/theos` failed before the change.
+  `TestOutsideTriage311` in `cmd/thopus` failed before the change.
 - **The guide.** [docs/external-agents.md](../external-agents.md) says how
   a triager answers, merged with step 9's guide.
 - **Needs you.** A Triage Task whose offer waits a lease unclaimed is a
@@ -657,7 +657,7 @@ the plan left open, and why:
   Needs-you item to keep.
 
 Tests: tier 1, `TestOutsideTriage311` in `internal/model` and in
-`cmd/theos`, and `TestOutsideTriageWorkOrder311` in `internal/method`; tier 4, `A triager
+`cmd/thopus`, and `TestOutsideTriageWorkOrder311` in `internal/method`; tier 4, `A triager
 outside the cluster` in `internal/controller/task_outside_test.go`: a
 Crew's triage offered on main with no Sandbox and no branch, a `done`
 with no decision failing the Triage Task with the issue's comment as
@@ -728,7 +728,7 @@ main. Choices the plan left open, and why:
   enough.
 - **The agent's model is a copy, with the forwarded address.** `theos`
   reads the Crews and Containers from model files, and sends the token
-  only to the host it is for (`THEOS_GIT_HOST`), refusing a GitProvider
+  only to the host it is for (`THOPUS_GIT_HOST`), refusing a GitProvider
   on another. On the chart's Gitea the GitProvider's `url` is the
   in-cluster one, so the guide has the person import the namespace with
   `theos import` and set the copy's `url` to the forwarded address.

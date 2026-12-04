@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-// theos-chat tells a Chat's people what the factory does
+// thopus-chat tells a Chat's people what the factory does
 // (docs/plans/done/chat-matrix.md, "The rooms"): it reads theos's objects, makes
 // each thing worth saying a ChatNews with a key of its own, and posts it as
 // ChatRouteFor says: in a digest, as a plain post, or as a thread whose
@@ -33,7 +33,7 @@ import (
 // posted it keeps under the news's key (ChatPosted), so nothing is said
 // twice, also across restarts.
 
-// ChatNews is one thing theos-chat tells a Chat's people.
+// ChatNews is one thing thopus-chat tells a Chat's people.
 type ChatNews struct {
 	// Key names the news among a namespace's, the same on every pass
 	// (ChatItemKey).
@@ -56,7 +56,7 @@ type ChatNews struct {
 var chatKeyUnsafe = regexp.MustCompile(`[^-._a-zA-Z0-9]`)
 
 // chatMaxKey bounds a key, under a ConfigMap key's 253 characters with
-// theos-chat's prefix.
+// thopus-chat's prefix.
 const chatMaxKey = 200
 
 // ChatItemKey is the key of news of kind event about parts (an object's
@@ -79,7 +79,7 @@ func ChatHash(p ChatPost) string {
 	return hex.EncodeToString(sum[:8])
 }
 
-// ChatPosted is what theos-chat posted of one news item, kept in its
+// ChatPosted is what thopus-chat posted of one news item, kept in its
 // namespace's ConfigMap under the news's key.
 type ChatPosted struct {
 	// Room is where it was posted.
@@ -96,7 +96,7 @@ type ChatPosted struct {
 	Item ChatItem `json:"item,omitzero"`
 }
 
-// ChatPostStep is what theos-chat does for one news item.
+// ChatPostStep is what thopus-chat does for one news item.
 type ChatPostStep struct {
 	// New posts it, or starts its thread.
 	New bool
@@ -114,7 +114,7 @@ type ChatPostStep struct {
 // ChatDoneReaction marks a thread whose item is done.
 const ChatDoneReaction = "✅"
 
-// ChatNextPost decides what theos-chat does for news n, given what it
+// ChatNextPost decides what thopus-chat does for news n, given what it
 // posted of it before (nil for nothing). On the Chat's first pass
 // (baseline) the history is recorded as seen and only live threads are
 // started. A digest or plain news item is posted once. A thread starts when
@@ -179,7 +179,7 @@ const (
 	chatPhaseFailed   = "Failed"
 )
 
-// ChatTaskView is a Task as theos-chat reads it.
+// ChatTaskView is a Task as thopus-chat reads it.
 type ChatTaskView struct {
 	Name  string
 	Kind  string
@@ -259,7 +259,7 @@ func (t ChatTaskView) issue() string {
 	return fmt.Sprintf("issue #%d", t.Issue)
 }
 
-// ChatTaskNews is what theos-chat says of Task t: a Spec Task waiting for a
+// ChatTaskNews is what thopus-chat says of Task t: a Spec Task waiting for a
 // person's approval opens a thread in specs (its commit is what approve
 // approves); a parked issue's question opens one in triage; another triage
 // decision, a review's verdict and a failure are plain posts; a merge is in
@@ -315,7 +315,7 @@ func ChatTaskNews(t ChatTaskView) []ChatNews {
 }
 
 // mergedChange reports whether t merged a change, by the rule the metrics and
-// theos-session report use (#210).
+// thopus-session report use (#210).
 func (t ChatTaskView) mergedChange() bool {
 	return MergedChange(TaskMetricFacts{Phase: t.Phase, PullRequest: t.PullRequest, NoChange: t.NoChange,
 		DoneByStandardChange: t.DoneByStandardChange, StandardChange: t.StandardChange})
@@ -409,7 +409,7 @@ func chatTriageNews(t ChatTaskView) ChatNews {
 		Links: links}}
 }
 
-// ChatContainerView is a Container as theos-chat reads it.
+// ChatContainerView is a Container as thopus-chat reads it.
 type ChatContainerView struct {
 	Name          string
 	Phase         string
@@ -426,7 +426,7 @@ type ChatDeployState struct {
 	Target, Version, WantedVersion, Phase, Reason, Message, URL string
 }
 
-// ChatContainerNews is what theos-chat says of Container c: a failed
+// ChatContainerNews is what thopus-chat says of Container c: a failed
 // scaffold opens a thread in alerts, where retry scaffolds it again, done
 // once it is Ready; a deploy waiting for a person opens one in reviews,
 // done once the version runs; a failed deploy is a post in alerts; a
@@ -465,7 +465,7 @@ func ChatContainerNews(c ChatContainerView) []ChatNews {
 	return news
 }
 
-// chatDeployNews is what theos-chat says of one of Container name's deploys,
+// chatDeployNews is what thopus-chat says of one of Container name's deploys,
 // with links to the deploy's address and the Container's page in the UI.
 func chatDeployNews(name, pageURL string, d ChatDeployState) []ChatNews {
 	var links []ChatLink
@@ -504,7 +504,7 @@ func chatDeployNews(name, pageURL string, d ChatDeployState) []ChatNews {
 	return news
 }
 
-// ChatBriefRound is a Brief's round as theos-chat reads it.
+// ChatBriefRound is a Brief's round as thopus-chat reads it.
 type ChatBriefRound struct {
 	Name  string
 	Round int

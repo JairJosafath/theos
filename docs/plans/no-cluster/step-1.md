@@ -15,7 +15,7 @@ note holds the commits and the choices the plan leaves open.
 3. The model files: `model/model.yaml`, `model/setup.yaml` and
    `model/settings.yaml`, defaulted from the embedded CRDs and decoded
    strictly.
-4. `internal/nocluster` and `cmd/theos`: the four commands.
+4. `internal/nocluster` and `cmd/thopus`: the four commands.
 5. The import rows in docs/architecture.md and docs/dev/structure.md, and
    depguard's rules for the new packages.
 
@@ -35,7 +35,7 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
 - **The pieces, not one call.** The reconciler gives a failed template fetch,
   a host with no CI and a failed render different reasons, in that order, so
   `modelfacts` gives `FetchLayers` and `Build` (input, render and commit
-  message) as two calls; `theos scaffold` calls the same two.
+  message) as two calls; `thopus scaffold` calls the same two.
 - **`Login` on GitHost**, not on `Credentials`: a token alone does not say
   whose it is, and only the host can. When the Secret names no user,
   Gitea's adapter asks `/api/v1/user` on each `ProtectBranch` and
@@ -73,19 +73,19 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
   (the plan's decision 2). A template's ref is a tag or a full commit, which no CRD rule can show;
   the template fetcher, the operator's, refuses a branch.
 - **One host for the credential:** the credential is sent only to the
-  host it was given for. `THEOS_GIT_TOKEN` goes only to `THEOS_GIT_HOST`,
-  which is set beside it; without `THEOS_GIT_TOKEN`, `git credential fill`
+  host it was given for. `THOPUS_GIT_TOKEN` goes only to `THOPUS_GIT_HOST`,
+  which is set beside it; without `THOPUS_GIT_TOKEN`, `git credential fill`
   is asked for the origin remote's host. The token needs the stated host
   because it names no host itself, while `git credential fill` keeps one
   credential per host. The credential goes over https unless the
-  person's own `THEOS_GIT_HOST`, or the origin remote, says http, or the
+  person's own `THOPUS_GIT_HOST`, or the origin remote, says http, or the
   host is the machine itself. A GitProvider on another host or scheme,
   or whose url holds a user or password, is refused before any request,
   naming both hosts, where the credential's host came from, and the
-  `THEOS_GIT_HOST` that a model on another host sets; a template on
+  `THOPUS_GIT_HOST` that a model on another host sets; a template on
   another host is fetched without the credential, and `init`'s catalog
   fetch never carries it. A redirect to another host is not followed
-  with the credential: `cmd/theos` gives the host adapters an HTTP client
+  with the credential: `cmd/thopus` gives the host adapters an HTTP client
   that follows a redirect only on the scheme, host and port the request
   began on. Hosts compare lower case, without a trailing dot or the
   scheme's default port; a host outside ASCII is refused, and a person
@@ -113,7 +113,7 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
   another kind in a file is refused, as is what the CRDs' create-time
   rules refuse (Choices). A provider `model.HostCI` knows no CI of is
   refused, since the CRD's provider enum does not run here. `go list -deps`
-  of it and of `cmd/theos` names no client-go and no controller-runtime
+  of it and of `cmd/thopus` names no client-go and no controller-runtime
   (their `TestImports`).
 - **`scaffold` is the reconciler's sequence:** resolve and check, then
   `FetchLayers`, `CI`, `License`, `Build`, `PushInitialCommit` with the
@@ -139,5 +139,5 @@ Step 1 ships as two pull requests of #268: the first (#316) holds commits 1,
   `model.NoClusterLosses`, so step 2's playbook can render the same words;
   `AgentHoldsOwnerCredential` always applies until a setting names a
   second account. The account is the host's `Login`.
-- **Host-neutral guard:** `cmd/theos/main.go` joins its allowlist at one
+- **Host-neutral guard:** `cmd/thopus/main.go` joins its allowlist at one
   hit, the adapter's import path, as `cmd/main.go` is on it.

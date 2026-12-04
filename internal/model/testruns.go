@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -36,11 +36,11 @@ import (
 // Farm's real phones. A run that leased one can't reach the operator, which
 // holds the provider's credential, nor may the credential reach the run: the
 // run asks over its Git host instead, which the sandbox fence lets it reach.
-// `theos-env test` pushes a request commit to the lease's branch,
+// `thopus-env test` pushes a request commit to the lease's branch,
 // TestRunBranch, holding the request, the app and the test package; the
 // operator reads it there, checks it against the lease's token, starts the
 // run on the provider, and pushes the report and its artifacts to the same
-// branch, where theos-env reads them back into the working tree. The
+// branch, where thopus-env reads them back into the working tree. The
 // operator comments each finished run on the Task's pull request, where the
 // reviewer and people see it.
 
@@ -68,7 +68,7 @@ func DeviceFarmCostMilliUSD(meteredMinutes float64) int64 {
 
 // TestRunBranchPrefix starts the branch of each lease of a test-run
 // environment.
-const TestRunBranchPrefix = "theos-env/"
+const TestRunBranchPrefix = "thopus-env/"
 
 // testRunScheme starts a test-run lease's endpoint: its branch on the Git
 // host, not an address.
@@ -78,8 +78,8 @@ const testRunScheme = "git:"
 // its run pushes test-run requests and the operator their results.
 func TestRunBranch(id string) string { return TestRunBranchPrefix + id }
 
-// TestRunEndpoint is a test-run lease's endpoint, THEOS_ENV_<NAME>_URL: its
-// branch, git:theos-env/<lease>.
+// TestRunEndpoint is a test-run lease's endpoint, THOPUS_ENV_<NAME>_URL: its
+// branch, git:thopus-env/<lease>.
 func TestRunEndpoint(id string) string { return testRunScheme + TestRunBranch(id) }
 
 // TestRunBranchOf is the branch a test-run lease's endpoint names, and
@@ -92,12 +92,12 @@ func TestRunBranchOf(endpoint string) (string, bool) {
 
 // The files of a test-run request commit, and of the operator's result.
 const (
-	TestRunRequestFile = ".theos-env/request.json"
-	TestRunAppDir      = ".theos-env/app/"
-	TestRunTestsDir    = ".theos-env/tests/"
+	TestRunRequestFile = ".thopus-env/request.json"
+	TestRunAppDir      = ".thopus-env/app/"
+	TestRunTestsDir    = ".thopus-env/tests/"
 	// TestRunResultDir holds the result: TestRunAnswerFile, TestRunReportFile
 	// and the artifacts under TestRunArtifactsDir.
-	TestRunResultDir = ".theos-env/result/"
+	TestRunResultDir = ".thopus-env/result/"
 	// TestRunAnswerFile holds the request commit the result answers.
 	TestRunAnswerFile    = TestRunResultDir + "request"
 	TestRunReportFile    = TestRunResultDir + "report.json"
@@ -123,7 +123,7 @@ type TestRunType struct {
 }
 
 // TestRunTypes are the test packages a request may run, by the name
-// `theos-env test --type` takes: Android instrumentation (Espresso,
+// `thopus-env test --type` takes: Android instrumentation (Espresso,
 // UI Automator) and iOS XCTest and XCUITest.
 var TestRunTypes = map[string]TestRunType{
 	"instrumentation": {AppExt: extAPK, TestsExt: extAPK, Platform: "Android"},
@@ -184,7 +184,7 @@ func NewTestRunRequest(token, lease, commit, typ, appName string, app []byte, te
 // can't spend another lease's devices.
 func TestRunMAC(token string, r TestRunRequest) string {
 	mac := hmac.New(sha256.New, []byte(token))
-	for _, field := range []string{"theos-env test v1", strconv.Itoa(r.Format), r.Lease, r.Commit, r.Type, r.App,
+	for _, field := range []string{"thopus-env test v1", strconv.Itoa(r.Format), r.Lease, r.Commit, r.Type, r.App,
 		r.AppSHA256, r.Tests, r.TestsSHA256} {
 		mac.Write([]byte(field))
 		mac.Write([]byte{0})
@@ -334,7 +334,7 @@ type TestRunArtifact struct {
 }
 
 // TestRunReport is a test run's report, report.json on the lease's branch
-// and in the folder `theos-env test` writes.
+// and in the folder `thopus-env test` writes.
 type TestRunReport struct {
 	// Environment is the TestEnvironment's name, Run the test run's ID.
 	Environment string `json:"environment"`
@@ -394,7 +394,7 @@ func TestRunOutcome(r TestRunReport) string {
 // maxListedProblems caps the problems a summary lists.
 const maxListedProblems = 20
 
-// TestRunSummary is a report as `theos-env test` prints it and the operator
+// TestRunSummary is a report as `thopus-env test` prints it and the operator
 // comments it on the pull request: the outcome, each device's, and the
 // tests that didn't pass.
 func TestRunSummary(r TestRunReport) string {
@@ -434,7 +434,7 @@ func TestRunComment(r TestRunReport) string {
 		"`, which a run of it asked for:\n\n" + TestRunSummary(r)
 }
 
-// TestRunExitCode is `theos-env test`'s exit code for a report: 0 when every
+// TestRunExitCode is `thopus-env test`'s exit code for a report: 0 when every
 // test passed, 1 when one didn't or the run errored.
 func TestRunExitCode(r TestRunReport) int {
 	if TestRunPassedResult(r.Result) {

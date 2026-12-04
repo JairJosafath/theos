@@ -1369,7 +1369,7 @@ export function demoStory(now: number): StoryData {
       kind: 'TestEnvironment',
       metadata: meta('devices', created),
       spec: {
-        description: 'A Pixel 8 and a Galaxy S24 on AWS Device Farm; run instrumentation tests with theos-env test.',
+        description: 'A Pixel 8 and a Galaxy S24 on AWS Device Farm; run instrumentation tests with thopus-env test.',
         deviceFarm: {
           projectArn: `arn:aws:devicefarm:us-west-2:123456789012:project:${devicesProject}`,
           devicePoolArn: `arn:aws:devicefarm:us-west-2:123456789012:devicepool:${devicesProject}/5e1f0a9d-8c7b-4a6e-9d5c-4b3a2f1e0d9c`,

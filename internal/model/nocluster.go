@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ limitations under the License.
 package model
 
 // The reason words of what a project worked without a cluster loses, each a
-// row of docs/plans/no-cluster.md's loss table. theos status prints the ones
+// row of docs/plans/no-cluster.md's loss table. thopus status prints the ones
 // that apply.
 const (
 	LossNoFence                   = "NoFence"

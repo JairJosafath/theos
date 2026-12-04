@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -481,7 +481,7 @@ func PlanPrompt(job Job, guide, brief string) string {
 		fmt.Fprintf(&b, `
 This is a tending round: there is no new prompt. Decide the failed issues in
 %[1]s as the guide says, writing only %[2]s, %[3]s and, to split an issue you
-close, new issues in %[4]s/issues/. Do not commit or push: theos-agent pushes %[4]s/
+close, new issues in %[4]s/issues/. Do not commit or push: thopus-agent pushes %[4]s/
 to %[5]s. End your reply with a short summary of what you decided, in a few
 plain sentences.
 `, model.WorkspaceFailedFile, model.PlanFailedFile, model.PlanSummaryFile, model.PlanDir, job.Branch)
@@ -491,7 +491,7 @@ plain sentences.
 Write the whole plan in %[1]s/, as the guide says: %[2]s, one file per issue in
 %[1]s/issues/, %[3]s and %[6]s. Only when you cannot go on without the person, write
 %[4]s instead: one sentence saying what you need and why. Do not commit or
-push: theos-agent pushes %[1]s/ to %[5]s. End your reply with a short summary of the
+push: thopus-agent pushes %[1]s/ to %[5]s. End your reply with a short summary of the
 plan, in a few plain sentences.
 `, model.PlanDir, model.PlanModelFile, model.PlanChoicesFile, model.PlanNeedsInputFile, job.Branch,
 		model.PlanSummaryFile)
@@ -538,7 +538,7 @@ func environmentsCanCheck(job Job) string {
 	}
 	return `  A criterion one of the test environments above can check (a test or a
   picture that needs a browser, a display or an emulator) is not one of those:
-  meet it there, with theos-env run, never leave it open for a person.
+  meet it there, with thopus-env run, never leave it open for a person.
 `
 }
 
@@ -578,7 +578,7 @@ func writeEnvironments(b *strings.Builder, job Job) {
 			fmt.Fprintf(b, ": %s", strings.TrimSpace(env.Description))
 		}
 		if env.TestRuns {
-			b.WriteString(" (runs test packages on its devices, with theos-env test)")
+			b.WriteString(" (runs test packages on its devices, with thopus-env test)")
 			devices = cmp.Or(devices, env.Name)
 		} else {
 			command = cmp.Or(command, env.Name)
@@ -586,7 +586,7 @@ func writeEnvironments(b *strings.Builder, job Job) {
 		b.WriteString("\n")
 	}
 	if command != "" {
-		fmt.Fprintf(b, `Run a command in one with `+"`theos-env run %s -- <command>`"+`, from the folder it
+		fmt.Fprintf(b, `Run a command in one with `+"`thopus-env run %s -- <command>`"+`, from the folder it
 should run in. It sends this working tree's tracked and untracked files (not the
 ignored ones), runs the command in the same folder there on a fresh copy, shows
 its output and exits with its exit code, and writes the files the command
@@ -596,7 +596,7 @@ A test, a check or a picture script that needs those tools runs there.
 	}
 	if devices != "" {
 		fmt.Fprintf(b, `Run an app's test package on the devices of one with
-`+"`theos-env test %s --type <%s> --app <file> --tests <file>`"+`,
+`+"`thopus-env test %s --type <%s> --app <file> --tests <file>`"+`,
 once you have built both and committed what they were built from. The operator
 runs it there, gives back the report, each device's result, the tests that
 didn't pass and their screenshots and logs in test-runs/%[1]s/ (--out), ready to

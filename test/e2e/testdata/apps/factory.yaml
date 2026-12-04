@@ -72,5 +72,5 @@ spec:
     requests: {cpu: 100m}
     limits: {cpu: "1"}
   env:
-    - name: THEOS_AGENT_FAKE_CHANGES_FIRST
+    - name: THOPUS_AGENT_FAKE_CHANGES_FIRST
       value: "true"

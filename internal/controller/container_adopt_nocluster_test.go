@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -107,7 +107,7 @@ func applyStream(stream []byte) map[string]*unstructured.Unstructured {
 }
 
 // #295 (docs/plans/no-cluster.md, step 7): a project worked without a
-// cluster moves to one unchanged. theos scaffold renders orders-api on the
+// cluster moves to one unchanged. thopus scaffold renders orders-api on the
 // suite's fake host from the model files, as the operator would; theos
 // export gives the Container adopt: true; applied, the operator adopts the
 // repository as it is: Ready on its Standard, nothing pushed, no pull

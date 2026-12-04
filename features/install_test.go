@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -71,10 +71,10 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 	}
 	identity, issuer := signerDefaults(t)
 
-	binary := "#!/bin/sh\necho fake theos-session\n"
+	binary := "#!/bin/sh\necho fake thopus-session\n"
 	sum := fmt.Sprintf("%x", sha256.Sum256([]byte(binary)))
 	other := fmt.Sprintf("%x", sha256.Sum256([]byte("another build")))
-	good := sum + "  theos-session-linux-amd64\n" + other + "  theos-session-linux-arm64\n"
+	good := sum + "  thopus-session-linux-amd64\n" + other + "  thopus-session-linux-arm64\n"
 
 	cases := []struct {
 		name      string
@@ -85,10 +85,10 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 		says      string // in the output: the notice, or the warning that refused it
 	}{
 		{"a matching SHA256SUMS installs", good, "", false, true, "cosign is not on PATH"},
-		{"a mismatch is refused", other + "  theos-session-linux-amd64\n", "", false, false,
-			"checksum mismatch for theos-session-linux-amd64"},
-		{"a SHA256SUMS without the binary is refused", other + "  theos-session-linux-arm64\n", "", false, false,
-			"SHA256SUMS doesn't list theos-session-linux-amd64"},
+		{"a mismatch is refused", other + "  thopus-session-linux-amd64\n", "", false, false,
+			"checksum mismatch for thopus-session-linux-amd64"},
+		{"a SHA256SUMS without the binary is refused", other + "  thopus-session-linux-arm64\n", "", false, false,
+			"SHA256SUMS doesn't list thopus-session-linux-amd64"},
 		{"no SHA256SUMS is refused", "", "", false, false, "no SHA256SUMS next to the binary"},
 		{"a good signature installs (#1706)", good, "good", true, true, "signature verifies as the release's"},
 		{"a bad signature is refused (#1706)", good, "forged", true, false, "signature doesn't verify"},
@@ -100,9 +100,9 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				serve := map[string]string{
-					"/downloads/theos-session-linux-amd64": binary,
-					"/downloads/SHA256SUMS":                c.sums,
-					"/downloads/SHA256SUMS.sigstore.json":  c.bundle,
+					"/downloads/thopus-session-linux-amd64": binary,
+					"/downloads/SHA256SUMS":                 c.sums,
+					"/downloads/SHA256SUMS.sigstore.json":   c.bundle,
 				}[r.URL.Path]
 				if serve == "" {
 					http.NotFound(w, r)
@@ -122,23 +122,23 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 				path = fake + string(os.PathListSeparator) + tools
 			}
 			bin := t.TempDir()
-			cmd := exec.Command(filepath.Join(tools, "sh"), filepath.Join("src", "theos-session", "install.sh"))
+			cmd := exec.Command(filepath.Join(tools, "sh"), filepath.Join("src", "thopus-session", "install.sh"))
 			cmd.Env = []string{"PATH=" + path, "HOME=" + t.TempDir(), "COSIGN_ARGS=" + args,
-				"BINARYURL=" + srv.URL + "/downloads/theos-session-linux-amd64",
-				"THEOS_SESSION_BIN_DIR=" + bin}
+				"BINARYURL=" + srv.URL + "/downloads/thopus-session-linux-amd64",
+				"THOPUS_SESSION_BIN_DIR=" + bin}
 			out, err := cmd.CombinedOutput()
 			if err != nil {
 				t.Fatalf("install.sh failed the build: %v\n%s", err, out)
 			}
 
-			got, readErr := os.ReadFile(filepath.Join(bin, "theos-session"))
+			got, readErr := os.ReadFile(filepath.Join(bin, "thopus-session"))
 			switch {
 			case c.installed && readErr != nil:
-				t.Errorf("theos-session was not installed: %v\n%s", readErr, out)
+				t.Errorf("thopus-session was not installed: %v\n%s", readErr, out)
 			case c.installed && string(got) != binary:
-				t.Errorf("installed theos-session = %q, want the download", got)
+				t.Errorf("installed thopus-session = %q, want the download", got)
 			case !c.installed && readErr == nil:
-				t.Errorf("an unverified theos-session was installed\n%s", out)
+				t.Errorf("an unverified thopus-session was installed\n%s", out)
 			}
 			if !strings.Contains(string(out), c.says) {
 				t.Errorf("install.sh output lacks %q:\n%s", c.says, out)
@@ -158,19 +158,19 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 					t.Fatalf("cosign was not run: %v\n%s", err, out)
 				}
 				a := strings.Split(strings.TrimSuffix(string(recorded), "\n"), "\n")
-				want := []string{"verify-blob", "--bundle", filepath.Join(bin, "theos-session.bundle"),
+				want := []string{"verify-blob", "--bundle", filepath.Join(bin, "thopus-session.bundle"),
 					"--certificate-identity-regexp", identity, "--certificate-oidc-issuer", issuer,
-					filepath.Join(bin, "theos-session.sums")}
+					filepath.Join(bin, "thopus-session.sums")}
 				if strings.Join(a, "\n") != strings.Join(want, "\n") {
 					t.Errorf("cosign ran with %q, want %q", a, want)
 				}
 			}
-			leftovers, _ := filepath.Glob(filepath.Join(bin, "theos-session.*"))
+			leftovers, _ := filepath.Glob(filepath.Join(bin, "thopus-session.*"))
 			if len(leftovers) != 0 {
 				t.Errorf("install.sh left %v behind", leftovers)
 			}
-			if _, err := os.Stat(filepath.Join(bin, "theos-session-start")); err != nil {
-				t.Errorf("theos-session-start was not written: %v", err)
+			if _, err := os.Stat(filepath.Join(bin, "thopus-session-start")); err != nil {
+				t.Errorf("thopus-session-start was not written: %v", err)
 			}
 		})
 	}
@@ -181,7 +181,7 @@ func TestInstallVerifiesTheDownload(t *testing.T) {
 // devcontainer sets neither.
 func signerDefaults(t *testing.T) (identity, issuer string) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("src", "theos-session", "devcontainer-feature.json"))
+	data, err := os.ReadFile(filepath.Join("src", "thopus-session", "devcontainer-feature.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$root"
 # Inside the project environment (./dev run): its tools on PATH.
-if [ -z "${THEOS_DEV:-}" ]; then
+if [ -z "${THOPUS_DEV:-}" ]; then
   exec ./dev run "$root/docs/plans/self-hosting/start.sh" "$@"
 fi
 

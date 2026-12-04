@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ import (
 	"github.com/JairJosafath/thopus/internal/scaffold"
 )
 
-// Hosts builds the GitHost a GitProvider's config reaches. cmd/theos builds
+// Hosts builds the GitHost a GitProvider's config reaches. cmd/thopus builds
 // it from the host adapters; tests use the ports' fake.
 type Hosts interface {
 	GitHost(cfg ports.Config) (ports.GitHost, error)
@@ -59,7 +59,7 @@ type Env struct {
 	// files (agentDrift); nil looks for none.
 	Project fs.FS
 	// Runtime is the lead runtime of container on host, its markers counted
-	// by rules: cmd/theos's hostrun.New. nil runs no lead command.
+	// by rules: cmd/thopus's hostrun.New. nil runs no lead command.
 	Runtime func(host LeadHost, container string, rules model.ClaimRules) ports.Runtime
 	// Clone clones repo's branch into dir, under the project repository, for
 	// a claimed Task's work; nil clones nothing.
@@ -219,7 +219,7 @@ func scaffoldOne(ctx context.Context, env Env, m *Model, c container, settings m
 		return fmt.Errorf("repository %s has commits theos didn't make; it only scaffolds into a new, empty repository",
 			repo.WebURL)
 	case model.HistoryAdopt, model.HistoryNothingToAdopt:
-		return errors.New("spec.adopt takes over an existing repository, which an operator does; theos scaffold " +
+		return errors.New("spec.adopt takes over an existing repository, which an operator does; thopus scaffold " +
 			"makes new ones only")
 	}
 
@@ -327,7 +327,7 @@ func rulesMergeRule(ctx context.Context, m *Model, c container, rule ports.Branc
 // reads it (AppliedAtScaffold, or AddedAfterScaffold for one added after
 // the scaffold); then each Crew's fields the lead runtime does not honour,
 // with their reason words (crewNotes); then each of the lead's files that
-// drifted from what theos agents writes (agentDrift); then the losses of
+// drifted from what thopus agents writes (agentDrift); then the losses of
 // the loss table that apply.
 func Status(ctx context.Context, env Env, m *Model) error {
 	cs, err := containers(ctx, env, m)
@@ -430,7 +430,7 @@ func status(ctx context.Context, env Env, m *Model, c container, connectorOf map
 		_, err = fmt.Fprintf(env.Out, "%s: scaffolded at %s from %s\n", c.obj.Name, repo.WebURL,
 			strings.Join(info.ScaffoldedFrom, ", "))
 	case len(h.messages) == 0:
-		_, err = fmt.Fprintf(env.Out, "%s: not scaffolded; theos scaffold makes %s\n", c.obj.Name, repo.WebURL)
+		_, err = fmt.Fprintf(env.Out, "%s: not scaffolded; thopus scaffold makes %s\n", c.obj.Name, repo.WebURL)
 	default:
 		_, err = fmt.Fprintf(env.Out, "%s: %s has commits theos didn't make\n", c.obj.Name, repo.WebURL)
 	}

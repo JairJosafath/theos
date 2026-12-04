@@ -3,7 +3,7 @@
 // is done, and the shell opening on Needs you only while something waits.
 //
 // Needs a build and Chromium:  npm run test:e2e
-// THEOS_UI_SHOTS=DIR also saves a picture of the list in DIR (docs/screenshots).
+// THOPUS_UI_SHOTS=DIR also saves a picture of the list in DIR (docs/screenshots).
 
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -233,9 +233,9 @@ describe('Needs you', () => {
         name === 'tickets' ? 1 : 0,
       )
     }
-    if (process.env.THEOS_UI_SHOTS) {
+    if (process.env.THOPUS_UI_SHOTS) {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: path.join(process.env.THEOS_UI_SHOTS, 'ui-needs-you.png'), fullPage: true })
+      await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, 'ui-needs-you.png'), fullPage: true })
     }
   })
 

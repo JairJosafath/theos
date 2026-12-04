@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -48,8 +48,8 @@ func TestGitEventsURL(t *testing.T) {
 	tests := []struct {
 		base, namespace, name, want string
 	}{
-		{base: "http://theos-git-events.theos-system.svc:8082", namespace: "shop", name: "git",
-			want: "http://theos-git-events.theos-system.svc:8082/git-events/shop/git"},
+		{base: "http://theos-git-events.thopus-system.svc:8082", namespace: "shop", name: "git",
+			want: "http://theos-git-events.thopus-system.svc:8082/git-events/shop/git"},
 		{base: "https://factory.example/", namespace: "shop", name: "git",
 			want: "https://factory.example/git-events/shop/git"},
 		{base: "https://factory.example/theos", namespace: "a", name: "b",

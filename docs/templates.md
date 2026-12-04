@@ -181,12 +181,12 @@ A TypeScript command-line program for Node 22, bundled by esbuild and packed by
 
 The Python rulebook and its `make check`. Since v1.5.0 the check workflow
 writes `~/.npmrc` and `~/.netrc` from the owner's Actions variables and
-secrets (`THEOS_NPM_SCOPE`, `THEOS_NPM_REGISTRY`, `THEOS_PYPI_INDEX`, `THEOS_NPM_TOKEN`,
-`THEOS_PYPI_TOKEN`), falling back to the host's own registries and the
+secrets (`THOPUS_NPM_SCOPE`, `THOPUS_NPM_REGISTRY`, `THOPUS_PYPI_INDEX`, `THOPUS_NPM_TOKEN`,
+`THOPUS_PYPI_TOKEN`), falling back to the host's own registries and the
 workflow's token, so `uv` fetches factory packages; `AGENTS.md` says how a
 package is declared (#1231). Since v1.5.1 `~/.netrc` names the index's host
 without its port, which `uv` matches on, and its login is `__token__` when
-`THEOS_PYPI_TOKEN` is set (#1696). Since v1.6.0 it supports a `job` with
+`THOPUS_PYPI_TOKEN` is set (#1696). Since v1.6.0 it supports a `job` with
 python-cli, and `AGENTS.md` has a job's rules: run once, exit non-zero on
 failure, safe to redo (#1595).
 Since v1.7.0 `AGENTS.md` tells the implementer which Domains the system is
@@ -194,7 +194,7 @@ about and to read `docs/agents/domain/<name>/README.md` and its topic files
 before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
-when the Actions variable `THEOS_CI_IMAGE_BASE` is empty, instead of failing (#263).
+when the Actions variable `THOPUS_CI_IMAGE_BASE` is empty, instead of failing (#263).
 Since v1.12.1 its `.theos/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
@@ -218,18 +218,18 @@ say when to delegate; `.claude/`, `CLAUDE.md` and `.mcp.json` are in its
 
 The TypeScript rulebook for react-vite, node-cli and vscode-extension. Since
 v1.6.0 the check workflow writes `~/.npmrc` and `~/.netrc` from the owner's
-Actions variables and secrets (`THEOS_NPM_SCOPE`, `THEOS_NPM_REGISTRY`,
-`THEOS_PYPI_INDEX`, `THEOS_NPM_TOKEN`, `THEOS_PYPI_TOKEN`), falling back to the host's
+Actions variables and secrets (`THOPUS_NPM_SCOPE`, `THOPUS_NPM_REGISTRY`,
+`THOPUS_PYPI_INDEX`, `THOPUS_NPM_TOKEN`, `THOPUS_PYPI_TOKEN`), falling back to the host's
 own registries and the workflow's token, so `npm ci` fetches factory
 packages; `AGENTS.md` says how one is added (#1231). Since v1.6.2 `~/.netrc`
 names the index's host without its port, which `uv` matches on, and its
-login is `__token__` when `THEOS_PYPI_TOKEN` is set (#1696).
+login is `__token__` when `THOPUS_PYPI_TOKEN` is set (#1696).
 Since v1.7.0 `AGENTS.md` tells the implementer which Domains the system is
 about and to read `docs/agents/domain/<name>/README.md` and its topic files
 before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.10.0 the GitHub check runs in the release's pinned toolchain image
-when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
 Since v1.12.1 its `.theos/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.11.0 `.claude/agents/` holds the role subagents, and the role guides
@@ -363,7 +363,7 @@ Actions variables and secrets before `make dist`, falling back to the
 host's own registries and the workflow's token, so a build that installs
 factory packages finds them (#1231). Since v1.5.1 `~/.netrc` names the
 index's host without its port, which `uv` matches on, and its login is
-`__token__` when `THEOS_PYPI_TOKEN` is set (#1696). Since v1.5.2 `RELEASING.md`
+`__token__` when `THOPUS_PYPI_TOKEN` is set (#1696). Since v1.5.2 `RELEASING.md`
 renders its lists loose, a blank line before the step that watches the run
 and before each item of "When a run fails", so ts-standard's Prettier check
 passes it (#1707). Since v1.6.0 it supports `function`, `service` and
@@ -381,7 +381,7 @@ emptyDir of their own and share it with no other job, so the signed release
 files link nothing a pull request's job left in the project's cache (#1141).
 Since v1.10.0 (#300) a Container on GitHub Actions gets
 `.github/workflows/release.yaml`, which keeps the catalog entry's name: the
-`release` job runs in the Go toolchain image (`THEOS_CI_IMAGE_GO`, else the
+`release` job runs in the Go toolchain image (`THOPUS_CI_IMAGE_GO`, else the
 pinned one, #263) with the Standards' step that says where the owner's
 packages are, and attaches `dist/` to the tag's GitHub release through the
 API; an operator's or an `aws-fargate-ts` service's `image` job builds on the
@@ -523,7 +523,7 @@ about and to read `docs/agents/domain/<name>/README.md` and its topic files
 before planning a change, and the reviewer guide to check the change against
 each domain's common mistakes; without Domains both read as before (#1758).
 Since v1.7.0 the GitHub check runs in the release's pinned toolchain image
-when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
 Since v1.9.1 its `.theos/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.8.0 `.claude/agents/` holds the role subagents (three reviewer
@@ -663,7 +663,7 @@ time and when it is gone, its AWS digest an _Aurora PostgreSQL_ section,
 and its implementer guide the data rule (`RDS_*`, the Data API or a
 driver with the secret) (#1927).
 Since v1.25.0 the GitHub check runs in the release's pinned toolchain image
-when the Actions variable `THEOS_CI_IMAGE_GO` is empty, instead of failing (#263).
+when the Actions variable `THOPUS_CI_IMAGE_GO` is empty, instead of failing (#263).
 Since v1.27.1 its `.theos/README.md` says that image is the one the operator
 was configured with, the chart's `ciImages`, by default the release's (#286).
 Since v1.26.0 `.claude/agents/` holds the role subagents, and the role guides
@@ -792,7 +792,7 @@ Standards, kept tiny on purpose so a stand-in agent's Task is fast. Every
 promise but a README is n/a for them; `hello-standard`'s `make check` runs
 `hello.sh` and expects `hello, world`. They ship nothing a user builds on.
 hello-standard v1.3.0's GitHub check runs in the release's pinned `base`
-toolchain image when `THEOS_CI_IMAGE_BASE` is empty (#263); hello-html
+toolchain image when `THOPUS_CI_IMAGE_BASE` is empty (#263); hello-html
 v1.2.0 has the same GitHub check, running its `make check` (#300). hello-standard v1.4.0 and hello-html v1.3.0 have the
 same check for GitLab CI (#296).
 
@@ -810,7 +810,7 @@ each keeps its workflow under `.gitlab/workflows/` and the scaffold writes
 per push to a branch with none open or of a tag, taking in
 `.gitlab/workflows/*.yaml`. A Standard's `check` job runs `make check` (or
 `make check-light`, and `check (full)` on a `release-check/**` branch) in the
-toolchain image `THEOS_CI_IMAGE_GO` or `THEOS_CI_IMAGE_BASE` names, else the
+toolchain image `THOPUS_CI_IMAGE_GO` or `THOPUS_CI_IMAGE_BASE` names, else the
 pinned one, after the step that says where the owner's packages are: Go's
 module paths below `<host>/<namespace>`, npm's scope at the instance's
 registry, with the job's token (`TestStandardsRenderForEveryCISystem`). The

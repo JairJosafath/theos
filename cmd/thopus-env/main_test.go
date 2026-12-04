@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -79,12 +79,12 @@ func environmentAfterExit(t *testing.T, afterExit func()) (url, token, work stri
 	return srv.URL, token, work
 }
 
-// runIn runs theos-env run browser -- sh -c script in folder, with the
+// runIn runs thopus-env run browser -- sh -c script in folder, with the
 // lease's variables, and returns its exit code and output.
 func runIn(t *testing.T, folder, url, token, script string) (int, string, string) {
 	t.Helper()
 	t.Chdir(folder)
-	vars := map[string]string{"THEOS_ENV_BROWSER_URL": url, "THEOS_ENV_BROWSER_TOKEN": token}
+	vars := map[string]string{"THOPUS_ENV_BROWSER_URL": url, "THOPUS_ENV_BROWSER_TOKEN": token}
 	var stdout, stderr bytes.Buffer
 	code := mainWith([]string{"run", "browser", "--", "sh", "-c", script}, &stdout, &stderr,
 		func(k string) string { return vars[k] })
@@ -104,7 +104,7 @@ func TestRunSendsTheTreeAndBringsBackChanges(t *testing.T) {
 test -f ../untracked.txt && echo untracked-sent
 test -e ../secret.env && echo ignored-sent
 test -e ../.git && echo git-sent
-echo "in $(basename "$PWD"), token=$THEOS_ENV_TOKEN"
+echo "in $(basename "$PWD"), token=$THOPUS_ENV_TOKEN"
 cat ../a.txt
 echo again > ../a.txt
 mkdir -p ../pics && echo png > ../pics/new.png
@@ -171,7 +171,7 @@ func TestRunRefusesAWrongToken(t *testing.T) {
 
 // A remote environment serves HTTPS with the certificate its lease's token
 // makes, at an address the certificate doesn't name; a run that pins that
-// certificate (THEOS_ENV_<NAME>_CA) reaches it, and one that pins another,
+// certificate (THOPUS_ENV_<NAME>_CA) reaches it, and one that pins another,
 // or none, sends it nothing (T4, T5).
 func TestRunPinsARemoteEnvironmentsCertificate(t *testing.T) {
 	repo := gitRepo(t)
@@ -194,7 +194,7 @@ func TestRunPinsARemoteEnvironmentsCertificate(t *testing.T) {
 	}
 	run := func(ca string) (int, string, string) {
 		t.Chdir(repo)
-		vars := map[string]string{"THEOS_ENV_GPU_URL": srv.URL, "THEOS_ENV_GPU_TOKEN": token, "THEOS_ENV_GPU_CA": ca}
+		vars := map[string]string{"THOPUS_ENV_GPU_URL": srv.URL, "THOPUS_ENV_GPU_TOKEN": token, "THOPUS_ENV_GPU_CA": ca}
 		var stdout, stderr bytes.Buffer
 		code := mainWith([]string{"run", "gpu", "--", "sh", "-c", "cat a.txt; echo made > made.txt"}, &stdout, &stderr,
 			func(k string) string { return vars[k] })
@@ -291,8 +291,8 @@ func TestServeRefusesAPathOutsideTheTree(t *testing.T) {
 func TestRunWithoutALease(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := mainWith([]string{"run", "android", "--", "true"}, &stdout, &stderr, func(string) string { return "" })
-	if code != exitFailed || !strings.Contains(stderr.String(), "THEOS_ENV_ANDROID_URL") {
-		t.Errorf("exit %d, stderr %q; want it to name THEOS_ENV_ANDROID_URL", code, stderr.String())
+	if code != exitFailed || !strings.Contains(stderr.String(), "THOPUS_ENV_ANDROID_URL") {
+		t.Errorf("exit %d, stderr %q; want it to name THOPUS_ENV_ANDROID_URL", code, stderr.String())
 	}
 }
 
@@ -319,7 +319,7 @@ func TestServeHealthAndToken(t *testing.T) {
 // install copies the binary, executable, where the lease pod's init
 // container says.
 func TestInstall(t *testing.T) {
-	to := filepath.Join(t.TempDir(), "bin", "theos-env")
+	to := filepath.Join(t.TempDir(), "bin", "thopus-env")
 	var stderr bytes.Buffer
 	if code := mainWith([]string{"install", to}, &stderr, &stderr, os.Getenv); code != 0 {
 		t.Fatalf("install: exit %d: %s", code, stderr.String())

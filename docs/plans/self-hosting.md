@@ -23,7 +23,7 @@ existing roles run the plan, plus one new one, the verifier watch.
 | Step-0 session | one headless session that `start.sh` starts | Files the parent and the steps, readies the relay's steps, checks the relay runs, hands off, ends. |
 | Relay workers and maintainer | `hack/relay.sh`, as today | Work steps 1 to 7, one per session. The maintainer closes what finishes, decides escalations and keeps main green. Step 8 retires them. |
 | Verifier watch | [`self-hosting/verifier-watch.sh`](self-hosting/verifier-watch.sh), a systemd user timer that `start.sh` installs | Hourly: starts one verifier session when a `Verifier:` step has every `Depends on` closed. Turns itself off when the parent is closed. |
-| Verifier sessions | the sessions the watch starts, with `THEOS_HUMAN_CLUSTER=1` | Steps 8 to 10. The only agents that touch a cluster, Gitea's admin API or the GitHub repository's settings. |
+| Verifier sessions | the sessions the watch starts, with `THOPUS_HUMAN_CLUSTER=1` | Steps 8 to 10. The only agents that touch a cluster, Gitea's admin API or the GitHub repository's settings. |
 | The factory's Crew | Agents in cluster `theos-self` | From step 8 on, works the factory's own issues in Gitea. |
 
 The rules:

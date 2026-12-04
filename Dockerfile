@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build the manager, model-proxy and theos-chat binaries
+# Build the manager, model-proxy and thopus-chat binaries
 # Override BASE_IMAGE to build from another registry, e.g. docker.io/library/golang:1.26.11@sha256:...
 ARG BASE_IMAGE=golang:1.26.11@sha256:957952ae74dc010608717144399a59a2c6e82ea03d63be1c7ff6577c5a135f93
 FROM ${BASE_IMAGE} AS builder
@@ -40,16 +40,16 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     -o model-proxy ./cmd/model-proxy \
     && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build \
     -ldflags=-X=github.com/JairJosafath/thopus/internal/buildinfo.Version=${VERSION} \
-    -o theos-chat ./cmd/theos-chat
+    -o thopus-chat ./cmd/thopus-chat
 
 # Use distroless as minimal base image to package the manager binary and the
-# model proxy's (cmd/model-proxy) and theos-chat (cmd/theos-chat), so a release builds no image of its own for them
+# model proxy's (cmd/model-proxy) and thopus-chat (cmd/thopus-chat), so a release builds no image of its own for them
 # Refer to https://github.com/GoogleContainerTools/distroless for more details
 FROM gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 WORKDIR /
 COPY --from=builder /workspace/manager .
 COPY --from=builder /workspace/model-proxy .
-COPY --from=builder /workspace/theos-chat .
+COPY --from=builder /workspace/thopus-chat .
 USER 65532:65532
 
 ENTRYPOINT ["/manager"]

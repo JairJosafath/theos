@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -71,30 +71,30 @@ func TestFactoryMetricsServesTheTasksNumbers(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := `
-# HELP theos_tasks Tasks that exist, by project, Container, kind and phase.
-# TYPE theos_tasks gauge
-theos_tasks{container="none",kind="Benchmark",namespace="lab",phase="Approved"} 1
-theos_tasks{container="orders-api",kind="Implement",namespace="webshop",phase="Failed"} 1
-theos_tasks{container="orders-api",kind="Implement",namespace="webshop",phase="Merged"} 1
-# HELP theos_tasks_merged Merged Tasks that exist, by who wrote the change's code (factory: no person's commit, person or unknown) and who approved it (person, reviewer or none).
-# TYPE theos_tasks_merged gauge
-theos_tasks_merged{approved="person",code="factory",container="orders-api",kind="Implement",namespace="webshop"} 1
-# HELP theos_tasks_cost_usd What the agent runs of the Tasks that exist cost, in US dollars, as the agents reported it.
-# TYPE theos_tasks_cost_usd gauge
-theos_tasks_cost_usd{container="orders-api",kind="Implement",namespace="webshop"} 1.25
-# HELP theos_agent_runs Ended agent runs on the Tasks that exist (the newest 64 of each), by Agent, harness, model and role.
-# TYPE theos_agent_runs gauge
-theos_agent_runs{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement"} 1
-# HELP theos_agent_runs_cost_usd What those agent runs cost, in US dollars.
-# TYPE theos_agent_runs_cost_usd gauge
-theos_agent_runs_cost_usd{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement"} 1.25
-# HELP theos_agent_runs_tokens Tokens those agent runs used, by type: input, output, cache_read or cache_write.
-# TYPE theos_agent_runs_tokens gauge
-theos_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement",type="input"} 100
-theos_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement",type="output"} 20
+# HELP thopus_tasks Tasks that exist, by project, Container, kind and phase.
+# TYPE thopus_tasks gauge
+thopus_tasks{container="none",kind="Benchmark",namespace="lab",phase="Approved"} 1
+thopus_tasks{container="orders-api",kind="Implement",namespace="webshop",phase="Failed"} 1
+thopus_tasks{container="orders-api",kind="Implement",namespace="webshop",phase="Merged"} 1
+# HELP thopus_tasks_merged Merged Tasks that exist, by who wrote the change's code (factory: no person's commit, person or unknown) and who approved it (person, reviewer or none).
+# TYPE thopus_tasks_merged gauge
+thopus_tasks_merged{approved="person",code="factory",container="orders-api",kind="Implement",namespace="webshop"} 1
+# HELP thopus_tasks_cost_usd What the agent runs of the Tasks that exist cost, in US dollars, as the agents reported it.
+# TYPE thopus_tasks_cost_usd gauge
+thopus_tasks_cost_usd{container="orders-api",kind="Implement",namespace="webshop"} 1.25
+# HELP thopus_agent_runs Ended agent runs on the Tasks that exist (the newest 64 of each), by Agent, harness, model and role.
+# TYPE thopus_agent_runs gauge
+thopus_agent_runs{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement"} 1
+# HELP thopus_agent_runs_cost_usd What those agent runs cost, in US dollars.
+# TYPE thopus_agent_runs_cost_usd gauge
+thopus_agent_runs_cost_usd{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement"} 1.25
+# HELP thopus_agent_runs_tokens Tokens those agent runs used, by type: input, output, cache_read or cache_write.
+# TYPE thopus_agent_runs_tokens gauge
+thopus_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement",type="input"} 100
+thopus_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-sonnet-5-5",namespace="webshop",role="implement",type="output"} 20
 `
-	gauges := []string{"theos_tasks", "theos_tasks_merged", "theos_tasks_cost_usd", "theos_agent_runs",
-		"theos_agent_runs_cost_usd", "theos_agent_runs_tokens"}
+	gauges := []string{"thopus_tasks", "thopus_tasks_merged", "thopus_tasks_cost_usd", "thopus_agent_runs",
+		"thopus_agent_runs_cost_usd", "thopus_agent_runs_tokens"}
 	for scrape := 1; scrape <= 2; scrape++ {
 		if err := testutil.GatherAndCompare(reg, strings.NewReader(want), gauges...); err != nil {
 			t.Errorf("scrape %d: %v", scrape, err)
@@ -120,9 +120,9 @@ theos_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-
 		}
 	}
 	for key, want := range map[string]uint64{
-		"theos_task_seconds/Merged": 1, "theos_task_seconds/Failed": 1,
-		"theos_task_rounds/Merged": 1, "theos_task_rounds/Failed": 1,
-		"theos_task_phase_seconds/Implementing": 2, "theos_task_phase_seconds/Reviewing": 1,
+		"thopus_task_seconds/Merged": 1, "thopus_task_seconds/Failed": 1,
+		"thopus_task_rounds/Merged": 1, "thopus_task_rounds/Failed": 1,
+		"thopus_task_phase_seconds/Implementing": 2, "thopus_task_phase_seconds/Reviewing": 1,
 	} {
 		if histograms[key] != want {
 			t.Errorf("%s: got %d observations, want %d (all: %v)", key, histograms[key], want, histograms)
@@ -131,14 +131,14 @@ theos_agent_runs_tokens{agent="implementer",harness="claude-code",model="claude-
 }
 
 // TestFactoryMetricsCountAChangeByHowTheTaskEnded covers #142 and #204: the
-// series read a Task through taskfacts.Metric, as theos-session report does,
+// series read a Task through taskfacts.Metric, as thopus-session report does,
 // and count a merged change by model.MergedChange, which the report calls
 // too. A Task that ended done is one when its own pull request merged or,
 // ended DoneByStandardChange, when its Standard change's record names the
 // change that merged in its place; not when it ended with nothing to do (#72),
 // or with no pull request (a Triage Task), or DoneByStandardChange with no
 // record of it. The report's test (TestReportReadsATaskAsTheSeriesDo and
-// TestReportOfTheFixture, cmd/theos-session) agrees on the fixture's Tasks.
+// TestReportOfTheFixture, cmd/thopus-session) agrees on the fixture's Tasks.
 func TestFactoryMetricsCountAChangeByHowTheTaskEnded(t *testing.T) {
 	ended := func(name, reason string, pull int32, change *c4v1beta1.TaskStandardChange) *c4v1beta1.Task {
 		return &c4v1beta1.Task{

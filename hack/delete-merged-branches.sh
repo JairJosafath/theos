@@ -15,7 +15,7 @@
 #                                               default branch contains: the
 #                                               weekly and the manual run
 #
-#   THEOS_GITHUB_REPO     the repository, OWNER/NAME
+#   THOPUS_GITHUB_REPO     the repository, OWNER/NAME
 #   GH_TOKEN              a token that may delete a branch (contents: write)
 #                         and read pull requests. gh reads it, and git gets it
 #                         from a credential helper that reads this variable:
@@ -23,17 +23,17 @@
 #   DRY_RUN=true          say what would be deleted, delete nothing. Any
 #                         value does that but false and the empty one: a
 #                         True or a 1 is no order to delete
-#   THEOS_KEEP_BRANCHES   glob patterns, split on spaces and newlines (CRLF
+#   THOPUS_KEEP_BRANCHES   glob patterns, split on spaces and newlines (CRLF
 #                         ones too), of branches that are never deleted
 #                         (release/* dev); a * also matches a slash, and a
 #                         quote is part of its pattern. Default: none. The
 #                         run prints the patterns it read
-#   THEOS_GIT_REMOTE      where git deletes. Default: the repository on
+#   THOPUS_GIT_REMOTE      where git deletes. Default: the repository on
 #                         GITHUB_SERVER_URL, or on https://github.com
 #
 # A branch is kept, with the reason in a "kept" line, when it is the default
 # branch, when GitHub calls it protected or a ruleset forbids deleting it,
-# when THEOS_KEEP_BRANCHES names it, when it is the head of an open pull
+# when THOPUS_KEEP_BRANCHES names it, when it is the head of an open pull
 # request of this repository or the base of any open pull request (deleting
 # the base closes the pull request stacked on it), and when it has a commit
 # the default branch doesn't have, as a branch with no common ancestor with
@@ -61,17 +61,17 @@
 # hack/delete-merged-branches_test.sh tests it against a stand-in gh.
 set -uo pipefail
 
-REPO=${THEOS_GITHUB_REPO:?set THEOS_GITHUB_REPO to OWNER/NAME}
+REPO=${THOPUS_GITHUB_REPO:?set THOPUS_GITHUB_REPO to OWNER/NAME}
 # Only false deletes, and no value at all, which is what the workflow's
 # schedule and its push hand over: a True, a 1 or a typo is a dry run.
 case ${DRY_RUN:-} in
   '' | false) DRY=false ;;
   *) DRY=true ;;
 esac
-REMOTE=${THEOS_GIT_REMOTE:-${GITHUB_SERVER_URL:-https://github.com}/$REPO.git}
+REMOTE=${THOPUS_GIT_REMOTE:-${GITHUB_SERVER_URL:-https://github.com}/$REPO.git}
 # A variable saved with CRLF line ends splits on them like on any other.
 KEEP=()
-keep=${THEOS_KEEP_BRANCHES:-}
+keep=${THOPUS_KEEP_BRANCHES:-}
 read -rd '' -a KEEP <<<"${keep//$'\r'/ }" || true
 SCRATCH=
 trap '[ -z "$SCRATCH" ] || rm -rf "$SCRATCH"' EXIT
@@ -205,7 +205,7 @@ consider() {
   for pattern in "${KEEP[@]}"; do
     # shellcheck disable=SC2053 # the pattern is a glob: that is the setting
     if [[ $name == $pattern ]]; then
-      kept "$name" "$sha" "THEOS_KEEP_BRANCHES names it ($pattern)"
+      kept "$name" "$sha" "THOPUS_KEEP_BRANCHES names it ($pattern)"
       return 0
     fi
   done
@@ -342,9 +342,9 @@ fi
 # The patterns as they were read, each in brackets: quotes typed around the
 # list show here, as a part of the first pattern and of the last.
 if [ ${#KEEP[@]} -eq 0 ]; then
-  echo "THEOS_KEEP_BRANCHES: no pattern"
+  echo "THOPUS_KEEP_BRANCHES: no pattern"
 else
-  echo "THEOS_KEEP_BRANCHES: ${#KEEP[@]} pattern(s):$(printf ' [%s]' "${KEEP[@]}")"
+  echo "THOPUS_KEEP_BRANCHES: ${#KEEP[@]} pattern(s):$(printf ' [%s]' "${KEEP[@]}")"
 fi
 if [ "$mode" = merged ]; then
   merged "$2"

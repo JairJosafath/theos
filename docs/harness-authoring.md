@@ -10,9 +10,9 @@ order); the format is the harness's. Adding one touches no engine code.
 
 | Level | What a harness has | Code |
 | --- | --- | --- |
-| 0 | any MCP client: it starts `theos mcp` and plays one role per session, the work order as its prompt | none |
+| 0 | any MCP client: it starts `thopus mcp` and plays one role per session, the work order as its prompt | none |
 | 1 | the lead's files for a project repository (`harness.LeadFiles`): the playbook, a subagent per Agent a Crew names, the MCP config | a package under `internal/harness/` |
-| 2 | headless in an operator's sandbox: theos-agent runs it for a Task on a cluster (`internal/agentrunner`'s `Harness`, `harness.go`) | `internal/agentrunner/`; folding it into `internal/harness` is #58's |
+| 2 | headless in an operator's sandbox: thopus-agent runs it for a Task on a cluster (`internal/agentrunner`'s `Harness`, `harness.go`) | `internal/agentrunner/`; folding it into `internal/harness` is #58's |
 
 ## The interface
 
@@ -21,7 +21,7 @@ for a part by interface, never for a harness by name.
 
 ```go
 type Harness interface {
-	Name() string               // the value theos agents -harness takes
+	Name() string               // the value thopus agents -harness takes
 	Capabilities() Capabilities // subagents, parallel, a model per role, MCP
 }
 
@@ -42,7 +42,7 @@ type RoleGrants interface {
 A level-1 harness is a package with a `Harness` type that implements
 `Harness` and `LeadFiles`, and `RoleGrants` when the tool enforces tools
 per agent. Add it to `nocluster.Harnesses` (`internal/nocluster/agents.go`),
-with the file whose presence says a project uses it, and `theos agents
+with the file whose presence says a project uses it, and `thopus agents
 -harness <name>` writes its files.
 
 ## The conformance suite
@@ -60,8 +60,8 @@ triager, a spec writer and a verifier (#337):
 - the lead's playbook whole in one file;
 - each role's boundaries whole in a file that names its subagent, and its
   model where the harness runs each role on its own; the boundaries name
-  the Container's `AGENTS.md` and `theos heartbeat`;
-- `theos mcp` started where the harness speaks MCP;
+  the Container's `AGENTS.md` and `thopus heartbeat`;
+- `thopus mcp` started where the harness speaks MCP;
 - with `RoleGrants`: no role that starts agents; a reviewer and a verifier
   that write nothing, the verifier able to run the build; a triager that
   neither writes nor runs a command; an implementer and a spec writer that
@@ -78,8 +78,8 @@ its boundaries out, fails the suite.
 - `.claude/agents/theos-<agent>.md`: YAML frontmatter with `name`,
   `description`, the Agent's `model` and the role's `tools`, then the
   role's boundaries. The reviewer has `Read, Grep, Glob, Bash` and
-  `mcp__theos__*`, with no `Agent`, `Edit` or `Write`;
-- `.mcp.json`: `theos mcp` over stdio, with no marker, as JSON has no
+  `mcp__thopus__*`, with no `Agent`, `Edit` or `Write`;
+- `.mcp.json`: `thopus mcp` over stdio, with no marker, as JSON has no
   comments.
 
 It has `RoleGrants`: Claude Code enforces a subagent's `tools`.
@@ -93,7 +93,7 @@ It has `RoleGrants`: Claude Code enforces a subagent's `tools`.
 - `.codex/agents/theos-<agent>.toml`, a custom agent: `name`,
   `description`, `model`, and the role's boundaries as
   `developer_instructions`;
-- `.codex/config.toml`: `[mcp_servers.theos]` with `command = "theos"` and
+- `.codex/config.toml`: `[mcp_servers.thopus]` with `command = "thopus"` and
   `args = ["mcp"]`. Codex loads a project's `.codex/config.toml` only once
   the project is trusted.
 

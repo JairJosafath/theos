@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -126,7 +126,7 @@ var _ = Describe("Crew spec", func() {
 		gitFake.SetChecks(ns, "orders-api", head, "success")
 		Eventually(func(g Gomega) {
 			g.Expect(sandboxEnv(g, ns, name+"-r1-review-a1")).To(ContainElement(
-				map[string]any{"name": "THEOS_SPEC_PATH", "value": "docs/specs/1.md"}))
+				map[string]any{"name": "THOPUS_SPEC_PATH", "value": "docs/specs/1.md"}))
 		}).Should(Succeed())
 		finishSandbox(ns, name+"-r1-review-a1", name,
 			&agentrunner.Result{Role: "review", Verdict: "approve", Summary: "A clear plan."}, "")
@@ -189,9 +189,9 @@ var _ = Describe("Crew spec", func() {
 			g.Expect(task.Spec.AgentRef.Name).To(Equal("writer"))
 			g.Expect(task.Spec.ReviewerRef).To(Equal(&c4v1beta1.LocalRef{Name: "reviewer"}))
 			g.Expect(sandboxEnv(g, ns, name+"-r1-implement")).To(ContainElements(
-				map[string]any{"name": "THEOS_ROLE", "value": "implement"},
-				map[string]any{"name": "THEOS_SPEC_PATH", "value": "docs/specs/1.md"},
-				map[string]any{"name": "THEOS_ISSUE", "value": fmt.Sprint(n)},
+				map[string]any{"name": "THOPUS_ROLE", "value": "implement"},
+				map[string]any{"name": "THOPUS_SPEC_PATH", "value": "docs/specs/1.md"},
+				map[string]any{"name": "THOPUS_ISSUE", "value": fmt.Sprint(n)},
 			))
 			issue := gitFake.Issue(ns, "orders-api", n)
 			g.Expect(issue.Labels).To(Equal([]string{model.LabelInProgress}))
@@ -308,7 +308,7 @@ var _ = Describe("Crew spec", func() {
 		Expect(gitFake.PullRequests(ns, "orders-api")[0].Merged).To(BeFalse())
 	})
 
-	// theos-chat (docs/plans/done/chat-matrix.md, step 2) on chatFake, as its own
+	// thopus-chat (docs/plans/done/chat-matrix.md, step 2) on chatFake, as its own
 	// ServiceAccount, beside the operator.
 	It("puts a waiting spec up in chat, once, and merges it when a person approves it there, as them", func() {
 		n, name := specOne("")
@@ -335,7 +335,7 @@ var _ = Describe("Crew spec", func() {
 		specs := chatRoom(chat, model.ChatSpecs)
 
 		By("posting one thread in specs for the spec waiting for a person")
-		chatPass(newTheosChat(), chat)
+		chatPass(newThopusChat(), chat)
 		posts := botPosts(specs, bot)
 		Expect(posts).To(HaveLen(1))
 		var root string
@@ -347,15 +347,15 @@ var _ = Describe("Crew spec", func() {
 		}
 
 		By("posting nothing more on the next pass, nor after a restart")
-		theosChat := newTheosChat()
-		chatPass(theosChat, chat)
-		chatPass(newTheosChat(), chat)
+		thopusChat := newThopusChat()
+		chatPass(thopusChat, chat)
+		chatPass(newThopusChat(), chat)
 		Expect(botPosts(specs, bot)).To(HaveLen(1))
 		Expect(related(specs, bot, "m.replace", root)).To(BeEmpty())
 
 		By("refusing a stranger's approve, which changes nothing")
 		chatFake.Post(specs, malloryID, "approve", root)
-		chatPass(newTheosChat(), chat)
+		chatPass(newThopusChat(), chat)
 		Expect(related(specs, bot, "m.thread", root)).To(ConsistOf(ContainSubstring(
 			malloryID + " is not one of Chat chat's people, so nothing was done")))
 		task := &c4v1beta1.Task{}
@@ -364,7 +364,7 @@ var _ = Describe("Crew spec", func() {
 
 		By("posting the API server's refusal of a person whose RBAC forbids it")
 		chatFake.Post(specs, carolID, "approve", root)
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(specs, bot, "m.thread", root)).To(ContainElement(And(
 			ContainSubstring("The cluster refused it for "+carol+" (403)"),
 			ContainSubstring(`User "`+carol+`" cannot patch resource "tasks"`))))
@@ -373,7 +373,7 @@ var _ = Describe("Crew spec", func() {
 
 		By("writing a listed person's approve as that person, and the operator merging the spec")
 		chatFake.Post(specs, adaID, "approve", root)
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(specs, bot, "m.thread", root)).To(ContainElement(
 			"Done as " + ada + ": approved the spec at " + head[:7] + "; the operator merges it."))
 		Expect(k8sClient.Get(ctx, key(ns, name), task)).To(Succeed())
@@ -387,17 +387,17 @@ var _ = Describe("Crew spec", func() {
 		}).Should(Succeed())
 
 		By("editing the thread's root as the spec merged, and marking it done")
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(related(specs, bot, "m.replace", root)).To(ConsistOf(ContainSubstring(
 			"Merged: " + ada + " approved it in chat.")))
 		Expect(related(specs, bot, "m.annotation", root)).To(Equal([]string{model.ChatDoneReaction}))
-		chatPass(newTheosChat(), chat)
+		chatPass(newThopusChat(), chat)
 		Expect(related(specs, bot, "m.replace", root)).To(HaveLen(1))
 		Expect(related(specs, bot, "m.annotation", root)).To(HaveLen(1))
 		Expect(botPosts(specs, bot)).To(HaveLen(1))
 	})
 
-	// #153: theos-chat pairs every message ID with its room, as a host whose
+	// #153: thopus-chat pairs every message ID with its room, as a host whose
 	// IDs are unique in a room alone needs (a Slack ts is its channel's). On
 	// the ports' fake chat host, the first message of each room has one ID.
 	It("keeps a message to its room when two rooms hold a message of one ID (#153)", func() {
@@ -419,8 +419,8 @@ var _ = Describe("Crew spec", func() {
 		}
 
 		By("posting the spec's thread in specs, and ada saying something in reviews under the same ID")
-		theosChat := newTheosChat()
-		chatPass(theosChat, chat)
+		thopusChat := newThopusChat()
+		chatPass(thopusChat, chat)
 		posts := portFakePosts(specs)
 		Expect(posts).To(ConsistOf(And(HaveField("Sender", bot), HaveField("Text", ContainSubstring(
 			"Spec of issue #1")))))
@@ -432,7 +432,7 @@ var _ = Describe("Crew spec", func() {
 		By("taking an approve in the thread of ada's message in reviews as that thread's, which waits for nothing")
 		_, err = chatPortFake.Post(reviews, adaID, "approve", said)
 		Expect(err).NotTo(HaveOccurred())
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(portFakePosts(reviews)).To(ContainElement(And(HaveField("Sender", bot), HaveField("ThreadRoot", said),
 			HaveField("Text", HavePrefix("Nothing done")))))
 		Expect(portFakePosts(specs)).To(HaveLen(1), "nothing said in the spec's thread")
@@ -444,7 +444,7 @@ var _ = Describe("Crew spec", func() {
 		_, err = chatPortFake.Post(specs, adaID, "approve", root)
 		Expect(err).NotTo(HaveOccurred())
 		answers := len(portFakePosts(reviews))
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(portFakePosts(specs)).To(ContainElement(And(HaveField("Sender", bot), HaveField("ThreadRoot", root),
 			HaveField("Text", "Done as "+ada+": approved the spec at "+head[:7]+"; the operator merges it."))))
 		Expect(portFakePosts(reviews)).To(HaveLen(answers))
@@ -456,7 +456,7 @@ var _ = Describe("Crew spec", func() {
 		}).Should(Succeed())
 
 		By("editing and marking done the root in specs, and leaving ada's message in reviews as she said it")
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(portFakePosts(specs)[0]).To(And(HaveField("ID", root), HaveField("Text", ContainSubstring(
 			"Merged: "+ada+" approved it in chat.")), HaveField("Reactions", Equal([]string{model.ChatDoneReaction}))))
 		Expect(portFakePosts(reviews)[0]).To(And(HaveField("ID", said), HaveField("Sender", adaID),
@@ -490,8 +490,8 @@ var _ = Describe("Crew spec", func() {
 		Expect(chatSlackFake.Join(specs, malloryID)).To(Succeed())
 
 		By("opening the spec's thread in specs, in mrkdwn")
-		theosChat := newTheosChat()
-		chatPass(theosChat, chat)
+		thopusChat := newThopusChat()
+		chatPass(thopusChat, chat)
 		posts := slackFakePosts(specs)
 		Expect(posts).To(ConsistOf(And(HaveField("Sender", bot), HaveField("Text", ContainSubstring("Spec of issue #1")),
 			HaveField("Formatted", HavePrefix("*Spec of issue #1")))))
@@ -500,7 +500,7 @@ var _ = Describe("Crew spec", func() {
 		By("refusing a stranger's approve, which changes nothing")
 		_, err := chatSlackFake.Post(specs, malloryID, "approve", root)
 		Expect(err).NotTo(HaveOccurred())
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(slackFakePosts(specs)).To(ContainElement(And(HaveField("Sender", bot), HaveField("ThreadRoot", root),
 			HaveField("Text", ContainSubstring(malloryID+" is not one of Chat chat's people, so nothing was done; "+
 				"whoever runs the project adds you to its spec.slack.people")))))
@@ -511,7 +511,7 @@ var _ = Describe("Crew spec", func() {
 		By("sending ada's approve as ada, and the operator merging the spec")
 		_, err = chatSlackFake.Post(specs, adaID, "approve", root)
 		Expect(err).NotTo(HaveOccurred())
-		chatPass(theosChat, chat)
+		chatPass(thopusChat, chat)
 		Expect(slackFakePosts(specs)).To(ContainElement(And(HaveField("Sender", bot), HaveField("ThreadRoot", root),
 			HaveField("Text", "Done as "+ada+": approved the spec at "+head[:7]+"; the operator merges it."))))
 		Expect(k8sClient.Get(ctx, key(ns, name), task)).To(Succeed())
@@ -525,8 +525,8 @@ var _ = Describe("Crew spec", func() {
 		}).Should(Succeed())
 
 		By("editing the thread's root as the spec merged, and marking it done, once")
-		chatPass(theosChat, chat)
-		chatPass(newTheosChat(), chat)
+		chatPass(thopusChat, chat)
+		chatPass(newThopusChat(), chat)
 		Expect(slackFakePosts(specs)[0]).To(And(HaveField("ID", root), HaveField("Text", ContainSubstring(
 			"Merged: "+ada+" approved it in chat.")), HaveField("Formatted", ContainSubstring("Merged: "+ada)),
 			HaveField("Reactions", Equal([]string{model.ChatDoneReaction}))))

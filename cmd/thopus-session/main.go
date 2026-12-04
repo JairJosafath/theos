@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -14,13 +14,13 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Command theos-session registers the work in a devcontainer as a Session on its
-// Container, so humans and agents show up in the theos model.
+// Command thopus-session registers the work in a devcontainer as a Session on its
+// Container, so humans and agents show up in the thopus model.
 //
-//	theos-session run    register a Session and keep it alive until stopped
-//	theos-session start  the same, in the background (for postStartCommand)
-//	theos-session adopt  read a repository you already have and propose its model
-//	theos-session report write the factory's numbers over a period, as a page and a JSON document
+//	thopus-session run    register a Session and keep it alive until stopped
+//	thopus-session start  the same, in the background (for postStartCommand)
+//	thopus-session adopt  read a repository you already have and propose its model
+//	thopus-session report write the factory's numbers over a period, as a page and a JSON document
 package main
 
 import (
@@ -43,15 +43,15 @@ import (
 	"github.com/JairJosafath/thopus/internal/sessionclient"
 )
 
-const usage = `theos-session registers the work in a devcontainer as a Session on its Container.
+const usage = `thopus-session registers the work in a devcontainer as a Session on its Container.
 
 Usage:
-  theos-session run   [flags]   register a Session and keep it alive until stopped
-  theos-session start [flags]   the same, in the background; never fails (for postStartCommand)
-  theos-session adopt [flags]   read a repository you already have and propose the model that adopts it
-                                (theos-session adopt -h; it talks to no cluster)
-  theos-session report [flags]  write the factory's numbers over a period as a page and a JSON document
-                                (theos-session report -h; it reads the cluster and changes nothing there)
+  thopus-session run   [flags]   register a Session and keep it alive until stopped
+  thopus-session start [flags]   the same, in the background; never fails (for postStartCommand)
+  thopus-session adopt [flags]   read a repository you already have and propose the model that adopts it
+                                (thopus-session adopt -h; it talks to no cluster)
+  thopus-session report [flags]  write the factory's numbers over a period as a page and a JSON document
+                                (thopus-session report -h; it reads the cluster and changes nothing there)
 
 Flags:
 `
@@ -68,11 +68,11 @@ func main() {
 	var f flags
 	flag.StringVar(&f.identity, "identity", "",
 		"Path to the repository's .theos.yaml (default: the nearest one above the working directory)")
-	flag.StringVar(&f.actor, "actor", envOr("THEOS_SESSION_ACTOR", string(c4v1beta1.ActorHuman)),
+	flag.StringVar(&f.actor, "actor", envOr("THOPUS_SESSION_ACTOR", string(c4v1beta1.ActorHuman)),
 		"Who is working: agent or human")
-	flag.StringVar(&f.summary, "summary", os.Getenv("THEOS_SESSION_SUMMARY"), "One line about the work")
+	flag.StringVar(&f.summary, "summary", os.Getenv("THOPUS_SESSION_SUMMARY"), "One line about the work")
 	flag.DurationVar(&f.heartbeat, "heartbeat", sessionclient.DefaultHeartbeat, "How often to report in")
-	flag.StringVar(&f.logFile, "log-file", "/tmp/theos-session.log", "Where start writes the background client's log")
+	flag.StringVar(&f.logFile, "log-file", "/tmp/thopus-session.log", "Where start writes the background client's log")
 	flag.Usage = func() { fmt.Fprint(os.Stderr, usage); flag.PrintDefaults() }
 	if len(os.Args) < 2 {
 		flag.Usage()

@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -215,7 +215,7 @@ func (r *TestEnvironmentReconciler) serveCI(ctx context.Context, env *c4v1beta1.
 			continue
 		}
 		if l.State == model.LeasePending {
-			// Get moves it on: the metadata service off once theos-env answers.
+			// Get moves it on: the metadata service off once thopus-env answers.
 			got, err := provider.Get(ctx, environment, l.ID)
 			switch {
 			case errors.Is(err, ports.ErrLeaseNotFound):
@@ -376,7 +376,7 @@ func (r *TestEnvironmentReconciler) leaseForJob(ctx context.Context, env *c4v1be
 	if err != nil {
 		return ports.Lease{}, fmt.Errorf("registering a runner for a CI job with GitProvider %s: %w", t.name, err)
 	}
-	// The token reaches the machine alone: the operator probes theos-env by
+	// The token reaches the machine alone: the operator probes thopus-env by
 	// its key, and no run uses a CI lease.
 	lease, err := runners.LeaseRunner(ctx, ports.LeaseRequest{ID: id, Env: environment,
 		Holder: model.CIHolder(t.name, runner.ID), Token: rand.Text(), Deadline: deadline}, runner)

@@ -57,7 +57,7 @@
 #   FORCE         non-empty: every package
 #   TEST_READERS  a file replacing the readers table, a line per path:
 #                 PATH PACKAGE-DIR... (for the tests of this script)
-#   THEOS_GTA     the command that runs gta (default: go run ./hack/gta; the
+#   THOPUS_GTA     the command that runs gta (default: go run ./hack/gta; the
 #                 tests of this script build it once)
 #   --readers     print the readers table in that format and exit
 set -euo pipefail
@@ -81,20 +81,20 @@ say() { echo "make test: $*" >&2; }
 # tests of test/chart read the Release and Verify Release workflows, the
 # guide and the UI's Dockerfile; those of internal/model the CloudFormation
 # adapter's testdata and the report fixture the UI's tests share with them
-# (#66), which cmd/theos-session's read too, for theos-session report's
+# (#66), which cmd/thopus-session's read too, for thopus-session report's
 # mapping, and test/e2e/standin the e2e fixtures. internal/scaffold's read
 # the Go toolchain image's Dockerfile, whose versions the Go Standards name,
 # and the Makefile's golangci-lint pin
 # (#278).
 declare -A readers=(
-  [templates]="hack/template-go-kubebuilder cmd/theos internal/controller internal/adapters/gitea internal/model internal/modelfacts internal/nocluster internal/scaffold test/chart"
-  [config]="cmd/theos internal/controller internal/model internal/modelfacts internal/nocluster internal/sessionclient test/chart test/compat"
+  [templates]="hack/template-go-kubebuilder cmd/thopus internal/controller internal/adapters/gitea internal/model internal/modelfacts internal/nocluster internal/scaffold test/chart"
+  [config]="cmd/thopus internal/controller internal/model internal/modelfacts internal/nocluster internal/sessionclient test/chart test/compat"
   [api]="internal/scaffold"
-  [dist]="cmd/theos internal/model internal/nocluster internal/scaffold test/chart"
+  [dist]="cmd/thopus internal/model internal/nocluster internal/scaffold test/chart"
   [test/crds]="internal/controller internal/adapters/argocd"
   [test/e2e/testdata]="test/e2e/standin"
   [internal/adapters/cloudformation/testdata]="internal/model"
-  [ui/src/model/testdata]="internal/model cmd/theos-session"
+  [ui/src/model/testdata]="internal/model cmd/thopus-session"
   ['*.go']="internal/ports"
   [Dockerfile]="cmd"
   ['*/Dockerfile']="cmd"
@@ -205,8 +205,8 @@ declare -A known=() changed=() picked=()
 for p in "${all[@]}"; do known[$p]=1; done
 for p in "${!read[@]}"; do picked[$p]=1; done
 if [ ${#owned[@]} -gt 0 ]; then
-  # shellcheck disable=SC2086 # THEOS_GTA is a command with its arguments.
-  selected=$(printf '%s\n' "${owned[@]}" | ${THEOS_GTA:-go run ./hack/gta}) ||
+  # shellcheck disable=SC2086 # THOPUS_GTA is a command with its arguments.
+  selected=$(printf '%s\n' "${owned[@]}" | ${THOPUS_GTA:-go run ./hack/gta}) ||
     full "gta could not select the packages"
   while read -r kind p; do
     [ -n "$p" ] && [ -n "${known[$p]:-}" ] || continue

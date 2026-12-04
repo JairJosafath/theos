@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ import (
 // the host is the project repository's origin remote's. Both are set
 // outside the project repository's files, which anyone who changes the
 // model can change.
-const HostVar = "THEOS_GIT_HOST"
+const HostVar = "THOPUS_GIT_HOST"
 
 // defaultPorts are the ports a URL of each scheme names by leaving its port out.
 var defaultPorts = map[string]string{schemeHTTP: "80", schemeHTTPS: "443", "ssh": "22"}
@@ -89,11 +89,11 @@ func Host(raw string) (string, error) {
 type Bound struct {
 	// Host is the host, in Host's form.
 	Host string
-	// HTTP is set when the person's own setting says http: THEOS_GIT_HOST
+	// HTTP is set when the person's own setting says http: THOPUS_GIT_HOST
 	// spelling http://, or an http origin remote. Without it the
 	// credential goes over https only, unless Host is the machine itself.
 	HTTP bool
-	// From says where Host came from, for the refusals: THEOS_GIT_HOST, or
+	// From says where Host came from, for the refusals: THOPUS_GIT_HOST, or
 	// the origin remote of the -C directory.
 	From string
 }
@@ -112,14 +112,14 @@ func (b Bound) overHTTP() bool {
 	return b.HTTP || ip != nil && ip.IsLoopback()
 }
 
-// CredentialHost is the one place the credential is for: THEOS_GIT_HOST
+// CredentialHost is the one place the credential is for: THOPUS_GIT_HOST
 // from getenv, else the host of the origin remote of the project
-// repository at dir, read through run. THEOS_GIT_TOKEN, a token for no
-// host in particular, needs THEOS_GIT_HOST beside it; the origin remote
+// repository at dir, read through run. THOPUS_GIT_TOKEN, a token for no
+// host in particular, needs THOPUS_GIT_HOST beside it; the origin remote
 // names the host git credential fill is asked for only. The credential
-// goes over http only when THEOS_GIT_HOST or the origin remote says http,
+// goes over http only when THOPUS_GIT_HOST or the origin remote says http,
 // or to the machine itself. Nothing in the model sets or widens it. With
-// no host, it refuses, before any request, saying to set THEOS_GIT_HOST.
+// no host, it refuses, before any request, saying to set THOPUS_GIT_HOST.
 func CredentialHost(ctx context.Context, getenv func(string) string, run Runner, dir string) (Bound, error) {
 	if set := getenv(HostVar); set != "" {
 		if strings.Contains(set, "@") {
@@ -168,7 +168,7 @@ func CheckHosts(b Bound, providers []c4v1beta1.GitProvider) error {
 
 // Check refuses a url the credential may not go to: one holding a user or
 // password, one on another host than b's (naming both hosts, where b's
-// came from, and that a model on another host sets THEOS_GIT_HOST to it),
+// came from, and that a model on another host sets THOPUS_GIT_HOST to it),
 // and one on a scheme other than https, or http where b allows it. The
 // refusal never quotes the url.
 func (b Bound) Check(hostURL string) error {

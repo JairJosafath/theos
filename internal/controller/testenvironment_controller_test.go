@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -250,7 +250,7 @@ var _ = Describe("TestEnvironment on AWS", func() {
 		testEnvReady(env, metav1.ConditionTrue, model.TestEnvReady)
 		Eventually(func(g Gomega) {
 			pod := sandboxPodSpec(g, sandboxExists(g, ns, "shadows-1-r1-implement"))
-			g.Expect(envVar(pod, "THEOS_ENV_GPU_URL")).NotTo(BeNil())
+			g.Expect(envVar(pod, "THOPUS_ENV_GPU_URL")).NotTo(BeNil())
 		}, "20s").Should(Succeed())
 		req, ok := envAWSFake.Request(testEnvironment(env, nil), model.LeaseID("gpu", "shadows-1-r1-implement"))
 		Expect(ok).To(BeTrue())

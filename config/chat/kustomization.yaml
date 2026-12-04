@@ -1,4 +1,4 @@
-# theos-chat's ServiceAccount and RBAC (docs/plans/done/chat-matrix.md): it reads
+# thopus-chat's ServiceAccount and RBAC (docs/plans/done/chat-matrix.md): it reads
 # theos's objects, keeps its own ConfigMap in each Chat's namespace and
 # impersonates each Chat's people to run their commands as them. The chart
 # runs it (dist/chart/templates/chat, chat.enabled) with a copy of this RBAC,

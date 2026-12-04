@@ -3,9 +3,9 @@
 # (docs/plans/done/test-environments.md, step 7): one EC2 machine per lease in
 # the account's subnet, from an AMI with the tools, with no instance role,
 # its metadata service turned off before a run gets it, and a security group
-# the operator makes that lets in theos-env's port alone and lets out only
+# the operator makes that lets in thopus-env's port alone and lets out only
 # DNS and public HTTPS. A run gets it when its issue is labelled env/gpu,
-# and runs `theos-env run gpu -- <command>` there, over HTTPS, the machine's
+# and runs `thopus-env run gpu -- <command>` there, over HTTPS, the machine's
 # certificate pinned. Each lease costs the instance type's on-demand price
 # for the time it is held, against budgetUSDPerDay.
 #

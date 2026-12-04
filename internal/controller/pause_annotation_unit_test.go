@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import (
 )
 
 // The runner has no cluster access and mirrors the API's pause annotation:
-// the operator sets one name and theos-agent reads it (self-hosting step 12).
+// the operator sets one name and thopus-agent reads it (self-hosting step 12).
 func TestPauseAnnotationMatchesTheAPI(t *testing.T) {
 	if agentrunner.PauseAnnotation != c4v1beta1.AnnotationPause {
 		t.Errorf("agentrunner.PauseAnnotation = %q, want c4v1beta1.AnnotationPause, %q",

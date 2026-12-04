@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,17 +28,17 @@ import (
 	"time"
 )
 
-// probeTimeout bounds one probe of theos-env on a machine.
+// probeTimeout bounds one probe of thopus-env on a machine.
 const probeTimeout = 10 * time.Second
 
-// PinnedProbe asks theos-env at endpoint for /healthz over TLS, and takes
+// PinnedProbe asks thopus-env at endpoint for /healthz over TLS, and takes
 // the answer only from a server whose certificate has the key keyPin names:
-// the lease's own theos-env, whatever the machine's address. The probe
+// the lease's own thopus-env, whatever the machine's address. The probe
 // carries no token; /healthz needs none.
 func PinnedProbe(ctx context.Context, endpoint, keyPin string) error {
 	want, err := base64.RawURLEncoding.DecodeString(keyPin)
 	if err != nil || len(want) != ed25519.PublicKeySize {
-		return errors.New("the machine carries no theos-env key to check it by")
+		return errors.New("the machine carries no thopus-env key to check it by")
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12,
@@ -68,7 +68,7 @@ func PinnedProbe(ctx context.Context, endpoint, keyPin string) error {
 	}
 	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("theos-env answered %s", resp.Status)
+		return fmt.Errorf("thopus-env answered %s", resp.Status)
 	}
 	return nil
 }

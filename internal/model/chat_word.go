@@ -1,5 +1,5 @@
 /*
-Copyright 2026 The theos Authors.
+Copyright 2026 The thopus Authors.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -190,7 +190,7 @@ func ChatStrangerRefusal(sender, chat, field string) string {
 		"to its %s", sender, chat, field)
 }
 
-// ChatRefused is what theos-chat posts when the API server refuses a
+// ChatRefused is what thopus-chat posts when the API server refuses a
 // person's request: its words, as the person's RBAC or the CRDs decided.
 func ChatRefused(user string, code int, message string) string {
 	message = strings.TrimSpace(message)
@@ -200,7 +200,7 @@ func ChatRefused(user string, code int, message string) string {
 	return fmt.Sprintf("The cluster refused it for %s (%d): %s", user, code, message)
 }
 
-// ChatDone is what theos-chat posts when the API server took a person's
+// ChatDone is what thopus-chat posts when the API server took a person's
 // request: what was done, as whom, and the object it made, if any.
 func ChatDone(cmd ChatCommand, item ChatItem, user, made string) string {
 	var what string

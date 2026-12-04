@@ -73,13 +73,13 @@ build-image:
 release:
   # The job runs in the factory's Go toolchain image (with Node, and uv for a
   # Python project), the one the Gitea release's go-release runner has.
-  # THEOS_CI_IMAGE_GO, a CI/CD variable of the project or its group, names
+  # THOPUS_CI_IMAGE_GO, a CI/CD variable of the project or its group, names
   # another; without one, the job runs in the toolchain image of the factory
   # release this file was rendered with, pinned to its tag (#263). A variable
   # set in GitLab outranks the one this file sets.
-  image: $THEOS_CI_IMAGE_GO
+  image: $THOPUS_CI_IMAGE_GO
   variables:
-    THEOS_CI_IMAGE_GO: {{ .CIImages.Go }}
+    THOPUS_CI_IMAGE_GO: {{ .CIImages.Go }}
   timeout: 60 minutes
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
@@ -89,25 +89,25 @@ release:
   script:
     # make dist installs what the repository depends on, and some of it is
     # the owner's own: where its packages are, as the Standards' check says
-    # (THEOS_NPM_SCOPE, THEOS_NPM_REGISTRY, THEOS_NPM_TOKEN, THEOS_PYPI_INDEX
-    # and THEOS_PYPI_TOKEN, CI/CD variables; empty ones mean GitLab's own).
+    # (THOPUS_NPM_SCOPE, THOPUS_NPM_REGISTRY, THOPUS_NPM_TOKEN, THOPUS_PYPI_INDEX
+    # and THOPUS_PYPI_TOKEN, CI/CD variables; empty ones mean GitLab's own).
     # The job's token goes to GitLab alone.
     - |
       umask 077
       scope=@$(printf '%s' "${CI_PROJECT_ROOT_NAMESPACE}" | tr '[:upper:]' '[:lower:]')
       registry=${CI_API_V4_URL}/packages/npm/
-      token=${THEOS_NPM_TOKEN:-$CI_JOB_TOKEN}
-      if [ -n "${THEOS_NPM_REGISTRY:-}" ]; then
-        registry=${THEOS_NPM_REGISTRY%/}/
-        token=${THEOS_NPM_TOKEN:-}
+      token=${THOPUS_NPM_TOKEN:-$CI_JOB_TOKEN}
+      if [ -n "${THOPUS_NPM_REGISTRY:-}" ]; then
+        registry=${THOPUS_NPM_REGISTRY%/}/
+        token=${THOPUS_NPM_TOKEN:-}
       fi
       printf 'machine %s\nlogin gitlab-ci-token\npassword %s\n' "$CI_SERVER_HOST" "$CI_JOB_TOKEN" > "$HOME/.netrc"
-      if [ -n "${THEOS_PYPI_INDEX:-}" ] && [ -n "${THEOS_PYPI_TOKEN:-}" ]; then
-        index=${THEOS_PYPI_INDEX#*://}
+      if [ -n "${THOPUS_PYPI_INDEX:-}" ] && [ -n "${THOPUS_PYPI_TOKEN:-}" ]; then
+        index=${THOPUS_PYPI_INDEX#*://}
         index=${index%%/*}
-        printf 'machine %s\nlogin __token__\npassword %s\n' "${index%%:*}" "$THEOS_PYPI_TOKEN" >> "$HOME/.netrc"
+        printf 'machine %s\nlogin __token__\npassword %s\n' "${index%%:*}" "$THOPUS_PYPI_TOKEN" >> "$HOME/.netrc"
       fi
-      printf '%s:registry=%s\n' "${THEOS_NPM_SCOPE:-$scope}" "$registry" > "$HOME/.npmrc"
+      printf '%s:registry=%s\n' "${THOPUS_NPM_SCOPE:-$scope}" "$registry" > "$HOME/.npmrc"
       if [ -n "$token" ]; then
         printf '//%s:_authToken=%s\n' "${registry#*://}" "$token" >> "$HOME/.npmrc"
       fi
