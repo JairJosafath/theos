@@ -646,7 +646,7 @@ of the first one's (#274); a stack test builds two and compares them.
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.33.0)
+### aws-standard (v1.34.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -711,7 +711,14 @@ them), how to diff a stacked or older-based branch, to revert the code and
 see each test fail, how to judge security code, code that runs untrusted
 code, the supply chain, IAM policies, images, SDK clients and Lambda
 durable functions, and to run what was built offline
-(`TestAWSStandardGuidesAgreeOnStaleFiles282`, #282).
+(`TestAWSStandardGuidesAgreeOnStaleFiles282`, #282). Since v1.34.0 the
+guides hold without thopus's operator: the role guides say where the issue
+and its context come from and that a Standard change rides in the pull
+request as its last commit when no operator moves it; `AGENTS.md` says
+which review rules a package that isn't the entry point (a library, a
+fixture, a dev tool) is held to; and the pull request template's stack
+sections apply only when the change touches the stack
+(`TestAWSStandardGuidesHoldWithoutTheOperator277`, #277).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by
