@@ -76,9 +76,9 @@ const (
 	// EnvGitCredentialsDir is where the sandbox mounts the Container's agent
 	// Git Secret, its username and token, which the kubelet keeps up to date:
 	// a token the operator mints again during a run reaches it there (#418).
-	EnvGitCredentialsDir = "THOPUS_GIT_CREDENTIALS_DIR"
+	EnvGitCredentialsDir = "THOPUS_GIT_CREDENTIALS_DIR" //nolint:gosec // an environment variable's name
 	// GitCredentialsDir is where the operator mounts that Secret.
-	GitCredentialsDir = "/etc/thopus-agent/git"
+	GitCredentialsDir = "/etc/thopus-agent/git" //nolint:gosec // a folder, not a credential
 	// EnvGitReadDir is where the sandbox mounts the credential that reads
 	// the project's other repositories, its username and token, on a host
 	// whose agent token reaches one repository (#418); unset elsewhere.
