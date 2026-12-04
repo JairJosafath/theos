@@ -164,7 +164,7 @@ var _ = Describe("TestEnvironment", func() {
 		}, "an aws environment's ci leases a machine for each waiting job"),
 		Entry("an aws environment with a CI runner image (step 8)", func(env *c4v1beta1.TestEnvironment) {
 			*env = *newGPUEnvironment(env.Namespace)
-			env.Spec.CI = &c4v1beta1.TestEnvironmentCI{RunnerImage: "theos/ci-runner-base:dev"}
+			env.Spec.CI = &c4v1beta1.TestEnvironmentCI{RunnerImage: "thopus/ci-runner-base:dev"}
 		}, "takes no ci.runnerImage"),
 	)
 })

@@ -243,7 +243,7 @@ func TestWebshopOrdersAPIRule(t *testing.T) {
 	if len(ci.ProtectedPaths) != 1 {
 		t.Fatalf("the sample's CI protects %v, want one directory", ci.ProtectedPaths)
 	}
-	want := []string{".devcontainer/", ".editorconfig", ci.ProtectedPaths[0], ".theos.yaml", "AGENTS.md", "Makefile",
+	want := []string{".devcontainer/", ".editorconfig", ci.ProtectedPaths[0], ".thopus.yaml", "AGENTS.md", "Makefile",
 		"docs/agents/", "docs/style/", "mypy.ini", "ruff.toml"}
 	if !slices.Equal(rule.ProtectedPaths, want) {
 		t.Errorf("rule protects %q, want %q", rule.ProtectedPaths, want)

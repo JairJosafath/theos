@@ -4,7 +4,7 @@
 # repository's own: the command an agent runs, and the status checks its CI
 # reports, which main will require.
 #
-# Before applying, the repository's main needs .theos.yaml, which is how its
+# Before applying, the repository's main needs .thopus.yaml, which is how its
 # owner says this project may work there:
 #
 #   project: webshop
@@ -14,7 +14,7 @@
 #   scaffoldedFrom: []
 #
 # thopus-session adopt writes this file's like from a clone, and that
-# .theos.yaml (config/samples/adopt/proposed/ has what it proposes for eight
+# .thopus.yaml (config/samples/adopt/proposed/ has what it proposes for eight
 # repositories).
 #
 # docs/adopt.md walks it. Apply with:

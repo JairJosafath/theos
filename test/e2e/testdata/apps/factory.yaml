@@ -19,10 +19,10 @@ spec:
     giteaActions:
       runners:
         - label: base
-          image: theos/gitea-runner-base:dev
+          image: thopus/gitea-runner-base:dev
           size: 1
         - label: go
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           size: 1
           goCache: true
 ---
@@ -36,7 +36,7 @@ spec:
   supportedTypes: [static-site]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/hello-html
-    ref: v1.3.0
+    ref: v1.4.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Standard
@@ -51,7 +51,7 @@ spec:
   protectedPaths: [Makefile]
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/hello-html-standard
-    ref: v1.0.0
+    ref: v1.1.0
 ---
 # A stand-in that makes a scripted change and approves it: proves the loop
 # without spending tokens. Every Agent here runs on the stand-in and names no
@@ -63,7 +63,7 @@ metadata:
 spec:
   displayName: Stand-in agent
   description: Adds a line to STAND-IN.md; asks for changes once, then approves.
-  image: theos/agent-base:dev
+  image: thopus/agent-base:dev
   harness: stand-in
   maxRounds: 2
   timeoutMinutes: 15

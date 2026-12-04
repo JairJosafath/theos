@@ -35,7 +35,7 @@ spec:
         # the registration token, which the jobs in the runner container must
         # not read (hack/runner/register.sh).
         - name: register
-          image: theos/gitea-runner-image:dev
+          image: thopus/gitea-runner-image:dev
           imagePullPolicy: Never
           command: [c4-runner-register]
           env:
@@ -53,7 +53,7 @@ spec:
               mountPath: /data
       containers:
         - name: runner
-          image: theos/gitea-runner-image:dev
+          image: thopus/gitea-runner-image:dev
           imagePullPolicy: Never
           # The one loosening of the CI fence, on this container alone: rootless
           # BuildKit makes user namespaces, which the runtime's default seccomp

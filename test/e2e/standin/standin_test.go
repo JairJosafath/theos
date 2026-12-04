@@ -30,7 +30,7 @@ import (
 
 func agent(name string, harness c4v1beta1.AgentHarness, edit func(*c4v1beta1.AgentSpec)) c4v1beta1.Agent {
 	a := c4v1beta1.Agent{ObjectMeta: metav1.ObjectMeta{Name: name},
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-base:dev", Harness: harness}}
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-base:dev", Harness: harness}}
 	if edit != nil {
 		edit(&a.Spec)
 	}

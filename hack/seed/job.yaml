@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: seed
-          image: theos/seed:dev
+          image: thopus/seed:dev
           imagePullPolicy: Never
           env:
             - name: GITEA_URL

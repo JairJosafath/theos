@@ -375,7 +375,7 @@ install subtests skip, and say so; the publish still runs (#1702).
 make manifests generate
 
 # 2. Build, load into Kind, deploy
-make deploy            # builds theos/operator:dev-<checkout>, kind-loads it as :dev, applies config/default, restarts
+make deploy            # builds thopus/operator:dev-<checkout>, kind-loads it as :dev, applies config/default, restarts
 
 # 3. Try it (kubectl names the cluster: kind-thopus, or the one you leased)
 make sample            # the webshop story

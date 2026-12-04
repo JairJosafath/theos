@@ -53,7 +53,7 @@ spec:
         # the registration token, which the jobs in the runner container must
         # not read (hack/runner/register.sh).
         - name: register
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           imagePullPolicy: Never
           command: [c4-runner-register]
           env:
@@ -70,7 +70,7 @@ spec:
             - name: data
               mountPath: /data
         - name: go-cache
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           imagePullPolicy: Never
           command: [c4-go-cache, /cache/go]
           volumeMounts:
@@ -78,7 +78,7 @@ spec:
               mountPath: /cache/go
       containers:
         - name: runner
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           imagePullPolicy: Never
           # A job takes at most 4 of the node's cores, so a build can't starve etcd,
           # the API server and Gitea: docs/dev/devices.md, "CPU on the cluster device".
@@ -99,7 +99,7 @@ spec:
               subPath: job.env
         # Keeps the cache under its bound between jobs; Go drops nothing for five days.
         - name: go-cache-trim
-          image: theos/gitea-runner-go:dev
+          image: thopus/gitea-runner-go:dev
           imagePullPolicy: Never
           command: [sh, -c, "while sleep 3600; do c4-go-cache /cache/go; done"]
           resources:

@@ -41,7 +41,7 @@ func scaffoldCommits(repo string) int {
 	giteaGet(fmt.Sprintf("/api/v1/repos/apps/%s/commits?sha=main&limit=50", repo), &commits)
 	n := 0
 	for _, c := range commits {
-		if strings.Contains(c.Commit.Message, "theos-Container:") {
+		if strings.Contains(c.Commit.Message, "thopus-Container:") {
 			n++
 		}
 	}

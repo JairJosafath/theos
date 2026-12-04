@@ -166,7 +166,7 @@ Done when:
 4. **A Container can adopt a repository** (step 1).
    - `spec.adopt: true` takes a repository that already has history. The
      operator writes nothing to it.
-   - The person proves intent first, by committing a `.theos.yaml` that
+   - The person proves intent first, by committing a `.thopus.yaml` that
      names the project and the Container; else `IdentityMismatch`.
    - The operator compares the Standard's files on main with what the
      Standard renders at its ref. A difference fails nothing (#97): the
@@ -197,7 +197,7 @@ Done when:
    | `.claude/`, `CLAUDE.md`, `GOVERNANCE.md` | the agents' settings and rules |
    | `hack/` | all of it, until someone narrows it |
 
-   `AGENTS.md`, `docs/agents/`, `.theos.yaml` and `.gitea/` are
+   `AGENTS.md`, `docs/agents/`, `.thopus.yaml` and `.gitea/` are
    protected already.
 
 6. **How the factory models itself:**
@@ -304,7 +304,7 @@ Container in `api/v1beta1`, the one version served (#1963 dropped
 
 **The controller.** On `HistoryAdopt`, `container_scaffold.go` writes nothing
 and checks one thing on main:
-- **`.theos.yaml` names this project and Container.** Otherwise the
+- **`.thopus.yaml` names this project and Container.** Otherwise the
   Container fails with `IdentityMismatch`, saying what the file holds.
 
 The Standard's files are not a condition of adopting (#97). When the identity
@@ -322,7 +322,7 @@ does.
 **The docs.**
 - `docs/design.md`'s rules table and "Out of scope" say that an existing
   repository may be adopted with `spec.adopt` and that monorepos stay out.
-- The Container section says what `.theos.yaml` an adopted repository
+- The Container section says what `.thopus.yaml` an adopted repository
   carries: the identity file's fields, with `scaffoldedFrom` empty.
 
 **Done when** these pass:
@@ -330,7 +330,7 @@ does.
 - envtest cases:
   - an adopted Container whose repository has history and the right files
     goes `Ready` with main protected;
-  - one without `.theos.yaml` fails `IdentityMismatch`;
+  - one without `.thopus.yaml` fails `IdentityMismatch`;
   - one on an empty repository fails `NothingToAdopt`;
   - changing `spec.adopt` is refused.
 
@@ -350,7 +350,7 @@ finds each definition only in `fence.go`.
 ### Step 3: the factory-self Standard (relay; depends on step 2)
 
 **The template:** `templates/factory-self/` holds one file,
-`.theos/ci/giteaActions/.gitea/workflows/check.yaml`.
+`.thopus/ci/giteaActions/.gitea/workflows/check.yaml`.
 - It is plain YAML, not a `.tmpl`, so the repository's copy is the same
   bytes.
 - Its job is named `check`, so its status context is `check*`.
@@ -451,7 +451,7 @@ passes.
      develops itself (docs/plans/self-hosting.md). The relay, its triage and
      its maintainer are retired, and what this file says about them is
      history."*
-   - **`.theos.yaml`**, as step 1 documents it, for project `factory`,
+   - **`.thopus.yaml`**, as step 1 documents it, for project `factory`,
      SoftwareSystem `theos`, Container `theos`, type `operator`.
    - **`.gitea/workflows/check.yaml`**, byte for byte `factory-self`'s file.
    - **Delete** `.claude/skills/handoff`, `maintainer` and `triage`.

@@ -258,9 +258,9 @@ func TestDecodeAppliesTheCRDsCreateRules268(t *testing.T) {
 		// The refusal names the field and the rule, never the value.
 		{"#268 a refusal quotes no part of the url", inSetup(providerURL,
 			"url: ftp://webshop:"+password+"@git.example.org\n"), []string{"spec.url", "^https?://"}},
-		{"#268 a template's path has no .. segment", inSetup("  ref: v1.6.0\n", "  ref: v1.6.0\n    path: ../shared\n"),
+		{"#268 a template's path has no .. segment", inSetup("  ref: v1.7.0\n", "  ref: v1.7.0\n    path: ../shared\n"),
 			[]string{"spec.template.path", "path has no . or .. segments"}},
-		{"#268 a template's ref is not empty", inSetup("  ref: v1.6.0\n", "  ref: \"\"\n"),
+		{"#268 a template's ref is not empty", inSetup("  ref: v1.7.0\n", "  ref: \"\"\n"),
 			[]string{"spec.template.ref"}},
 		{"#268 a Container's checks is one the enum lists", inStory("  type: service\n",
 			"  type: service\n  checks: Sometimes\n"), []string{"spec.checks", `supported values: "EveryChange"`}},

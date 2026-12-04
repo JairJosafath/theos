@@ -41,7 +41,7 @@ called() { grep -c -- "$1" "$T/log"; }
 
 out=$(prune)
 check "runner cache: one throwaway container" "$(called '^run --rm -i --entrypoint bash -v theos-gh-runner-cache:/cache ')" 1
-check "runner cache: over go-build and golangci-lint" "$(called 'theos/gh-runner:dev -s -- /cache/go-build /cache/golangci-lint$')" 1
+check "runner cache: over go-build and golangci-lint" "$(called 'thopus/gh-runner:dev -s -- /cache/go-build /cache/golangci-lint$')" 1
 check "runner cache: the default limit" "$(called '-e THOPUS_GOCACHE_MAX_GB=4 ')" 1
 check "runner cache: trim-go-cache.sh on stdin" "$(cmp -s "$T/stdin" "$HERE/trim-go-cache.sh" && echo same)" same
 check "runner cache: logs what it dropped, naming the volume" "$(echo "$out" | grep -c '^trim-go-cache: theos-gh-runner-cache/go-build was 9 MB')" 1

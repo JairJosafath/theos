@@ -32,7 +32,7 @@ spec:
         # the registration token, which the jobs in the runner container must
         # not read (hack/runner/register.sh).
         - name: register
-          image: theos/gitea-runner-base:dev
+          image: thopus/gitea-runner-base:dev
           imagePullPolicy: Never
           command: [c4-runner-register]
           env:
@@ -50,7 +50,7 @@ spec:
               mountPath: /data
       containers:
         - name: runner
-          image: theos/gitea-runner-base:dev
+          image: thopus/gitea-runner-base:dev
           imagePullPolicy: Never
           resources:
             requests: {cpu: 100m, memory: 128Mi}

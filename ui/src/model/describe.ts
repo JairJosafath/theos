@@ -213,7 +213,7 @@ const REASON_WORDING: Record<string, string> = {
   ForeignCommits: 'The repository already had commits the factory did not make, so it stopped',
   LayerConflict: 'Two templates wanted to write the same file',
   NothingToAdopt: 'The repository to adopt has no commits',
-  IdentityMismatch: 'The adopted repository’s .theos.yaml does not name this container',
+  IdentityMismatch: 'The adopted repository’s .thopus.yaml does not name this container',
   // A Standard comes into an adopted repository as a pull request a person merges or closes (#97, #172).
   PullRequestOpen:
     'A pull request brings its Standard’s files into the adopted repository, and waits for a person to merge or close it',

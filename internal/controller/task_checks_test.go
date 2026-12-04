@@ -72,7 +72,7 @@ func heldPoolPod(ns string) *corev1.Pod {
 	var provider c4v1beta1.GitProvider
 	Expect(k8sClient.Get(ctx, key(ns, "gitea"), &provider)).To(Succeed())
 	provider.Spec.CI = &c4v1beta1.CISpec{GiteaActions: &c4v1beta1.GiteaActionsSpec{Runners: []c4v1beta1.CIRunnerSpec{
-		{Label: "go", Image: "theos/gitea-runner-go:dev", Size: 1},
+		{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 1},
 	}}}
 	Expect(k8sClient.Update(ctx, &provider)).To(Succeed())
 	var pod corev1.Pod

@@ -25,7 +25,7 @@
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 VOLUME=theos-gh-runner-cache
-IMAGE=theos/gh-runner:dev
+IMAGE=thopus/gh-runner:dev
 
 [ "${THOPUS_TRIM_GO:-1}" = 0 ] || "$HERE/trim-go-cache.sh"
 

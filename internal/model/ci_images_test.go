@@ -38,7 +38,7 @@ func TestPinnedImageProblem263(t *testing.T) {
 		{"ghcr.io/jairjosafath/thopus/go", false},
 		{"registry.example.com:5000/tools/go", false},
 		{"ghcr.io/jairjosafath/thopus/go:latest", false},
-		{"theos/go:dev", false},
+		{"thopus/go:dev", false},
 		{"ghcr.io/jairjosafath/thopus/go:main", false},
 		{"", false},
 		{"ghcr.io/x/go:1' }}", false},
@@ -64,7 +64,7 @@ func TestPinnedImageProblemGrammar284(t *testing.T) {
 	}{
 		{"a host with a port, a path and a tag", "registry.example.com:5000/team/tools/go:1.2.3", ""},
 		{"localhost with a port", "localhost:5000/go:1.2.3", ""},
-		{"a path with no host", "theos/go:0.32.0", ""},
+		{"a path with no host", "thopus/go:0.32.0", ""},
 		{"a single name", "go:1", ""},
 		{"a digest", "registry.example.com/tools/go" + digest, ""},
 		{"a tag and a digest", "registry.example.com/tools/go:1.2.3" + digest, ""},

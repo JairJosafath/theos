@@ -475,7 +475,7 @@ const cfnNameMax = 128
 const (
 	cdkTokenPrefix     = "c4f-"
 	cdkTokenSep        = "--"
-	cdkChangeSetPrefix = "theos-"
+	cdkChangeSetPrefix = "thopus-"
 )
 
 // cdkEncode keeps [A-Za-z0-9] and writes any other byte as -XX, lowercase
@@ -565,7 +565,7 @@ func CDKTokenVersion(token string) (version string, ok bool) {
 }
 
 // CDKChangeSetName is the name of the change set that ships version:
-// "theos-" and version encoded. A name over CloudFormation's 128
+// "thopus-" and version encoded. A name over CloudFormation's 128
 // characters, or an empty version, is an error.
 func CDKChangeSetName(version string) (string, error) {
 	if version == "" {

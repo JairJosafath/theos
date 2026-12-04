@@ -55,7 +55,7 @@ func engineSource() []SourceFile {
 
 func TestFactoryOwnPaths(t *testing.T) {
 	// #259: the agents' Claude Code configuration is the factory's too.
-	want := []string{".claude/", ".devcontainer/", ".gitea/", ".mcp.json", ".theos.yaml", "AGENTS.md", "CLAUDE.md", "docs/agents/"}
+	want := []string{".claude/", ".devcontainer/", ".gitea/", ".mcp.json", ".thopus.yaml", "AGENTS.md", "CLAUDE.md", "docs/agents/"}
 	if got := FactoryOwnPaths(giteaActions); !slices.Equal(got, want) {
 		t.Errorf("FactoryOwnPaths(giteaActions) = %q, want %q", got, want)
 	}
@@ -129,7 +129,7 @@ func TestNewSource(t *testing.T) {
 	own := []SourceFile{
 		{Path: "AGENTS.md", Mode: ModeFile, Blob: runSh},
 		{Path: "docs/agents/coder.md", Mode: ModeFile, Blob: runSh},
-		{Path: ".theos.yaml", Mode: ModeFile, Blob: runSh},
+		{Path: ".thopus.yaml", Mode: ModeFile, Blob: runSh},
 		{Path: ".devcontainer/devcontainer.json", Mode: ModeFile, Blob: runSh},
 		{Path: ".gitea/workflows/ci.yaml", Mode: ModeFile, Blob: runSh},
 	}

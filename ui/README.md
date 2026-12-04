@@ -167,7 +167,7 @@ From the repository root, with the Kind cluster from `make cluster` running:
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `make ui-dev`     | Vite dev server with live reload on <http://localhost:5173>, reading the cluster through a `kubectl proxy` it starts. |
 | `make ui-serve`   | Builds `dist/` and serves it with `server.mjs` on <http://localhost:8080>, also through a `kubectl proxy`.            |
-| `make ui`         | Builds the image `theos/ui:dev`, loads it into Kind, applies [config/ui](../config/ui) and waits for the rollout.     |
+| `make ui`         | Builds the image `thopus/ui:dev`, loads it into Kind, applies [config/ui](../config/ui) and waits for the rollout.     |
 | `make ui-forward` | Forwards the in-cluster UI to <http://localhost:8080>.                                                                |
 | `make ui-test`    | Typecheck, lint and all tests.                                                                                        |
 

@@ -8,6 +8,6 @@ Every user-visible change, newest first. The format follows
 
 ### Added
 
-- The function, scaffolded by theos: an HTTP API in Go that stores and
+- The function, scaffolded by thopus: an HTTP API in Go that stores and
   returns items (`PUT` and `GET /items/{id}`) in a DynamoDB table, with
   alarms and a dashboard, and in production backups and tracing.

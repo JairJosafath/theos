@@ -41,7 +41,7 @@ func envRunner() runnerPodInput {
 		CI: &c4v1beta1.TestEnvironmentCI{Size: 1}}}
 	provider := &c4v1beta1.GitProvider{ObjectMeta: objectMeta("shop", "forge"),
 		Spec: c4v1beta1.GitProviderSpec{URL: "http://forgejo.forge.svc.cluster.local:3000"}}
-	in, clash := envRunnerPool(provider, []c4v1beta1.CIRunnerSpec{{Label: "base", Image: "theos/ci-runner-base:dev"}},
+	in, clash := envRunnerPool(provider, []c4v1beta1.CIRunnerSpec{{Label: "base", Image: "thopus/ci-runner-base:dev"}},
 		env, []string{"ghcr"})
 	if clash != "" {
 		panic(clash)
@@ -98,7 +98,7 @@ func TestBuildEnvRunnerPodContainers(t *testing.T) {
 	for _, e := range register.Env {
 		vars[e.Name] = e
 	}
-	if register.Image != "theos/ci-runner-base:dev" || vars["RUNNER_TOKEN"].ValueFrom == nil ||
+	if register.Image != "thopus/ci-runner-base:dev" || vars["RUNNER_TOKEN"].ValueFrom == nil ||
 		vars["RUNNER_COPY_TO"].Value != envRunnerDir || vars["RUNNER_LABELS"].Value != "env-android:host" ||
 		vars["RUNNER_EPHEMERAL"].Value != "1" {
 		t.Errorf("register %s with %+v: want the runner image, the token, the copy and env-android:host", register.Image, vars)
@@ -143,13 +143,13 @@ func TestEnvRunnerPool(t *testing.T) {
 		Local: &c4v1beta1.TestEnvironmentLocal{Image: "env-browser:1"},
 		CI:    &c4v1beta1.TestEnvironmentCI{Size: 2, RunnerImage: "theos/ci-runner-go:dev"}}}
 	provider := &c4v1beta1.GitProvider{ObjectMeta: objectMeta("shop", "forge")}
-	runners := []c4v1beta1.CIRunnerSpec{{Label: "base", Image: "theos/ci-runner-base:dev"}}
+	runners := []c4v1beta1.CIRunnerSpec{{Label: "base", Image: "thopus/ci-runner-base:dev"}}
 	in, clash := envRunnerPool(provider, runners, env, nil)
 	if clash != "" || in.runner.Image != "theos/ci-runner-go:dev" || in.runner.Size != 2 || in.runner.Label != "env-browser" {
 		t.Errorf("pool %+v, %q; want the environment's runner image, size 2 and label env-browser", in.runner, clash)
 	}
 	env.Spec.CI.RunnerImage = ""
-	if in, _ := envRunnerPool(provider, runners, env, nil); in.runner.Image != "theos/ci-runner-base:dev" {
+	if in, _ := envRunnerPool(provider, runners, env, nil); in.runner.Image != "thopus/ci-runner-base:dev" {
 		t.Errorf("runner image %q, want the first runner's", in.runner.Image)
 	}
 	clashing := []c4v1beta1.CIRunnerSpec{runners[0], {Label: "env-browser", Image: "x:1"}}

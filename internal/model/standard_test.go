@@ -38,8 +38,8 @@ func TestSplitChange(t *testing.T) {
 			ChangeSplit{Task: []string{"src/a.ts"}, Proposal: []string{"Makefile"}}},
 		{"platform directory is eligible", []string{".gitea/workflows/release.yaml"}, std, nil, true,
 			ChangeSplit{Proposal: []string{".gitea/workflows/release.yaml"}}},
-		{"agents' rules and contract refused", []string{"AGENTS.md", "docs/agents/reviewer.md", ".theos.yaml"}, std, nil, true,
-			ChangeSplit{Refused: []string{"AGENTS.md", "docs/agents/reviewer.md", ".theos.yaml"}}},
+		{"agents' rules and contract refused", []string{"AGENTS.md", "docs/agents/reviewer.md", ".thopus.yaml"}, std, nil, true,
+			ChangeSplit{Refused: []string{"AGENTS.md", "docs/agents/reviewer.md", ".thopus.yaml"}}},
 		{"mixed", []string{"Makefile", "AGENTS.md", "src/a.ts"}, std, nil, true,
 			ChangeSplit{Task: []string{"src/a.ts"}, Proposal: []string{"Makefile"}, Refused: []string{"AGENTS.md"}}},
 		{"no issue, no proposal", []string{"Makefile"}, std, nil, false, ChangeSplit{Refused: []string{"Makefile"}}},
@@ -68,7 +68,7 @@ func TestSplitChange(t *testing.T) {
 }
 
 func TestEligibleAllowance(t *testing.T) {
-	got := EligibleAllowance([]string{"Makefile", "AGENTS.md", "docs/agents/x.md", ".theos.yaml", ".gitea/workflows/check.yaml"})
+	got := EligibleAllowance([]string{"Makefile", "AGENTS.md", "docs/agents/x.md", ".thopus.yaml", ".gitea/workflows/check.yaml"})
 	want := []string{"Makefile", ".gitea/workflows/check.yaml"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("EligibleAllowance = %v, want %v", got, want)

@@ -304,7 +304,7 @@ func UpdateMessage(in Input, name string, from, to model.StandardVersion, u Upda
 // UpdateTrailers are the trailers that say a commit brings the files of the
 // Standard name from version from to version to: Standard-Update, as
 // <name>@<from>..<to>, and Checks, as <from>..<to>, when the checks change.
-// They end the update's commit message; theos update's pull request ends
+// They end the update's commit message; thopus update's pull request ends
 // its description with them too, so a squash merge on the host's pages
 // keeps them (#295). StandardAt reads them back.
 func UpdateTrailers(name string, from, to model.StandardVersion) string {

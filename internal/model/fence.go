@@ -34,11 +34,11 @@ import (
 // configures the agents' Claude Code (the subagents in .claude/agents/,
 // settings and hooks, CLAUDE.md, MCP servers), so a change can't rewrite the
 // agents that check it (#259).
-var AgentNeverPaths = []string{"AGENTS.md", "docs/agents/", ".theos.yaml", ".claude/", "CLAUDE.md", ".mcp.json"}
+var AgentNeverPaths = []string{"AGENTS.md", "docs/agents/", ".thopus.yaml", ".claude/", "CLAUDE.md", ".mcp.json"}
 
 // OperatorPaths are the operator's own files in every Container, whatever its
 // CI system: the identity file and the dev container.
-var OperatorPaths = []string{".theos.yaml", ".devcontainer/"}
+var OperatorPaths = []string{".thopus.yaml", ".devcontainer/"}
 
 // AgentProtectedPaths returns the paths agents may not change in a Container:
 // the platform's for its CI system and its Standard's, sorted and without
@@ -91,7 +91,7 @@ func renderNeverPaths() string {
 }
 
 // NeverPathNamed returns the first path under AgentNeverPaths that text names
-// as a word (AGENTS.md, docs/agents/reviewer.md, .theos.yaml, with or
+// as a word (AGENTS.md, docs/agents/reviewer.md, .thopus.yaml, with or
 // without backticks), as written, or "" when it names none. A file of the
 // same name elsewhere (pkg/AGENTS.md) is not under them.
 func NeverPathNamed(text string) string {

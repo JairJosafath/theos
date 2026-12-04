@@ -85,7 +85,7 @@ type GitProviderSpec struct {
 	// packages names the npm and PyPI registries the owner's packages are
 	// published to and installed from. Without it, and for each registry
 	// left out, the Git host's own registries under the owner, with the
-	// scope @theos: the operator publishes with the GitProvider's
+	// scope @thopus: the operator publishes with the GitProvider's
 	// credentials and the agents install with the agent bot's.
 	// +optional
 	Packages *PackagesSpec `json:"packages,omitempty"`
@@ -105,7 +105,7 @@ type PackagesSpec struct {
 // NpmPackagesSpec is the owner's npm registry.
 type NpmPackagesSpec struct {
 	// scope is the scope the owner's packages are named under, such as
-	// @theos; the registry serves it.
+	// @thopus; the registry serves it.
 	// +kubebuilder:validation:Pattern=`^@[a-z0-9][a-z0-9._-]*$`
 	// +kubebuilder:validation:MaxLength=214
 	// +optional
@@ -207,7 +207,7 @@ type CIRunnerSpec struct {
 	// +required
 	Label string `json:"label"`
 
-	// image is the runner image, such as theos/gitea-runner-go:dev; it
+	// image is the runner image, such as thopus/gitea-runner-go:dev; it
 	// registers in an init container and runs the jobs.
 	// +kubebuilder:validation:MinLength=1
 	// +required

@@ -73,7 +73,7 @@ func TestGiteaPackagesIntegration(t *testing.T) {
 	// package has no dependencies, so the install reaches the local Gitea
 	// alone. The packages are the organisation's, not the repository's:
 	// deleting the repository leaves them, so the test deletes them itself.
-	npmName := "@theos/" + name
+	npmName := "@thopus/" + name
 	npmFile := name + "-0.1.0.tgz"
 	pyName := name
 	wheelFile := strings.ReplaceAll(pyName, "-", "_") + "-0.1.0-py3-none-any.whl"
@@ -119,7 +119,7 @@ func TestGiteaPackagesIntegration(t *testing.T) {
 		}
 		project := t.TempDir()
 		u, _ := url.Parse(base)
-		npmrc := fmt.Sprintf("@theos:registry=%s\n//%s/api/packages/webshop/npm/:_authToken=%s\n",
+		npmrc := fmt.Sprintf("@thopus:registry=%s\n//%s/api/packages/webshop/npm/:_authToken=%s\n",
 			repo.NpmRegistry, u.Host, creds.Token)
 		if err := os.WriteFile(filepath.Join(project, ".npmrc"), []byte(npmrc), 0o600); err != nil {
 			t.Fatal(err)
@@ -169,7 +169,7 @@ func TestGiteaPackagesIntegration(t *testing.T) {
 		cmd.Dir = project
 		cmd.Env = append(os.Environ(), "HOME="+project, "UV_CACHE_DIR="+filepath.Join(project, ".uv-cache"),
 			"UV_PYTHON_PREFERENCE=only-system", "UV_NO_CONFIG=1",
-			"UV_INDEX_THEOS_USERNAME="+creds.Username, "UV_INDEX_THEOS_PASSWORD="+creds.Token)
+			"UV_INDEX_THOPUS_USERNAME="+creds.Username, "UV_INDEX_THOPUS_PASSWORD="+creds.Token)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("uv add: %v\n%s", err, out)
 		}

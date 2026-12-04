@@ -13,7 +13,7 @@
 # templates: a project that exports installs them over public HTTPS, which
 # the environment's fence allows. Published as theos/env-godot with each
 # release.
-# Build: docker build -t theos/env-godot:dev hack/env-godot
+# Build: docker build -t thopus/env-godot:dev hack/env-godot
 FROM ubuntu:noble-20261110.1@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
 ARG GODOT_VERSION=4.7.2

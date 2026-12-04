@@ -54,7 +54,7 @@ func outsideCrew(ns string, rounds int32) *c4v1beta1.Crew {
 	laptop.Spec.External.Account = outsideAccount
 	laptop.Spec.MaxRounds = rounds
 	mustCreate(laptop, &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "reviewer"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", MaxRounds: rounds}})
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", MaxRounds: rounds}})
 	crew := newCrew(ns)
 	crew.Spec.Implementer = c4v1beta1.LocalRef{Name: "laptop"}
 	crew.Spec.SpecWriter = &c4v1beta1.LocalRef{Name: "laptop"}

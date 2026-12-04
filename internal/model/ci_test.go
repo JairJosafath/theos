@@ -41,14 +41,14 @@ func TestHostCI(t *testing.T) {
 		wantErr             bool
 	}{
 		{host: "gitea", wantName: CIGiteaActions, wantContexts: []string{"check*"},
-			paths: []string{".devcontainer/", ".gitea/", ".theos.yaml"}},
+			paths: []string{".devcontainer/", ".gitea/", ".thopus.yaml"}},
 		// #78: GitHub's own CI system is GitHub Actions.
 		{host: "github", wantName: CIGitHubActions, wantContexts: []string{"check*"},
-			paths: []string{".devcontainer/", ".github/", ".theos.yaml"}},
+			paths: []string{".devcontainer/", ".github/", ".thopus.yaml"}},
 		// #296: GitLab's own CI system is GitLab CI, which reads
 		// .gitlab-ci.yml at the root beside .gitlab/.
 		{host: "gitlab", wantName: CIGitLabCI, wantContexts: []string{"check*"},
-			paths: []string{".devcontainer/", ".gitlab-ci.yml", ".gitlab/", ".theos.yaml"}},
+			paths: []string{".devcontainer/", ".gitlab-ci.yml", ".gitlab/", ".thopus.yaml"}},
 		{host: "bitbucket", wantErr: true},
 		{host: "", wantErr: true},
 	}
@@ -157,7 +157,7 @@ func TestGitHubActionsRow(t *testing.T) {
 			}
 		})
 	}
-	if got, want := AgentProtectedPaths(ci, []string{"Makefile"}), []string{".devcontainer/", ".github/", ".theos.yaml",
+	if got, want := AgentProtectedPaths(ci, []string{"Makefile"}), []string{".devcontainer/", ".github/", ".thopus.yaml",
 		"Makefile"}; !slices.Equal(got, want) {
 		t.Errorf("AgentProtectedPaths(githubActions) = %v, want %v", got, want)
 	}
@@ -195,7 +195,7 @@ func TestCIForAdopted(t *testing.T) {
 	if got := ci.ForAdopted(nil).CheckContexts; !slices.Equal(got, []string{"check*"}) {
 		t.Errorf("ForAdopted(nil) contexts = %v, want the CI system's", got)
 	}
-	want := []string{".ci/", ".devcontainer/", ".github/workflows/", ".theos.yaml"}
+	want := []string{".ci/", ".devcontainer/", ".github/workflows/", ".thopus.yaml"}
 	if got := AgentProtectedPaths(own, nil); !slices.Equal(got, want) {
 		t.Errorf("AgentProtectedPaths(adopted) = %v, want %v", got, want)
 	}

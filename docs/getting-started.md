@@ -617,7 +617,7 @@ releases take Latest.
 **The source.** With `source`, each release also puts the app's source, as of
 its tag, into that folder of the repository: everything the Container's
 repository holds at the tag but the factory's own files (`AGENTS.md`,
-`docs/agents/`, `.theos.yaml`, `.devcontainer/`, `.gitea/`). It is one
+`docs/agents/`, `.thopus.yaml`, `.devcontainer/`, `.gitea/`). It is one
 commit on the default branch that replaces only the folder, so files removed
 from the app disappear from it too, and whatever was in it before (a copy made
 by hand) is replaced on the first publish; every other file stays. It is

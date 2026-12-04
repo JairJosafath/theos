@@ -11,7 +11,7 @@
 # the lease pod's init container, so this image holds nothing of the
 # factory's; a CI pool's pods run their jobs on it with its bash and git.
 # Published as theos/env-android with each release.
-# Build: docker build -t theos/env-android:dev hack/env-android
+# Build: docker build -t thopus/env-android:dev hack/env-android
 FROM ubuntu:noble-20261110.1@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
 # The command-line tools 23.0. Google's repository (repository2-3.xml) gives

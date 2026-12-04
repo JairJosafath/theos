@@ -133,7 +133,7 @@ it against this table. Where the code lives:
   GitProvider and its Secret, which needs Kubernetes, and each controller
   maps the delivery to its own objects.
 - **The per-CI table** (`model.CI`: its name, which names the templates'
-  `.theos/ci/<name>/` folder, check contexts, protected paths) is in
+  `.thopus/ci/<name>/` folder, check contexts, protected paths) is in
   `internal/model`, so `internal/scaffold` reads it without an adapter.
 - **The host-neutral guard** is a Go test beside the ports,
   [`internal/ports/hostneutral_test.go`](../internal/ports/hostneutral_test.go):
@@ -186,7 +186,7 @@ swappable here once its fake and two real adapters pass its contract.
    pinned ref.
 4. `internal/scaffold` renders the layers in order (Framework, Standard, Compute,
    Deployment, Connectors, Domains), fails on a path owned by two layers, adds `.devcontainer/` and
-   `.theos.yaml`, and returns one file tree.
+   `.thopus.yaml`, and returns one file tree.
 5. The Gitea adapter pushes that tree as a single commit.
 6. `internal/controller` writes `Ready`, `repositoryURL`, `scaffoldedFrom`,
    `scaffoldedDomains` and `appliedRelationships` with `appliedConnectors` (what each Relationship added).
@@ -285,7 +285,7 @@ fact.
 
 1. The thopus-session feature installs the client in the devcontainer and runs
    `thopus-session start` after every start.
-2. `internal/sessionclient` finds `.theos.yaml`, creates a Session on that
+2. `internal/sessionclient` finds `.thopus.yaml`, creates a Session on that
    Container and patches its status with a heartbeat every 30 seconds.
 3. `internal/controller` adopts the Session under its Container, counts it in
    `activeSessions`, and marks it `Stale` two minutes after the last heartbeat.
@@ -352,7 +352,7 @@ Each step is safe to repeat: see "Two rules keep this safe to retry" in
 6. **A Standard change.** After a round the runner splits the agent's commits:
    edits to eligible protected paths (the Makefile, `.gitea/`, lint config,
    `docs/style/`, `.devcontainer/`; never `AGENTS.md`, `docs/agents/` or
-   `.theos.yaml`) go to a proposal branch `standard/<task>` and are reverted
+   `.thopus.yaml`) go to a proposal branch `standard/<task>` and are reverted
    on the Task branch; an ineligible path fails the round. The result carries the
    proposal (branch, paths, reason).
 7. **`Blocked`.** The controller files a `kind/standard-change` issue as the
@@ -387,19 +387,19 @@ Each step is safe to repeat: see "Two rules keep this safe to retry" in
    implementer's prompt overrides old guides:
    Containers on Standard v1.0.0 have guides that say "stop", and a Standard
    may ship none and an `AGENTS.md` that says "Leave .devcontainer/,
-   .theos.yaml and .gitea/ alone"; the prompt says to follow it instead. Only
+   .thopus.yaml and .gitea/ alone"; the prompt says to follow it instead. Only
    `go-standard` and `ts-standard` (v1.1.0 and later) and `python-standard` ship guides
    that describe Standard changes.
 
 ## Go modules of the factory's apps
 
-An app's Go module path is `theos.local/<project>/<container>` (the Go
+An app's Go module path is `thopus.local/<project>/<container>` (the Go
 templates' `go.mod`), which no public proxy knows. Agent sandboxes of a
 Container's Tasks get `THOPUS_GO_REGISTRY=<gitea>/api/packages/<owner>/go`,
-`GOPROXY=http://127.0.0.1:3127,direct` and `GONOSUMDB=theos.local`
+`GOPROXY=http://127.0.0.1:3127,direct` and `GONOSUMDB=thopus.local`
 (`buildSandbox`, from the GitProvider's URL and owner through
 `ports.Repository.GoProxy`). thopus-agent serves `agentrunner.GoProxy` there
-while the agent works: `theos.local/` paths go to the registry and nowhere
+while the agent works: `thopus.local/` paths go to the registry and nowhere
 else, with the bot's credentials over https (`ports.AgentTokenScopes`
 lets it read the owner's packages; the token's name carries its scopes, so an
 operator upgrade that changes them makes a new token beside the old one
@@ -413,8 +413,8 @@ proxy.golang.org. The go command has no per-path proxy, and with a list of
 the registry, then the public proxy, it would ask the public proxy for a
 factory module the registry lacks (it goes on after a 404), leaking the
 project's and Container's names. go-standard's CI (v1.1.5) downloads the
-`theos.local/` modules of `go.sum` with `GOPROXY` set to the registry
-alone, then runs `make check` with `GOPRIVATE=theos.local`, so no proxy is
+`thopus.local/` modules of `go.sum` with `GOPROXY` set to the registry
+alone, then runs `make check` with `GOPRIVATE=thopus.local`, so no proxy is
 asked for them. [plans/done/app-modules.md](plans/done/app-modules.md) has why.
 
 ## npm and PyPI packages of the factory's apps
@@ -422,7 +422,7 @@ asked for them. [plans/done/app-modules.md](plans/done/app-modules.md) has why.
 The same sandboxes get `THOPUS_NPM_SCOPE`, `THOPUS_NPM_REGISTRY` and `THOPUS_PYPI_INDEX`
 (`buildSandbox`, through `ports.Repository.NpmScope`, `NpmRegistry` and
 `PyPIIndex`): `GitProvider.spec.packages` where it is set, else the scope
-`@theos` and the host's own registries,
+`@thopus` and the host's own registries,
 `<gitea>/api/packages/<owner>/npm/` and `.../pypi/simple`. The planner's gets
 none, as with Go. The token a pod installs with is the agent bot's for the
 host's own registry, else `THOPUS_NPM_TOKEN` or `THOPUS_PYPI_TOKEN` from the registry

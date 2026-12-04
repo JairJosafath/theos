@@ -40,7 +40,7 @@ cluster made can be worked without one.
 | --- | --- | --- |
 | #266 the lead's strategy | step 2; its guide is step 10 | the bundle lives in the project repository, not in each Container's (3, 5) |
 | #267 several sessions | step 3 | the lock is the Task's branch under the operator's name, not an assignment or `task/<issue>-<slug>`; the lease is marker comments never edited, not one edited comment or a push; the label is `status/in-progress`, not `status/claimed` (8) |
-| #268 the CLI and MCP server | step 1; `agents` is step 2, claims step 3, `plan` step 5, `mcp` step 6 | the model is three files under `model/` in a project repository, not `.theos.yaml` (2); ChatGPT is not a listed MCP client (6) |
+| #268 the CLI and MCP server | step 1; `agents` is step 2, claims step 3, `plan` step 5, `mcp` step 6 | the model is three files under `model/` in a project repository, not `.thopus.yaml` (2); ChatGPT is not a listed MCP client (6) |
 | #269 any Git provider | step 8; GitLab without a cluster is step 9 | the credential is `THOPUS_GIT_TOKEN` or `git credential fill`, not each host's CLI (9); GitLab as a cluster's host gets an issue of its own (#299, built), and Bitbucket is not planned (11) |
 | #270 Containers in one repository | out of scope | it changes the model for the cluster too and needs its own plan |
 | #260 an agent outside the cluster | kept | its plan, [external-agents.md](external-agents.md), reuses the markers, lease and work order of steps 2 and 3 |
@@ -64,7 +64,7 @@ Code is cited as it is on main at fa3c409.
    `checkCommand`, `checkContexts`, `deploy`). `model/setup.yaml` is what
    a person makes and no plan may write: the GitProvider, the catalog
    entries and the Bundles. `model/settings.yaml` holds what no CRD does
-   (decision 12). Not `.theos.yaml`, as #268 says: that is a repository's
+   (decision 12). Not `.thopus.yaml`, as #268 says: that is a repository's
    identity (`internal/scaffold/identity.go:32`). The manifests are read
    through `api/v1beta1`'s types and get their defaults from the CRD
    schemas, embedded in the binary and applied by the API server's own
@@ -396,7 +396,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
   `scaffold.RenderStandardUpdate` and `StandardRenders.Plan` (with
   `ChecksLeftOut` and `NoLightCheck`) and `.LeftOut`; the reconciler
   calls them, and `theos update` calls them with what the history
-  records: the scaffold's Connectors and Domains, `.theos.yaml`'s
+  records: the scaffold's Connectors and Domains, `.thopus.yaml`'s
   license, the Framework's paths at its scaffolded ref, the settings' CI
   images on both sides, the model's `operations`. Not tracked without
   status: the files behind; each update plans them from the ref the
@@ -486,7 +486,7 @@ Each is an issue; "tier" is AGENTS.md's. No step needs Kind or `make e2e`.
 
 **Step 9 as built** (`internal/adapters/gitlab/gitlab_host*.go`,
 `internal/adapters/gitlab/gitlabtest/host*.go`, `internal/model/ci.go`,
-`internal/scaffold/scaffold.go`, the templates' `.theos/ci/gitlabCI/`, #296).
+`internal/scaffold/scaffold.go`, the templates' `.thopus/ci/gitlabCI/`, #296).
 Choices the plan left open:
 - *The adapter* is `gitlab.Client.Host` beside the deploy target's
   GitLab client, and serves GitHost, Issues and IssueComments. The

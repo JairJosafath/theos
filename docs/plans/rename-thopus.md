@@ -285,6 +285,64 @@ Choices the plan left open, and why:
   moves from namespace `theos-ui` to `thopus-ui`: delete the old namespace
   and its ClusterRoles `theos-ui*`. Each browser picks its theme again.
 
+### Step 6, as built (#400)
+
+The identity file is `.thopus.yaml` (`scaffold.IdentityPath`,
+`model.AgentNeverPaths`, `model.OperatorPaths`, the Task CRD's CEL rule on
+`allowedProtectedPaths`, from `make manifests`), and this repository's own
+moved with `git mv`, naming system and Container `thopus`. Every template
+under `templates/` is clean of the old name, factory-self included: each
+template's inputs moved from `.theos/` to `.thopus/` (`git mv`; the
+renderer's `metaDir`, `hack/template-go-kubebuilder`), and what the
+templates name followed in the code that has to agree with them. The tests
+naming #400 are `TestWritesThopusNames` (`internal/scaffold`) and the
+envtest "refuses the identity file .thopus.yaml (#400)". Every template's
+minor version went up (`templates/versions.txt`, the chart's catalog, the
+samples' pins, the e2e fixture's). Choices the plan left open, and why:
+
+- **project stays `factory` in `.thopus.yaml`.** It names the owner's
+  project namespace, not the program; `softwareSystem` and `container` are
+  `thopus`, so the owner's adopting Container is `thopus` in system `thopus`
+  (step 8 applies it so).
+- **What the scaffold writes says thopus.** The initial commit's trailer is
+  `thopus-Container`, its author `thopus`, and the identity file's and
+  devcontainer's headers and the GitLab entry say thopus.
+- **What the templates name moved with them, in the code too:** Go module
+  paths under `thopus.local/` (`model.FactoryModulePrefix`,
+  `agentrunner.FactoryModules`, GOPRIVATE), the npm scope default `@thopus`
+  (`ports.DefaultNpmScope`, `agentrunner.DefaultNpmScope`, hack/render, the
+  CRD's doc), uv's index `thopus` (`UV_INDEX_THOPUS_*`), the AWS tags
+  `thopus:project`, `thopus:system` and `thopus:container`, the CDK change
+  set prefix `thopus-` (`model.CDKChangeSetName`) and the role session name
+  `thopus-<namespace>-<target>`, GitLab's hidden job `.thopus-check`, and the
+  local image tags `thopus/<image>:<tag>` (`thopus/go:1.26`, which the AWS
+  devcontainers name, and with it every `theos/<image>:dev` the Makefile,
+  hack/, config/ and the chart build or name). Left for step 7, as no
+  template names them: the stack tags `theos.io/*`, the bootstrap change set,
+  the publish trailer `theos-Source`, the cache directories, and prose.
+- **No old names are read (decision 2).** The operator renders only
+  `.thopus/` and reads only `.thopus.yaml` and the `thopus-Container`
+  trailer. A template tag from before this step would have its `.theos/`
+  copied into the repository, so every catalog entry and sample pins the new
+  versions; the old tags stay in Gitea and are not used.
+- **Upgrading a running install** (step 8): an application repository
+  scaffolded before this step has `.theos.yaml` on main and a
+  `theos-Container` trailer in its first commit, which this operator does
+  not recognise: re-applied as it was, its Container fails, as for a
+  repository with commits the operator did not make. Per repository, either
+  (a) delete the repository and let the Container scaffold it anew (for the
+  demo apps), or (b) keep it: `git mv .theos.yaml .thopus.yaml` on main,
+  pushed by a person, and apply the Container with `spec.adopt`, which reads
+  only `.thopus.yaml`; its Standard then follows by pull request as for any
+  adopted repository. The factory's own repository already has
+  `.thopus.yaml` from this step, naming Container `thopus`. Go modules under
+  `theos.local/` in the Gitea registry stay where they are; a repository
+  kept under (b) keeps its module path until a person changes it, and its
+  GOPRIVATE from the new Standard names `thopus.local`, so a person changes
+  the module path with it. The npm packages published as `@theos/<name>`
+  stay; new ones are `@thopus/<name>`. Hand-set Actions variables naming
+  `theos/go:1.26` or `theos/<image>:dev` move to the `thopus/` tags.
+
 ### Step 8: what a person does
 
 No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session

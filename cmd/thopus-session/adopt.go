@@ -42,7 +42,7 @@ Usage:
 It prints the model as YAML: a SoftwareSystem, the Container that adopts the
 repository with the check command and the CI checks it found, and a Crew that
 holds every change for a person. On standard error it says what to do next,
-what it could not tell, and the .theos.yaml to commit to the repository's
+what it could not tell, and the .thopus.yaml to commit to the repository's
 main first: that file is how the repository's owner says the project may work
 there.
 
@@ -70,7 +70,7 @@ func adoptMain(args []string, stdout, stderr io.Writer) int {
 	set.StringVar(&f.name, "name", "", "The Container's name, which is the repository's (default: the clone's folder)")
 	set.StringVar(&f.system, "system", "", "The SoftwareSystem it belongs to (default: the project's name)")
 	set.BoolVar(&f.writeIdentity, "write-identity", false,
-		"Write .theos.yaml into the clone, for you to commit and push to main")
+		"Write .thopus.yaml into the clone, for you to commit and push to main")
 	set.Usage = func() {
 		_, _ = io.WriteString(stderr, adoptUsage)
 		set.PrintDefaults()

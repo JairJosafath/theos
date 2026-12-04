@@ -182,7 +182,7 @@ cluster's UI, and `docs/results.md` holds screenshots from October.
   when it isn't given and `--from` the first Task, so the first report needs
   only its name; each later one takes the report before's `to` as its
   `--from`. It reads and never writes to the cluster: it registers no
-  Session, so it needs no `.theos.yaml`. A word left after the flags
+  Session, so it needs no `.thopus.yaml`. A word left after the flags
   (`report v0.5.0`) is refused, with the word.
 - **Checked before the cluster is opened, in this order:** the name
   (`model.ReportPaths`), the two times and that the period ends after it

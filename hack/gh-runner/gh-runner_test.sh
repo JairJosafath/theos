@@ -52,7 +52,7 @@ case "$1" in
         -v) case "$2" in *:/runner-state) vol=${2%%:*} ;; esac; shift ;;
         -e) case "$2" in RUNNER_NAME=*) rname=${2#*=} ;; RUNNER_LABELS=*) rlabels=${2#*=} ;; esac; shift ;;
         --rm|--init|--restart|--stop-timeout|--network|--group-add) case "$1" in --rm|--init) ;; *) shift ;; esac ;;
-        theos/gh-runner:dev) shift; break ;;
+        thopus/gh-runner:dev) shift; break ;;
       esac
       shift
     done
@@ -127,7 +127,7 @@ check "up 1 after 3: their tool caches go" "$(ls "$S/volumes" | grep -c toolcach
 
 gh_runner status >"$T/out" 2>&1
 check "status: online" "$? | $(cat "$T/out")" "0 | docker: reachable from this host
-container: theos-gh-runner-1 up (Up 1 minute, theos/gh-runner:dev)
+container: theos-gh-runner-1 up (Up 1 minute, thopus/gh-runner:dev)
 github: theos-dev-1 online busy=false labels=self-hosted,Linux,X64,theos,theos-kind"
 
 # Docker not reachable (Docker Desktop stopped): said, with what GitHub sees
@@ -142,7 +142,7 @@ rm "$S/no-docker"
 # A container stopped, GitHub seeing its runner offline: both said, and the fix.
 touch "$S/exited-theos-gh-runner-1"
 gh_runner status >"$T/out" 2>&1
-check "status: a container down" "$? | $(sed -n '2p;4p' "$T/out")" "1 | container: theos-gh-runner-1 down (Exited (0) 2 hours ago, theos/gh-runner:dev)
+check "status: a container down" "$? | $(sed -n '2p;4p' "$T/out")" "1 | container: theos-gh-runner-1 down (Exited (0) 2 hours ago, thopus/gh-runner:dev)
 fix: make gh-runner RUNNERS=1 starts the containers that are down and registers again the runners GitHub lost; a container that is up while GitHub sees it offline says why in docker logs --tail 50 NAME (DEVELOPMENT.md)."
 check "status: GitHub sees it offline" "$(grep -c '^github: theos-dev-1 offline' "$T/out")" 1
 rm "$S/exited-theos-gh-runner-1" "$S/offline-theos-dev-1"

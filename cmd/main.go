@@ -176,7 +176,7 @@ func main() {
 			"(a namespace and pod labels) or an address block inside the private ranges (169.254.20.10/32 for "+
 			"NodeLocal DNSCache; a bare address means /32). Repeatable. Default "+controller.DefaultClusterDNS+".")
 	flag.StringVar(&goProxy, "go-proxy", controller.DefaultGoProxy,
-		"The Go proxy asked whether go get finds a released Go module whose path is outside theos.local/; "+
+		"The Go proxy asked whether go get finds a released Go module whose path is outside thopus.local/; "+
 			"off asks none, and the Crew's own GitHub source tag is the answer.")
 	flag.DurationVar(&leaseDuration, "leader-elect-lease-duration", time.Minute,
 		"How long the leader's lease lasts. It renews within two thirds of that, retrying every twelfth. "+

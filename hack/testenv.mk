@@ -9,7 +9,7 @@ KIND ?= kind
 KUBECTL ?= kubectl
 KIND_CLUSTER ?= theos
 CONTAINER_TOOL ?= docker
-SEED_IMG ?= theos/seed:dev
+SEED_IMG ?= thopus/seed:dev
 SEED_TIMEOUT ?= 300
 
 # Every kubectl call names the Kind context, so these targets never touch
@@ -17,7 +17,7 @@ SEED_TIMEOUT ?= 300
 TESTENV_KUBECTL = $(KUBECTL) --context kind-$(KIND_CLUSTER)
 
 # Every checkout on the device shares one Docker daemon, so a build tags
-# IMAGE-$(CHECKOUT_TAG) (theos/operator:dev-relay-2-1a2b3c), never the
+# IMAGE-$(CHECKOUT_TAG) (thopus/operator:dev-relay-2-1a2b3c), never the
 # shared IMAGE: another checkout's build can't replace it before the load.
 # hack/kind.sh load puts it into $(KIND_CLUSTER) under IMAGE, the name the
 # manifests use.
@@ -170,7 +170,7 @@ kind-load: ## Load this checkout's build of the operator image into the Kind clu
 sample: ## Apply the webshop story (config/samples/webshop).
 	$(TESTENV_KUBECTL) apply -k config/samples
 
-SESSION_IMG ?= theos/thopus-session:dev
+SESSION_IMG ?= thopus/thopus-session:dev
 
 .PHONY: session-image
 session-image: ## Build the Session client image and load it into the Kind cluster.
@@ -188,13 +188,13 @@ session-kill: ## Kill the test Session's client abruptly, as a crashed devcontai
 
 ##@ Agents
 
-GO_TOOLCHAIN_IMG ?= theos/go:1.26
-RUNNER_GO_IMG ?= theos/gitea-runner-go:dev
-AGENT_GO_IMG ?= theos/agent-go:dev
-BASE_TOOLCHAIN_IMG ?= theos/base:dev
-RUNNER_BASE_IMG ?= theos/gitea-runner-base:dev
-RUNNER_IMAGE_IMG ?= theos/gitea-runner-image:dev
-AGENT_BASE_IMG ?= theos/agent-base:dev
+GO_TOOLCHAIN_IMG ?= thopus/go:1.26
+RUNNER_GO_IMG ?= thopus/gitea-runner-go:dev
+AGENT_GO_IMG ?= thopus/agent-go:dev
+BASE_TOOLCHAIN_IMG ?= thopus/base:dev
+RUNNER_BASE_IMG ?= thopus/gitea-runner-base:dev
+RUNNER_IMAGE_IMG ?= thopus/gitea-runner-image:dev
+AGENT_BASE_IMG ?= thopus/agent-base:dev
 
 .PHONY: toolchain-go
 toolchain-go: ## Build the Go, Node and uv toolchain (Go and Python Containers, VS Code extensions, kubebuilder operators), with a warm Go build cache.
@@ -229,9 +229,9 @@ runner-image: ## Build the image-building CI runner (label image, rootless Build
 	$(TESTENV_KUBECTL) -n gitea rollout restart deployment/gitea-runner-image
 	$(TESTENV_KUBECTL) -n gitea rollout status deployment/gitea-runner-image --timeout=600s
 
-ENV_BROWSER_IMG ?= theos/env-browser:dev
-ENV_ANDROID_IMG ?= theos/env-android:dev
-ENV_GODOT_IMG ?= theos/env-godot:dev
+ENV_BROWSER_IMG ?= thopus/env-browser:dev
+ENV_ANDROID_IMG ?= thopus/env-android:dev
+ENV_GODOT_IMG ?= thopus/env-godot:dev
 
 .PHONY: env-image-browser
 env-image-browser: ## Build the browser test environment's image (hack/env-browser) and load it into Kind.

@@ -29,7 +29,7 @@ import (
 type CI struct {
 	// Name names the CI system as GitProvider.spec.ci's member does, such as
 	// giteaActions. A template keeps the system's files under
-	// .theos/ci/<Name>/.
+	// .thopus/ci/<Name>/.
 	Name string
 	// CheckContexts are the status check contexts a protected default branch
 	// requires, as glob patterns. A Standard's CI must report under a context
@@ -153,7 +153,7 @@ const CIGitLabCI = "gitlabCI"
 // none open or of a tag, with every workflow under .gitlab/workflows/ in it.
 // GitLab reads this one file, so no template writes it: two templates of a
 // Container each keep their workflow beside the other's instead.
-const gitlabEntry = `# Written by theos when it scaffolded the repository. GitLab CI reads this
+const gitlabEntry = `# Written by thopus when it scaffolded the repository. GitLab CI reads this
 # file alone; the jobs are the templates' workflows under .gitlab/workflows/.
 # A merge request runs a pipeline, and so do main, a branch with no merge
 # request open, and a tag; a branch's push while its merge request is open

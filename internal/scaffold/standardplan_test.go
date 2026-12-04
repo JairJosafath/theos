@@ -43,7 +43,7 @@ func TestUpdateFileAfter(t *testing.T) {
 	}
 }
 
-// #295: the plan the operator and theos update share holds a change of
+// #295: the plan the operator and thopus update share holds a change of
 // checks back when a file it writes is left out, and when the Makefile it
 // leaves has no light check.
 func TestStandardRendersPlan295(t *testing.T) {

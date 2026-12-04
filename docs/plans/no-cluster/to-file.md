@@ -84,7 +84,7 @@ and checked first: that an update's commit names its ref in a form that
 reads back. A GitHub sample joins `make validate-yaml` with #81.
 
 **Step 9, GitLab** (#296, built in #388; decision 11). Each Standard gains its GitLab CI
-file under `.theos/ci/`, its version is bumped and docs/templates.md
+file under `.thopus/ci/`, its version is bumped and docs/templates.md
 follows. As built: no-cluster.md, *Step 9 as built*.
 
 **Step 10, the guide** (new). The parts #266 to #269 ask of it: one Task

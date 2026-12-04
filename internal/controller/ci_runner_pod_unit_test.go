@@ -34,7 +34,7 @@ import (
 func TestBuildRunnerPod(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", gitURL: "http://gitea.gitea.svc.cluster.local:3000",
 		tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "theos/gitea-runner-go:dev", Size: 1, GoCache: true},
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", Size: 1, GoCache: true},
 		goCacheRoot: "/var/cache/theos/go/ci"}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-gitea-go-" || pod.Namespace != "shop" {
@@ -83,7 +83,7 @@ func TestBuildRunnerPod(t *testing.T) {
 // flag or the label's goCache, no cache and no job.env.
 func TestBuildRunnerPodGoCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "theos/gitea-runner-go:dev", GoCache: true},
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go", Image: "thopus/gitea-runner-go:dev", GoCache: true},
 		goCacheRoot: "/var/cache/theos/go/ci"}
 	pod := buildRunnerPod(in)
 	for _, v := range pod.Spec.Volumes {
@@ -141,7 +141,7 @@ func TestBuildRunnerPodSharedPullSecrets(t *testing.T) {
 // reach through the same job.env as the go pods'.
 func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 	in := runnerPodInput{namespace: "shop", provider: "gitea", tokenSecret: ciRunnerTokenSecret("gitea"),
-		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "theos/gitea-runner-go:dev", FreshGoCache: true},
+		runner:      c4v1beta1.CIRunnerSpec{Label: "go-release", Image: "thopus/gitea-runner-go:dev", FreshGoCache: true},
 		goCacheRoot: "/var/cache/theos/go/projects"}
 	pod := buildRunnerPod(in)
 	if pod.GenerateName != "ci-gitea-go-release-" || pod.Labels[LabelCILabel] != "go-release" {

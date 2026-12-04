@@ -145,24 +145,24 @@ func TestTransform(t *testing.T) {
 		{
 			name:         "module path",
 			path:         "go.mod",
-			in:           "module theos.local/placeholder-project/placeholder-container\n",
+			in:           "module thopus.local/placeholder-project/placeholder-container\n",
 			wantPath:     "go.mod.tmpl",
-			wantSrc:      "module theos.local/{{ .Project }}/{{ .Container }}\n",
-			wantRendered: "module theos.local/webshop/backup-op\n",
+			wantSrc:      "module thopus.local/{{ .Project }}/{{ .Container }}\n",
+			wantRendered: "module thopus.local/webshop/backup-op\n",
 		},
 		{
 			name:         "leader election ID",
 			path:         "cmd/main.go",
-			in:           `LeaderElectionID: "f6e0971b.placeholder-project.theos.local",`,
+			in:           `LeaderElectionID: "f6e0971b.placeholder-project.thopus.local",`,
 			wantPath:     "cmd/main.go.tmpl",
-			wantRendered: `LeaderElectionID: "backup-op.webshop.theos.local",`,
+			wantRendered: `LeaderElectionID: "backup-op.webshop.thopus.local",`,
 		},
 		{
 			name:         "domain and name",
 			path:         "PROJECT",
-			in:           "domain: placeholder-project.theos.local\nprojectName: placeholder-container\n",
+			in:           "domain: placeholder-project.thopus.local\nprojectName: placeholder-container\n",
 			wantPath:     "PROJECT.tmpl",
-			wantRendered: "domain: webshop.theos.local\nprojectName: backup-op\n",
+			wantRendered: "domain: webshop.thopus.local\nprojectName: backup-op\n",
 		},
 		{
 			name:         "a go file's own delimiters",
@@ -371,7 +371,7 @@ func TestReadme(t *testing.T) {
 	checkReadme(t, "README with a Standard", render(t, readme+".tmpl", src, data), "1.27.1", []string{
 		"# Backup Operator\n\nBacks up the shop's databases nightly.\n\nThe `backup-op` Kubernetes operator of shop",
 		"kubebuilder create api --group <group> --version v1alpha1 --kind <Kind>\nmake manifests generate\n",
-		"`<group>.webshop.theos.local`",
+		"`<group>.webshop.thopus.local`",
 		"make check ", "make install run\n", "make test-e2e",
 		"## Release\n", "`make dist VERSION=<tag> IMG=<image>`", "SHA256SUMS",
 		"make docker-build docker-push IMG=<some-registry>/backup-op:<tag>\n" +
@@ -442,7 +442,7 @@ func TestCommittedTemplate(t *testing.T) {
 		}
 		p := filepath.ToSlash(rel)
 		if d.IsDir() {
-			if p == ".theos" {
+			if p == ".thopus" {
 				return fs.SkipDir
 			}
 			return nil

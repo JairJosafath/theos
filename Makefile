@@ -1,6 +1,6 @@
 # Image URL to use all building/pushing image targets. The dev tag is loaded
 # straight into the Kind cluster by `make deploy`, never pushed.
-IMG ?= theos/operator:dev
+IMG ?= thopus/operator:dev
 # YEAR defines the year value used for substituting the YEAR placeholder in the boilerplate header.
 YEAR ?= $(shell date +%Y)
 

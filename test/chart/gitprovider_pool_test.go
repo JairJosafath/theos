@@ -172,7 +172,7 @@ func checkReleaseRunner(t *testing.T, gp *unstructured.Unstructured, r map[strin
 // and unique.
 func checkLabels(t *testing.T) []string {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join("..", "..", "templates", "*", ".theos", "ci", "giteaActions",
+	files, err := filepath.Glob(filepath.Join("..", "..", "templates", "*", ".thopus", "ci", "giteaActions",
 		".gitea", "workflows", "check.yaml*"))
 	if err != nil {
 		t.Fatal(err)

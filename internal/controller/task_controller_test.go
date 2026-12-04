@@ -43,7 +43,7 @@ import (
 // newAgent returns the Agent "claude" with the given number of rounds.
 func newAgent(ns string, rounds int32) *c4v1beta1.Agent {
 	return &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "claude"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", MaxRounds: rounds}}
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", MaxRounds: rounds}}
 }
 
 // newTask returns a Task on the Container orders-api.
@@ -162,9 +162,9 @@ var _ = Describe("Task", func() {
 			map[string]any{"name": "THOPUS_ROLE", "value": "implement"},
 		))
 		Expect(env).To(ContainElement(map[string]any{"name": "THOPUS_PROTECTED_PATHS",
-			"value": ".devcontainer/,.gitea/,.theos.yaml,Makefile,ruff.toml"}))
+			"value": ".devcontainer/,.gitea/,.thopus.yaml,Makefile,ruff.toml"}))
 		rule, tags := gitFake.BranchRule(ns, "orders-api")
-		Expect(rule.ProtectedPaths).To(Equal([]string{".devcontainer/", ".gitea/", ".theos.yaml", "Makefile", "ruff.toml"}),
+		Expect(rule.ProtectedPaths).To(Equal([]string{".devcontainer/", ".gitea/", ".thopus.yaml", "Makefile", "ruff.toml"}),
 			"the Git host refuses changes to the Standard's and the platform's files")
 		Expect(tags).To(Equal([]string{"v*"}), "only the operator tags releases")
 		Expect(sandbox.GetOwnerReferences()).To(ContainElement(HaveField("Kind", "Task")))
@@ -175,7 +175,7 @@ var _ = Describe("Task", func() {
 		Expect(env).To(ContainElements(
 			map[string]any{"name": "THOPUS_GO_REGISTRY", "value": "http://gitea.gitea.svc.cluster.local:3000/api/packages/" + ns + "/go"},
 			map[string]any{"name": "GOPROXY", "value": "http://127.0.0.1:3127,direct"},
-			map[string]any{"name": "GONOSUMDB", "value": "theos.local"},
+			map[string]any{"name": "GONOSUMDB", "value": "thopus.local"},
 		), "the agent fetches the owner's released Go modules from the Git host, through thopus-agent's proxy only")
 
 		By("opening a pull request for the pushed branch")
@@ -1067,7 +1067,7 @@ var _ = Describe("Task with an interrupted run", func() {
 		Eventually(func(g Gomega) {
 			var agent c4v1beta1.Agent
 			g.Expect(k8sClient.Get(ctx, key(ns, "claude"), &agent)).To(Succeed())
-			agent.Spec.Image = "theos/agent-go:new"
+			agent.Spec.Image = "thopus/agent-go:new"
 			g.Expect(k8sClient.Update(ctx, &agent)).To(Succeed())
 		}).Should(Succeed())
 		// #214: the Agent and the pod reach the operator's cache through
@@ -1077,7 +1077,7 @@ var _ = Describe("Task with an interrupted run", func() {
 		Eventually(func(g Gomega) {
 			var cached c4v1beta1.Agent
 			g.Expect(managerClient.Get(ctx, key(ns, "claude"), &cached)).To(Succeed())
-			g.Expect(cached.Spec.Image).To(Equal("theos/agent-go:new"))
+			g.Expect(cached.Spec.Image).To(Equal("thopus/agent-go:new"))
 		}).Should(Succeed())
 		Expect(k8sClient.Delete(ctx, running, client.GracePeriodSeconds(0))).To(Succeed())
 		var agent c4v1beta1.Agent
@@ -1089,7 +1089,7 @@ var _ = Describe("Task with an interrupted run", func() {
 			g.Expect(mode).To(Equal(operatingModeRunning))
 			pod := sandboxPodSpec(g, sandbox)
 			g.Expect(pod.ActiveDeadlineSeconds).To(HaveValue(Equal(remaining)), "the run's remaining time")
-			g.Expect(pod.Containers[0].Image).To(Equal("theos/agent-go:new"), "the current Agent's image")
+			g.Expect(pod.Containers[0].Image).To(Equal("thopus/agent-go:new"), "the current Agent's image")
 			g.Expect(pod.TerminationGracePeriodSeconds).To(HaveValue(Equal(int64(60))))
 			shutdown, _, _ := unstructured.NestedString(sandbox.Object, "spec", "shutdownTime")
 			g.Expect(parseTime(shutdown)).To(BeTemporally(">", time.Now().Add(time.Duration(remaining)*time.Second)),
@@ -1286,7 +1286,7 @@ var _ = Describe("Task with an unavailable agent", func() {
 		Eventually(func(g Gomega) {
 			var agent c4v1beta1.Agent
 			g.Expect(k8sClient.Get(ctx, key(ns, "claude"), &agent)).To(Succeed())
-			agent.Spec.Image = "theos/agent-go:new"
+			agent.Spec.Image = "thopus/agent-go:new"
 			g.Expect(k8sClient.Update(ctx, &agent)).To(Succeed())
 		}).Should(Succeed())
 
@@ -1295,7 +1295,7 @@ var _ = Describe("Task with an unavailable agent", func() {
 			sandbox := sandboxExists(g, ns, name)
 			g.Expect(sandboxMode(g, ns, name)).To(Equal(operatingModeRunning))
 			g.Expect(sandbox.GetAnnotations()).NotTo(HaveKey(annotationAgentBack))
-			g.Expect(sandboxPodSpec(g, sandbox).Containers[0].Image).To(Equal("theos/agent-go:new"))
+			g.Expect(sandboxPodSpec(g, sandbox).Containers[0].Image).To(Equal("thopus/agent-go:new"))
 			task := getTask(g, ns, "add-crop")
 			g.Expect(task.Status.Sandbox).To(Equal(name))
 			g.Expect(task.Status.SandboxPod).To(BeEmpty(), "the Task forgets the old pod")

@@ -7,7 +7,7 @@
 # from the thopus-agent image by the lease pod's init container, so this image
 # holds nothing of the factory's. Published as theos/env-browser with each
 # release; the chart's browser TestEnvironment names it.
-# Build: docker build -t theos/env-browser:dev hack/env-browser
+# Build: docker build -t thopus/env-browser:dev hack/env-browser
 FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
 
 # xvfb-run, and the xauth it needs, for headed runs.

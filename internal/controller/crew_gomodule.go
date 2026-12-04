@@ -69,7 +69,7 @@ type moduleAnswer struct {
 // its path is read, as model.DecideModule rules, asking the Go proxy when the
 // rule says to. A repository with no go.mod and a module Go can't take at the
 // tag are recorded, a failed upload is tried again on the next poll. An upload
-// of a theos.local/ path, or the first time any other path turns
+// of a thopus.local/ path, or the first time any other path turns
 // fetchable, is a Normal Event; a module Go can't take, or can't fetch, a
 // Warning Event, once per release.
 func (r *CrewReconciler) publishGoModule(ctx context.Context, crew *c4v1beta1.Crew, status *c4v1beta1.CrewStatus,

@@ -250,7 +250,7 @@ func (u *standardUpdate) fetch(ctx context.Context, tmpl c4v1beta1.TemplateSourc
 }
 
 // license is the license the repository carries, as the operator reads it:
-// the id its .theos.yaml on main records, with the holder and the year as a
+// the id its .thopus.yaml on main records, with the holder and the year as a
 // scaffold resolves them; none when it records no id.
 func (u *standardUpdate) license(ctx context.Context) (scaffold.License, error) {
 	files, _, err := u.c.host.ReadFiles(ctx, u.repo, ports.DefaultBranch, []string{scaffold.IdentityPath})

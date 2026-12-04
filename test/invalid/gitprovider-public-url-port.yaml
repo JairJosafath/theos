@@ -15,4 +15,4 @@ spec:
       publicURL: https://git.example.com:3000
       runners:
         - label: base
-          image: theos/gitea-runner-base:dev
+          image: thopus/gitea-runner-base:dev

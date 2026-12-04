@@ -242,7 +242,7 @@ var _ = Describe("Container scaffolding", func() {
 		By("pushing the uv project, the manifests and a devcontainer with Postgres")
 		repo := gitFake.Repo(ns, "orders-api")
 		Expect(repo.Commits).To(HaveLen(1))
-		Expect(repo.Commits[0].Message).To(ContainSubstring("theos-Container: " + ns + "/orders-api"))
+		Expect(repo.Commits[0].Message).To(ContainSubstring("thopus-Container: " + ns + "/orders-api"))
 		Expect(repo.Files).To(HaveKey("pyproject.toml"))
 		Expect(string(repo.Files["pyproject.toml"].Data)).To(ContainSubstring(`name = "orders-api"`))
 		Expect(string(repo.Files["pyproject.toml"].Data)).To(ContainSubstring("psycopg"))
@@ -254,7 +254,7 @@ var _ = Describe("Container scaffolding", func() {
 		Expect(repo.Files).To(HaveKey(".devcontainer/compose.yaml"))
 		Expect(repo.Files).To(HaveKey(".devcontainer/compose.postgres.yaml"))
 		for p := range repo.Files {
-			Expect(p).NotTo(HavePrefix(".theos/"), "a template's inputs are never pushed")
+			Expect(p).NotTo(HavePrefix(".thopus/"), "a template's inputs are never pushed")
 		}
 		Expect(repo.Files).NotTo(HaveKey(scaffold.LicensePath), "no license set writes no LICENSE (#1788)")
 
@@ -767,7 +767,7 @@ var _ = Describe("Container scaffolding", func() {
 	It("fails a template that has no files for the Git host's CI system, naming the ones it has", func() {
 		ns := newProjectNamespace()
 		gitFake.AddTemplate(templatesURL+"gitlab-compute", "v1.0.0", scaffold.Tree{
-			".theos/ci/gitlabCI/.gitlab-ci.yml": {Data: []byte("check:\n")},
+			".thopus/ci/gitlabCI/.gitlab-ci.yml": {Data: []byte("check:\n")},
 		})
 		createFactory(ns)
 		mustCreate(&c4v1beta1.Compute{ObjectMeta: objectMeta(ns, "gitlab-only"),

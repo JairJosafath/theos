@@ -53,7 +53,7 @@ function issueTask(status: Task['status'] = {}): Task {
 }
 
 function agent(name: string, spec: Partial<Agent['spec']> = {}, namespace = 'tools'): Agent {
-  return { metadata: { name, namespace }, spec: { image: 'theos/agent-go:dev', ...spec } }
+  return { metadata: { name, namespace }, spec: { image: 'thopus/agent-go:dev', ...spec } }
 }
 
 const agents = [

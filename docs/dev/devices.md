@@ -144,11 +144,11 @@ around the steps that touch it:
    before it applies `config/gitea`; the apply recreates it (#1679).
    Images built for a deploy (`make deploy`,
    the agent, runner, seed, session and UI images) are tagged per checkout
-   (`theos/operator:dev-relay-2-1a2b3c`, from `hack/kind.sh checkout`),
+   (`thopus/operator:dev-relay-2-1a2b3c`, from `hack/kind.sh checkout`),
    so two checkouts building at once never share a tag; `hack/kind.sh load`
    loads one into the leased cluster under the name the manifests use
-   (`theos/operator:dev`). The toolchain base images
-   (`theos/go:1.26`, `theos/base:dev`) stay shared: they change
+   (`thopus/operator:dev`). The toolchain base images
+   (`thopus/go:1.26`, `thopus/base:dev`) stay shared: they change
    rarely and only from `hack/toolchain-*`.
    `make gitea-forward` and `make test-gitea-kind` use port 3000 for `theos`
    and 3000+K-1 for `theos-K` (`GITEA_PORT`), so two forwards don't

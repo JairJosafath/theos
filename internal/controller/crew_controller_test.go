@@ -57,7 +57,7 @@ func crewAgents(ns string, rounds int32) {
 	implementer := newAgent(ns, rounds)
 	implementer.Spec.Model = "claude-sonnet-5-5"
 	reviewer := &c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "reviewer"),
-		Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: rounds}}
+		Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: rounds}}
 	mustCreate(implementer, reviewer)
 }
 
@@ -608,7 +608,7 @@ var _ = Describe("Crew", func() {
 
 		By("running the labelled issue on the routed implementer and the Crew's reviewer, the other on the Crew's own")
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "haiku"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-haiku-4-5-20251001", MaxRounds: 2}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-haiku-4-5-20251001", MaxRounds: 2}})
 		Eventually(func(g Gomega) {
 			task := getTask(g, ns, fmt.Sprintf("orders-api-%d", docs))
 			g.Expect(task.Spec.AgentRef).To(Equal(c4v1beta1.LocalRef{Name: "haiku"}))
@@ -645,7 +645,7 @@ var _ = Describe("Crew", func() {
 
 		By("running the labelled issue on the Crew's implementer and the routed reviewer")
 		mustCreate(&c4v1beta1.Agent{ObjectMeta: objectMeta(ns, "auditor"),
-			Spec: c4v1beta1.AgentSpec{Image: "theos/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: 2}})
+			Spec: c4v1beta1.AgentSpec{Image: "thopus/agent-go:dev", Model: "claude-opus-5-5", MaxRounds: 2}})
 		Eventually(func(g Gomega) {
 			task := getTask(g, ns, fmt.Sprintf("orders-api-%d", security))
 			g.Expect(task.Spec.AgentRef).To(Equal(c4v1beta1.LocalRef{Name: "claude"}))

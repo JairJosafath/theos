@@ -34,7 +34,7 @@ func domainLayers() []Layer {
 		Layer{Side: model.SideDomain, Name: "webshop", Ref: "v0.1.0", Files: tree(
 			"README.md.tmpl", "# Webshop\n\nFor {{ .Container }}.\n",
 			"carts.md", "# Carts\n",
-			".theos/README.md", "about the template",
+			".thopus/README.md", "about the template",
 		)},
 	)
 }

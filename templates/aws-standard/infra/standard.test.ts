@@ -515,7 +515,7 @@ describe('a backup selection', () => {
       {
         ListOfTags: [
           {
-            ConditionKey: 'theos:container',
+            ConditionKey: 'thopus:container',
             ConditionType: 'STRINGEQUALS',
             ConditionValue: 'orders',
           },
@@ -532,7 +532,7 @@ describe('a backup selection', () => {
         Resources: ['*'],
         Conditions: {
           StringEquals: [
-            { ConditionKey: 'aws:ResourceTag/theos:container', ConditionValue: 'orders' },
+            { ConditionKey: 'aws:ResourceTag/thopus:container', ConditionValue: 'orders' },
           ],
         },
       },

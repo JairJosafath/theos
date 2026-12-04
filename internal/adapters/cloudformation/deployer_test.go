@@ -333,7 +333,7 @@ func TestShipChangeSet(t *testing.T) {
 	if !slices.Equal(in.Capabilities, capabilities) || len(capabilities) != 3 {
 		t.Errorf("Capabilities = %v", in.Capabilities)
 	}
-	if aws.ToString(in.ChangeSetName) != "theos-v1-2e1-2e0" {
+	if aws.ToString(in.ChangeSetName) != "thopus-v1-2e1-2e0" {
 		t.Errorf("ChangeSetName = %s", aws.ToString(in.ChangeSetName))
 	}
 	tags := map[string]string{}
@@ -341,7 +341,7 @@ func TestShipChangeSet(t *testing.T) {
 		tags[aws.ToString(tag.Key)] = aws.ToString(tag.Value)
 	}
 	for k, v := range map[string]string{model.CloudFormationTagApp: testApp, model.CloudFormationTagVersion: "v1.1.0",
-		model.CloudFormationTagTier: "production", "theos:container": "price-fn"} {
+		model.CloudFormationTagTier: "production", "thopus:container": "price-fn"} {
 		if tags[k] != v {
 			t.Errorf("tag %s = %q, want %q", k, tags[k], v)
 		}
@@ -791,7 +791,7 @@ func TestPortError(t *testing.T) {
 }
 
 func TestSessionName(t *testing.T) {
-	if got := sessionName("webshop/aws prod"); got != "theos-webshop-aws-prod" {
+	if got := sessionName("webshop/aws prod"); got != "thopus-webshop-aws-prod" {
 		t.Errorf("sessionName = %q", got)
 	}
 	if got := sessionName(strings.Repeat("n", 100) + "/t"); len(got) != 64 {

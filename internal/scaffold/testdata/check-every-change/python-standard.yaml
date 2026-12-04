@@ -72,7 +72,7 @@ jobs:
           login=${PYPI_TOKEN:+__token__}
           login=${login:-$ACTOR}
           umask 077
-          printf '%s:registry=%s\n//%s:_authToken=%s\n' "${NPM_SCOPE:-@theos}" "$registry" "${registry#*://}" "${NPM_TOKEN:-$TOKEN}" > "$HOME/.npmrc"
+          printf '%s:registry=%s\n//%s:_authToken=%s\n' "${NPM_SCOPE:-@thopus}" "$registry" "${registry#*://}" "${NPM_TOKEN:-$TOKEN}" > "$HOME/.npmrc"
           printf 'machine %s\nlogin %s\npassword %s\n' "$host" "$login" "${PYPI_TOKEN:-$TOKEN}" > "$HOME/.netrc"
       # uv's cache and the Python it installs (about 250 MB) go in the
       # checkout, which is in memory and goes with the job: on the runner's

@@ -218,7 +218,7 @@ func (r *ContainerReconciler) scaffold(ctx context.Context, container *c4v1beta1
 }
 
 // adopt takes over a repository that already has commits (#1888, spec.adopt).
-// Nothing is written: main must exist and carry a .theos.yaml naming this project
+// Nothing is written: main must exist and carry a .thopus.yaml naming this project
 // and Container. When it also carries every file of the Container's Standard
 // with the content the Standard renders for it at its ref, main is protected
 // and the Container is Ready, its Standard recorded at that ref. When it
@@ -500,7 +500,7 @@ func (r *ContainerReconciler) resolveLicense(ctx context.Context,
 }
 
 // scaffoldedLicense is the license the Container's repository carries: the
-// id its .theos.yaml on main records, with the holder and the year as a
+// id its .thopus.yaml on main records, with the holder and the year as a
 // scaffold resolves them. An update renders with it, never with spec.license
 // as it stands: changing the setting after the scaffold rewrites nothing
 // (docs/plans/license.md, decision 5), so a layer writing LICENSE collides

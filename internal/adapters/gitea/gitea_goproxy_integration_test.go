@@ -77,7 +77,7 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = p.RemoveAgentAccess(context.Background(), repo, bot.Username) })
 
-	module := "theos.local/webshop/" + name
+	module := "thopus.local/webshop/" + name
 	putModule(t, ctx, repo.GoProxy+"/upload", admin, module, "v0.1.0")
 	t.Cleanup(func() {
 		packageCall(t, context.Background(), http.MethodDelete,
@@ -92,7 +92,7 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 			{module, http.StatusOK},
 			// A 404, not a 401 or 403: only on 404 and 410 does the go command try
 			// the next proxy, and it sends credentials over https after a first 4xx.
-			{"theos.local/webshop/" + name + "-missing", http.StatusNotFound},
+			{"thopus.local/webshop/" + name + "-missing", http.StatusNotFound},
 			{"golang.org/x/mod", http.StatusNotFound},
 		} {
 			got := packageCall(t, ctx, http.MethodGet, repo.GoProxy+"/"+tt.module+"/@v/list", bot)
@@ -143,7 +143,7 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 				cmd := exec.CommandContext(ctx, goBin, args...)
 				cmd.Dir = home
 				cmd.Env = append(os.Environ(), "HOME="+home, "GOPROXY="+tt.repo.GoProxy+",off",
-					"GONOSUMDB=theos.local", "GOMODCACHE="+filepath.Join(home, "mod"), "GOFLAGS=-modcacherw",
+					"GONOSUMDB=thopus.local", "GOMODCACHE="+filepath.Join(home, "mod"), "GOFLAGS=-modcacherw",
 					"GOTOOLCHAIN=local", "GOWORK=off", "GO111MODULE=on", "SSL_CERT_FILE="+certs)
 				out, err := cmd.CombinedOutput()
 				return string(out), err
@@ -169,7 +169,7 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 	t.Run("the go command fetches through thopus-agent's proxy", func(t *testing.T) {
 		var leaked atomic.Int32
 		public := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if strings.Contains(r.URL.Path, "theos.local") {
+			if strings.Contains(r.URL.Path, "thopus.local") {
 				leaked.Add(1)
 			}
 			http.NotFound(w, r)
@@ -190,7 +190,7 @@ func TestGiteaGoProxyIntegration(t *testing.T) {
 			cmd := exec.CommandContext(ctx, goBin, args...)
 			cmd.Dir = home
 			cmd.Env = append(os.Environ(), "HOME="+home, "GOPROXY="+local.URL+",off",
-				"GONOSUMDB=theos.local", "GOMODCACHE="+filepath.Join(home, "mod"), "GOFLAGS=-modcacherw",
+				"GONOSUMDB=thopus.local", "GOMODCACHE="+filepath.Join(home, "mod"), "GOFLAGS=-modcacherw",
 				"GOTOOLCHAIN=local", "GOWORK=off", "GO111MODULE=on")
 			out, err := cmd.CombinedOutput()
 			return string(out), err

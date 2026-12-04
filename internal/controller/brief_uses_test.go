@@ -34,7 +34,7 @@ import (
 var (
 	coreTarball = fake.ReleaseFile{Name: "theos-core-0.1.0.tgz", Data: []byte("tgz")}
 	coreWheel   = fake.ReleaseFile{Name: "core-0.1.0-py3-none-any.whl", Data: []byte("whl")}
-	coreNpm     = fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@theos/core", Version: "0.1.0",
+	coreNpm     = fake.Package{Ecosystem: ports.EcosystemNpm, Name: "@thopus/core", Version: "0.1.0",
 		File: coreTarball.Name}
 	corePyPI = fake.Package{Ecosystem: ports.EcosystemPyPI, Name: "core", Version: "0.1.0", File: coreWheel.Name}
 )
@@ -93,7 +93,7 @@ The CLI checks a file with the core's checker.
 
 // coreModule is the core's module path in namespace ns.
 func coreModule(ns string) string {
-	return "theos.local/" + ns + "/core"
+	return "thopus.local/" + ns + "/core"
 }
 
 // releaseCore sets the core Crew's latest release, v0.1.0, as tagging it would, its
@@ -275,8 +275,8 @@ var _ = Describe("Brief issues that use another app", func() {
 			g.Expect(cliTaskStarted(ns)).To(BeTrue(), "readied, the CLI's Crew takes it")
 		}, "30s").Should(Succeed())
 		cli := gitFake.Issue(ns, "cli", 1)
-		Expect(cli.Body).To(ContainSubstring("\nUses npm package @theos/core 0.1.0: " +
-			"npm install --save-exact @theos/core@0.1.0.\n"))
+		Expect(cli.Body).To(ContainSubstring("\nUses npm package @thopus/core 0.1.0: " +
+			"npm install --save-exact @thopus/core@0.1.0.\n"))
 		Expect(cli.Body).NotTo(ContainSubstring("go get"), "the core is no Go module")
 		Expect(model.HasIssueMarker(cli.Body, "cel-lens", 1, 2)).To(BeTrue())
 		Expect(getBrief(Default, ns).Status.Issues).To(ConsistOf(

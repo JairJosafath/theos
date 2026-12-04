@@ -33,7 +33,7 @@ import (
 // ordersModule is the module path of orders-api in namespace ns: the fake
 // host's registry is shared by every spec.
 func ordersModule(ns string) string {
-	return "theos.local/" + ns + "/orders-api"
+	return "thopus.local/" + ns + "/orders-api"
 }
 
 // moduleEvents lists the Crew's Events of reason.
@@ -275,7 +275,7 @@ var _ = Describe("Crew Go modules", func() {
 		mergedIssue(ns)
 		taggingCrew(ns)
 
-		message := "Uploaded " + module + " v0.1.0 to the registry, which go get reads only for theos.local/ " +
+		message := "Uploaded " + module + " v0.1.0 to the registry, which go get reads only for thopus.local/ " +
 			"paths; " + goProxyFake.server.URL + " can't fetch it (not found: " + module +
 			"@v0.1.0: invalid version: unknown revision v0.1.0): nothing in this Crew publishes to github.com; " +
 			"push the tag there by hand"

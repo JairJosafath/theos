@@ -508,7 +508,7 @@ type CrewReleasePackage struct {
 // CrewReleaseGoModule is how publishing a release's Go module went.
 type CrewReleaseGoModule struct {
 	// state is Published once go get finds the version where its path is
-	// read: the registry for a theos.local/ path, the Go proxy for any
+	// read: the registry for a thopus.local/ path, the Go proxy for any
 	// other. NotGo when the repository has no go.mod at its root at the tag,
 	// Invalid when Go can't take the module at that version, such as a v2.0.0
 	// whose module path lacks /v2, Failed while the Git host can't be reached

@@ -73,8 +73,8 @@ func TestAdopt(t *testing.T) {
 			t.Errorf("the steps lack %q:\n%s", want, stderr.String())
 		}
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".theos.yaml")); err == nil {
-		t.Error("adopt wrote .theos.yaml without --write-identity")
+	if _, err := os.Stat(filepath.Join(dir, ".thopus.yaml")); err == nil {
+		t.Error("adopt wrote .thopus.yaml without --write-identity")
 	}
 }
 
@@ -87,13 +87,13 @@ func TestAdoptWritesTheIdentityWhenAsked(t *testing.T) {
 	if code := adoptMain(args, &stdout, &stderr); code != 0 {
 		t.Fatalf("adopt exited %d: %s", code, stderr.String())
 	}
-	identity, err := os.ReadFile(filepath.Join(dir, ".theos.yaml"))
+	identity, err := os.ReadFile(filepath.Join(dir, ".thopus.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := "project: shop\nsoftwareSystem: shop-core\ncontainer: orders-cli\ntype: cli\nscaffoldedFrom: []\n"
 	if string(identity) != want {
-		t.Errorf(".theos.yaml = %q, want %q", identity, want)
+		t.Errorf(".thopus.yaml = %q, want %q", identity, want)
 	}
 	if strings.Contains(stdout.String(), "checkCommand") {
 		t.Errorf("the model names a check command, and the Makefile has a check target:\n%s", stdout.String())

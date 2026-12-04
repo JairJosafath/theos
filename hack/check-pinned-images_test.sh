@@ -74,12 +74,12 @@ FROM \${IMG}"
 "$CHECK" "$T/Dockerfile" 2>/dev/null
 check "an ARG after the first FROM doesn't resolve a FROM" "$?" 1
 
-df "ARG BASE=theos/base:dev
+df "ARG BASE=thopus/base:dev
 FROM \${BASE}"
 "$CHECK" "$T/Dockerfile" 2>/dev/null
 check "an ARG default naming our own image passes" "$?" 0
 
-df "FROM theos/base:dev"
+df "FROM thopus/base:dev"
 "$CHECK" "$T/Dockerfile" 2>/dev/null
 check "our own image named directly fails" "$?" 1
 

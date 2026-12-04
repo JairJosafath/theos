@@ -250,7 +250,7 @@ const (
 	// default branch to main before adopting it.
 	ReasonNoDefaultBranch = "NoDefaultBranch"
 	// ReasonIdentityMismatch: an adopted repository's main has no
-	// .theos.yaml, or one naming another project or Container.
+	// .thopus.yaml, or one naming another project or Container.
 	ReasonIdentityMismatch = "IdentityMismatch"
 	// ReasonStandardFilesDiffer: the pull request that brought a Standard's
 	// files into an adopted repository merged, and main still holds a file

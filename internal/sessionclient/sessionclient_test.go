@@ -173,7 +173,7 @@ func TestRunRegistersAgainWhenDeleted(t *testing.T) {
 
 func TestFindIdentity(t *testing.T) {
 	root := t.TempDir()
-	identity := filepath.Join(root, ".theos.yaml")
+	identity := filepath.Join(root, ".thopus.yaml")
 	if err := os.WriteFile(identity, []byte("project: webshop\ncontainer: orders-api\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

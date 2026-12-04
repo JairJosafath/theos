@@ -31,7 +31,7 @@ import (
 
 // adoptableFiles is the tree an orders-api repository holds when the factory
 // scaffolded it for project ns: the webshop is scaffolded in a fresh namespace
-// and its .theos.yaml rewritten to name ns, with nothing scaffolded.
+// and its .thopus.yaml rewritten to name ns, with nothing scaffolded.
 func adoptableFiles(ns string) scaffold.Tree {
 	GinkgoHelper()
 	return adoptableFilesWith(ns, nil)
@@ -98,7 +98,7 @@ func failedAdoption(ns, reason string) *metav1.Condition {
 	return cond
 }
 
-// bareIdentity is the .theos.yaml a person commits to a repository of their
+// bareIdentity is the .thopus.yaml a person commits to a repository of their
 // own, so project ns may adopt it as orders-api: the identity, and nothing
 // said of a scaffold.
 func bareIdentity(ns string) scaffold.File {
@@ -291,7 +291,7 @@ var _ = Describe("Container adoption", func() {
 		Expect(container.Status.OperationsUpdate).To(BeNil())
 	})
 
-	It("fails IdentityMismatch when main has no .theos.yaml", func() {
+	It("fails IdentityMismatch when main has no .thopus.yaml", func() {
 		ns := newProjectNamespace()
 		files := adoptableFiles(ns)
 		delete(files, scaffold.IdentityPath)
@@ -299,11 +299,11 @@ var _ = Describe("Container adoption", func() {
 		createAdoptingWebshop(ns)
 
 		cond := failedAdoption(ns, c4v1beta1.ReasonIdentityMismatch)
-		Expect(cond.Message).To(ContainSubstring("has no .theos.yaml on main"))
+		Expect(cond.Message).To(ContainSubstring("has no .thopus.yaml on main"))
 		Expect(gitFake.ProtectedBranches(ns, "orders-api")).NotTo(ContainElement("main"))
 	})
 
-	It("fails IdentityMismatch when .theos.yaml names another project, saying what it holds", func() {
+	It("fails IdentityMismatch when .thopus.yaml names another project, saying what it holds", func() {
 		ns := newProjectNamespace()
 		files := adoptableFiles(ns)
 		id, err := scaffold.ParseIdentity(files[scaffold.IdentityPath].Data)

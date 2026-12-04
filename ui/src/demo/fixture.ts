@@ -530,7 +530,7 @@ export function demoStory(now: number): StoryData {
       // No model: Claude Code's default. sessionTokenLimit as the API server fills it in.
       spec: {
         displayName: 'Claude Code (Python)',
-        image: 'theos/agent-python:dev',
+        image: 'thopus/agent-python:dev',
         maxRounds: 3,
         sessionTokenLimit: 130_000,
       },
@@ -542,7 +542,7 @@ export function demoStory(now: number): StoryData {
       spec: {
         displayName: 'Claude Code, Sonnet (implementer)',
         description: 'Implements one issue at a time, test first, until make check passes.',
-        image: 'theos/agent-python:dev',
+        image: 'thopus/agent-python:dev',
         harness: 'claude-code',
         model: 'claude-sonnet-5-5',
         maxRounds: 3,
@@ -557,7 +557,7 @@ export function demoStory(now: number): StoryData {
       spec: {
         displayName: 'Claude Code, Opus (reviewer)',
         description: 'Reviews each round against the issue’s acceptance criteria and the Standard’s checklist.',
-        image: 'theos/agent-python:dev',
+        image: 'thopus/agent-python:dev',
         harness: 'claude-code',
         model: 'claude-opus-5-5',
         maxRounds: 3,
@@ -1103,7 +1103,7 @@ export function demoStory(now: number): StoryData {
               'ModulePublished',
               'False',
               'WaitsForRelease',
-              'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for theos.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
+              'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for thopus.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
               ago(3 * 3600),
             ),
             cond(
@@ -1144,7 +1144,7 @@ export function demoStory(now: number): StoryData {
               path: 'github.com/webshop-co/orders-api',
               version: 'v0.2.0',
               message:
-                'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for theos.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
+                'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for thopus.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
             },
           },
         },
@@ -1566,7 +1566,7 @@ export function demoStory(now: number): StoryData {
               moduleState: 'Waiting',
               modulePath: 'github.com/webshop-co/orders-api',
               moduleMessage:
-                'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for theos.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
+                'Uploaded github.com/webshop-co/orders-api v0.2.0 to the registry, which go get reads only for thopus.local/ paths; go get reads it from GitHub, where webshop-co/orders-api has no tag v0.2.0 yet: Published is Unauthorized, GitHub refused the token in Secret orders-api-github: 401 Bad credentials',
             },
             // The next release waits for the day's cut, 18:00 UTC.
             nextRelease: { tag: 'v0.3.0', time: nextCut(18), timeZone: 'UTC', merged: 4 },

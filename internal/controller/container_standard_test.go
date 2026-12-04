@@ -65,7 +65,7 @@ func standardRefs() map[string]scaffold.Tree {
 		makefile:       file("check:\n\ttrue\n"),
 	}
 	v101 := maps.Clone(v100)
-	v101[".theos/README.md"] = file("Notes, never copied\n")
+	v101[".thopus/README.md"] = file("Notes, never copied\n")
 	v110 := maps.Clone(v100)
 	v110[agentsTemplate] = file("Rules for {{ .Container }}, which uses{{ range .Connectors }} {{ . }}{{ end }}.\n" +
 		"Run make check.\n")
@@ -566,7 +566,7 @@ var _ = Describe("Container Standard update", func() {
 		gitFake.SetChecks(ns, "orders-api", update.Commit, "success")
 		eventuallyAt(ns, "v1.1.0")
 		Expect(mainFile(ns, licenseDoc)).To(Equal("Licensed under MIT.\n"),
-			"the update renders with the id .theos.yaml records, not spec.license as it stands")
+			"the update renders with the id .thopus.yaml records, not spec.license as it stands")
 		Expect(mainFile(ns, scaffold.IdentityPath)).To(ContainSubstring("license: MIT"))
 		Expect(mainFile(ns, scaffold.LicensePath)).To(ContainSubstring("Permission is hereby granted"),
 			"the scaffolded LICENSE stays")

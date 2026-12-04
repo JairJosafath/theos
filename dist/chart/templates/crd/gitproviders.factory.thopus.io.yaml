@@ -122,7 +122,7 @@ spec:
                               type: boolean
                             image:
                               description: |-
-                                image is the runner image, such as theos/gitea-runner-go:dev; it
+                                image is the runner image, such as thopus/gitea-runner-go:dev; it
                                 registers in an init container and runs the jobs.
                               minLength: 1
                               type: string
@@ -253,7 +253,7 @@ spec:
                   packages names the npm and PyPI registries the owner's packages are
                   published to and installed from. Without it, and for each registry
                   left out, the Git host's own registries under the owner, with the
-                  scope @theos: the operator publishes with the GitProvider's
+                  scope @thopus: the operator publishes with the GitProvider's
                   credentials and the agents install with the agent bot's.
                 properties:
                   npm:
@@ -282,7 +282,7 @@ spec:
                       scope:
                         description: |-
                           scope is the scope the owner's packages are named under, such as
-                          @theos; the registry serves it.
+                          @thopus; the registry serves it.
                         maxLength: 214
                         pattern: ^@[a-z0-9][a-z0-9._-]*$
                         type: string

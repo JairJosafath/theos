@@ -220,11 +220,11 @@ Domains catalog page, a system's Domains and a Container's `DomainsApplied`.
    serve with `{{ fail "why" }}`: the render stops and the Container is
    `Failed` with that message, as a Connector no Framework file calls does.
    Each CI system's files sit under
-   `.theos/ci/<system>/` and render at the root only for the Container's;
+   `.thopus/ci/<system>/` and render at the root only for the Container's;
    a template with CI files but none for it fails, `UnsupportedCI`.
 5. **Assemble the devcontainer:** the Framework's settings plus a compose
    service per Connector.
-6. **Write `.theos.yaml`** with the project, the container and the
+6. **Write `.thopus.yaml`** with the project, the container and the
    scaffold's refs.
 7. **Write `LICENSE`** when the Container's `spec.license`, else its
    Project's, names one: an SPDX id from the set the operator holds the text
@@ -234,7 +234,7 @@ Domains catalog page, a system's Domains and a Container's `DomainsApplied`.
    SPDX one; where it has a copyright line, the year is the scaffold's and
    the holder the Project's `displayName`, else its name. The factory never
    picks a license: with none set, no file. It is an operator path like
-   `.theos.yaml`, which records the id; a layer writing `LICENSE` is the
+   `.thopus.yaml`, which records the id; a layer writing `LICENSE` is the
    two-layers collision below. A template's manifest that names a license
    names the same id (`{{ .License.ID }}`): the Node templates'
    `package.json` and `package-lock.json` say it, and `UNLICENSED`, npm's
@@ -262,13 +262,13 @@ never seems to move (#237).
 **Adopting a repository.** A Container with `spec.adopt: true` (set at
 creation, immutable) takes over a repository that already has commits and
 is never scaffolded: the operator writes nothing to its main. It checks
-main for two things. `.theos.yaml` carries the identity file's fields,
+main for two things. `.thopus.yaml` carries the identity file's fields,
 naming this project and Container (`scaffoldedFrom` is what another factory
 scaffolded it from, or empty); a missing file or another identity fails
 `IdentityMismatch`, saying what the file holds. And every file the
 Container's Standard renders for it at its ref, with that content. The
 Standard renders its agent guides with the system's Domains, so the check
-tries, in order, the Domains `.theos.yaml`'s `scaffoldedFrom` records (its
+tries, in order, the Domains `.thopus.yaml`'s `scaffoldedFrom` records (its
 entries that name a Domain of the project's catalog), the Domains the
 system names now, and none, and the first that renders main's files wins
 (#42): a repository theos scaffolded with Domains can be adopted by another
@@ -369,7 +369,7 @@ build files at the root (`go.mod`, `Cargo.toml`, `package.json`,
 `pyproject.toml`, `Makefile`) and the workflows the host runs, and what it
 can't tell (the language, the kind of application, a check, a workflow
 that runs on a pull request) is a note in the proposal, never a guess. It
-also prints the `.theos.yaml` to commit to main, which stays the person's
+also prints the `.thopus.yaml` to commit to main, which stays the person's
 to commit: that file is how a repository's owner says the project may work
 there.
 
@@ -420,7 +420,7 @@ with conditions `ReferencesResolved`, `ChoicesValid`, `RepositoryCreated`,
 Project status carries `factory: {operatorVersion, chartVersion}`.
 
 **Sessions.** A devcontainer feature installs a Go client that reads
-`.theos.yaml`, creates a Session on its Container (actor and a one-line
+`.thopus.yaml`, creates a Session on its Container (actor and a one-line
 summary), heartbeats every 30 seconds and deletes it on stop. The operator
 marks one `Stale` after 2 minutes without a heartbeat and counts the Active
 ones. The client's per-namespace ServiceAccount may only write Sessions.
@@ -626,7 +626,7 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   check (no target, test, lint rule or CI job removed or skipped): the
   implementer stops with a `Blocked:` line instead. The agents' rules
   (`AGENTS.md`, `docs/agents/`), their Claude Code configuration (`.claude/`,
-  `CLAUDE.md`, `.mcp.json`) and `.theos.yaml` stay out of reach: a Brief's
+  `CLAUDE.md`, `.mcp.json`) and `.thopus.yaml` stay out of reach: a Brief's
   plan, the implementer's prompt and a published source leave them out, and
   only a person's commit changes them (the Standard's own release also changes
   `docs/agents/` and `.claude/agents/`).
@@ -1225,9 +1225,9 @@ The operator moves bytes with credentials it holds; it builds nothing.
 - **A Go module.** A tagged repository with a root `go.mod` is published to
   the Git host's Go registry (`status.lastRelease.goModule`).
   `ModulePublished` turns True once `go get <path>@<version>` finds it: a
-  `theos.local/` path through the registry, any other through the public
+  `thopus.local/` path through the registry, any other through the public
   proxy (`--go-proxy`), else `NotFetchable` or `ProxyUnavailable`. Agent pods
-  and the Go Standard's CI fetch `theos.local/...` from the registry.
+  and the Go Standard's CI fetch `thopus.local/...` from the registry.
 - **npm and PyPI packages** (#1087): the release's npm tarballs, wheels and
   sdists, published once to the npm registry and the PyPI index
   `GitProvider.spec.packages` names, by default the Git host's own, by the
@@ -1238,7 +1238,7 @@ The operator moves bytes with credentials it holds; it builds nothing.
   condition `PackagesPublished` turns True at `Published` or `NoPackage`; an
   upload is a Normal Event `PackagePublished`, an invalid file a Warning
   `InvalidPackage`, once per release. npm packages are named
-  `<scope>/<container>`; the scope is a setting there too, `@theos` by
+  `<scope>/<container>`; the scope is a setting there too, `@thopus` by
   default, and a tarball outside it is left alone and named in the message
   with the scope it lacks. The factory claims no name on
   npmjs.org or any public registry (#1234): by default nothing leaves the
@@ -2135,7 +2135,7 @@ sessions do the work.
   today.
 - **The same repositories.** `thopus scaffold` renders a Container's
   repository through the function the operator calls, once, with the same
-  `.theos.yaml` and the same first commit: what an operator with the same
+  `.thopus.yaml` and the same first commit: what an operator with the same
   settings scaffolds. The settings are the operator's scaffold flags (the
   Session client's feature, the CI images), kept in `model/settings.yaml`
   with the flags' defaults. A Container repository holds nothing that says
