@@ -23,7 +23,7 @@ import "strings"
 var unescaper = strings.NewReplacer("&lt;", "<", "&gt;", ">", "&amp;", "&")
 
 // Decode is the text of a message as its writer typed it, from the text
-// Slack sends (docs/plans/requests-and-chat.md, decision 6): a link
+// Slack sends (docs/plans/done/requests-and-chat.md, decision 6): a link
 // <address|words> becomes its address, with its words before it when the
 // two differ; a mention <@U…> or <@U…|name> becomes @ and the member ID,
 // which is what a sender is named by; a channel <#C…|name> becomes # and

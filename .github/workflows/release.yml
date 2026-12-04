@@ -11,6 +11,13 @@ name: Release
 # (#1079, #1175, #1706; thopus, the binary a project runs with no cluster, #318); with the UI on, a scaffolded devcontainer downloads its
 # Session client from the UI image, which carries the same files under
 # /downloads/ (#1151).
+# Every pushed image and the chart are signed by digest, keyless with cosign,
+# each image carries an SPDX SBOM attestation (syft) signed the same way, and
+# the GitHub release carries the SBOMs; hack/verify-signatures.sh checks them
+# all against this workflow's identity on the tag before the release is made.
+# Build provenance (actions/attest-build-provenance, SLSA build level 2: a
+# hosted build platform signs it) covers the release's files and, in the
+# Provenance job, every image and the chart in the registry (#51).
 # A release is the one place every step of make check runs (#127): every
 # other check, on a device, on a pull request and on main, is partial, against
 # main. The first job, Full check, runs make check FORCE=1, every step
@@ -105,12 +112,21 @@ jobs:
     permissions:
       actions: write
       contents: write
-      # The OIDC token cosign signs SHA256SUMS with, keyless (#1706).
+      # The OIDC token cosign signs SHA256SUMS, the images and the chart with,
+      # keyless (#1706, #51), and the release files' provenance is signed with.
       id-token: write
       packages: write
+      # The release files' build provenance (#51).
+      attestations: write
     name: Build and publish
     runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
-    timeout-minutes: 180
+    # 180 for the build and the push; the SBOMs and the signatures of 14
+    # artifacts take a few minutes more.
+    timeout-minutes: 210
+    outputs:
+      # [{"name": ..., "digest": "sha256:..."}] for each pushed image and the
+      # chart (charts/thopus): what the Provenance job attests.
+      pushed: ${{ steps.push.outputs.pushed }}
     env:
       PUBLISH: ${{ github.event_name == 'push' }}
       # What the build tags, pushed and then removed in that order.
@@ -239,7 +255,11 @@ jobs:
           grep "image: \"$REGISTRY/ui:$VERSION\"" rendered.yaml
           grep -F -- "--session-binary-url=http://localhost:8080/downloads/thopus-session-linux-\${arch}" rendered.yaml
 
+      # Each push names its digest: what the signatures, the SBOMs and the
+      # provenance are bound to, so a tag moved later points at something
+      # they don't cover (#51). pushed.txt has "name digest" per line.
       - name: Push the images and the chart
+        id: push
         if: env.PUBLISH == 'true'
         env:
           TOKEN: ${{ github.token }}
@@ -247,11 +267,61 @@ jobs:
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           echo "$TOKEN" | helm registry login ghcr.io -u "$ACTOR" --password-stdin
+          : >pushed.txt
           for name in $IMAGES; do
             docker push "$REGISTRY/$name:$VERSION"
+            # The digest of this repository's push, not of another name the
+            # same image was pushed under.
+            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REGISTRY/$name:$VERSION" |
+              sed -n "s|^$REGISTRY/$name@||p" | head -n1)
+            [ -n "$digest" ] || { echo "::error::no digest for $REGISTRY/$name after its push"; exit 1; }
+            echo "$name $digest" >>pushed.txt
           done
-          helm push "thopus-$VERSION.tgz" "oci://$REGISTRY/charts"
+          helm push "thopus-$VERSION.tgz" "oci://$REGISTRY/charts" 2>&1 | tee helm-push.txt
+          digest=$(sed -n 's/^Digest: //p' helm-push.txt)
+          [ -n "$digest" ] || { echo "::error::helm push printed no digest"; exit 1; }
+          echo "charts/thopus $digest" >>pushed.txt
           helm show chart "oci://$REGISTRY/charts/thopus" --version "$VERSION"
+          cat pushed.txt
+          echo "pushed=[$(awk '{ printf "%s{\"name\":\"%s\",\"digest\":\"%s\"}", (NR > 1 ? "," : ""), $1, $2 }' pushed.txt)]" >>"$GITHUB_OUTPUT"
+
+      - name: Install syft
+        if: env.PUBLISH == 'true'
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+
+      # Keyless, as SHA256SUMS is: the certificate names this workflow on this
+      # tag, and Rekor logs every signature. The SBOM is of the image just
+      # built, still in the local Docker, so nothing is pulled back; the
+      # attestation binds it to the pushed digest. Then everything is checked
+      # as a user checks it, before the release is made.
+      - name: Sign the images and the chart, and attest their SBOMs
+        if: env.PUBLISH == 'true'
+        run: |
+          while read -r name digest; do
+            ref=$REGISTRY/$name@$digest
+            cosign sign --yes "$ref"
+            [ "$name" != charts/thopus ] || continue
+            syft scan "docker:$REGISTRY/$name:$VERSION" -o "spdx-json=sbom-$name.spdx.json"
+            cosign attest --yes --type spdxjson --predicate "sbom-$name.spdx.json" "$ref"
+          done <pushed.txt
+          hack/verify-signatures.sh "$GITHUB_REF_NAME"
+
+      # SLSA build provenance for every file the GitHub release carries,
+      # signed with this run's identity and kept in the repository's
+      # attestations; gh attestation verify checks a download against it.
+      - name: Attest the release files' provenance
+        if: env.PUBLISH == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            thopus-${{ env.VERSION }}.tgz
+            thopus-session-linux-*
+            thopus-env-*
+            thopus-linux-*
+            thopus-darwin-*
+            gitea-runner-linux-*
+            SHA256SUMS
+            hack/quickstart.sh
 
       - name: Create the GitHub release
         if: env.PUBLISH == 'true'
@@ -267,7 +337,7 @@ jobs:
             thopus-env-linux-amd64 thopus-env-linux-arm64 thopus-env-darwin-amd64 thopus-env-darwin-arm64 \
             thopus-linux-amd64 thopus-linux-arm64 thopus-darwin-amd64 thopus-darwin-arm64 \
             gitea-runner-linux-amd64 gitea-runner-linux-arm64 \
-            SHA256SUMS SHA256SUMS.sigstore.json hack/quickstart.sh \
+            SHA256SUMS SHA256SUMS.sigstore.json hack/quickstart.sh sbom-*.spdx.json \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
 
       # A dispatch made with GITHUB_TOKEN starts a run, unlike its other events.
@@ -296,3 +366,44 @@ jobs:
           done
           docker image prune -f
           df -h /
+
+  # SLSA build provenance for each pushed image and the chart, by digest,
+  # pushed to the registry next to them and kept in the repository's
+  # attestations (#51): `gh attestation verify oci://<image>@<digest> --repo
+  # <owner>/<repository>` checks one. One job per artifact, since the action
+  # attests one registry subject at a time; nothing is pulled.
+  provenance:
+    needs: release
+    if: needs.release.outputs.pushed != '' && needs.release.outputs.pushed != '[]'
+    permissions:
+      id-token: write
+      attestations: write
+      packages: write
+    name: Provenance ${{ matrix.name }}
+    runs-on: ${{ vars.RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.release.outputs.pushed) }}
+    steps:
+      - name: Name the registry
+        run: echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}" >>"$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      - name: Attest the provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ matrix.name }}
+          subject-digest: ${{ matrix.digest }}
+          push-to-registry: true
+
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io

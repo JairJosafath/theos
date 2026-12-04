@@ -1736,7 +1736,7 @@ export function demoStory(now: number): StoryData {
       },
     },
     // Takes requests from a Linear team (config/samples/brief/request-sources.yaml,
-    // docs/plans/requests-and-chat.md): two wait in Ask, one of them from an item
+    // docs/plans/done/requests-and-chat.md): two wait in Ask, one of them from an item
     // that names nobody, and one was accepted and is planned.
     {
       apiVersion: API_VERSION,

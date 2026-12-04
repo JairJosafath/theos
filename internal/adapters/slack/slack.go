@@ -15,7 +15,7 @@ limitations under the License.
 */
 
 // Package slack is the ChatHost adapter for Slack
-// (docs/plans/requests-and-chat.md, decisions 4 to 9): the Web API over
+// (docs/plans/done/requests-and-chat.md, decisions 4 to 9): the Web API over
 // net/http and Socket Mode over golang.org/x/net/websocket, with no SDK. It
 // speaks as one app's bot, by its bot token, to one workspace; the app-level
 // token opens the socket, on the first Sync and by nothing else.

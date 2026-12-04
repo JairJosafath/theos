@@ -1,9 +1,10 @@
 # cel-lens taking requests from where its team already tracks work
-# (docs/plans/requests-and-chat.md, decisions 12 to 20): an open item of
+# (docs/plans/done/requests-and-chat.md, decisions 12 to 20): an open item of
 # Linear team ENG, or of Jira project SHOP, that carries the label factory is
 # a request. In Ask, the default, it waits under status.needsYou as
-# product:ENG-412 until its number is added to accepted, or to declined. Not
-# read by the operator yet (step 10 of the plan).
+# product:ENG-412 until its number is added to accepted, or to declined.
+# docs/requests-linear.md and docs/requests-jira.md make the accounts and
+# their tokens.
 # Needs Secret product-linear with the key token, a Linear API key of an
 # account made for the factory, and Secret acme-jira with the keys email and
 # token, an Atlassian account's address and an API token with the scopes

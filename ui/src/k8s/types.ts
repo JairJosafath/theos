@@ -664,7 +664,7 @@ export interface GitProvider extends K8sObject {
 export const CHAT_PURPOSES = ['updates', 'general', 'triage', 'specs', 'reviews', 'alerts'] as const
 export type ChatPurpose = (typeof CHAT_PURPOSES)[number]
 
-/** The chat app a Chat is on (docs/plans/requests-and-chat.md, decision 1). A Chat with no host is on matrix: the CRD defaults it. */
+/** The chat app a Chat is on (docs/plans/done/requests-and-chat.md, decision 1). A Chat with no host is on matrix: the CRD defaults it. */
 export type ChatHost = 'matrix' | 'slack'
 
 /**

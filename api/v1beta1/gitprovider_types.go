@@ -39,6 +39,7 @@ const (
 
 // GitProviderSpec defines where Container repositories are created.
 // +kubebuilder:validation:XValidation:rule="has(self.url) || (has(self.provider) && self.provider == 'github')",message="url is required: only a github provider has a default, https://github.com"
+// +kubebuilder:validation:XValidation:rule="!has(self.ci) || !has(self.ci.githubActions) || (has(self.provider) && self.provider == 'github')",message="ci.githubActions is for a github provider"
 type GitProviderSpec struct {
 	// provider is the kind of Git hosting.
 	// +kubebuilder:default=gitea
@@ -149,14 +150,59 @@ type PyPIPackagesSpec struct {
 	CredentialsSecretRef *LocalRef `json:"credentialsSecretRef,omitempty"`
 }
 
-// CISpec picks the CI system, one member at a time. giteaActions is the only
-// member in v1beta1.
+// CISpec picks the CI system, one member at a time: the member of the
+// provider's own CI. A member of another provider's is not read.
 type CISpec struct {
 	// giteaActions is Gitea Actions on a pool of single-job runner pods the
 	// operator keeps in the project's namespace, registered to the GitProvider's
 	// owner organization.
 	// +optional
 	GiteaActions *GiteaActionsSpec `json:"giteaActions,omitempty"`
+
+	// githubActions is GitHub Actions on GitHub's hosted runners, or on the
+	// organization's own that runsOn names: what the operator sets in the
+	// organization's Actions variables, which every scaffolded workflow
+	// reads (#418). Without it the operator leaves those variables as they
+	// are, and a job runs on ubuntu-latest in the image its workflow was
+	// rendered with.
+	// +optional
+	GitHubActions *GitHubActionsSpec `json:"githubActions,omitempty"`
+}
+
+// GitHubActionsSpec is what the operator sets in a GitHub organization's
+// Actions variables for its scaffolded workflows: THOPUS_CI_RUNS_ON,
+// THOPUS_CI_IMAGE_GO and THOPUS_CI_IMAGE_BASE. A field left empty deletes
+// its variable, so the workflow's own default applies. A personal account
+// has no such variables; the operator leaves it alone.
+type GitHubActionsSpec struct {
+	// runsOn is the runner label a job runs on (THOPUS_CI_RUNS_ON), such as
+	// a label of the organization's own runners; empty for ubuntu-latest.
+	// +kubebuilder:validation:MaxLength=100
+	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9._-]*$`
+	// +optional
+	RunsOn string `json:"runsOn,omitempty"`
+
+	// images are the toolchain images the jobs run in, which must be ones the
+	// organization's jobs can pull, each pinned to a tag or a digest. Empty,
+	// a job runs in the image the operator's ciImages named when its
+	// workflow was rendered.
+	// +optional
+	Images *GitHubActionsImages `json:"images,omitempty"`
+}
+
+// GitHubActionsImages are the toolchain images a GitHub organization's jobs
+// run in.
+type GitHubActionsImages struct {
+	// go is the image of the Standards whose checks need the Go toolchain
+	// (THOPUS_CI_IMAGE_GO).
+	// +kubebuilder:validation:MaxLength=512
+	// +optional
+	Go string `json:"go,omitempty"`
+
+	// base is the image of the other Standards (THOPUS_CI_IMAGE_BASE).
+	// +kubebuilder:validation:MaxLength=512
+	// +optional
+	Base string `json:"base,omitempty"`
 }
 
 // GiteaActionsSpec is the per-project pool of Gitea Actions runners.

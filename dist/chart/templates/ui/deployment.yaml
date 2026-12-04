@@ -8,7 +8,7 @@ metadata:
   labels:
     {{- include "thopus.uiLabels" . | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ include "thopus.uiReplicas" . }}
   selector:
     matchLabels:
       {{- include "thopus.uiSelectorLabels" . | nindent 6 }}
@@ -28,6 +28,18 @@ spec:
         runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      {{- if gt (int (include "thopus.uiReplicas" .)) 1 }}
+      # Spread over nodes, so one node's loss leaves a UI serving (#124).
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  {{- include "thopus.uiSelectorLabels" . | nindent 18 }}
+      {{- end }}
       containers:
       - name: ui
         image: "{{ .Values.ui.image.repository }}:{{ .Values.ui.image.tag | default .Chart.AppVersion }}"
@@ -41,6 +53,13 @@ spec:
         # the release's.
         - name: FACTORY_COMPONENTS
           value: {{ include "thopus.uiComponents" . | quote }}
+        {{- if .Values.gitea.enabled }}
+        {{- with include "thopus.giteaExternalURL" . }}
+        # Repository links to the chart's Gitea open at gitea.externalURL (#121).
+        - name: GIT_PUBLIC_URLS
+          value: {{ printf "%s=%s" (include "thopus.giteaURL" $) . | quote }}
+        {{- end }}
+        {{- end }}
         {{- with .Values.ui.allowedHosts }}
         # Host names answered besides localhost (an Ingress's).
         - name: UI_ALLOWED_HOSTS

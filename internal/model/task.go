@@ -686,6 +686,13 @@ const ConflictFeedback = "Your change was approved, but another change merged in
 	"conflicts with yours. Merge main into your branch, resolve every conflict so both changes keep " +
 	"working, and make sure the check command passes. Change nothing else."
 
+// ReviewConflictFeedback is what the implementer is told when main moved
+// before its change's review and now conflicts with it (#303).
+const ReviewConflictFeedback = "Your change passed its checks, but another change merged into main first and " +
+	"now conflicts with yours. Merge main into your branch, resolve every conflict so both changes keep " +
+	"working, and make sure the check command passes. Change nothing else. The review starts once the " +
+	"conflict is resolved; resolving it costs no round."
+
 // updatedChecksFeedback is what the implementer is told when its approved
 // change's checks fail once main is merged into its branch.
 const updatedChecksFeedback = "Your change was approved, but main moved since its checks ran, and with main " +
@@ -1299,6 +1306,11 @@ type TaskStep struct {
 	// no agent reviewed in this round: its Crew's approval rules ask for no
 	// review (MergesUnreviewed). An earlier round's verdict is not its own.
 	Unreviewed bool
+	// BeforeReview means an ActionUpdateBranch takes main into a change whose
+	// review has not started (#303): its new head is checked and then
+	// reviewed, not merged, and a conflict goes back to the implementer as
+	// ReviewConflictStep says. Neither costs a round.
+	BeforeReview bool
 }
 
 // PauseState is where a Task is in a pause of its runs (its Crew's or Brief's
@@ -1801,6 +1813,13 @@ func checksPassedStep(f TaskFacts) TaskStep {
 			"Checks passed; %s, so it merges with no review", orUnknown(f.Approval.Why)))
 		step.Unreviewed = true
 		return step
+	case f.Behind:
+		// A review round starts on a branch that has main (#303): main moving
+		// is no defect of the change, and a conflict it brings is resolved
+		// before the reviewer starts, not marked blocking by it.
+		return TaskStep{Action: ActionUpdateBranch, BeforeReview: true, Message: fmt.Sprintf(
+			"Checks passed, but main moved since the branch took it in; merging main into the branch and "+
+				"checking it again before the review of round %d", f.Round)}
 	}
 	return TaskStep{Action: ActionStartReview, Message: "Checks passed; starting the review"}
 }
@@ -1876,6 +1895,16 @@ func awaitingApprovalStep(f TaskFacts) TaskStep {
 func ConflictStep(round int) TaskStep {
 	return TaskStep{Action: ActionResolveConflicts, Feedback: ConflictFeedback, Message: fmt.Sprintf(
 		"Approved, but main moved and the pull request conflicts with it; round %d resolves them", round)}
+}
+
+// ReviewConflictStep sends a change whose branch conflicts with main, found as
+// the operator merged main in before its review (#303), back to its
+// implementer, in the same round: the conflict is main's moving, not a
+// defect the reviewer found, so it costs no round.
+func ReviewConflictStep(round int) TaskStep {
+	return TaskStep{Action: ActionResolveConflicts, Feedback: ReviewConflictFeedback, Message: fmt.Sprintf(
+		"Main moved and the pull request conflicts with it; round %d resolves them before the review, "+
+			"which costs no round", round)}
 }
 
 // approvedStep decides what follows an approval: a merge, unless main moved

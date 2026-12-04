@@ -104,7 +104,7 @@ type ChatSync struct {
 	Events []ChatEvent
 }
 
-// ChatHost is the chat port (docs/plans/requests-and-chat.md): the operator
+// ChatHost is the chat port (docs/plans/done/requests-and-chat.md): the operator
 // makes a Chat's rooms with it, and its Space on a host that has Spaces, and
 // thopus-chat posts, threads, edits, reacts and reads the rooms. One value
 // speaks as one bot on one host. What the two rely on of every adapter is
@@ -158,7 +158,7 @@ var ErrChatCredentialRefused = errors.New("the chat host refused the bot's token
 
 // ErrChatScopeMissing is a token the host takes but that lacks a permission
 // (a scope) the call needs. A Chat's Ready condition names it ScopeMissing
-// (docs/plans/requests-and-chat.md, decision 9).
+// (docs/plans/done/requests-and-chat.md, decision 9).
 var ErrChatScopeMissing = errors.New("the bot's token lacks a scope the call needs")
 
 // ChatScopeMissingError is ErrChatScopeMissing naming the scope.

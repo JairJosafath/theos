@@ -30,7 +30,7 @@ spec:
   packages:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  {{- include "thopus.gitProviderCI" $ | nindent 2 }}
+  {{- include "thopus.gitProviderCIWith" (dict "context" $ "publicURL" (include "thopus.giteaPublicURL" $)) | nindent 2 }}
 {{- end }}
 {{- end }}
 {{- if and .Values.gitea.enabled .Values.catalog.enabled }}
@@ -176,13 +176,27 @@ namespace. Without it a project's checks have no runner: the shared runners
 serve the templates organization only (#1698). Empty when no label has a pool.
 */}}
 {{- define "thopus.gitProviderCI" -}}
+{{- include "thopus.gitProviderCIWith" (dict "context" . "publicURL" "") }}
+{{- end }}
+
+{{/*
+thopus.gitProviderCI with a publicURL, the Git host's address from outside
+the cluster (#121): the chart's Gitea's GitProviders pass
+thopus.giteaPublicURL, so remote test environments run CI jobs.
+*/}}
+{{- define "thopus.gitProviderCIWith" -}}
+{{- $ := .context }}
+{{- $publicURL := .publicURL }}
 {{- $pools := list }}
-{{- range $label, $r := .Values.runners }}
+{{- range $label, $r := $.Values.runners }}
 {{- if $r.pool }}{{ if gt (int $r.pool.size) 0 }}{{ $pools = append $pools $label }}{{ end }}{{ end }}
 {{- end }}
 {{- if $pools -}}
 ci:
   giteaActions:
+{{- with $publicURL }}
+    publicURL: {{ . | quote }}
+{{- end }}
     runners:
 {{- range $label := $pools }}
 {{- $r := index $.Values.runners $label }}

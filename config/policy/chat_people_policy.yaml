@@ -7,7 +7,7 @@
 # nobody can make a Matrix account act as someone else, and thopus-chat's
 # right to impersonate reaches only who added themselves. A Slack Chat's
 # spec.slack.people, keyed by slackID, is held the same way
-# (docs/plans/requests-and-chat.md, decision 10). The chart's copy,
+# (docs/plans/done/requests-and-chat.md, decision 10). The chart's copy,
 # dist/chart/templates/extras/chat-people-are-themselves.yaml, is kept by
 # hand: change both.
 apiVersion: admissionregistration.k8s.io/v1

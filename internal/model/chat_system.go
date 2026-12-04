@@ -25,7 +25,7 @@ import (
 // ChatSystem is what a chat host means to a Chat: whether it has Spaces,
 // which keys of the Chat's Secret hold the bot's tokens and which markup a
 // post is written in. Each host is one row in chatSystems, as each CI
-// system is one row in ciSystems (docs/plans/requests-and-chat.md,
+// system is one row in ciSystems (docs/plans/done/requests-and-chat.md,
 // decision 5); the Chat controller and thopus-chat ask the row and assume
 // nothing of the host.
 type ChatSystem struct {
@@ -64,7 +64,7 @@ const ChatMatrix = "matrix"
 // ChatSlack names Slack.
 const ChatSlack = "slack"
 
-// The keys of a Slack Chat's Secret (docs/plans/requests-and-chat.md,
+// The keys of a Slack Chat's Secret (docs/plans/done/requests-and-chat.md,
 // decision 9): the bot token, which the operator and thopus-chat read, and
 // the app-level token, which thopus-chat alone reads, to open its socket.
 const (

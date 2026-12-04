@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package jira is the request intake port (ports.IssueTracker) over Jira
 // Cloud's REST API version 3: the open items of one project that carry one
-// label are the requests (docs/plans/requests-and-chat.md, decisions 13, 14
+// label are the requests (docs/plans/done/requests-and-chat.md, decisions 13, 14
 // and 17 to 20, and "Step 6 as built, Jira"). Jira Cloud has no teams to ask
 // about members of, so it is no ports.TeamMembers. Data Center has other
 // auth and other search calls and is not claimed. A Brief's
