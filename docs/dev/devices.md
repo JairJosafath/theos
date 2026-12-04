@@ -642,8 +642,7 @@ hack/gh-runner/gh-runner.sh install         # the keeper: starts the ones that a
   hook can't reset is a warning in the job's *Set up runner* log, not a
   failed job. `hack/gh-runner/job-started_test.sh` checks it on a seeded home
   and work directory.
-- The image pins the runner (`RUNNER_VERSION` in `hack/gh-runner/Dockerfile`),
-  which updates itself when GitHub asks. Bump the pin to
-  `gh api repos/actions/runner/releases/latest --jq .tag_name` now and then
-  and run `make gh-runner`: it rebuilds the image and starts new containers
-  on the same registrations.
+- The image pins the runner by tag and digest (the `FROM` of
+  `hack/gh-runner/Dockerfile`), which updates itself when GitHub asks.
+  Dependabot moves the pin weekly; after it lands, run `make gh-runner`: it
+  rebuilds the image and starts new containers on the same registrations.

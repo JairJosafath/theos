@@ -8,6 +8,9 @@
 !internal/model/planner.md
 !go.mod
 !go.sum
+# The harness CLIs' lockfile, which npm ci installs from.
+!hack/agent/harnesses/package.json
+!hack/agent/harnesses/package-lock.json
 
 # Local agent worktrees (Claude Code) are not part of any image.
 .claude/

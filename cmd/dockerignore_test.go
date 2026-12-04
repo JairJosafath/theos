@@ -185,3 +185,75 @@ func embedFiles(t *testing.T, root string, targets []string) []string {
 	}
 	return files
 }
+
+// TestDockerContextHasCopiedFiles fails when a Dockerfile built from the
+// repository root COPYs a file its ignore file leaves out of the build
+// context, which only an image build would otherwise find: the agent image's
+// harness lockfile (hack/agent/harnesses, Scorecard alerts 43 and 44) is one.
+// It checks the root Dockerfile and every Dockerfile with an ignore file of
+// its own, NAME.dockerignore, which Docker reads only for a build from the
+// root with -f; a source that is a folder or a pattern is left out.
+func TestDockerContextHasCopiedFiles(t *testing.T) {
+	root, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ignores, err := filepath.Glob(filepath.Join(root, "*", "*", "*.dockerignore"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	more, err := filepath.Glob(filepath.Join(root, "*", "*.dockerignore"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pairs := map[string]string{filepath.Join(root, "Dockerfile"): filepath.Join(root, ".dockerignore")}
+	for _, ignore := range append(ignores, more...) {
+		if filepath.Base(ignore) == ".dockerignore" {
+			continue // a folder's own context, not a root build's
+		}
+		pairs[strings.TrimSuffix(ignore, ".dockerignore")] = ignore
+	}
+	copied := 0
+	for dockerfile, ignore := range pairs {
+		data, err := os.ReadFile(dockerfile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rel, _ := filepath.Rel(root, dockerfile)
+		pm := readIgnore(t, ignore)
+		for _, line := range strings.Split(strings.ReplaceAll(string(data), "\\\n", " "), "\n") {
+			fields := strings.Fields(line)
+			if len(fields) < 3 || !strings.EqualFold(fields[0], "COPY") {
+				continue
+			}
+			var sources []string
+			for _, f := range fields[1:] {
+				if strings.HasPrefix(f, "--from") {
+					sources = nil
+					break
+				}
+				if !strings.HasPrefix(f, "--") {
+					sources = append(sources, f)
+				}
+			}
+			for _, src := range sources[:max(len(sources)-1, 0)] {
+				info, err := os.Stat(filepath.Join(root, src))
+				if err != nil || !info.Mode().IsRegular() {
+					continue
+				}
+				copied++
+				excluded, err := pm.MatchesOrParentMatches(src)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if excluded {
+					t.Errorf("%s copies %s but %s leaves it out of the build context; re-include it there",
+						filepath.ToSlash(rel), src, filepath.Base(ignore))
+				}
+			}
+		}
+	}
+	if copied == 0 {
+		t.Fatal("no COPY of a file was checked; the test no longer reads the Dockerfiles")
+	}
+}
