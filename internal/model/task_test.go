@@ -1303,6 +1303,13 @@ func TestNextTaskStepConflicts(t *testing.T) {
 		!strings.Contains(got.Message, "round 3 resolves them") {
 		t.Errorf("ConflictStep() = %+v, want the implementer to resolve the conflicts in the same round", got)
 	}
+	// #303: a conflict found before the review goes back to the implementer, in the same round.
+	got = ReviewConflictStep(2)
+	if got.Action != ActionResolveConflicts || !strings.Contains(got.Feedback, "Merge main into your branch") ||
+		!strings.Contains(got.Feedback, "costs no round") || strings.Contains(got.Feedback, "approved") ||
+		!strings.Contains(got.Message, "round 2 resolves them before the review") {
+		t.Errorf("ReviewConflictStep() = %+v, want the implementer to resolve them before the review", got)
+	}
 	approved := RunState{Started: true, Done: true, Result: &RunResult{Verdict: VerdictApprove, Summary: "Good."}}
 	if got := NextTaskStep(TaskFacts{Phase: TaskReviewing, Round: 1, MaxRounds: 3, Run: approved}); got.Action != ActionMerge {
 		t.Errorf("NextTaskStep() = %+v, want a merge without conflicts", got)
@@ -1360,7 +1367,17 @@ func TestNextTaskStepBehindMain(t *testing.T) {
 				ChecksURL: "http://ci/1"},
 			want: ActionRetry, message: "starting round 2"},
 		{name: "a change that isn't approved yet is reviewed once its checks pass",
-			facts: TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, Checks: "success", Behind: true},
+			facts: TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, Checks: "success"},
+			want:  ActionStartReview, message: "starting the review"},
+		{name: "#303: a change behind main takes main in before its review, in the same round",
+			facts: TaskFacts{Phase: TaskChecking, Round: 2, MaxRounds: 3, Checks: "success", Behind: true},
+			want:  ActionUpdateBranch, message: "before the review of round 2"},
+		{name: "#303: an unmergeable change behind main takes main in before its review: the update tells a conflict",
+			facts: TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, Checks: "success", Behind: true,
+				Unmergeable: true},
+			want: ActionUpdateBranch, message: "before the review of round 1"},
+		{name: "#303: a change that has main's head is reviewed while the Git host tests whether it merges",
+			facts: TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, Checks: "success", Unmergeable: true},
 			want:  ActionStartReview, message: "starting the review"},
 	}
 	for _, tt := range tests {
@@ -1370,6 +1387,15 @@ func TestNextTaskStepBehindMain(t *testing.T) {
 				t.Errorf("NextTaskStep() = %+v, want %s with %q", got, tt.want, tt.message)
 			}
 		})
+	}
+	// #303: only the update before a review says so; an approved change's merges once checked.
+	if got := NextTaskStep(TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, Checks: "success",
+		Behind: true}); !got.BeforeReview {
+		t.Errorf("NextTaskStep() = %+v, want the update before the review", got)
+	}
+	if got := NextTaskStep(TaskFacts{Phase: TaskReviewing, Round: 1, MaxRounds: 3, Run: approved,
+		Behind: true}); got.BeforeReview {
+		t.Errorf("NextTaskStep() = %+v, want an approved change's update, which merges once checked", got)
 	}
 	got := NextTaskStep(TaskFacts{Phase: TaskChecking, Round: 1, MaxRounds: 3, MergeWhenChecksPass: true,
 		Checks: "failure", ChecksURL: "http://ci/1"})

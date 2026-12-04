@@ -84,6 +84,11 @@ func TestTaskProgressTransitions(t *testing.T) {
 				Commit: "abc", HasChecks: true}, "fed"),
 			want: TaskProgress{Phase: TaskChecking, Round: 2, ReviewAttempts: 1, Feedback: "earlier", Commit: "fed",
 				MergeWhenChecksPass: true}},
+		{name: "#303: a branch that took in main before its review waits for its new head's checks, " +
+			"in the same round, and is reviewed on them",
+			got: UpdatedForReview(TaskProgress{Phase: TaskChecking, Round: 2, Feedback: "earlier", Commit: "abc",
+				HasChecks: true}, "fed"),
+			want: TaskProgress{Phase: TaskChecking, Round: 2, Feedback: "earlier", Commit: "fed"}},
 		{name: "an approval that ended checks its commit again, in the same round, without spending a review attempt",
 			got: ReviewAgain(mid),
 			want: TaskProgress{Phase: TaskChecking, Round: 2, ReviewAttempts: 1, ReviewAgains: 2, Reruns: 1, Feedback: "earlier",

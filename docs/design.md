@@ -455,6 +455,23 @@ its decision, and a Spec Task (`kind: Spec`) writes an issue's spec; see
   head is red and `BaseRed` shows it. A head that is behind main, or not
   green, merges without the marker. Standard-update and release merges keep
   their push runs. (#2060)
+- **A review round starts on a branch that has main** (#303). When a
+  round's checks pass and its pull request is behind main, the operator
+  merges main into the branch through the Git host before the reviewer
+  starts, with no agent run, waits for the checks on the new head, and
+  starts the review once they pass; main moving again in the meantime takes
+  it in again. When that merge conflicts, the implementer gets the conflict
+  in the same round (`ResolvingConflicts`, the round started over in place)
+  and no reviewer runs on it. Neither costs one of the `maxRounds`: a
+  conflict from main moving is no defect of the change, and a reviewer that
+  found one would rightly block on it. An approved change whose checks ran
+  on an older main takes main in the same way before it merges, and merges
+  on the new head's checks with no new review. Only that merge through the
+  Git host decides a conflict: the host's "mergeable" flag is stale while it
+  tests the pull request against a main that just moved, so a branch that
+  has main's head is reviewed meanwhile. A change no review is asked for is
+  updated only before its merge, and a Benchmark's Task, which stays on its
+  pinned base, never.
 - **The last round tells a defect from a hole** (#302,
   [plan](plans/review-holes.md)). A reviewer that asks for changes sorts each
   blocking finding: `introduced`, a defect the change adds or makes worse, or
