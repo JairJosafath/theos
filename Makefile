@@ -662,6 +662,8 @@ helm-lint: install-helm ## Lint the Helm chart, render it without Gitea, with it
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},chat.enabled=true,chat.homeserver.enabled=true,chat.homeserver.accounts={ada}' >"$(YAML_OUT)/chart-chat.yaml"
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
+		--set 'gitea.projects={apps},ui.replicas=2,manager.replicas=2,gitea.database.type=postgres,gitea.database.host=db:5432,gitea.database.existingSecret=gitea-db' >"$(YAML_OUT)/chart-node-loss.yaml"
+	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},$(HELM_ALERTS_ON)' >"$(YAML_OUT)/chart-alerts.yaml"
 	@if $(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --set 'gitea.projects={apps},agents.reviewer.model=claude-fable-5-1' >/dev/null 2>&1; then \
 		echo "helm template renders an Agent on a Fable model; the chart must refuse it"; exit 1; fi
