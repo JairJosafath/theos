@@ -64,7 +64,8 @@ func readConfigPath(home string) string {
 // the longer match, which git then sends .netrc's credential for.
 func readConfig(job Job, username, token string) (string, error) {
 	own, err := url.Parse(job.RepoURL)
-	if err != nil || own.Host == "" || !strings.HasPrefix(job.RepoURL, "http://") && !strings.HasPrefix(job.RepoURL, "https://") {
+	web := strings.HasPrefix(job.RepoURL, "http://") || strings.HasPrefix(job.RepoURL, "https://")
+	if err != nil || own.Host == "" || !web {
 		return "", fmt.Errorf("repository URL %q is no http(s) URL", job.RepoURL)
 	}
 	owner := *own
