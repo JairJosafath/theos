@@ -2459,5 +2459,9 @@ The Kind environment, the `config/samples/webshop/` story and the e2e fixture
   Gitea has no address outside the cluster, so nodes can't pull the images
   it holds (#121); the chart's defaults are the rig's, and an Agent's
   sandboxes can't be placed on nodes (#123); the chart's Gitea is one pod
-  on a ReadWriteOnce volume, so its node's loss stops the factory (#124);
+  on a ReadWriteOnce volume, so its node's loss stops the factory until it
+  runs again, on another node only with a network StorageClass (#124: the
+  guide's "When a node goes away" says what each part's loss costs, and the
+  chart offers a database server for Gitea and replicas for the operator
+  and the UI, never more than one Gitea pod);
   no release check runs on more than one node (#125).

@@ -1703,6 +1703,72 @@ load balancer) leaves in-cluster CI unable to fetch. Check a CI run after
 the upgrade. Unset, nothing changes: Gitea, the UI and CI keep the
 in-cluster address, as on the quickstart's Kind cluster.
 
+## When a node goes away
+
+thopus is distributed in its agents, not in the factory around them. With
+the chart's defaults the parts every run depends on are single pods, and
+the chart's Gitea holds the install's state on one volume, so draining or
+losing the node that holds it stops the factory until Gitea is back. Nothing
+in the chart is highly available by default, and the chart's Gitea is not
+highly available whatever you set (#124).
+
+What one node's loss costs, with the chart's defaults, and what to set to
+cost less:
+
+| Part | Default | When its node goes away | To cost less |
+| --- | --- | --- | --- |
+| Gitea | one pod, `Recreate`, a ReadWriteOnce volume holding every repository, issue, package, image and CI log, and SQLite | every Crew, clone, push, CI job and image pull from its registry stops. On a node-local StorageClass (Kind's and k3s's default) Gitea can't start anywhere else: it waits for the node, and a node gone for good takes the data with it. On a network StorageClass it starts on another node once the volume detaches | `gitea.persistence.storageClassName`: a network class, set at install (a bound volume keeps its class). `gitea.database`: a database server of yours instead of SQLite. Or a Git host of your own that survives a node: `gitea.enabled: false` and `gitProviders` |
+| Operator | `manager.replicas: 1`, leader election | nothing reconciles until its pod runs again | `manager.replicas: 2` with `manager.topologySpreadConstraints` or `affinity`: the standby leads within the lease, a minute |
+| UI | `ui.replicas: 1` | the UI is gone until its pod runs again; the health view's last hour starts again | `ui.replicas: 2` or more: spread over nodes, with a PodDisruptionBudget. Refused with `ui.auth.oidc`'s sign-in, which a pod keeps in its memory |
+| Model proxy | `agents.modelProxy.replicas: 2`, a PodDisruptionBudget | the other replica serves | — |
+| Agents' runs | a Sandbox each, and a checkpoint volume (`checkpointStorageClass`) | a run resumes from its checkpoint where the volume can attach: on node-local storage, not on another node | a network class as `checkpointStorageClass` |
+| Shared CI runners (the templates' checks) | one pod per label | that label's checks wait | `runners.<label>.replicas` |
+| A project's CI runners | the operator's pool per label | the operator makes the pool's pods again | — |
+| Chat (`chat.enabled`) | thopus-chat, one pod; the homeserver, a StatefulSet of one on a ReadWriteOnce volume | the Chats are silent until they run again; the homeserver, as Gitea, moves only on a network StorageClass | `chat.homeserver.persistence.storageClassName`, or a homeserver of your own (`chat.homeserverURL`). thopus-chat stays one pod: two would answer each command twice |
+
+Kubernetes gives an unreachable node's pods about five minutes before it
+starts them elsewhere, and a ReadWriteOnce volume on a node that is gone
+rather than drained takes some more minutes to detach. A drain moves Gitea
+in the time its volume takes to detach and attach, and Gitea to start. A Gitea, homeserver or operator kept
+to one pod gets no PodDisruptionBudget: it would block every drain.
+
+A database server for Gitea:
+
+```yaml
+gitea:
+  persistence:
+    storageClassName: gp3          # a network class: the repositories stay on the volume
+  database:
+    type: postgres                 # or mysql
+    host: gitea-db.example.com:5432
+    name: gitea
+    user: gitea
+    sslMode: require               # disable, require or verify-full
+    existingSecret: gitea-db       # yours, in Gitea's namespace
+    existingSecretKey: password
+```
+
+```sh
+kubectl -n gitea create secret generic gitea-db --from-file=password=./gitea-db-password
+```
+
+The database then outlives Gitea's pod and its node, and has whatever
+failover your server has, such as a cloud's managed database across zones;
+the repositories, packages and images stay on the volume, so Gitea still
+runs one pod and still moves only with a network StorageClass. Running the
+chart's Gitea on more than one pod would also take shared storage
+(ReadWriteMany), a shared cache, session store and queue, and a shared
+issue indexer, which the chart doesn't set up: for that, run a Gitea of
+your own and give it to the factory in `gitProviders`. The choice is made
+at install: the chart doesn't move a SQLite database's contents to the
+server (`gitea dump` and a restore do).
+
+With `manager.replicas` above 1, only the leader listens on
+`gitEvents.port`, while the Service sends to every replica: a delivery that
+reaches the standby is refused. Polling is the factory's contract, so a
+missed Git event only makes a wait longer; an alert sender that retries
+(Alertmanager does) delivers on a later try.
+
 ## Next
 
 - A repository you already have: [adopt.md](adopt.md) puts a Crew on it as

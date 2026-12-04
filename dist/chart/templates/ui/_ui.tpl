@@ -11,6 +11,22 @@ app.kubernetes.io/name: {{ include "thopus.name" . }}-ui
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/*
+ui.replicas, refused above 1 with oidc sign-in: a pod keeps its signed-in
+sessions and the key sealing a sign-in in flight in its memory (ui/oidc.mjs),
+so another pod would not know them (#124).
+*/}}
+{{- define "thopus.uiReplicas" -}}
+{{- $n := int (.Values.ui.replicas | default 1) }}
+{{- if lt $n 1 }}
+{{- fail (printf "ui.replicas %v must be 1 or more" .Values.ui.replicas) }}
+{{- end }}
+{{- if and (gt $n 1) (eq (include "thopus.uiActions" .) "oidc") }}
+{{- fail "ui.replicas above 1 needs ui.auth without oidc: each UI pod keeps its sign-ins in its own memory" }}
+{{- end }}
+{{- $n }}
+{{- end }}
+
 {{- define "thopus.uiLabels" -}}
 {{ include "thopus.uiSelectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
