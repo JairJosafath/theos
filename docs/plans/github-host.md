@@ -248,6 +248,131 @@ replaced; the public key's `key_id` and base64 key; 404 for an owner that
 is no organization). Not verified against github.com: that a 404, not a
 403, answers a classic token without `admin:org`.
 
+### Part b: a Go module's path on GitHub
+
+- **The path is a scaffold value, as the npm scope is.**
+  `model.GoModulePath` is the repository's own path below
+  `ports.Repository.GoPrivate` on a host that serves modules from
+  repositories (`github.com/<owner>/<name>`), and
+  `thopus.local/<project>/<container>` on a host with a Go package
+  registry, as before. `scaffold.Input.GoModule` carries it
+  (`{{ .GoModule }}`); an empty one renders as the `thopus.local/` path,
+  so a render without a provider (`hack/render`, a test) is what it was.
+  `modelfacts.Build` and `ScaffoldInput` take the Container's
+  `ports.Repository` in place of its npm scope, for both. It is set at
+  scaffold time and never again: a Container scaffolded on GitHub before
+  this keeps its `thopus.local/` path, which `PublishGoModule` reports
+  `Invalid`, until someone runs `go mod edit -module`.
+- **Two Frameworks take it:** go-cli v1.2.0 (`go.mod`) and go-kubebuilder
+  v1.5.0 (`go.mod`, `PROJECT`'s `repo`, the e2e suite's import, and
+  `hack/template-go-kubebuilder`'s replacement, so a regeneration writes
+  it). What they render on a host with a registry is byte for byte what it
+  was. **aws-lambda-go keeps `thopus.local/`:** its module is a Lambda
+  function's handler, deployed and never imported, so nothing fetches it by
+  its path, and #274 is changing that template meanwhile.
+- **`DecideModule` takes a path below `GoPrivate` as published** by its
+  tag: `PublishGoModule` on GitHub has already found the tag, a `go.mod`
+  there and a path go accepts (`Exists`, else `Invalid`), so asking a
+  public proxy, which can't read a private repository, would only say
+  `NotFetchable`. The message names the `GOPRIVATE` prefix to fetch it
+  with. `ModuleFacts.GoPrivate` is the repository's, set by
+  `publishGoModule`. A path beside the owner's prefix (`github.com/acme-x`
+  for `github.com/acme`) is not the host's.
+- Tests: `TestGoModulePath418`, `TestDecideModule`'s three `#418` rows,
+  `TestScaffoldInput`'s `GoPrivate` case, and the envtest spec "A Go
+  Framework on GitHub (#418)", which scaffolds go-cli on the fake GitHub
+  and reads `module 127.0.0.1/<owner>/orders-cli` back (the fake's
+  `GoPrivate` is its host without the port).
+### Part c: a running sandbox's token
+
+- **The sandbox mounts the agent Git Secret,** its `username` and `token`
+  and no other key, at `/etc/thopus-agent/git`
+  (`THOPUS_GIT_CREDENTIALS_DIR`), beside the environment variables it
+  had. The kubelet brings a mounted Secret up to date within a minute or
+  two of a change; an environment variable never changes. The fence's
+  test (`TestBuildSandboxModelProxy`) and the env tables allow
+  that one Secret volume, with those two keys.
+- **thopus-agent reads it again every 30 seconds** (`WatchCredentials`)
+  and writes a new token to `~/.netrc`, replaced by a rename so git, go
+  and uv never read half a file. The clone's remote keeps the plain URL
+  once cloned: a token kept in `.git/config` would be the run's first to
+  its end, and git takes `.netrc`'s when the URL names none.
+  `TestWatchCredentials418` clones from the fake GitHub, mints a second
+  token, forgets the first, and pushes and fetches with the second.
+- **The operator mints it while the run holds the old one.** A Task whose
+  sandbox runs reads its Container's agent Secret at each reconcile and,
+  once the token is within `model.TokenRenewBefore` (45 minutes) of its
+  end, mints it again as a run's start does (`ensureAgentGit`), then
+  looks again at the next renewal (`model.TokenRenewAt`), so a Task
+  wakes for it even when nothing else happens. A Secret without
+  `expires`, Gitea's, costs one read and nothing more. The old token stays
+  until no sandbox started before the new one runs, as for any renewal,
+  and runs out within its hour on GitHub anyway. The envtest spec "A
+  running sandbox's token on GitHub (#418)" sets a token's end ten
+  minutes out and finds a new one in the Secret, the sandbox still
+  running.
+- **Left: a Brief's plan run,** whose sandbox mounts its Brief's Secret
+  the same way, is not renewed while it runs: the Brief reconciler mints
+  it at the run's start, and a plan run is one agent session that writes
+  a plan, well inside the 45 minutes it starts with.
+### Part d: reading the project's other repositories
+
+- **A second credential, that reads and writes nothing.** An agent's
+  installation token reaches its own repository, and a job's
+  `GITHUB_TOKEN` its own, so neither fetches a Go module or clones a
+  related Container from another private repository of the project.
+  `ports.ReadAccess` is an optional capability of a host whose agent
+  token reaches one repository: the GitHub adapter mints an installation
+  token of the App for the named repositories with `contents: read` and
+  nothing else (at most 500, GitHub's limit), and refuses one that came
+  back wider, as for an agent's (`mint`, shared with `EnsureAgentAccess`).
+  It is not kept for revocation: it writes nothing, and runs out within
+  its hour. Gitea's agent bots read the owner's repositories already, so
+  the Gitea adapter has no need of it. **The repositories** are the
+  project's Containers on the same GitProvider that have a repository
+  (`projectRepositories`), the run's own among them; a Brief's are not.
+- **A run** gets it in a Secret of its own, `<container>-agent-read`,
+  with a `repositories` key, so a Container added since mints it again,
+  minted with the agent's at a run's start and renewed with it while the
+  run goes on (part c). The sandbox mounts its `username` and `token` at
+  `/etc/thopus-agent/git-read` (`THOPUS_GIT_READ_DIR`). thopus-agent
+  writes a Git config, included from `~/.gitconfig`, that rewrites every
+  URL below the owner's to carry the read credential and the job's own
+  repository to itself, the longer match, which git then sends `.netrc`'s
+  agent credential for. So git and go (through git, for a `GOPRIVATE`
+  path) fetch the owner's other repositories with it, a related
+  Container's clone too, while the push to the run's own repository keeps
+  the agent's. The file is replaced, by a rename, when the mounted Secret
+  changes. `TestReadAccess418` (`internal/agentrunner`) reads the
+  rewritten URLs back with `git ls-remote --get-url`, then clones a
+  sibling repository with the second read token once the agent's and the
+  first read token are gone.
+- **A CI job** gets it in its repository's own Actions secret
+  `THOPUS_READ_TOKEN` (`ports.RepositoryActions`, sealed with the
+  repository's key): one token for the GitProvider's repositories in the
+  project, set on each, minted again by the Project reconciler once it is
+  within `model.TokenRenewBefore` of its end or a repository was added,
+  which wakes it then. A repository's own secret, not the
+  organization's: two Projects on one organization would overwrite one
+  organization secret, and a repository outside the project would read
+  it. The GitHub workflows of aws-standard v1.32.0, go-operator-standard
+  v1.11.0, go-standard v1.14.0, python-standard v1.14.0, ts-standard
+  v1.14.0 and gitea-release v1.13.0 write it to `~/.netrc` in place of
+  the job's token when it is set; npm keeps the job's token, which may
+  read packages where an installation token can't
+  (`TestGitHubJobsFindTheOwnersPackages`). What they render without it,
+  and for Gitea Actions, is what it was.
+- **The fence.** A job of a pull request an agent opened runs with the
+  repository's secrets, so code an agent wrote can read
+  `THOPUS_READ_TOKEN`: it reads what the agent's own run reads with its
+  read credential, and writes nothing. No secret that writes is given to
+  a repository's jobs.
+- The envtest spec "Reading a project's other repositories on GitHub
+  (#418)" finds the repository's `THOPUS_READ_TOKEN` and a run's mounted
+  read credential, each reading the repository on the fake GitHub;
+  `TestReadAccess418` and `TestRepositoryActionsSecret418` cover the
+  adapter, with the fake serving a repository's secrets.
+
 ## What step 1 found
 
 - The fake serves Git with Git's own `git-http-backend` through
