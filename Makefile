@@ -638,11 +638,13 @@ chart: ## Regenerate the Helm chart in dist/chart from the kustomize output, kee
 HELM_ALL_ON ?= gitea.projects={apps},chat.enabled=true,chat.homeserver.enabled=true,chat.homeserver.accounts={ada},gitea.admin.existingSecret=gitea-admin,global.imagePullSecrets[0].name=ghcr,manager.imagePullSecrets[0].name=ghcr,gitProviders[0].namespace=default,gitProviders[0].url=http://git.example:3000,gitProviders[0].owner=apps,gitProviders[0].existingSecret=git-credentials,rbac.helpers.enabled=true,certManager.enabled=true,webhook.enabled=true,prometheus.enabled=true,prometheus.dashboard.enabled=true,prometheus.rules.enabled=true,networkPolicy.enabled=true,ui.allowedHosts={factory.example.com},$(HELM_ALERTS_ON)
 ## The alert Ingress on, with the NetworkPolicy peer it needs (docs/alerts.md).
 HELM_ALERTS_ON ?= alerts.from[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress-nginx,alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com,alerts.ingress.tlsSecretName=thopus-alerts-tls
+## Gitea at an address outside the cluster, for the render validate-yaml checks (#121).
+HELM_GITEA_EXTERNAL ?= gitea.externalURL=https://git.example.com,gitea.ingress.enabled=true,gitea.ingress.tlsSecretName=gitea-tls,gitea.service.type=LoadBalancer
 ## Secrets the chart may render: none; a pod makes each in the cluster.
 HELM_SECRETS_ALLOWED ?=
 
 .PHONY: helm-lint
-helm-lint: install-helm ## Lint the Helm chart, render it without Gitea, with it, without its catalog and Agents, with Chat and with the alert Ingress, fail if it renders a Secret or an Agent on a Fable model.
+helm-lint: install-helm ## Lint the Helm chart, render it without Gitea, with it, with it outside the cluster, without its catalog and Agents, with Chat and with the alert Ingress, fail if it renders a Secret or an Agent on a Fable model.
 	@mkdir -p "$(YAML_OUT)"
 	$(HELM) lint $(HELM_CHART_DIR) --set gitea.enabled=false
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
@@ -656,7 +658,11 @@ helm-lint: install-helm ## Lint the Helm chart, render it without Gitea, with it
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},clusterDNS={169.254.20.10/32,openshift-dns/dns.operator.openshift.io/daemonset-dns=default}' >"$(YAML_OUT)/chart-gitea-dns.yaml"
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
+		--set 'gitea.projects={apps},$(HELM_GITEA_EXTERNAL)' >"$(YAML_OUT)/chart-gitea-external.yaml"
+	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},chat.enabled=true,chat.homeserver.enabled=true,chat.homeserver.accounts={ada}' >"$(YAML_OUT)/chart-chat.yaml"
+	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
+		--set 'gitea.projects={apps},ui.replicas=2,manager.replicas=2,gitea.database.type=postgres,gitea.database.host=db:5432,gitea.database.existingSecret=gitea-db' >"$(YAML_OUT)/chart-node-loss.yaml"
 	$(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --namespace $(HELM_NAMESPACE) \
 		--set 'gitea.projects={apps},$(HELM_ALERTS_ON)' >"$(YAML_OUT)/chart-alerts.yaml"
 	@if $(HELM) template $(HELM_RELEASE) $(HELM_CHART_DIR) --set 'gitea.projects={apps},agents.reviewer.model=claude-fable-5-1' >/dev/null 2>&1; then \

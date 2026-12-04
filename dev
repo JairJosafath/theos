@@ -15,6 +15,36 @@
 # (.vscode/tasks.json), and every terminal opens in the project shell
 # (.vscode/settings.json). Everything the project needs or writes lives in .dev/,
 # which git ignores: run ./dev nuke, delete the folder, and nothing is left.
+#
+# It runs on Linux, WSL and macOS (arm64 and x86_64). On macOS, Homebrew brings
+# what the scripts under hack/ need and the system lacks: bash 4 or later and
+# the GNU userland (coreutils, sed, grep, find, tar, awk, make) and flock, which
+# the project environment (hack/dev/env.sh) puts first on PATH (#54).
+
+# macOS ships bash 3.2, and this script and hack/ need bash 4 or later: run
+# again under Homebrew's bash, installing it first on ./dev setup. Before set -u:
+# bash 3.2 calls an empty "$@" unbound.
+if [ "${BASH_VERSINFO[0]}" -lt 4 ]; then
+  for _b in ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/bin/bash"} /opt/homebrew/bin/bash /usr/local/bin/bash; do
+    [ -x "$_b" ] && "$_b" -c '((BASH_VERSINFO[0] >= 4))' 2>/dev/null && exec "$_b" "$0" "$@"
+  done
+  _brew=$(command -v brew 2>/dev/null)
+  for _b in ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/bin/brew"} /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -n "$_brew" ] && break
+    [ -x "$_b" ] && _brew=$_b
+  done
+  if [ -z "$_brew" ]; then
+    echo "error: ./dev needs bash 4 or later, and this is bash $BASH_VERSION. On macOS, install Homebrew (https://brew.sh), then run ./dev setup again." >&2
+    exit 1
+  fi
+  if [ "${1:-}" != setup ]; then
+    echo "error: ./dev needs bash 4 or later, and this is bash $BASH_VERSION: run ./dev setup first, which installs it with Homebrew." >&2
+    exit 1
+  fi
+  printf '\n==> %s\n' "bash 4 or later, from Homebrew (macOS ships bash 3.2)"
+  "$_brew" install bash && exec "$("$_brew" --prefix)/bin/bash" "$0" "$@"
+  exit 1
+fi
 set -euo pipefail
 
 # Versions. Go follows the newest patch of this series; the rest take the latest
@@ -39,18 +69,80 @@ arch() {
   esac
 }
 
+# The system, as the download names spell it: linux (WSL too) or darwin.
+os() {
+  case "$(uname -s)" in
+    Linux) echo linux ;;
+    Darwin) echo darwin ;;
+    *) die "unsupported system: $(uname -s) (./dev runs on Linux, WSL and macOS)" ;;
+  esac
+}
+
+# Homebrew's brew command, on macOS: on PATH or where its installer puts it.
+brew_bin() {
+  local b
+  if b=$(command -v brew 2>/dev/null); then echo "$b"; return 0; fi
+  for b in ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/bin/brew"} /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -x "$b" ] && { echo "$b"; return 0; }
+  done
+  return 1
+}
+
+# --- downloads, each checked against the sha256 its publisher lists ------------
+
+sha256_of() {
+  if have sha256sum; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+
+# sum_in URL NAME: NAME's sha256 in the checksum list at URL ("HASH  NAME" per
+# line); a list of one bare hash is that hash. Reads the whole list: an awk
+# that exits early kills curl with SIGPIPE, and pipefail ends the script.
+sum_in() {
+  fetch "$1" | awk -v n="$2" '
+    { f = $2; sub(/^\*/, "", f) }
+    f == n && h == "" { h = $1 }
+    NR == 1 && NF == 1 { only = $1 }
+    END { if (h != "") print h; else if (NR == 1 && only != "") print only }'
+}
+
+# download URL SHA256 FILE: URL into FILE, only when its sha256 is SHA256.
+download() {
+  local url=$1 want=$2 out=$3 got
+  [ -n "$want" ] || die "no published checksum found for $url"
+  fetch -o "$out.part" "$url"
+  got="$(sha256_of "$out.part")"
+  if [ "$got" != "$want" ]; then
+    rm -f "$out.part"
+    die "checksum mismatch for $url: got $got, want $want"
+  fi
+  mv "$out.part" "$out"
+}
+
 # Tag of a GitHub project's latest release, read from the redirect (no API token).
 latest_tag() {
   curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest" | sed 's#.*/tag/##'
 }
 
 # Download a single binary into .dev/bin unless it is already there.
-get_bin() { # name url
+get_bin() { # name url sha256
   [ -x "$DEV/bin/$1" ] && return 0
   info "$1"
-  fetch -o "$DEV/bin/$1.part" "$2"
-  chmod +x "$DEV/bin/$1.part"
-  mv "$DEV/bin/$1.part" "$DEV/bin/$1"
+  download "$2" "$3" "$DEV/bin/$1.dl"
+  chmod +x "$DEV/bin/$1.dl"
+  mv "$DEV/bin/$1.dl" "$DEV/bin/$1"
+}
+
+# get_release_bin NAME REPO ASSET SUMS: a GitHub project's latest release's
+# ASSET as .dev/bin/NAME, checked against the release's checksum list SUMS
+# (TAG and VERSION in ASSET and SUMS stand for the tag and the tag without v).
+get_release_bin() {
+  [ -x "$DEV/bin/$1" ] && return 0
+  local tag asset sums base
+  tag="$(latest_tag "$2")"
+  asset=${3//TAG/$tag} asset=${asset//VERSION/${tag#v}}
+  sums=${4//TAG/$tag} sums=${sums//VERSION/${tag#v}}
+  base="https://github.com/$2/releases/download/$tag"
+  get_bin "$1" "$base/$asset" "$(sum_in "$base/$sums" "$asset")"
 }
 
 is_lite() { [ -f "$DEV/lite" ]; }
@@ -68,7 +160,14 @@ main_checkout() {
   return 0
 }
 
+# What Homebrew brings on macOS: bash 4 or later, the GNU userland the scripts
+# under hack/ are written for (hack/dev/env.sh puts it first on PATH), GNU make
+# 4 (Apple's make is 3.81) and flock, which the Makefile and hack/heavy-slot.sh
+# lock with.
+BREW_FORMULAE="bash coreutils findutils gnu-sed gnu-tar grep gawk make diffutils flock"
+
 system_packages() {
+  if [ "$(os)" = darwin ]; then darwin_packages; return; fi
   # Only what the downloaded tools can't bring themselves: a shell, git, and a C
   # toolchain for make, cgo and `go test -race`.
   local missing=()
@@ -85,16 +184,45 @@ system_packages() {
   sudo apt-get install -y -qq "${missing[@]}"
 }
 
+# macOS: Apple's command line tools bring git, clang (cgo, go test -race), curl,
+# tar and zsh; Homebrew the rest (BREW_FORMULAE). Nothing here uses sudo.
+darwin_packages() {
+  xcode-select -p >/dev/null 2>&1 ||
+    die "install Apple's command line tools (xcode-select --install), then run ./dev setup again"
+  local brew prefix f missing=()
+  brew="$(brew_bin)" || die "install Homebrew (https://brew.sh), then run ./dev setup again"
+  prefix="$("$brew" --prefix)"
+  for f in $BREW_FORMULAE; do
+    [ -d "$prefix/opt/$f" ] || missing+=("$f")
+  done
+  if [ ${#missing[@]} -gt 0 ]; then
+    step "Homebrew: ${missing[*]}"
+    HOMEBREW_NO_AUTO_UPDATE=1 "$brew" install "${missing[@]}"
+  fi
+  # GNU awk as awk, where Homebrew's gawk has no gnubin/ of its own.
+  mkdir -p "$DEV/gnubin"
+  if [ ! -d "$prefix/opt/gawk/libexec/gnubin" ]; then ln -sf "$prefix/bin/gawk" "$DEV/gnubin/awk"; fi
+}
+
 install_go() {
   [ -x "$DEV/tools/go/bin/go" ] && return 0
-  local v
-  # sed -n 1p, not head -1: head exits early, grep and curl die of SIGPIPE, and
-  # under pipefail that ends the script without a message.
-  v="$(fetch 'https://go.dev/dl/?mode=json&include=all' | grep -o "\"go${GO_SERIES}[.0-9]*\"" | sed -n 1p | tr -d '"')"
+  local v f sum json="$DEV/tools/go-releases.json"
+  fetch -o "$json" 'https://go.dev/dl/?mode=json&include=all'
+  # sed -n 1p, not head -1: head exits early, grep dies of SIGPIPE, and under
+  # pipefail that ends the script without a message.
+  v="$(grep -o "\"go${GO_SERIES}[.0-9]*\"" "$json" | sed -n 1p | tr -d '"')"
   [ -n "$v" ] || die "no Go release found for series $GO_SERIES"
+  f="$v.$(os)-$(arch).tar.gz"
+  # The sha256 listed after the file's name.
+  sum="$(awk -v f="\"$f\"" '
+    /"filename":/ { hit = index($0, f) > 0 }
+    hit && /"sha256":/ { s = $2; gsub(/[",]/, "", s); print s; hit = 0 }' "$json" | sed -n 1p)"
+  rm -f "$json"
   info "$v"
+  download "https://go.dev/dl/$f" "$sum" "$DEV/tools/$f"
   rm -rf "$DEV/tools/go"
-  fetch "https://go.dev/dl/$v.linux-$(arch).tar.gz" | tar -xz -C "$DEV/tools"
+  tar -xzf "$DEV/tools/$f" -C "$DEV/tools"
+  rm -f "$DEV/tools/$f"
 }
 
 install_node() {
@@ -106,34 +234,68 @@ install_node() {
     sed -n '1s/^"version":"\(v[0-9.]*\)".*/\1/p')"
   [ -n "$v" ] || die "no Node.js LTS release found"
   case "$(arch)" in amd64) a=x64 ;; arm64) a=arm64 ;; esac
+  local f="node-$v-$(os)-$a.tar.gz"
   info "node $v"
+  download "https://nodejs.org/dist/$v/$f" "$(sum_in "https://nodejs.org/dist/$v/SHASUMS256.txt" "$f")" "$DEV/tools/$f"
   rm -rf "$DEV/tools/node" && mkdir -p "$DEV/tools/node"
-  fetch "https://nodejs.org/dist/$v/node-$v-linux-$a.tar.gz" | tar -xz --strip-components=1 -C "$DEV/tools/node"
+  tar -xzf "$DEV/tools/$f" --strip-components=1 -C "$DEV/tools/node"
+  rm -f "$DEV/tools/$f"
 }
 
 install_uv() {
   [ -x "$DEV/bin/uv" ] && return 0
-  local t
-  case "$(arch)" in amd64) t=x86_64-unknown-linux-gnu ;; arm64) t=aarch64-unknown-linux-gnu ;; esac
-  info "uv"
-  fetch "https://github.com/astral-sh/uv/releases/latest/download/uv-$t.tar.gz" | tar -xz --strip-components=1 -C "$DEV/bin"
+  local t tag base
+  case "$(os)-$(arch)" in
+    linux-amd64) t=x86_64-unknown-linux-gnu ;;
+    linux-arm64) t=aarch64-unknown-linux-gnu ;;
+    darwin-amd64) t=x86_64-apple-darwin ;;
+    darwin-arm64) t=aarch64-apple-darwin ;;
+  esac
+  tag="$(latest_tag astral-sh/uv)"
+  base="https://github.com/astral-sh/uv/releases/download/$tag"
+  info "uv $tag"
+  download "$base/uv-$t.tar.gz" "$(sum_in "$base/uv-$t.tar.gz.sha256" "uv-$t.tar.gz")" "$DEV/tools/uv.tar.gz"
+  tar -xzf "$DEV/tools/uv.tar.gz" --strip-components=1 -C "$DEV/bin"
+  rm -f "$DEV/tools/uv.tar.gz"
 }
 
 install_fzf() {
   [ -x "$DEV/bin/fzf" ] && return 0
-  local tag
+  local tag base f sum ext
   tag="$(latest_tag junegunn/fzf)"
+  base="https://github.com/junegunn/fzf/releases/download/$tag"
   info "fzf $tag"
-  fetch "https://github.com/junegunn/fzf/releases/download/$tag/fzf-${tag#v}-linux_$(arch).tar.gz" | tar -xz -C "$DEV/bin" fzf
+  # A .tar.gz, or a .zip where the release has one for the system instead.
+  for ext in tar.gz zip; do
+    f="fzf-${tag#v}-$(os)_$(arch).$ext"
+    sum="$(sum_in "$base/fzf_${tag#v}_checksums.txt" "$f")"
+    [ -n "$sum" ] && break
+  done
+  download "$base/$f" "$sum" "$DEV/tools/$f"
+  case "$f" in
+    *.zip) unzip -o -q "$DEV/tools/$f" fzf -d "$DEV/bin" ;;
+    *) tar -xzf "$DEV/tools/$f" -C "$DEV/bin" fzf ;;
+  esac
+  rm -f "$DEV/tools/$f"
 }
 
 install_helm() {
   [ -x "$DEV/bin/helm" ] && return 0
-  local tag
+  local tag f
   tag="$(latest_tag helm/helm)"
+  f="helm-$tag-$(os)-$(arch).tar.gz"
   info "helm $tag"
-  fetch "https://get.helm.sh/helm-$tag-linux-$(arch).tar.gz" | tar -xzO "linux-$(arch)/helm" >"$DEV/bin/helm.part"
+  download "https://get.helm.sh/$f" "$(sum_in "https://get.helm.sh/$f.sha256sum" "$f")" "$DEV/tools/$f"
+  tar -xzOf "$DEV/tools/$f" "$(os)-$(arch)/helm" >"$DEV/bin/helm.part"
+  rm -f "$DEV/tools/$f"
   chmod +x "$DEV/bin/helm.part" && mv "$DEV/bin/helm.part" "$DEV/bin/helm"
+}
+
+install_kubectl() {
+  [ -x "$DEV/bin/kubectl" ] && return 0
+  local url
+  url="https://dl.k8s.io/release/$(fetch https://dl.k8s.io/release/stable.txt)/bin/$(os)/$(arch)/kubectl"
+  get_bin kubectl "$url" "$(sum_in "$url.sha256" kubectl)"
 }
 
 install_zsh_setup() {
@@ -167,10 +329,15 @@ install_npm_tools() {
 
 check_docker() {
   if ! have docker; then
-    info "WARNING: no docker command. Install Docker Desktop and turn on WSL integration"
-    info "for this distro (or install Docker Engine), then run ./dev setup again."
+    if [ "$(os)" = darwin ]; then
+      info "WARNING: no docker command. Install Docker Desktop, or Colima"
+      info "(brew install colima docker, then colima start), then run ./dev setup again."
+    else
+      info "WARNING: no docker command. Install Docker Desktop and turn on WSL integration"
+      info "for this distro (or install Docker Engine), then run ./dev setup again."
+    fi
   elif ! docker info >/dev/null 2>&1; then
-    info "WARNING: docker is installed but not running (start Docker Desktop)."
+    info "WARNING: docker is installed but not running (start Docker Desktop, or colima start)."
   else
     info "docker: ok"
   fi
@@ -256,9 +423,10 @@ cmd_setup() {
   install_go
   install_node
   install_uv
-  get_bin jq "https://github.com/jqlang/jq/releases/latest/download/jq-linux-$(arch)"
+  # jq names macOS macos, not darwin.
+  get_release_bin jq jqlang/jq "jq-$(os | sed 's/^darwin$/macos/')-$(arch)" sha256sum.txt
   install_fzf
-  get_bin kubebuilder "https://go.kubebuilder.io/dl/latest/linux/$(arch)"
+  get_release_bin kubebuilder kubernetes-sigs/kubebuilder "kubebuilder_$(os)_$(arch)" checksums.txt
 
   if is_lite; then
     step "Lite device (THOPUS_CLUSTER=none): skipping Docker, Kind, kubectl and Helm"
@@ -266,10 +434,8 @@ cmd_setup() {
     step "Kind, kubectl, Helm, Docker"
     # The newest release, not kind.sigs.k8s.io/dl/latest: that is a build of
     # Kind's main branch, whose default node image may not be released yet.
-    [ -x "$DEV/bin/kind" ] ||
-      get_bin kind "https://github.com/kubernetes-sigs/kind/releases/download/$(latest_tag kubernetes-sigs/kind)/kind-linux-$(arch)"
-    [ -x "$DEV/bin/kubectl" ] ||
-      get_bin kubectl "https://dl.k8s.io/release/$(fetch https://dl.k8s.io/release/stable.txt)/bin/linux/$(arch)/kubectl"
+    get_release_bin kind kubernetes-sigs/kind "kind-$(os)-$(arch)" "kind-$(os)-$(arch).sha256sum"
+    install_kubectl
     install_helm
     check_docker
   fi

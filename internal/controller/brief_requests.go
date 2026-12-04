@@ -41,7 +41,7 @@ import (
 // spec.releases repository that takes them, opened by a person the entry
 // allows, kept in status.requests. A stranger's issue is never kept, nor
 // commented on. Each spec.requestSources entry is read the same way
-// (docs/plans/requests-and-chat.md, step 10): its tracker lists the open
+// (docs/plans/done/requests-and-chat.md, step 10): its tracker lists the open
 // items that carry its label, and each is a request, whoever made it.
 
 const (

@@ -81,7 +81,7 @@ type BriefSpec struct {
 	Releases []BriefRelease `json:"releases,omitempty"`
 
 	// requestSources are trackers the Brief takes requests from, besides the
-	// GitHub issues of a releases repository (docs/plans/requests-and-chat.md,
+	// GitHub issues of a releases repository (docs/plans/done/requests-and-chat.md,
 	// decisions 12 to 15): a Linear team or a Jira project, where an open item
 	// with the entry's label is a request. Nothing reads them yet (step 10).
 	// +listType=map

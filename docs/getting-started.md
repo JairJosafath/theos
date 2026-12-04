@@ -160,6 +160,22 @@ The release requests about 2.1 CPU and 3.4 GiB of memory; on a two-CPU node
 see [the chart's README](../dist/chart/README.md#install) for what to turn
 down.
 
+**Check what you installed.** Every image and the chart a release publishes
+are signed by its *Release* workflow, keyless with cosign, and each image
+carries a signed SPDX SBOM and build provenance (#51). Check the operator's
+image against the workflow's identity on the release's tag:
+
+```bash
+cosign verify "ghcr.io/jairjosafath/thopus/operator:$VERSION" \
+  --certificate-identity "https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/v$VERSION" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+`hack/verify-signatures.sh "v$VERSION"`, in a checkout of a release that has it, checks every image, its
+SBOM and the chart the same way; [the chart's README](../dist/chart/README.md#signed-images)
+shows how to make the cluster refuse an image that doesn't pass. Releases
+from before signing began carry no signature.
+
 ## 2. The agents' token
 
 The agents run Claude Code, which signs in with a long-lived token. Make one
@@ -835,8 +851,10 @@ provider serves. In the Kind test rig that is the Gitea in the
 cluster, which the node can't resolve by its Service name, so `make cluster`
 maps it for containerd (`hack/kind.sh registry-hosts`) to the Service's fixed
 ClusterIP, over plain HTTP. That is the test rig's shortcut: a real
-cluster pulls from a registry with a real name and TLS (#121), and the
-organization is public, so the pull and the clone need no credential.
+cluster pulls from a registry with a real name and TLS, which the chart's
+Gitea gets from `gitea.externalURL` ([Gitea outside the
+cluster](#gitea-outside-the-cluster)), and the organization is public, so the
+pull and the clone need no credential.
 
 ## Release a Brief's app
 
@@ -1018,6 +1036,15 @@ kubectl -n cel-lens get brief cel-lens -o jsonpath='{.status.conditions[?(@.type
 | `TrackerError` | GitHub answered something the factory doesn't expect; the message says what. It reads again on the next ten minutes. |
 
 Releases still publish while requests can't be read.
+
+### Take requests from Linear or Jira
+
+A Brief can also take requests from a Linear team or a Jira Cloud project,
+in `spec.requestSources`: an open item that carries a label you choose is a
+request, `Ask` by default, and the factory answers on the item and closes
+it. Each page says how to make the account and its token, the scopes it
+needs and what the factory writes: [Linear](requests-linear.md) and
+[Jira](requests-jira.md).
 
 ## Start small: let the factory merge only what you are sure of
 
@@ -1423,8 +1450,11 @@ one job.
 
 The machines reach Gitea from the internet, so the GitProvider's
 `ci.giteaActions.publicURL` gives Gitea's public address, `https://` on port
-443, the one port their fence lets out; the chart's in-cluster Gitea has
-none, so remote CI is off until you set it:
+443, the one port their fence lets out. The chart sets it on its Gitea's
+GitProviders from `gitea.externalURL` when that is such an address
+([Gitea outside the cluster](#gitea-outside-the-cluster)); without one the
+chart's in-cluster Gitea has none, so remote CI is off until you set it, on
+the chart or on a GitProvider of your own:
 
 ```bash
 kubectl -n webshop patch gitprovider gitea --type merge \
@@ -1634,10 +1664,144 @@ who can exec into it or read its token as short as for the operator. Reads
 stay the ServiceAccount's, the same for everyone who reaches the page. A
 restart of the UI, or the ID token's expiry, signs everyone out.
 
+## Gitea outside the cluster
+
+The chart's Gitea answers at `http://gitea.gitea.svc.cluster.local:3000`, a
+name only the cluster's pods resolve: people reach it by port-forward, and
+the cluster's nodes, which resolve names with their own DNS, can't pull an
+image from its registry. One setting gives it an address outside the
+cluster (#121):
+
+```yaml
+gitea:
+  externalURL: https://git.example.com
+  ingress:
+    enabled: true
+    className: nginx                  # empty: the cluster's default class
+    tlsSecretName: gitea-tls          # yours or cert-manager's
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"   # image layers are large
+```
+
+Without an Ingress, `gitea.service.type: LoadBalancer` (or `NodePort`, with
+`gitea.service.nodePort`) serves Gitea on port 3000 over plain HTTP; put
+your own proxy with TLS in front, and give its address as `externalURL`.
+
+What the address changes:
+
+- **Gitea's `ROOT_URL` and `DOMAIN`.** The links Gitea makes (issues, pull
+  requests, clone URLs, the registry's sign-in) use it. The operator, the
+  seed and the agents keep talking to Gitea at its in-cluster URL, the
+  GitProviders' `url`.
+- **The UI.** It links repositories, issues and pull requests at the
+  address, and drops the port-forward note.
+- **Remote CI.** With an `https://` address on port 443, the chart's
+  GitProviders get it as `ci.giteaActions.publicURL`, so a remote test
+  environment runs CI jobs ([Run CI jobs on it](#run-ci-jobs-on-it)).
+- **Deploys to this cluster.** An Application names a Container's image by
+  the registry the operator pushed it to, the in-cluster name. Give the
+  `argoCD` DeployTarget the address's host as `imageRegistry` and the
+  operator copies each release's image there (the same Gitea and
+  repository, under its public name) and names that copy, which every node
+  pulls over TLS:
+
+  ```yaml
+  argoCD:
+    destination: {namespace: webshop-apps}
+    imageRegistry: git.example.com
+  ```
+
+  The copy signs in with the target's Secret's `registryUsername` and
+  `registryPassword`, a Gitea user with write access to the organization's
+  packages (`credentialsSecretRef`). An address on plain HTTP needs
+  `imageRegistryInsecure: true` and each node's container runtime told to
+  pull from it without TLS; the Kind rig's `hack/kind.sh registry-hosts`
+  shows how for containerd.
+
+Gitea gives the address to every CI job, which fetches the repository from
+it, and its registry sends the operator there to sign in before a push, so
+the address must reach Gitea from the cluster's pods as well as from
+outside. A CI job's fence lets it out to DNS, Gitea's pod and HTTPS on 443
+at public addresses only: an Ingress whose address is private (an internal
+load balancer) leaves in-cluster CI unable to fetch. Check a CI run after
+the upgrade. Unset, nothing changes: Gitea, the UI and CI keep the
+in-cluster address, as on the quickstart's Kind cluster.
+
+## When a node goes away
+
+thopus is distributed in its agents, not in the factory around them. With
+the chart's defaults the parts every run depends on are single pods, and
+the chart's Gitea holds the install's state on one volume, so draining or
+losing the node that holds it stops the factory until Gitea is back. Nothing
+in the chart is highly available by default, and the chart's Gitea is not
+highly available whatever you set (#124).
+
+What one node's loss costs, with the chart's defaults, and what to set to
+cost less:
+
+| Part | Default | When its node goes away | To cost less |
+| --- | --- | --- | --- |
+| Gitea | one pod, `Recreate`, a ReadWriteOnce volume holding every repository, issue, package, image and CI log, and SQLite | every Crew, clone, push, CI job and image pull from its registry stops. On a node-local StorageClass (Kind's and k3s's default) Gitea can't start anywhere else: it waits for the node, and a node gone for good takes the data with it. On a network StorageClass it starts on another node once the volume detaches | `gitea.persistence.storageClassName`: a network class, set at install (a bound volume keeps its class). `gitea.database`: a database server of yours instead of SQLite. Or a Git host of your own that survives a node: `gitea.enabled: false` and `gitProviders` |
+| Operator | `manager.replicas: 1`, leader election | nothing reconciles until its pod runs again | `manager.replicas: 2` with `manager.topologySpreadConstraints` or `affinity`: the standby leads within the lease, a minute |
+| UI | `ui.replicas: 1` | the UI is gone until its pod runs again; the health view's last hour starts again | `ui.replicas: 2` or more: spread over nodes, with a PodDisruptionBudget. Refused with `ui.auth.oidc`'s sign-in, which a pod keeps in its memory |
+| Model proxy | `agents.modelProxy.replicas: 2`, a PodDisruptionBudget | the other replica serves | — |
+| Agents' runs | a Sandbox each, and a checkpoint volume (`checkpointStorageClass`) | a run resumes from its checkpoint where the volume can attach: on node-local storage, not on another node | a network class as `checkpointStorageClass` |
+| Shared CI runners (the templates' checks) | one pod per label | that label's checks wait | `runners.<label>.replicas` |
+| A project's CI runners | the operator's pool per label | the operator makes the pool's pods again | — |
+| Chat (`chat.enabled`) | thopus-chat, one pod; the homeserver, a StatefulSet of one on a ReadWriteOnce volume | the Chats are silent until they run again; the homeserver, as Gitea, moves only on a network StorageClass | `chat.homeserver.persistence.storageClassName`, or a homeserver of your own (`chat.homeserverURL`). thopus-chat stays one pod: two would answer each command twice |
+
+Kubernetes gives an unreachable node's pods about five minutes before it
+starts them elsewhere, and a ReadWriteOnce volume on a node that is gone
+rather than drained takes some more minutes to detach. A drain moves Gitea
+in the time its volume takes to detach and attach, and Gitea to start. A Gitea, homeserver or operator kept
+to one pod gets no PodDisruptionBudget: it would block every drain.
+
+A database server for Gitea:
+
+```yaml
+gitea:
+  persistence:
+    storageClassName: gp3          # a network class: the repositories stay on the volume
+  database:
+    type: postgres                 # or mysql
+    host: gitea-db.example.com:5432
+    name: gitea
+    user: gitea
+    sslMode: require               # disable, require or verify-full
+    existingSecret: gitea-db       # yours, in Gitea's namespace
+    existingSecretKey: password
+```
+
+```sh
+kubectl -n gitea create secret generic gitea-db --from-file=password=./gitea-db-password
+```
+
+The database then outlives Gitea's pod and its node, and has whatever
+failover your server has, such as a cloud's managed database across zones;
+the repositories, packages and images stay on the volume, so Gitea still
+runs one pod and still moves only with a network StorageClass. Running the
+chart's Gitea on more than one pod would also take shared storage
+(ReadWriteMany), a shared cache, session store and queue, and a shared
+issue indexer, which the chart doesn't set up: for that, run a Gitea of
+your own and give it to the factory in `gitProviders`. The choice is made
+at install: the chart doesn't move a SQLite database's contents to the
+server (`gitea dump` and a restore do).
+
+With `manager.replicas` above 1, only the leader listens on
+`gitEvents.port`, while the Service sends to every replica: a delivery that
+reaches the standby is refused. Polling is the factory's contract, so a
+missed Git event only makes a wait longer; an alert sender that retries
+(Alertmanager does) delivers on a later try.
+
 ## Next
 
 - A repository you already have: [adopt.md](adopt.md) puts a Crew on it as
   it is, with its own check command and CI.
+- The project's Chat on Slack instead of Matrix: [chat-slack.md](chat-slack.md)
+  makes the Slack app and gives each token its scopes; requests from Linear
+  or Jira: [requests-linear.md](requests-linear.md),
+  [requests-jira.md](requests-jira.md).
 - Alerts from the Alertmanager or Sentry that watch your apps:
   [alerts.md](alerts.md) files them as bugs in the Containers' repositories.
 - Your own project: add it to `gitea.projects` and `helm upgrade` with the

@@ -1,6 +1,7 @@
 // Who the UI acts as, from GET ui/session (see server.mjs), and signing out.
 // With OIDC on, every write needs a person signed in at /ui/login.
 
+import type { GitLink } from '../lib/gitLinks'
 import { ApiError, errorFromResponse } from './watch'
 
 /** How the UI server acts: off (Briefs only), as its service account, or as the person signed in. */
@@ -15,6 +16,8 @@ export interface UiSession {
   /** Where to sign in and out; set only with OIDC. */
   login?: string
   logout?: string
+  /** Where the Git hosts' in-cluster addresses open from a browser (GIT_PUBLIC_URLS, #121). */
+  gitLinks?: GitLink[]
 }
 
 /** The UI server's session answer; rejects with the server's message when it refuses. */

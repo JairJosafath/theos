@@ -37,7 +37,7 @@ var giteaAllowlist = map[string]int{
 	"api/v1beta1/brief_types.go":                                  1,
 	"api/v1beta1/deploytarget_types.go":                           1,
 	"api/v1beta1/framework_types.go":                              1,
-	"api/v1beta1/gitprovider_types.go":                            18, // #81: the runner pool by its member, moved out of the controllers
+	"api/v1beta1/gitprovider_types.go":                            17, // #81: the runner pool by its member, moved out of the controllers
 	"api/v1beta1/standard_types.go":                               1,
 	"api/v1beta1/zz_generated.deepcopy.go":                        10,
 	"cmd/main.go":                                                 3,
@@ -188,9 +188,11 @@ var giteaAllowlist = map[string]int{
 	"test/chart/catalog_test.go":                                  18,
 	"test/chart/chat_test.go":                                     1,
 	"test/chart/git_events_test.go":                               27,
+	"test/chart/gitea_address_test.go":                            92, // #121: the chart's Gitea at an address outside the cluster
 	"test/chart/gitprovider_pool_test.go":                         15,
 	"test/chart/gitproviders_test.go":                             3,
 	"test/chart/keep_secrets_test.go":                             40,
+	"test/chart/node_loss_test.go":                                78, // #124: what one node's loss costs, the chart's Gitea database
 	"test/chart/packages_test.go":                                 10,
 	"test/chart/sample_releases_test.go":                          6,
 	"test/chart/sample_webshop_test.go":                           1,

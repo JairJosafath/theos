@@ -382,6 +382,71 @@ var _ = Describe("Crew", func() {
 		Expect(gitFake.Issue(ns, "orders-api", n).State).To(Equal("closed"))
 	})
 
+	// implementedPull runs a Crew's Task to round 1's pull request at sha-1,
+	// its checks not yet in, and returns the pull request.
+	implementedPull := func(ns string) ports.PullRequest {
+		readyContainer(ns)
+		crewAgents(ns, 2)
+		gitFake.AddIssue(ns, "orders-api", "Validate orders", clearIssue, []string{model.LabelReady})
+		mustCreate(newCrew(ns))
+		Eventually(func(g Gomega) { sandboxExists(g, ns, "orders-api-1-r1-implement") }, "30s").Should(Succeed())
+		gitFake.PushBranchHead(ns, "orders-api", "task/orders-api-1", "sha-1")
+		finishSandbox(ns, "orders-api-1-r1-implement", "orders-api-1", &agentrunner.Result{Role: "implement", Commit: "sha-1"}, "")
+		var pr ports.PullRequest
+		Eventually(func(g Gomega) {
+			g.Expect(getTask(g, ns, "orders-api-1").Status.Phase).To(Equal(c4v1beta1.TaskChecking))
+			pulls := gitFake.PullRequests(ns, "orders-api")
+			g.Expect(pulls).To(HaveLen(1))
+			pr = pulls[0]
+		}, "30s").Should(Succeed())
+		return pr
+	}
+
+	It("#303: merges main into a branch behind it before the review starts, in the same round", func() {
+		ns := newProjectNamespace()
+		pr := implementedPull(ns)
+
+		By("taking main in once the checks pass, as another change merged since the branch took main in")
+		gitFake.FallBehind(ns, "orders-api", pr.Number)
+		gitFake.SetChecks(ns, "orders-api", "sha-1", "success")
+		var head string
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, "orders-api-1")
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskChecking))
+			g.Expect(task.Status.Round).To(Equal(int32(1)), "main moving costs no round")
+			g.Expect(task.Status.MergeWhenChecksPass).To(BeFalse(), "nobody approved it yet")
+			g.Expect(task.Status.Commit).NotTo(Equal("sha-1"))
+			g.Expect(task.Status.Commit).To(Equal(gitFake.PullRequests(ns, "orders-api")[0].HeadSHA))
+			g.Expect(task.Status.History).To(ContainElement(HaveField("Reason", "UpdatingBranch")))
+			head = task.Status.Commit
+		}, "30s").Should(Succeed())
+		Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, "orders-api-1-r1-review-a1"), newSandbox()))).
+			To(BeTrue(), "no review starts on a branch behind main")
+
+		By("reviewing the new head once its checks pass")
+		gitFake.SetChecks(ns, "orders-api", head, "success")
+		Eventually(func(g Gomega) { sandboxExists(g, ns, "orders-api-1-r1-review-a1") }, "30s").Should(Succeed())
+		Expect(getTask(Default, ns, "orders-api-1").Status.Round).To(Equal(int32(1)))
+	})
+
+	It("#303: sends a conflict with main found before the review to the implementer, costing no round", func() {
+		ns := newProjectNamespace()
+		pr := implementedPull(ns)
+
+		gitFake.Conflict(ns, "orders-api", pr.Number, true)
+		gitFake.SetChecks(ns, "orders-api", "sha-1", "success")
+		Eventually(func(g Gomega) {
+			task := getTask(g, ns, "orders-api-1")
+			g.Expect(task.Status.Phase).To(Equal(c4v1beta1.TaskImplementing))
+			g.Expect(task.Status.Round).To(Equal(int32(1)), "a conflict with main costs no round")
+			g.Expect(task.Status.Feedback).To(Equal(model.ReviewConflictFeedback))
+			g.Expect(task.Status.History).To(ContainElement(HaveField("Reason", "ResolvingConflicts")))
+		}, "30s").Should(Succeed())
+		Eventually(func(g Gomega) { sandboxExists(g, ns, "orders-api-1-r1-implement-s1") }, "30s").Should(Succeed())
+		Expect(apierrors.IsNotFound(k8sClient.Get(ctx, key(ns, "orders-api-1-r1-review-a1"), newSandbox()))).
+			To(BeTrue(), "no reviewer runs on a conflict")
+	})
+
 	// approvedBehindMain runs a Crew's Task to its approval while main moved since
 	// its checks ran, and returns the head the operator merged main into.
 	approvedBehindMain := func(ns string) (pr ports.PullRequest, head string) {

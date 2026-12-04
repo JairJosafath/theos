@@ -144,7 +144,7 @@ func (r *ChatReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 	}
 
 	// The operator reads no rooms and opens no connection to the host, so
-	// it takes the bot's token alone (docs/plans/requests-and-chat.md,
+	// it takes the bot's token alone (docs/plans/done/requests-and-chat.md,
 	// decision 9).
 	host, err := hosts(ports.ChatConfig{Address: check.Homeserver, Token: string(secret.Data[system.TokenKey])})
 	if err == nil {

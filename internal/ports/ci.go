@@ -144,3 +144,9 @@ type OwnerActions interface {
 	// is safe to repeat: one that is gone already is no error.
 	DeleteActionsSecret(ctx context.Context, name string) error
 }
+
+// ErrNoOwnerActions is the error of an OwnerActions call on an owner that has
+// no Actions variables or secrets of its own, such as a personal account on
+// GitHub, where only an organization's are shared by its repositories
+// (#418). The caller leaves the owner's Actions alone.
+var ErrNoOwnerActions = errors.New("the owner has no Actions variables or secrets of its own")

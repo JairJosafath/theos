@@ -13,6 +13,16 @@ manager:
   ##
   enabled: true
 
+  ## The operator elects a leader (--leader-elect), so a second replica is a
+  ## standby that takes over within the lease (--leader-elect-lease-duration,
+  ## a minute) when the leader's node goes away; with one, nothing reconciles
+  ## until Kubernetes starts the pod again elsewhere (#124). Spread them over
+  ## nodes with topologySpreadConstraints or affinity below. Only the leader
+  ## listens on gitEvents.port, while Service <release>-git-events sends to
+  ## every replica: a delivery that reaches the standby is refused. Polling is
+  ## the contract, so a missed Git event only makes a wait longer; an alert
+  ## sender that retries (Alertmanager does) delivers on a later try.
+  ##
   replicas: 1
 
   image:
@@ -385,6 +395,15 @@ networkPolicy:
 ui:
   enabled: true
 
+  ## How many UI pods (#124). Above 1 they spread over nodes, with a
+  ## PodDisruptionBudget keeping one up through a drain, so one node's loss
+  ## leaves the UI serving. Each pod samples the health view on its own, so
+  ## its last hour starts again on a pod that is new. The chart refuses more
+  ## than 1 with ui.auth.oidc's sign-in on: a pod keeps who is signed in in its
+  ## memory, and another pod would not know them.
+  ##
+  replicas: 1
+
   image:
     repository: ghcr.io/jairjosafath/thopus/ui
     ## Image tag (defaults to Chart.appVersion if not set): a released chart
@@ -612,6 +631,51 @@ gitea:
   ##
   namespace: gitea
   createNamespace: true
+  ## Gitea's address outside the cluster (#121), scheme://host[:port] with no
+  ## path, such as https://git.example.com: the one address people, remote
+  ## test environments and the cluster's nodes reach it at. Set, it is Gitea's
+  ## ROOT_URL and its host DOMAIN, so the links Gitea makes (issues, pull
+  ## requests, clone URLs) and its container registry's sign-in use it; the
+  ## UI links repositories there (ui's GIT_PUBLIC_URLS); and, https on 443,
+  ## it is the publicURL of the chart's GitProviders' CI block, so remote CI
+  ## runs. The operator, the seed and the agents still talk to Gitea at its
+  ## in-cluster URL. Gitea gives the address to every CI job, which fetches
+  ## from it, and its registry sends the operator there to sign in, so it
+  ## must reach Gitea from the cluster's pods too: the CI fence lets a job out
+  ## to HTTPS on 443 at public addresses only.
+  ## Something must serve it: gitea.ingress below, gitea.service's type, or
+  ## your own proxy. Nodes pull a Container's image by this host only when a
+  ## DeployTarget's argoCD.imageRegistry names it (docs/getting-started.md,
+  ## "Gitea outside the cluster"). Empty, the default: Gitea has only its
+  ## in-cluster URL, http://gitea.<namespace>.svc.cluster.local:3000.
+  ##
+  externalURL: ""
+  ## Gitea's Service, gitea, on port 3000. ClusterIP is the default; NodePort
+  ## or LoadBalancer serve it outside the cluster without an Ingress, over
+  ## plain HTTP unless something in front adds TLS.
+  ##
+  service:
+    type: ClusterIP
+    ## With type NodePort or LoadBalancer: the node port; empty, Kubernetes
+    ## picks one.
+    nodePort: null
+    ## Such as a cloud's load balancer settings.
+    annotations: {}
+  ## An Ingress for externalURL's host, to Service gitea, every path. It needs
+  ## externalURL. A container registry push sends layers of hundreds of MB in
+  ## one request: lift the controller's body size limit in annotations (with
+  ## ingress-nginx, nginx.ingress.kubernetes.io/proxy-body-size: "0").
+  ##
+  ingress:
+    enabled: false
+    # The IngressClass; empty: the cluster's default class.
+    className: ""
+    # The Ingress's annotations, such as cert-manager.io/cluster-issuer.
+    annotations: {}
+    # The kubernetes.io/tls Secret with the host's certificate, which you or
+    # cert-manager make; with an https externalURL and none, the controller's
+    # default certificate.
+    tlsSecretName: ""
   image:
     repository: gitea/gitea
     tag: 1.27.3-rootless
@@ -633,10 +697,40 @@ gitea:
     username: c4admin
     email: c4admin@factory.thopus.io
     # existingSecret: ""
+  ## Gitea's volume, ReadWriteOnce: every repository, package, image and CI
+  ## log of the install, and with database.type sqlite3 the database too. One
+  ## Gitea pod uses it at a time. With the default StorageClass of Kind or k3s
+  ## (node-local) the volume, and so Gitea, can never leave its node; with a
+  ## network StorageClass (a cloud's block storage, Longhorn, Ceph) a drained
+  ## or lost node's Gitea starts again on another node once the volume
+  ## detaches (docs/getting-started.md, "When a node goes away").
+  ##
   persistence:
     ## Empty: the cluster's default StorageClass.
     storageClassName: ""
     size: 1Gi
+  ## Gitea's database (#124). sqlite3, the default, keeps it in a file on the
+  ## volume above. postgres or mysql use a server you run, such as a cloud's
+  ## managed database with its own failover, so the database outlives the
+  ## volume's node and Gitea's own restarts; the repositories stay on the
+  ## volume. The password comes from existingSecret, a Secret you make in
+  ## Gitea's namespace, never from values. A database server does not make
+  ## the chart's Gitea run more than one pod: that needs shared storage, a
+  ## shared cache and queue, which the chart doesn't set up. For a Git host
+  ## that survives any one node, bring your own (gitProviders).
+  ##
+  database:
+    ## sqlite3, postgres or mysql.
+    type: sqlite3
+    ## With postgres or mysql: host:port (required).
+    host: ""
+    name: gitea
+    user: gitea
+    ## postgres and mysql: disable, require or verify-full.
+    sslMode: disable
+    ## With postgres or mysql: the Secret holding the user's password (required).
+    existingSecret: ""
+    existingSecretKey: password
   ## Its share of a busy node: at less CPU a CI build left it too little to
   ## answer its probes (docs/dev/devices.md, "CPU on the cluster device").
   ##
@@ -842,7 +936,7 @@ catalog:
         readsOperations: true
     - kind: Framework
       name: aws-lambda-go
-      ref: v1.8.0
+      ref: v1.9.0
       spec:
         displayName: Serverless API on AWS (Lambda, Go)
         description: "A serverless HTTP API on AWS: a Go Lambda on provided.al2023, built with go build, behind an API Gateway HTTP API with IAM auth, items in DynamoDB through the AWS SDK for Go v2, slog's JSON logs, alarms and a dashboard, and its CDK stack in TypeScript in infra/, which is its deployment, built for production (backups, tracing, data kept) or development. Connects the function to the table of a DataStore on the dynamodb Connector, or the Aurora PostgreSQL cluster of one on the rds Connector."
@@ -1052,7 +1146,7 @@ catalog:
         supportedTypes: [service, worker, job]
     - kind: Connector
       name: dynamodb
-      ref: v1.4.0
+      ref: v1.5.0
       spec:
         displayName: Amazon DynamoDB
         description: "An on-demand DynamoDB table in the Container's CDK stack, kept, protected and backed up in production like the Framework's own, with its name in DYNAMODB_TABLE_NAME and grants for the item calls to whatever the Framework connects (a function's role, a task's, an instance's). aws-lambda-ts, aws-lambda-py, aws-lambda-go, aws-fargate-ts, aws-ec2-ts, aws-queue-ts, aws-event-ts and aws-schedule-ts wire it; a Framework that doesn't fails the Container."
@@ -1288,6 +1382,15 @@ chat:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {cpu: 500m, memory: 256Mi}
+  ## A Chat with host: slack (docs/chat-slack.md): private channels in your
+  ## workspace, read over Socket Mode, so no Ingress. The bot's tokens are in
+  ## the Secret each Chat names, which you make; the chart renders none.
+  slack:
+    ## Slack's Web API (the operator's --chat-slack-api-url), http(s)://host
+    ## [/path]: https://slack.com/api, or GovSlack's. The operator writes it
+    ## into each Slack Chat's status, where thopus-chat reads it. Empty: the
+    ## operator's own default, the same address.
+    apiURL: https://slack.com/api
   ## An in-cluster Matrix homeserver, Tuwunel, with chat.enabled: StatefulSet
   ## and Service <release>-matrix on 8008, one replica on a volume kept on
   ## uninstall. Federation and registration are off: Job
@@ -1339,3 +1442,21 @@ chat:
     accounts: []
     ## How long the Job waits for the homeserver to answer.
     waitSeconds: 300
+
+## Requests from where a team already tracks work (docs/requests-linear.md,
+## docs/requests-jira.md): a Brief's spec.requestSources reads the labelled
+## items of a Linear team or a Jira project as requests and answers on them.
+## Each source names a Secret in the Brief's namespace that you make, read by
+## the operator alone; the chart renders none.
+##
+requests:
+  linear:
+    ## Linear's GraphQL API (the operator's --linear-api-url), http(s)://host
+    ## [/path]. Empty: the operator's own default, the same address.
+    apiURL: https://api.linear.app/graphql
+  jira:
+    ## Atlassian's API gateway for Jira Cloud (the operator's --jira-api-url),
+    ## https://host[/path]: a scoped API token calls
+    ## <apiURL>/ex/jira/<cloudID>, never the site. Empty: the operator's own
+    ## default, the same address.
+    apiURL: https://api.atlassian.com
