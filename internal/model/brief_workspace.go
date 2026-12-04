@@ -309,7 +309,7 @@ func renderParallel(ws BriefWorkspace) string {
 // request is from the GitHub user who opened it; a source's request is named
 // by its source and key alone, since whoever made a tracker's item chose the
 // name it shows, which is a field of model/requests.yaml and nothing more
-// (decision 15 of docs/plans/requests-and-chat.md).
+// (decision 15 of docs/plans/done/requests-and-chat.md).
 func writeRequests(b *strings.Builder, requests []Request) {
 	var issues int
 	var items []string

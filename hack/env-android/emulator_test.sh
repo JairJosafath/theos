@@ -30,7 +30,10 @@ if [ "\$*" = "shell getprop sys.boot_completed" ] && [ -e "$T/booted" ]; then pr
 echo "adb: no devices/emulators found" >&2
 exit 1
 EOF
-chmod +x "$T/bin/emulator" "$T/bin/adb"
+# emulator.sh runs in the Linux image, which has setsid; where the tests run
+# without one (macOS, #54), a stand-in that runs the command.
+command -v setsid >/dev/null || printf '#!/bin/sh\nexec "$@"\n' >"$T/bin/setsid"
+chmod +x "$T/bin/"*
 touch "$T/kvm"
 export PATH="$T/bin:$PATH" ANDROID_KVM="$T/kvm" ANDROID_EMULATOR_PID="$T/pid" ANDROID_EMULATOR_LOG="$T/log" \
   ANDROID_BOOT_POLL=0.1

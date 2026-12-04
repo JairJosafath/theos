@@ -375,7 +375,10 @@ change here.
     the stack's topic; the `EntryPoint` and `AlarmTopicArn` outputs.
     `infra/standard.test.ts` checks both tiers. Nothing at synth reads a
     context value but `tier`, or an environment variable. A change to what
-    the stack keeps, or how, updates `docs/runbook.md`, as a Standard change.
+    the stack keeps or alarms on updates `docs/runbook-resources.md` in the
+    same change, as any file of the Container; one to how it keeps the
+    site's files that `docs/runbook.md` doesn't cover updates that too, as a
+    Standard change.
 {{- end }}
 {{- if $tiered }}
     The stacks are built for a tier, `production` or `development`, which a
@@ -387,8 +390,10 @@ change here.
     {{ if or $queue $schedule $event }}dead-letter queue{{ else }}API{{ end }}{{ end }} with its alarms on the stack's topic; every stack with its
     `EntryPoint` and `AlarmTopicArn` outputs. `infra/standard.test.ts` checks
     both tiers. Nothing at synth reads a context value but `tier`, or an
-    environment variable. A change to what the stacks keep, or how, updates
-    `docs/runbook.md`, as a Standard change.
+    environment variable. A change to what the stacks keep or alarm on
+    updates `docs/runbook-resources.md` in the same change, as any file of
+    the Container; one to how they keep data that `docs/runbook.md` doesn't
+    cover updates that too, as a Standard change.
 {{- end }}
 12. **Releases:** user-visible changes get a `CHANGELOG.md` entry under
     "Unreleased"; the version in `{{ if $py }}pyproject.toml{{ else }}package.json{{ end }}` changes only in a release issue.
@@ -436,10 +441,12 @@ Offline digests (read the one for what you are touching):
   Serverless Applications Lens, pillar{{ end }} by pillar, with the CDK Nag rules that
   enforce each
 {{ if $tiered -}}
-- `docs/runbook.md`: restoring the data, rolling a deployment back, and what
-  each alarm means
+- `docs/runbook.md`: restoring the data and rolling a deployment back;
+  `docs/runbook-resources.md`, the Container's: what the stacks keep, what
+  each alarm means and the steps particular to them
 {{ else if and $site $operations -}}
-- `docs/runbook.md`: restoring the site's files, rolling a deployment back,
+- `docs/runbook.md`: restoring the site's files and rolling a deployment
+  back; `docs/runbook-resources.md`, the Container's: what the stack keeps
   and what each alarm means
 {{ end -}}
 - `docs/style/principles.md`: cross-language principles, with sources

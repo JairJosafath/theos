@@ -327,6 +327,16 @@ func UpdatedBranch(p TaskProgress, head string) TaskProgress {
 	return p
 }
 
+// UpdatedForReview is the progress of a Task whose branch took in main at
+// head before its review started, as main had moved since the branch took
+// it in (#303): it waits for head's checks, and is reviewed once they pass,
+// in the same round.
+func UpdatedForReview(p TaskProgress, head string) TaskProgress {
+	p = UpdatedBranch(p, head)
+	p.MergeWhenChecksPass = false
+	return p
+}
+
 // SquashOutcome is how a squash of the reviewed commit went.
 type SquashOutcome string
 

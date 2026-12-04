@@ -25,7 +25,7 @@ import (
 // says what the Chat controller and thopus-chat assumed of it before the
 // row: a Space, the token under accessToken and nothing more, HTML. Slack's
 // has no Space, the bot token and the app-level token, and mrkdwn
-// (docs/plans/requests-and-chat.md, decisions 5 and 9).
+// (docs/plans/done/requests-and-chat.md, decisions 5 and 9).
 func TestChatSystems(t *testing.T) {
 	if got := ChatSystemNames(); !slices.Equal(got, []string{ChatMatrix, ChatSlack}) {
 		t.Errorf("ChatSystemNames() = %q, want matrix and slack", got)
