@@ -248,6 +248,64 @@ replaced; the public key's `key_id` and base64 key; 404 for an owner that
 is no organization). Not verified against github.com: that a 404, not a
 403, answers a classic token without `admin:org`.
 
+### Part d: reading the project's other repositories
+
+- **A second credential, that reads and writes nothing.** An agent's
+  installation token reaches its own repository, and a job's
+  `GITHUB_TOKEN` its own, so neither fetches a Go module or clones a
+  related Container from another private repository of the project.
+  `ports.ReadAccess` is an optional capability of a host whose agent
+  token reaches one repository: the GitHub adapter mints an installation
+  token of the App for the named repositories with `contents: read` and
+  nothing else (at most 500, GitHub's limit), and refuses one that came
+  back wider, as for an agent's (`mint`, shared with `EnsureAgentAccess`).
+  It is not kept for revocation: it writes nothing, and runs out within
+  its hour. Gitea's agent bots read the owner's repositories already, so
+  the Gitea adapter has no need of it. **The repositories** are the
+  project's Containers on the same GitProvider that have a repository
+  (`projectRepositories`), the run's own among them; a Brief's are not.
+- **A run** gets it in a Secret of its own, `<container>-agent-read`,
+  with a `repositories` key, so a Container added since mints it again,
+  minted with the agent's at a run's start and renewed with it while the
+  run goes on (part c). The sandbox mounts its `username` and `token` at
+  `/etc/thopus-agent/git-read` (`THOPUS_GIT_READ_DIR`). thopus-agent
+  writes a Git config, included from `~/.gitconfig`, that rewrites every
+  URL below the owner's to carry the read credential and the job's own
+  repository to itself, the longer match, which git then sends `.netrc`'s
+  agent credential for. So git and go (through git, for a `GOPRIVATE`
+  path) fetch the owner's other repositories with it, a related
+  Container's clone too, while the push to the run's own repository keeps
+  the agent's. The file is replaced, by a rename, when the mounted Secret
+  changes. `TestReadAccess418` (`internal/agentrunner`) reads the
+  rewritten URLs back with `git ls-remote --get-url`, then clones a
+  sibling repository with the second read token once the agent's and the
+  first read token are gone.
+- **A CI job** gets it in its repository's own Actions secret
+  `THOPUS_READ_TOKEN` (`ports.RepositoryActions`, sealed with the
+  repository's key): one token for the GitProvider's repositories in the
+  project, set on each, minted again by the Project reconciler once it is
+  within `model.TokenRenewBefore` of its end or a repository was added,
+  which wakes it then. A repository's own secret, not the
+  organization's: two Projects on one organization would overwrite one
+  organization secret, and a repository outside the project would read
+  it. The GitHub workflows of aws-standard v1.32.0, go-operator-standard
+  v1.11.0, go-standard v1.14.0, python-standard v1.14.0, ts-standard
+  v1.14.0 and gitea-release v1.13.0 write it to `~/.netrc` in place of
+  the job's token when it is set; npm keeps the job's token, which may
+  read packages where an installation token can't
+  (`TestGitHubJobsFindTheOwnersPackages`). What they render without it,
+  and for Gitea Actions, is what it was.
+- **The fence.** A job of a pull request an agent opened runs with the
+  repository's secrets, so code an agent wrote can read
+  `THOPUS_READ_TOKEN`: it reads what the agent's own run reads with its
+  read credential, and writes nothing. No secret that writes is given to
+  a repository's jobs.
+- The envtest spec "Reading a project's other repositories on GitHub
+  (#418)" finds the repository's `THOPUS_READ_TOKEN` and a run's mounted
+  read credential, each reading the repository on the fake GitHub;
+  `TestReadAccess418` and `TestRepositoryActionsSecret418` cover the
+  adapter, with the fake serving a repository's secrets.
+
 ## What step 1 found
 
 - The fake serves Git with Git's own `git-http-backend` through
