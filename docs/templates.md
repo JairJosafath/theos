@@ -666,7 +666,7 @@ of the first one's (#274); a stack test builds two and compares them.
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.35.0)
+### aws-standard (v1.36.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -738,9 +738,17 @@ request as its last commit when no operator moves it; `AGENTS.md` says
 which review rules a package that isn't the entry point (a library, a
 fixture, a dev tool) is held to; and the pull request template's stack
 sections apply only when the change touches the stack
-(`TestAWSStandardGuidesHoldWithoutTheOperator277`, #277).
+(`TestAWSStandardGuidesHoldWithoutTheOperator277`, #277). Since v1.35.0
+`AGENTS.md`'s review rule 15 says a host name that decides access is
+lowercased, loses one trailing dot and is compared only as plain ASCII LDH,
+with IP literals and punycode refused unless the code says why, and that
+the repository's own tools fetch only over https, from hosts named in the
+code, following no redirect, unless a digest the code holds checks what
+they fetched; the reviewer guide's *Security code, adversarially* holds
+security code to both and to the domain's common mistakes
+(`TestAWSStandardRulesOnHostsAndFetches320`, #320).
 
-Since v1.35.0 a GitHub job reads the project's other repositories, a Go module
+Since v1.36.0 a GitHub job reads the project's other repositories, a Go module
 of a sibling private repository among them, with the repository's own Actions
 secret `THOPUS_READ_TOKEN`, which the operator keeps where the GitProvider has
 a GitHub App (#418).

@@ -495,7 +495,7 @@ func TestAWSStandardGuidesHoldWithoutTheOperator277(t *testing.T) {
 		"docs/agents/reviewer.md": {
 			"**Where the work comes from.**", "Without the operator (a person, or an agent they run",
 			"a Standard change rides in the same pull request",
-			"**A package that isn't the", "review rules `AGENTS.md` says apply to it (after rule 14)",
+			"**A package that isn't the", "review rules `AGENTS.md` says apply to it (after rule 15)",
 		},
 	}
 	// Each CI system's pull request template is the same file.
@@ -552,6 +552,40 @@ func TestAWSStandardGuidesHoldWithoutTheOperator277(t *testing.T) {
 			for _, w := range []string{"If this changes the stack", `"No change to the stack."`, "which of AGENTS.md's review rules don't apply"} {
 				if !strings.Contains(template, w) {
 					t.Errorf("the pull request template lacks %q", w)
+				}
+			}
+		})
+	}
+}
+
+// aws-standard's AGENTS.md says how a host name that decides access is
+// compared, and where the repository's own tools may fetch from; the
+// reviewer guide's adversarial section for security code holds code to both
+// and to the domain's common mistakes (#320).
+func TestAWSStandardRulesOnHostsAndFetches320(t *testing.T) {
+	says := map[string][]string{
+		"AGENTS.md": {
+			"15. **Host names and what tools fetch:**", "lowercased and loses one trailing dot",
+			"plain ASCII LDH", "compared only in that form", "U+00AD", "U+3002", "fullwidth letters",
+			"IP literals and punycode (`xn--` labels) are refused unless the code says why",
+			"fetch only over `https`, only from hosts named in the code, and follow no redirect",
+			"against a digest it already holds", "12, 13, 14 and 15 hold for all",
+		},
+		"docs/agents/reviewer.md": {
+			"## Security code, adversarially", "`AGENTS.md`'s rule 15 on host names",
+			"Rule 15 on what tools fetch", "U+00AD", "U+3002", "an `xn--` label",
+			"*Common mistakes*", "(after rule 15)",
+		},
+	}
+	for _, f := range awsFrameworks {
+		t.Run(f.Name, func(t *testing.T) {
+			r := renderAWS(t, f.Side, f.Name)
+			for path, want := range says {
+				doc := strings.Join(strings.Fields(string(r.Files[path].Data)), " ")
+				for _, w := range want {
+					if !strings.Contains(doc, w) {
+						t.Errorf("%s lacks %q", path, w)
+					}
 				}
 			}
 		})
