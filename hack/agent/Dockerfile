@@ -41,3 +41,12 @@ ENV IS_SANDBOX=1 \
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
     DISABLE_TELEMETRY=1
 ENTRYPOINT ["/usr/local/bin/thopus-agent"]
+
+# The repository the image comes from. GHCR connects a new package to the
+# repository this names, whoever pushes it first, a person included, rather
+# than leaving it unconnected under the owner, when the push is this image
+# alone: from inside an index (a multi-platform push, or buildx's default
+# attestations) GHCR doesn't read it (docs/dev/testenv.md, "The GHCR
+# packages"). Release passes its own repository, so a fork's names the fork.
+ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
+LABEL org.opencontainers.image.source=$IMAGE_SOURCE

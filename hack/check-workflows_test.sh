@@ -381,6 +381,12 @@ relwf "      actions: write" "$minor"
 sed -i 's/^    needs: check$/    needs: [other, check]/' "$T/wf/release.yml"
 "$CHECK" "$T/wf" 2>/dev/null
 check "release needing it among others passes" "$?" 0
+# Release pushes through hack/push-release.sh, which runs docker push.
+relwf "      actions: write" "$minor"
+sed -i -e 's/run: docker push x/run: hack\/push-release.sh/' -e '/^    needs: check$/d' "$T/wf/release.yml"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "release pushing with hack/push-release.sh without waiting fails too (#127)" \
+  "$(grep -c "release.yml: the job that pushes the images doesn't need the job that runs make check FORCE=1" <<<"$out")" 1
 
 relwf "      contents: write" "$minor"
 out=$("$CHECK" "$T/wf" 2>&1)
@@ -417,6 +423,10 @@ printf 'name: Release\non:\n  push:\n    tags: [v1]\n\njobs:\n  release:\n    pe
 out=$("$CHECK" "$T/wf" 2>&1)
 check "release removing the images before the push fails (#1636)" "$?" 1
 check "release removing the images before the push says so" "$(grep -c 'release.yml: the step that removes the images (docker rmi) comes before the one that pushes them' <<<"$out")" 1
+sed -i 's/run: docker push x/run: hack\/push-release.sh/' "$T/wf/release.yml"
+out=$("$CHECK" "$T/wf" 2>&1)
+check "release removing the images before hack/push-release.sh fails (#1636)" \
+  "$(grep -c 'release.yml: the step that removes the images (docker rmi) comes before the one that pushes them' <<<"$out")" 1
 
 # verwf RM: verify-release.yml whose last step, under RM, removes the images.
 verwf() {

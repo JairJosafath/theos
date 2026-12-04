@@ -20,3 +20,12 @@ RUN apt-get -o Acquire::Retries=5 update \
 # public HTTPS, which the environment's fence allows.
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 WORKDIR /work
+
+# The repository the image comes from. GHCR connects a new package to the
+# repository this names, whoever pushes it first, a person included, rather
+# than leaving it unconnected under the owner, when the push is this image
+# alone: from inside an index (a multi-platform push, or buildx's default
+# attestations) GHCR doesn't read it (docs/dev/testenv.md, "The GHCR
+# packages"). Release passes its own repository, so a fork's names the fork.
+ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
+LABEL org.opencontainers.image.source=$IMAGE_SOURCE

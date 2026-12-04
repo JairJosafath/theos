@@ -373,14 +373,15 @@ if [ -e "$rel" ]; then
 fi
 
 # Release's full check (#127): the job with a step that runs make check
-# FORCE=1, and whether the job that pushes the images needs it.
+# FORCE=1, and whether the job that pushes the images (docker push, or
+# hack/push-release.sh) needs it.
 if [ -e "$rel" ]; then
   IFS=$'\t' read -r full needed < <(awk '
     /^jobs:/ { injobs = 1; next }
     injobs && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { job = $1; sub(/:$/, "", job); next }
     job != "" && /run: make check FORCE=1[[:space:]]*$/ { full = job }
     job != "" && /^    needs:/ { n = $0; sub(/^    needs:[[:space:]]*/, "", n); gsub(/[\[\],]/, " ", n); needs[job] = n }
-    job != "" && /docker push / { pusher = job }
+    job != "" && /docker push |hack\/push-release\.sh/ { pusher = job }
     END {
       ok = 0
       if (full != "" && pusher != "") { c = split(needs[pusher], a, " "); for (i = 1; i <= c; i++) if (a[i] == full) ok = 1 }
@@ -397,13 +398,14 @@ if [ -e "$rel" ]; then
 fi
 
 # removal FILE: "yes" when a step of FILE under if: always() runs docker rmi,
-# then "yes" when it comes after the last step that runs docker push (or
-# there is none), for the workflows that leave images on the device (#1636).
+# then "yes" when it comes after the last step that runs docker push or
+# hack/push-release.sh, which runs it (or there is none), for the workflows
+# that leave images on the device (#1636).
 removal() {
   awk '
     function flush() {
       n++
-      if (run ~ /docker push /) push = n
+      if (run ~ /docker push |hack\/push-release\.sh/) push = n
       if (run ~ /docker rmi / && cond ~ /always\(\)/) rmi = n
       cond = ""; run = ""
     }

@@ -30,6 +30,12 @@ name: Release
 # draft from the pull requests merged since the previous release, the newest
 # published one below the tag (hack/previous-release.sh): a tag whose release
 # failed is not a release. The maintainer edits them on the release.
+# Every image and the chart is labelled org.opencontainers.image.source with
+# this repository, so GHCR connects each new package to it. A push that
+# fails is retried with backoff (GHCR can deny a new package's first push),
+# one still denied doesn't stop the others, and the step then names each
+# denied package and its settings page (hack/push-release.sh,
+# docs/dev/testenv.md, "The GHCR packages").
 # The tag must be dist/chart/Chart.yaml's version and the release
 # docs/getting-started.md installs, or nothing is built (hack/release.sh
 # --check); hack/release.sh X.Y.Z bumps both, merges and tags.
@@ -160,24 +166,40 @@ jobs:
           fi
           echo "VERSION=$version" >>"$GITHUB_ENV"
           echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY,,}" >>"$GITHUB_ENV"
+          # What org.opencontainers.image.source names on every image and the
+          # chart: GHCR connects a package to that repository (a fork's own).
+          echo "SOURCE=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" >>"$GITHUB_ENV"
 
+      # Each Dockerfile labels its image org.opencontainers.image.source
+      # (hack/check-image-source.sh); IMAGE_SOURCE makes it this repository,
+      # and the last command checks every image carries it, so no push makes
+      # a package that isn't connected to the repository. GHCR reads the
+      # label from a single image's config, not from inside an index, so no
+      # build adds the provenance or SBOM attestations that would make its
+      # push one (the SBOMs and provenance are attested after the push).
       - name: Build the images
         run: |
           set -x
-          docker build -t "$REGISTRY/operator:$VERSION" --build-arg VERSION="$VERSION" .
-          docker build -t "$REGISTRY/ui:$VERSION" --build-arg VERSION="$VERSION" -f ui/Dockerfile .
-          docker build -t "$REGISTRY/seed:$VERSION" -f hack/seed/Dockerfile .
-          docker build -t "$REGISTRY/base:$VERSION" hack/toolchain-base
-          docker build -t "$REGISTRY/go:$VERSION" hack/toolchain-go
+          src=(--build-arg IMAGE_SOURCE="$SOURCE" --provenance=false --sbom=false)
+          docker build -t "$REGISTRY/operator:$VERSION" "${src[@]}" --build-arg VERSION="$VERSION" .
+          docker build -t "$REGISTRY/ui:$VERSION" "${src[@]}" --build-arg VERSION="$VERSION" -f ui/Dockerfile .
+          docker build -t "$REGISTRY/seed:$VERSION" "${src[@]}" -f hack/seed/Dockerfile .
+          docker build -t "$REGISTRY/base:$VERSION" "${src[@]}" hack/toolchain-base
+          docker build -t "$REGISTRY/go:$VERSION" "${src[@]}" hack/toolchain-go
           for tc in base go; do
-            docker build -t "$REGISTRY/agent-$tc:$VERSION" --build-arg BASE="$REGISTRY/$tc:$VERSION" -f hack/agent/Dockerfile .
-            docker build -t "$REGISTRY/gitea-runner-$tc:$VERSION" --build-arg BASE="$REGISTRY/$tc:$VERSION" -f hack/runner/Dockerfile .
+            docker build -t "$REGISTRY/agent-$tc:$VERSION" "${src[@]}" --build-arg BASE="$REGISTRY/$tc:$VERSION" -f hack/agent/Dockerfile .
+            docker build -t "$REGISTRY/gitea-runner-$tc:$VERSION" "${src[@]}" --build-arg BASE="$REGISTRY/$tc:$VERSION" -f hack/runner/Dockerfile .
           done
-          docker build -t "$REGISTRY/gitea-runner-image:$VERSION" -f hack/runner/Dockerfile.image .
-          docker build -t "$REGISTRY/env-browser:$VERSION" hack/env-browser
-          docker build -t "$REGISTRY/env-android:$VERSION" hack/env-android
-          docker build -t "$REGISTRY/env-godot:$VERSION" hack/env-godot
+          docker build -t "$REGISTRY/gitea-runner-image:$VERSION" "${src[@]}" -f hack/runner/Dockerfile.image .
+          docker build -t "$REGISTRY/env-browser:$VERSION" "${src[@]}" hack/env-browser
+          docker build -t "$REGISTRY/env-android:$VERSION" "${src[@]}" hack/env-android
+          docker build -t "$REGISTRY/env-godot:$VERSION" "${src[@]}" hack/env-godot
           docker images "$REGISTRY/*"
+          set +x
+          for name in $IMAGES; do
+            got=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' "$REGISTRY/$name:$VERSION")
+            [ "$got" = "$SOURCE" ] || { echo "::error::$REGISTRY/$name is labelled org.opencontainers.image.source=$got, not $SOURCE"; exit 1; }
+          done
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -246,10 +268,15 @@ jobs:
           make install-helm
           echo "$PWD/bin" >>"$GITHUB_PATH"
 
+      # helm push annotates the chart's manifest org.opencontainers.image.source
+      # with its first sources entry, so it is made this repository's, a
+      # fork's own, as the images' label is.
       - name: Package the chart
         run: |
           make helm-lint
+          sed -i "/^sources:/{n;s|^  - .*|  - $SOURCE|}" dist/chart/Chart.yaml
           helm package dist/chart --version "$VERSION" --app-version "$VERSION" --destination .
+          helm show chart "thopus-$VERSION.tgz" | sed -n '/^sources:/{n;p}' | grep -qxF -- "- $SOURCE"
           helm template thopus "thopus-$VERSION.tgz" >rendered.yaml
           grep "image: \"$REGISTRY/operator:$VERSION\"" rendered.yaml
           grep "image: \"$REGISTRY/ui:$VERSION\"" rendered.yaml
@@ -258,32 +285,24 @@ jobs:
       # Each push names its digest: what the signatures, the SBOMs and the
       # provenance are bound to, so a tag moved later points at something
       # they don't cover (#51). pushed.txt has "name digest" per line.
+      # hack/push-release.sh retries each push that fails, pushes every
+      # image and the chart even when GHCR keeps denying some, then fails
+      # naming each denied package and the settings page that grants this
+      # repository write access to it (docs/dev/testenv.md, "The GHCR
+      # packages").
       - name: Push the images and the chart
         id: push
         if: env.PUBLISH == 'true'
         env:
           TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           echo "$TOKEN" | helm registry login ghcr.io -u "$ACTOR" --password-stdin
-          : >pushed.txt
-          for name in $IMAGES; do
-            docker push "$REGISTRY/$name:$VERSION"
-            # The digest of this repository's push, not of another name the
-            # same image was pushed under.
-            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REGISTRY/$name:$VERSION" |
-              sed -n "s|^$REGISTRY/$name@||p" | head -n1)
-            [ -n "$digest" ] || { echo "::error::no digest for $REGISTRY/$name after its push"; exit 1; }
-            echo "$name $digest" >>pushed.txt
-          done
-          helm push "thopus-$VERSION.tgz" "oci://$REGISTRY/charts" 2>&1 | tee helm-push.txt
-          digest=$(sed -n 's/^Digest: //p' helm-push.txt)
-          [ -n "$digest" ] || { echo "::error::helm push printed no digest"; exit 1; }
-          echo "charts/thopus $digest" >>pushed.txt
+          hack/push-release.sh
           helm show chart "oci://$REGISTRY/charts/thopus" --version "$VERSION"
-          cat pushed.txt
-          echo "pushed=[$(awk '{ printf "%s{\"name\":\"%s\",\"digest\":\"%s\"}", (NR > 1 ? "," : ""), $1, $2 }' pushed.txt)]" >>"$GITHUB_OUTPUT"
 
       - name: Install syft
         if: env.PUBLISH == 'true'
