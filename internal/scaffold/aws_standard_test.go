@@ -498,20 +498,31 @@ func TestAWSStandardGuidesHoldWithoutTheOperator277(t *testing.T) {
 			"**A package that isn't the", "review rules `AGENTS.md` says apply to it (after rule 14)",
 		},
 	}
-	templates := []string{
-		".thopus/ci/githubActions/.github/PULL_REQUEST_TEMPLATE.md.tmpl",
-		".thopus/ci/giteaActions/.gitea/PULL_REQUEST_TEMPLATE.md.tmpl",
-		".thopus/ci/gitlabCI/.gitlab/merge_request_templates/Default.md.tmpl",
+	// Each CI system's pull request template is the same file.
+	ciDir := filepath.Join("..", "..", "templates", "aws-standard", ".thopus", "ci")
+	var templates []string
+	err := filepath.WalkDir(ciDir, func(p string, d os.DirEntry, err error) error {
+		if err == nil && (d.Name() == "PULL_REQUEST_TEMPLATE.md.tmpl" || d.Name() == "Default.md.tmpl") {
+			templates = append(templates, p)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
-	var first []byte
-	for _, p := range templates {
-		data, err := os.ReadFile(filepath.Join("..", "..", "templates", "aws-standard", p))
+	if len(templates) != 3 {
+		t.Fatalf("pull request templates under %s: %v, want one per CI system", ciDir, templates)
+	}
+	first, err := os.ReadFile(templates[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range templates[1:] {
+		data, err := os.ReadFile(p)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if first == nil {
-			first = data
-		} else if !slices.Equal(data, first) {
+		if !slices.Equal(data, first) {
 			t.Errorf("%s differs from %s", p, templates[0])
 		}
 	}
