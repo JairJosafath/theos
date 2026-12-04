@@ -127,7 +127,7 @@ Every step ends by removing its prefixes from the ratchet's allow-list.
 | 4. Commands, namespace, environment, metrics (built, #435) | #398 | `cmd/thopus*` (directories moved with `git mv`), the binaries in `Dockerfile` and `Makefile`, the MCP server name, `thopus-system` and `thopus-controller-manager`, every `THEOS_*` to `THOPUS_*`, the `theos_*` metrics and `Theos*` alerts with the chart's dashboard and rules, the Kind cluster names in `hack/`, `dev` and the factory-ops skill, and the copyright line ("The thopus Authors" in `hack/boilerplate.go.txt`, `hack/check-license-headers.sh`, `NOTICE` and every Go file); `make check FORCE=1`, `make test-hack`, `make test-gitea` and `make seed-local` pass |
 | 5. The chart and the UI (built, #436) | #399 | `dist/chart` named `thopus` with `thopus.*` helpers, `make chart` and the chart tests pass; `ui/` package `thopus-ui`, its title and strings; `make ui-test` passes |
 | 6. What the scaffold writes (built, #437) | #400 | `.thopus.yaml` in `AgentNeverPaths`, `OperatorPaths`, `internal/scaffold` and the `Task` CRD's CEL rule (`make manifests`); every template under `templates/`, `factory-self` included; this repository's own `.theos.yaml` moved to `.thopus.yaml` with `project`, `softwareSystem` and `container` renamed; the `internal/scaffold` table tests and the envtest for the CEL rule name #400; `make test-templates` passes |
-| 7. The docs and the agents' files (built, #STEP7PR) | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
+| 7. The docs and the agents' files (built, #438) | #401 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `docs/` but for decision 3, `docs/agents/`, `.claude/skills/`, the issue forms and pull request template; the allow-list holds only decision 3's paths; `make check FORCE=1` passes; open-and-hosted.md marks step 2 done |
 | 8. The owner's install, by a person (open) | #402 | see below |
 
 ### Step 1, as built (#395)
@@ -343,7 +343,7 @@ samples' pins, the e2e fixture's). Choices the plan left open, and why:
   stay; new ones are `@thopus/<name>`. Hand-set Actions variables naming
   `theos/go:1.26` or `theos/<image>:dev` move to the `thopus/` tags.
 
-### Step 7, as built (#401, pull request #STEP7PR)
+### Step 7, as built (#401, pull request #438)
 
 Steps 2 to 7 are built; step 8 is a person's. The step's files (README,
 AGENTS.md, CLAUDE.md, the contributor and governance files, `docs/` but for
