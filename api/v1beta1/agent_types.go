@@ -27,6 +27,7 @@ import (
 // +kubebuilder:validation:XValidation:rule="has(self.external) == (has(self.harness) && self.harness == 'external')",message="set external exactly when harness is external"
 // +kubebuilder:validation:XValidation:rule="has(self.image) || (has(self.harness) && self.harness == 'external')",message="image is required unless harness is external"
 // +kubebuilder:validation:XValidation:rule="!has(self.harness) || self.harness != 'external' || (!has(self.image) && !has(self.model) && !has(self.credentialsSecretRef) && !has(self.env) && (!has(self.resources) || (!has(self.resources.limits) && !has(self.resources.requests) && !has(self.resources.claims))))",message="an external Agent has no image, model, credentialsSecretRef, resources or env: the factory runs nothing for it"
+// +kubebuilder:validation:XValidation:rule="!has(self.upstream) || !has(self.harness) || (self.harness != 'stand-in' && self.harness != 'external')",message="upstream names the model proxy's upstream a harness calls; the stand-in and an external Agent call none"
 // +kubebuilder:validation:XValidation:rule="(has(self.harness) && self.harness == 'external') == (has(oldSelf.harness) && oldSelf.harness == 'external')",message="harness can't change to or from external; create a new Agent"
 type AgentSpec struct {
 	// displayName is a human-friendly name.
@@ -63,6 +64,18 @@ type AgentSpec struct {
 	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]*$`
 	// +optional
 	Model string `json:"model,omitempty"`
+
+	// upstream names the model proxy's upstream the harness calls when the
+	// Agent is on the factory's shared key: one of the chart's
+	// agents.modelProxy.upstreams, such as local for a model served in the
+	// cluster. Empty is the harness's own: Anthropic's for claude-code, openai
+	// for codex. The operator doesn't know the proxy's upstreams; a name the
+	// proxy lacks fails the run with the proxy's 404. An Agent on a Secret of
+	// its own calls its vendor directly, and upstream does nothing for it.
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:Pattern=`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`
+	// +optional
+	Upstream string `json:"upstream,omitempty"`
 
 	// credentialsSecretRef names the Secret with the agent's model credentials, such
 	// as CLAUDE_CODE_OAUTH_TOKEN. Every key becomes an environment variable.

@@ -429,6 +429,18 @@ spec:
                 maximum: 240
                 minimum: 5
                 type: integer
+              upstream:
+                description: |-
+                  upstream names the model proxy's upstream the harness calls when the
+                  Agent is on the factory's shared key: one of the chart's
+                  agents.modelProxy.upstreams, such as local for a model served in the
+                  cluster. Empty is the harness's own: Anthropic's for claude-code, openai
+                  for codex. The operator doesn't know the proxy's upstreams; a name the
+                  proxy lacks fails the run with the proxy's 404. An Agent on a Secret of
+                  its own calls its vendor directly, and upstream does nothing for it.
+                maxLength: 63
+                pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$
+                type: string
             type: object
             x-kubernetes-validations:
             - message: set external exactly when harness is external
@@ -441,6 +453,10 @@ spec:
                 && !has(self.model) && !has(self.credentialsSecretRef) && !has(self.env)
                 && (!has(self.resources) || (!has(self.resources.limits) && !has(self.resources.requests)
                 && !has(self.resources.claims))))'
+            - message: upstream names the model proxy's upstream a harness calls;
+                the stand-in and an external Agent call none
+              rule: '!has(self.upstream) || !has(self.harness) || (self.harness !=
+                ''stand-in'' && self.harness != ''external'')'
             - message: harness can't change to or from external; create a new Agent
               rule: (has(self.harness) && self.harness == 'external') == (has(oldSelf.harness)
                 && oldSelf.harness == 'external')

@@ -74,7 +74,7 @@ var harnesses = []Harness{claudeCode, standIn, codex}
 var claudeCode = Harness{
 	Name: HarnessClaudeCode,
 	Agent: func(job Job, env func(string) string, self string) Agent {
-		agent := ClaudeAgent{Model: job.Model}
+		agent := ClaudeAgent{Model: job.Model, Env: claudeProxyEnv(env)}
 		if command := strings.Fields(env(EnvAgentCommand)); len(command) > 0 {
 			agent.Command = command
 			return agent
@@ -88,6 +88,18 @@ var claudeCode = Harness{
 		return agent
 	},
 	Unavailable: claudeUnavailable,
+}
+
+// claudeProxyEnv sends Claude Code to the Agent's own upstream of the model
+// proxy (EnvModelUpstream), such as a server that speaks Anthropic's API in
+// front of a model the user hosts. Without one, none: the operator's
+// ANTHROPIC_BASE_URL is the proxy's Anthropic path (decision 4).
+func claudeProxyEnv(env func(string) string) []string {
+	base, upstream := strings.TrimRight(env(EnvModelBaseURL), "/"), env(EnvModelUpstream)
+	if base == "" || upstream == "" {
+		return nil
+	}
+	return []string{"ANTHROPIC_BASE_URL=" + base + "/upstreams/" + upstream}
 }
 
 // standIn is the scripted agent of tests and demos, which calls no service.

@@ -18,6 +18,7 @@ package agentrunner
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -85,7 +86,8 @@ var codex = Harness{
 }
 
 // codexProxyEnv is what a sandbox on the model proxy adds to Codex's
-// environment: its base URL, the proxy's OpenAI upstream, and a placeholder
+// environment: its base URL, the proxy's OpenAI upstream or the Agent's
+// own (EnvModelUpstream), and a placeholder
 // key when the sandbox has none of its own. Without EnvModelBaseURL, none:
 // Codex talks to OpenAI with the Agent's own key.
 func codexProxyEnv(env func(string) string) []string {
@@ -93,7 +95,8 @@ func codexProxyEnv(env func(string) string) []string {
 	if base == "" {
 		return nil
 	}
-	out := []string{envOpenAIBaseURL + "=" + base + "/upstreams/" + codexUpstream}
+	upstream := cmp.Or(env(EnvModelUpstream), codexUpstream)
+	out := []string{envOpenAIBaseURL + "=" + base + "/upstreams/" + upstream}
 	if env(envCodexAPIKey) == "" && env(envOpenAIAPIKey) == "" {
 		out = append(out, envCodexAPIKey+"="+codexProxyKeyHolder)
 	}
