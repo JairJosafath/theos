@@ -17,13 +17,18 @@ limitations under the License.
 package awsenv
 
 import (
+	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -737,6 +742,47 @@ func TestPinnedProbe(t *testing.T) {
 	}
 	if err := PinnedProbe(context.Background(), serve(t, token), ""); err == nil {
 		t.Error("PinnedProbe took a server with no key to check it by")
+	}
+
+	// TLS verifies the certificate in full, with nothing skipped: the
+	// lease's key on a certificate for another name, or one that names no
+	// host, is refused, as is one another key signed for the lease's key.
+	_, leaseKey, err := model.TestEnvCertificate(token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, otherKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name   string
+		names  []string
+		signer ed25519.PrivateKey
+	}{
+		{"a certificate for another name", []string{"example.com"}, leaseKey},
+		{"a certificate that names no host", nil, leaseKey},
+		{"the lease's key, signed by another", []string{model.TestEnvServerName}, otherKey},
+	} {
+		template := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: model.TestEnvServerName},
+			DNSNames: c.names, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+			KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+			BasicConstraintsValid: true}
+		parent := template
+		if !bytes.Equal(c.signer, leaseKey) {
+			parent = &x509.Certificate{Subject: pkix.Name{CommonName: model.TestEnvServerName}, PublicKey: c.signer.Public()}
+		}
+		der, err := x509.CreateCertificate(nil, template, parent, leaseKey.Public(), c.signer)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+		srv.TLS = &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: leaseKey}}}
+		srv.StartTLS()
+		if err := PinnedProbe(context.Background(), srv.URL, pin); err == nil {
+			t.Errorf("PinnedProbe took %s", c.name)
+		}
+		srv.Close()
 	}
 }
 
