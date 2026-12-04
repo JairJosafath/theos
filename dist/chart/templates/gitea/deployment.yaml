@@ -1,7 +1,8 @@
 {{- if .Values.gitea.enabled }}
 {{- $image := printf "%s:%s" .Values.gitea.image.repository .Values.gitea.image.tag }}
 {{- $seed := .Values.gitea.seed }}
-# Gitea, rootless image, one replica, as config/gitea/deployment.yaml. The
+# Gitea, rootless image, one replica (values.yaml, gitea.database, says why),
+# as config/gitea/deployment.yaml. The
 # credentials container makes Secret gitea-admin when it is missing, so no
 # generated value is ever rendered (the seed makes gitea-runner, the shared
 # runners' token, once Gitea answers: seed.yaml); the setup container prepares
@@ -16,7 +17,8 @@ metadata:
     {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
 spec:
   replicas: 1
-  # SQLite on a ReadWriteOnce volume: never run two pods at once.
+  # Repositories (and SQLite, by default) on a ReadWriteOnce volume: never run
+  # two pods at once, whatever gitea.database is (#124).
   strategy:
     type: Recreate
   selector:
@@ -113,6 +115,7 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ include "thopus.giteaAdminSecret" . }}, key: password}}
             - name: ADMIN_EMAIL
               valueFrom: {secretKeyRef: {name: {{ include "thopus.giteaAdminSecret" . }}, key: email}}
+            {{- with include "thopus.giteaDatabasePassword" . }}{{ . | nindent 12 }}{{ end }}
           resources:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {memory: 256Mi}
@@ -135,6 +138,7 @@ spec:
             # on first start survive restarts.
             - name: GITEA_APP_INI
               value: /var/lib/gitea/custom/conf/app.ini
+            {{- with include "thopus.giteaDatabasePassword" . }}{{ . | nindent 12 }}{{ end }}
           ports:
             - name: http
               containerPort: 3000

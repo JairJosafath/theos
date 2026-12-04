@@ -53,6 +53,49 @@ nothing, and remote CI stays off.
 {{- include "thopus.giteaExternalURL" . | default (include "thopus.giteaURL" .) }}
 {{- end }}
 
+{{/*
+gitea.database as GITEA__database__* settings, a dict (#124): sqlite3 in a
+file on the volume, or postgres or mysql at host, whose password the pod reads
+from existingSecret (thopus.giteaDatabasePassword), never rendered.
+*/}}
+{{- define "thopus.giteaDatabase" -}}
+{{- $db := .Values.gitea.database | default dict }}
+{{- $type := $db.type | default "sqlite3" }}
+{{- if eq $type "sqlite3" }}
+{{- toJson (dict
+  "GITEA__database__DB_TYPE" "sqlite3"
+  "GITEA__database__PATH" "/var/lib/gitea/data/gitea.db"
+  "GITEA__database__SQLITE_JOURNAL_MODE" "WAL") }}
+{{- else if has $type (list "postgres" "mysql") }}
+{{- range list "host" "name" "user" "existingSecret" }}
+{{- if not (get $db .) }}
+{{- fail (printf "gitea.database.%s is required with gitea.database.type %s" . $type) }}
+{{- end }}
+{{- end }}
+{{- $ssl := $db.sslMode | default "disable" }}
+{{- if not (has $ssl (list "disable" "require" "verify-full")) }}
+{{- fail (printf "gitea.database.sslMode %q must be disable, require or verify-full" $ssl) }}
+{{- end }}
+{{- toJson (dict
+  "GITEA__database__DB_TYPE" $type
+  "GITEA__database__HOST" $db.host
+  "GITEA__database__NAME" $db.name
+  "GITEA__database__USER" $db.user
+  "GITEA__database__SSL_MODE" $ssl) }}
+{{- else }}
+{{- fail (printf "gitea.database.type %q must be sqlite3, postgres or mysql" $type) }}
+{{- end }}
+{{- end }}
+
+{{/* The database password's env entry for Gitea's containers, or nothing with sqlite3. */}}
+{{- define "thopus.giteaDatabasePassword" -}}
+{{- $db := .Values.gitea.database | default dict }}
+{{- if ne ($db.type | default "sqlite3") "sqlite3" }}
+- name: GITEA__database__PASSWD
+  valueFrom: {secretKeyRef: {name: {{ $db.existingSecret }}, key: {{ $db.existingSecretKey | default "password" }}}}
+{{- end }}
+{{- end }}
+
 {{/* Labels of a Gitea-side part; the name is its app.kubernetes.io/name. */}}
 {{- define "thopus.giteaLabels" -}}
 app.kubernetes.io/name: {{ .name }}

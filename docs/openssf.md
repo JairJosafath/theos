@@ -3,7 +3,9 @@
 1.0 needs the [OpenSSF Best Practices](https://www.bestpractices.dev/en/criteria/0)
 passing criteria ([ROADMAP.md](../ROADMAP.md), "What 1.0 means"). This page
 checks each criterion against the repository, with the evidence, as of
-2026-10-15 (#1077). Each criterion gets one of these states:
+2026-10-15 (#1077), rechecked 2026-12-04 for the release's signatures,
+SBOMs, provenance and Scorecard (#51), which also close the silver criteria
+listed under [Silver](#silver-what-51-closes). Each criterion gets one of these states:
 
 - **Met**, with the evidence.
 - **Gap**: an agent can close it; the follow-up issue is named.
@@ -92,8 +94,8 @@ because the form asks for them.
 | crypto_pfs | SHOULD | Met | Go's TLS defaults (ECDHE) |
 | crypto_password_storage | MUST | N/A | the factory authenticates no one by password: the UI uses the cluster's RBAC and OIDC, and Gitea stores its own users' passwords |
 | crypto_random | MUST | Met | passwords and tokens come from `crypto/rand`; no `math/rand` outside tests |
-| delivery_mitm | MUST | Met | images and the chart from `ghcr.io` over HTTPS; images pinned by digest where the chart or Dockerfile pins them |
-| delivery_unsigned | MUST | Met | downloaded tools are checked against pinned SHA-256 sums (`hack/testenv.mk`, the Helm download in the `Makefile`), never fetched over HTTP |
+| delivery_mitm | MUST | Met | images and the chart from `ghcr.io` over HTTPS; images pinned by digest where the chart or Dockerfile pins them; every released image and the chart signed by digest, keyless with cosign, and checked with `cosign verify` against the *Release* workflow's identity ([docs/getting-started.md](getting-started.md), *Check what you installed*; `hack/verify-signatures.sh`, #51) |
+| delivery_unsigned | MUST | Met | downloaded tools are checked against pinned SHA-256 sums (`hack/testenv.mk`, the Helm download in the `Makefile`), never fetched over HTTP; a release's own files come with a signed `SHA256SUMS` (#1706) and signed build provenance, its images and chart with cosign signatures (#51) |
 | vulnerabilities_fixed_60_days | MUST | Met | `govulncheck ./...` (`make vulncheck`) on 2026-11-13, on Go 1.26.11, finds no vulnerability the code reaches ([docs/screenshots/146-govulncheck.txt](screenshots/146-govulncheck.txt)). Go 1.26.11 (`go.mod`'s `toolchain`, which CI's `setup-go` follows, and the images' builders) came on 2026-11-13 and fixed GO-2026-6859 in `net/http`, an advisory of 2026-11-11 that the code reached. Before it, #1147 fixed the 16 a scan found on 2026-10-15: Go 1.26.9, `golang.org/x/net`, `golang.org/x/crypto`, `google.golang.org/grpc`, `go.opentelemetry.io/otel` and `golang.org/x/image` ([docs/screenshots/1147-govulncheck.txt](screenshots/1147-govulncheck.txt)). Of the two the scan of #146 listed that the code doesn't reach, #170 cleared `golang.org/x/crypto/openpgp` (GO-2026-5932, unmaintained; nothing imports it) by moving `golang.org/x/crypto` to v0.59.0 ([docs/screenshots/170-govulncheck.txt](screenshots/170-govulncheck.txt)). One remains: `github.com/google/cel-go` (fixed in v0.30.0; `k8s.io/apiserver` holds v0.29.2) |
 | vulnerabilities_critical_fixed | SHOULD | Met | the *Vulnerabilities* workflow runs `govulncheck ./...` (`make vulncheck`) on every change to the Go code or the modules and every Monday, and fails on a vulnerability the code reaches; two failed runs on main file an urgent "main is red" issue the relay takes first (#1148, [docs/screenshots/1148-vulncheck-gosec.txt](screenshots/1148-vulncheck-gosec.txt)) |
 | no_leaked_credentials | MUST | Met | the [`secrets` skill](../.claude/skills/secrets/SKILL.md), `make helm-lint` fails on a rendered Secret, GitGuardian on pull requests, and the *Secrets* workflow: gitleaks (`make secrets-scan`) over every ref's whole history on every pull request and push to main, with the checked false positives in `.gitleaks.toml` (#52, [docs/screenshots/52-gitleaks.txt](screenshots/52-gitleaks.txt)) |
@@ -110,6 +112,26 @@ because the form asks for them.
 | dynamic_analysis_unsafe | SUGGESTED | N/A | Go is memory-safe; no cgo |
 | dynamic_analysis_enable_assertions | SUGGESTED | Met | the tests run with Gomega's assertions; production code keeps its own checks on |
 | dynamic_analysis_fixed | MUST | Met | a failing test fails `make check` |
+
+## Silver: what #51 closes
+
+The [silver criteria](https://www.bestpractices.dev/en/criteria/1) aren't
+1.0's bar; these are the ones the release's signatures, SBOMs, provenance,
+Scorecard, CodeQL and Dependabot (#51) meet, for when the project goes for
+silver.
+
+| Criterion | Level | State | Evidence |
+| --- | --- | --- | --- |
+| signed_releases | MUST | Met, from the first release after #51 | *Release* signs every image and the chart by digest, keyless with cosign, and `SHA256SUMS` (#1706); the certificate names `.github/workflows/release.yml` on the tag, so there is no key to obtain: [docs/getting-started.md](getting-started.md), *Check what you installed*, gives the `cosign verify` line, and `hack/verify-signatures.sh` checks every artifact. Build provenance (SLSA build level 2, `actions/attest-build-provenance`) covers the release's files, every image and the chart |
+| version_tags_signed | SUGGESTED | **Owner** | the owner pushes the release tags; signing them is the owner's choice of key |
+| dependency_monitoring | MUST | Met | Dependabot (`.github/dependabot.yml`) checks Go, npm, the actions and the Dockerfiles' base images weekly, and opens a security update alone as soon as its advisory comes; `govulncheck` in the *Vulnerabilities* workflow; OpenSSF Scorecard's *Vulnerabilities* and *Dependency-Update-Tool* checks, weekly |
+| updateable_reused_components | MUST | Met | dependencies are named in `go.mod`, `ui/package-lock.json` and the Dockerfiles, pinned by digest, and Dependabot proposes their updates |
+| external_dependencies | MUST | Met | `go.mod`, `ui/package-lock.json`, and each released image's SPDX SBOM, attested on the image and attached to the GitHub release (`sbom-<image>.spdx.json`) |
+| static_analysis_common_vulnerabilities | MUST | Met | gosec in `make check`, CodeQL's security queries on the Go code and the UI's TypeScript on every pull request that changes them and weekly (the *CodeQL* workflow) |
+
+OpenSSF Scorecard (the *Scorecard* workflow, weekly and on pushes to main)
+scores these and the rest of the supply chain; its badge is on
+[README.md](../README.md) and its findings under the Security tab.
 
 ## For the owner
 

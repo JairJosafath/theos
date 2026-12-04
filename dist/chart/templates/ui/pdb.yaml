@@ -1,0 +1,16 @@
+{{- /* Hand-written, as the rest of templates/ui. */}}
+{{- if and .Values.ui.enabled (gt (int (include "thopus.uiReplicas" .)) 1) }}
+# A rollout or a node drain keeps one UI serving (#124).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "thopus.uiName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "thopus.uiLabels" . | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- include "thopus.uiSelectorLabels" . | nindent 6 }}
+{{- end }}

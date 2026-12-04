@@ -88,6 +88,32 @@ checks your work against `docs/agents/reviewer.md`, so read that too.
 - **Protected files** (the Standard's and the platform's, listed in
   `AGENTS.md`) change only through a Standard change, below. The Git host
   refuses them in a normal pull request.
+- **A file the change makes stale.** A protected file the change makes
+  wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}a step in `docs/runbook.md`, {{ end }}a rule in a digest) never blocks a
+  normal pull request: the implementer makes the edit in the same work, in a
+  commit of its own that touches only protected files, and ends the summary
+  with a `Standard change:` line, and the factory moves that edit to a
+  Standard change of its own. A reviewer who finds a protected file the
+  change makes stale, without that line, names it as a follow-up. A file the
+  Container owns that the change makes wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}`docs/runbook-resources.md`,
+  {{ end }}`README.md`, `CHANGELOG.md`) is updated in the same pull request, and
+  is blocking when it isn't.
+- **See each test fail without the change.** Before you commit, put the
+  code back as the base has it (`git stash`, or
+  `git checkout origin/<base> -- <the files you changed, tests aside>`), run
+  the tests that prove a criterion, see each fail, and restore your work. A
+  test that passes either way proves nothing; the reviewer runs the same
+  check.
+- **A criterion only a document meets** (such as "the README says X") is
+  met when the document says it; name the file in your summary. Every other
+  criterion has a test.
+- **No network in tests wins.** A criterion about talking to a server that
+  makes network calls is met by a test against a local fake of what it
+  calls (a loopback server, a fake client); one only a real network or a
+  real account shows stays open in your summary, with why.
+- **Your branch starts from the current base.** When the base moves and
+  your branch conflicts or falls behind on the files you change, merge the
+  base into it; never rewrite pushed history.
 
 ## Subagents
 
@@ -136,12 +162,18 @@ If the issue truly needs a change to a protected file, make it in the same
 work. The factory moves that edit to a proposal branch and files a separate
 Task that reviews and merges it. Then:
 
-- The protected change merges first, so it must work on `main` without the
-  rest of your work. Never have it call a file only your branch has; use a hook
-  that does nothing until the rest lands, such as a `Makefile` target that calls
-  `npm run dist --if-present`, or an npm script that runs an optional step only
-  when it exists.
+- The protected change merges first, so what a check runs in it must work
+  on `main` without the rest of your work. Never have it call a file only
+  your branch has; use a hook that does nothing until the rest lands, such
+  as a `Makefile` target that calls `npm run dist --if-present`, or an npm
+  script that runs an optional step only when it exists.
 - The rest of your work merges after it and may rely on it.
+- Put the protected edit in a commit of its own, last on your branch, that
+  touches only protected files, so it moves without the rest.
+- A Standard change that only documents ({{ if has .FrameworkFiles "infra/operations.ts" }}a step in `docs/runbook.md`, {{ end }}a line
+  of a digest) may describe what the rest of your work adds: no check reads
+  it, and the rest merges right after it. Anything a check runs must work on
+  `main` alone.
 - End your summary with a line: `Standard change: <why the issue needs it>`.
 - Never change `AGENTS.md`, `docs/agents/`, `.thopus.yaml`, `.claude/`,
   `CLAUDE.md` or `.mcp.json`. No Standard change can.
