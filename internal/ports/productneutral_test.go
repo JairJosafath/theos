@@ -28,7 +28,7 @@ import (
 )
 
 // productNames are the products that sit, or are planned to sit, behind the
-// ports of productNeutralFiles (docs/plans/requests-and-chat.md): the issue
+// ports of productNeutralFiles (docs/plans/done/requests-and-chat.md): the issue
 // trackers and the chat hosts. They are matched without case anywhere in a
 // line, so a type, a reason, a string and a comment that hold one all count.
 // The match is of a substring, which is why GitHubIssue is found, and why a

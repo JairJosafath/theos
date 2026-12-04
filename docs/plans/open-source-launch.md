@@ -111,7 +111,7 @@ owner's acts are listed under *For the owner*.
 | Approval rules on a Crew | #62 | | `spec.approval`, a person's review merges |
 | Recurring Tasks | #63 | | `spec.schedules` files issues on time |
 | Bring your own repository | #60 | better with #57 | `adopt` proposes a model; no Standard needed |
-| Slack, Linear, Jira | #61 | | a second ChatHost, two more IssueTrackers ([requests-and-chat.md](requests-and-chat.md)) |
+| Slack, Linear, Jira | #61 | | a second ChatHost, two more IssueTrackers ([requests-and-chat.md](done/requests-and-chat.md)) |
 | Alerts file bugs | #64 | | `AlertSource`, Alertmanager and Sentry |
 | The factory's own numbers, published | #66 | #59 helps | the report with each release |
 
@@ -138,7 +138,7 @@ live state; this is the short of it.
 | #57 GitHub as a Git host | planned ([github-host.md](github-host.md)), nine steps filed as #74 to #82; steps 1 (#74) and 3 (#76) are built |
 | #62 a Crew's approval rules | done ([approval-rules.md](done/approval-rules.md); #93, #105): the rules, the wait and the merge; a waiting change's thread in chat; the triager's `risk/high` label; the reviewer raises a change to a person, never lowers; merged Tasks split by who approved |
 | #60 bring a repository you already have | done ([adopt-existing.md](done/adopt-existing.md); #95, #96, #97, #98, #99): an adopting Container needs nothing from the catalog, a Crew works on it once main requires the repository's own checks, `thopus-session adopt` proposes the model, the Crew's first issue there writes `AGENTS.md`, and [docs/adopt.md](../adopt.md) walks it; a Standard arrives as a pull request a person merges |
-| #61 Slack, Linear and Jira | planned on 2026-11-13 ([requests-and-chat.md](requests-and-chat.md)): thirteen steps, none filed or started; the two ports' contract suites are merged (#131); nothing else is built |
+| #61 Slack, Linear and Jira | built, as of 2026-12-04 ([requests-and-chat.md](done/requests-and-chat.md)): all thirteen steps are merged, the last (#164) the guide's pages ([Slack](../chat-slack.md), [Linear](../requests-linear.md), [Jira](../requests-jira.md)) and the chart's three addresses; open: the checks against a real workspace and site (#227, #254, #368, #370) |
 | #58 more harnesses and models | planned ([harnesses.md](harnesses.md)), eight steps; step 1 (the harness table in the runner) and the proxy's part of step 2 (named upstreams) are built; open: the chart's upstreams, the price table, and the `codex` harness, which no session has run |
 | #66 the factory's own numbers, published | planned ([results-report.md](results-report.md)), four steps; on 2026-11-13 steps 1 and 2 are built: the report's rules in Go with a fixture the UI's numbers are held to, and `thopus-session report`, which writes a release's JSON and its page, the page the release notes link; open: the first report, which a person runs on the owner's cluster, and README's numbers |
 | #73 scaffolded Node packages' license | done (#84) |

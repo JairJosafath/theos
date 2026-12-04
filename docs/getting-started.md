@@ -1019,6 +1019,15 @@ kubectl -n cel-lens get brief cel-lens -o jsonpath='{.status.conditions[?(@.type
 
 Releases still publish while requests can't be read.
 
+### Take requests from Linear or Jira
+
+A Brief can also take requests from a Linear team or a Jira Cloud project,
+in `spec.requestSources`: an open item that carries a label you choose is a
+request, `Ask` by default, and the factory answers on the item and closes
+it. Each page says how to make the account and its token, the scopes it
+needs and what the factory writes: [Linear](requests-linear.md) and
+[Jira](requests-jira.md).
+
 ## Start small: let the factory merge only what you are sure of
 
 Out of the box a Crew merges every change its checks and its reviewer pass.
@@ -1638,6 +1647,10 @@ restart of the UI, or the ID token's expiry, signs everyone out.
 
 - A repository you already have: [adopt.md](adopt.md) puts a Crew on it as
   it is, with its own check command and CI.
+- The project's Chat on Slack instead of Matrix: [chat-slack.md](chat-slack.md)
+  makes the Slack app and gives each token its scopes; requests from Linear
+  or Jira: [requests-linear.md](requests-linear.md),
+  [requests-jira.md](requests-jira.md).
 - Alerts from the Alertmanager or Sentry that watch your apps:
   [alerts.md](alerts.md) files them as bugs in the Containers' repositories.
 - Your own project: add it to `gitea.projects` and `helm upgrade` with the

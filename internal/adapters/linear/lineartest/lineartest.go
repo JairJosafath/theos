@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package lineartest is a fake Linear over httptest: its GraphQL endpoint
 // with the teams, workflow states, items, labels, comments and API keys the
-// linear adapter's calls touch (docs/plans/requests-and-chat.md, decision
+// linear adapter's calls touch (docs/plans/done/requests-and-chat.md, decision
 // 21). It is built from Linear's published schema and reference, read on
 // 2026-11-13: the state types, the issue filter, the cursor paging, the
 // raw API key in the Authorization header, and an item that still answers

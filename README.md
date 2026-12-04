@@ -209,7 +209,13 @@ you, so the cluster's RBAC decides. The chart turns it on with
 `chat.enabled`, with an in-cluster homeserver or your own
 ([dist/chart/README.md](dist/chart/README.md#chat)); you add yourself to the
 Chat's `people`. [docs/plans/done/chat-matrix.md](docs/plans/done/chat-matrix.md)
-has the design.
+has the design. The same rooms can be private channels in your Slack
+workspace instead: [docs/chat-slack.md](docs/chat-slack.md).
+
+Requests reach the factory from where a team already tracks work, too: a
+Brief reads the labelled items of a Linear team or a Jira project, plans
+them and answers on each ([docs/requests-linear.md](docs/requests-linear.md),
+[docs/requests-jira.md](docs/requests-jira.md)).
 
 ## Status
 
