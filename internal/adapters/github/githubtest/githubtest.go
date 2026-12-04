@@ -51,7 +51,10 @@ limitations under the License.
 // subdomains of the instance's host, and a file at a ref;
 //
 // and, in accounts.go, an account, a repository's collaborators and the
-// invitations to it.
+// invitations to it;
+//
+// and, in orgactions.go, an organization's Actions variables and secrets,
+// the secrets sealed with its public key.
 //
 // https://docs.github.com/en/rest/repos/repos, /rest/users/users, /rest/branches/branches,
 // /rest/commits/commits, /rest/git/refs and /rest/git/tags. Every call needs
@@ -117,6 +120,11 @@ type Server struct {
 	// packages by name (registry.go).
 	images http.Handler
 	npm    map[string]*npmPackage
+	// orgActions are the organizations' Actions variables and secrets, and
+	// actionsPublic and actionsPrivate the key pair secrets are sealed with
+	// (orgactions.go).
+	orgActions                    map[string]*orgActions
+	actionsPublic, actionsPrivate *[32]byte
 }
 
 // repo is what the fake keeps of a repository beside its Git.
@@ -297,6 +305,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.createRepo(w, r, org)
+	case orgActionsPath.MatchString(r.URL.Path):
+		s.serveOrgActions(w, r)
 	case orgHooksPath.MatchString(r.URL.Path):
 		m := orgHooksPath.FindStringSubmatch(r.URL.Path)
 		if !s.orgs[m[1]] {

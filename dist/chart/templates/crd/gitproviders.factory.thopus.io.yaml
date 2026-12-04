@@ -219,7 +219,46 @@ spec:
                     required:
                     - runners
                     type: object
+                  githubActions:
+                    description: |-
+                      githubActions is GitHub Actions on GitHub's hosted runners, or on the
+                      organization's own that runsOn names: what the operator sets in the
+                      organization's Actions variables, which every scaffolded workflow
+                      reads (#418). Without it the operator leaves those variables as they
+                      are, and a job runs on ubuntu-latest in the image its workflow was
+                      rendered with.
+                    properties:
+                      images:
+                        description: |-
+                          images are the toolchain images the jobs run in, which must be ones the
+                          organization's jobs can pull, each pinned to a tag or a digest. Empty,
+                          a job runs in the image the operator's ciImages named when its
+                          workflow was rendered.
+                        properties:
+                          base:
+                            description: base is the image of the other Standards
+                              (THOPUS_CI_IMAGE_BASE).
+                            maxLength: 512
+                            type: string
+                          go:
+                            description: |-
+                              go is the image of the Standards whose checks need the Go toolchain
+                              (THOPUS_CI_IMAGE_GO).
+                            maxLength: 512
+                            type: string
+                        type: object
+                      runsOn:
+                        description: |-
+                          runsOn is the runner label a job runs on (THOPUS_CI_RUNS_ON), such as
+                          a label of the organization's own runners; empty for ubuntu-latest.
+                        maxLength: 100
+                        pattern: ^[A-Za-z0-9._-]*$
+                        type: string
+                    type: object
                 type: object
+                x-kubernetes-validations:
+                - message: 'ci names one CI system: giteaActions or githubActions'
+                  rule: '!(has(self.giteaActions) && has(self.githubActions))'
               credentialsSecretRef:
                 description: |-
                   credentialsSecretRef names a Secret with keys "username" and "token".
@@ -346,6 +385,9 @@ spec:
             x-kubernetes-validations:
             - message: 'url is required: only a github provider has a default, https://github.com'
               rule: has(self.url) || (has(self.provider) && self.provider == 'github')
+            - message: ci.githubActions is for a github provider
+              rule: '!has(self.ci) || !has(self.ci.githubActions) || (has(self.provider)
+                && self.provider == ''github'')'
           status:
             description: status defines the observed state of GitProvider
             properties:
