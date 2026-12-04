@@ -373,6 +373,35 @@ is no organization). Not verified against github.com: that a 404, not a
   `TestReadAccess418` and `TestRepositoryActionsSecret418` cover the
   adapter, with the fake serving a repository's secrets.
 
+### Part e: the controllers' tests leave the allowlist
+
+`TestHostNeutral`'s allowlist has no `internal/controller` file any more,
+test or not: the 48 test files that named Gitea name none.
+
+- **The suite's GitProvider is `forge`,** of the default kind, at
+  `http://forge.forge.svc.cluster.local:3000`, with its Secret
+  `forge-credentials`; every fixture URL that said `gitea` says `forge`.
+  Nothing in the controllers reads a provider's name or host for its
+  kind: the names a runner pool's pods, its token Secret and its fence
+  take from the provider follow (`c4-ci-runner-forge`,
+  `ci-forge-go-`, the namespace `forge`).
+- **What only the default host has is reached by a neutral name:**
+  `c4v1beta1.GitProviderDefault`, the kind a GitProvider without
+  `spec.provider` is (the CRD's default); `c4v1beta1.RunnerPoolCI`, the
+  `ci` block that keeps a pool of runners, beside `RunnerPool()`;
+  `model.DeploymentHostRelease`, the release Deployment by what it does;
+  and the default kind's CI row (`defaultCI()` in `catalog_test.go`), whose
+  `Dir()` and `Name` the tests compare paths and messages with, where they
+  spelled `.gitea/` and `giteaActions`. Those three names raise the API
+  type's entry by two and `model/image.go`'s by one, where the mentions
+  belong.
+- **Two unit tests used the Gitea adapter** to get a repository's
+  registries (`TestBuildSandboxGoProxy`, `TestBuildSandboxPackages`,
+  `TestStandardUpdateRendersWithScaffoldedDomains`); they take the fake
+  host's (`fake.New().For`), which lays its registries out the same way.
+  What the Gitea adapter derives is its own tests' business.
+- The fake's registry fails with "the host is unavailable".
+
 ## What step 1 found
 
 - The fake serves Git with Git's own `git-http-backend` through

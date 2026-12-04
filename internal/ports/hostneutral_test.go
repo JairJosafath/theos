@@ -37,7 +37,7 @@ var giteaAllowlist = map[string]int{
 	"api/v1beta1/brief_types.go":                        1,
 	"api/v1beta1/deploytarget_types.go":                 1,
 	"api/v1beta1/framework_types.go":                    1,
-	"api/v1beta1/gitprovider_types.go":                  18, // #81: the runner pool by its member, moved out of the controllers
+	"api/v1beta1/gitprovider_types.go":                  19, // #81: the runner pool by its member, moved out of the controllers; #418: GitProviderDefault and RunnerPoolCI, for the controllers' tests
 	"api/v1beta1/standard_types.go":                     1,
 	"api/v1beta1/zz_generated.deepcopy.go":              10,
 	"cmd/main.go":                                       3,
@@ -96,7 +96,7 @@ var giteaAllowlist = map[string]int{
 	"internal/model/fence_test.go":                      7,
 	"internal/model/full_check_test.go":                 8,
 	"internal/model/function_type_test.go":              4,
-	"internal/model/image.go":                           7,
+	"internal/model/image.go":                           8, // #418: DeploymentHostRelease, for the controllers' tests
 	"internal/model/image_test.go":                      12,
 	"internal/model/model.go":                           12,
 	"internal/model/model_test.go":                      9,
@@ -122,7 +122,7 @@ var giteaAllowlist = map[string]int{
 	"internal/ports/fake/issues.go":                     6,
 	"internal/ports/fake/issues_test.go":                1,
 	"internal/ports/fake/pulls.go":                      1,
-	"internal/ports/fake/registry.go":                   6,
+	"internal/ports/fake/registry.go":                   3,
 	"internal/ports/fake/releases.go":                   2,
 	"internal/ports/fake/runners.go":                    1,
 	"internal/ports/fake/runners_test.go":               3,
