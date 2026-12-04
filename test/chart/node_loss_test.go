@@ -96,7 +96,8 @@ func TestUIReplicasSpreadOverNodes124(t *testing.T) {
 	}
 	labels := ui.Spec.Template.Labels
 	aff := ui.Spec.Template.Spec.Affinity
-	if aff == nil || aff.PodAntiAffinity == nil || len(aff.PodAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution) != 1 {
+	if aff == nil || aff.PodAntiAffinity == nil ||
+		len(aff.PodAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution) != 1 {
 		t.Fatalf("three UI pods have affinity %v; want one preferred anti-affinity term", aff)
 	}
 	term := aff.PodAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution[0].PodAffinityTerm
@@ -116,7 +117,8 @@ func TestUIReplicasSpreadOverNodes124(t *testing.T) {
 		t.Errorf("the UI's PodDisruptionBudget keeps %v available, want 1", pdb.Spec.MinAvailable)
 	}
 	if !reflect.DeepEqual(pdb.Spec.Selector.MatchLabels, ui.Spec.Selector.MatchLabels) {
-		t.Errorf("the UI's PodDisruptionBudget selects %v, its Deployment %v", pdb.Spec.Selector.MatchLabels, ui.Spec.Selector.MatchLabels)
+		t.Errorf("the UI's PodDisruptionBudget selects %v, its Deployment %v",
+			pdb.Spec.Selector.MatchLabels, ui.Spec.Selector.MatchLabels)
 	}
 }
 
@@ -156,7 +158,8 @@ func TestGiteaDatabaseServer124(t *testing.T) {
 		}
 		// The repositories stay on the ReadWriteOnce volume: still one pod.
 		if *gitea.Spec.Replicas != 1 || gitea.Spec.Strategy.Type != appsv1.RecreateDeploymentStrategyType {
-			t.Errorf("%s: Gitea has %d replicas, strategy %s; want 1, Recreate", typ, *gitea.Spec.Replicas, gitea.Spec.Strategy.Type)
+			t.Errorf("%s: Gitea has %d replicas, strategy %s; want 1, Recreate",
+				typ, *gitea.Spec.Replicas, gitea.Spec.Strategy.Type)
 		}
 	}
 }
