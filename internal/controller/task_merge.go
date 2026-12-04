@@ -169,7 +169,8 @@ func (t *taskTurn) mergeCarried(ctx context.Context, step model.TaskStep) {
 		now := metav1.NewTime(r.now())
 		status.PhaseChangedAt = &now
 		r.progress(task, status, metav1.ConditionTrue, "UpdatingBranch", step.Message)
-		log.Info("Merged main into an approved Task's branch", "round", status.Round, "commit", status.Commit)
+		log.Info("Merged main into a Task's branch", "round", status.Round, "commit", status.Commit,
+			"beforeReview", step.BeforeReview)
 		t.result = recheck
 	case model.ActionMerge:
 		switch status.Phase {
