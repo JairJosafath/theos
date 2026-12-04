@@ -22,7 +22,7 @@ INGRESS='alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com'
 # render SET: the chart with gitea.projects={apps} and SET; its output and
 # errors in $T/out.
 render() {
-	"$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	"$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}${1:+,$1}" >"$T/out" 2>&1
 }
 # doc SOURCE: the rendered documents of template SOURCE.
@@ -144,14 +144,14 @@ refuses "is not under manager.terminationGracePeriodSeconds" "alerts.drainTimeou
 refuses "is not under manager.terminationGracePeriodSeconds" "alerts.drainTimeout=0s,manager.terminationGracePeriodSeconds=3"
 # The same through --set-string.
 for v in 0 0s 00s 0ms; do
-	if "$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	if "$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}" --set-string "alerts.drainTimeout=$v" >"$T/out" 2>&1; then
 		ok "--set-string alerts.drainTimeout=$v renders"
 	else
 		bad "--set-string alerts.drainTimeout=$v does not render:"
 		head -3 "$T/out"
 	fi
-	if "$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	if "$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}" --set-string "alerts.drainTimeout=$v" \
 		--set manager.terminationGracePeriodSeconds=3 >"$T/out" 2>&1 ||
 		! grep -q "is not under" "$T/out"; then

@@ -150,7 +150,7 @@ check "and its kubeconfig" "$([ -e "$T/home/kubeconfig" ] && echo there)" ""
 quick --dry-run
 check "--dry-run exits 0" "$?" 0
 check "--dry-run runs nothing" "$(grep -vc '^$' "$T/log")" 0
-check "and prints the install" "$(grep -c '^+ .*upgrade --install theos oci://' "$T/out")" 1
+check "and prints the install" "$(grep -c '^+ .*upgrade --install thopus oci://' "$T/out")" 1
 check "and the question for the chart" "$(grep -c '^+ .* show chart oci://ghcr.io/jairjosafath/thopus/charts/thopus --version ' "$T/out")" 1
 
 quick --nope
