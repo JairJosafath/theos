@@ -13,6 +13,16 @@ manager:
   ##
   enabled: true
 
+  ## The operator elects a leader (--leader-elect), so a second replica is a
+  ## standby that takes over within the lease (--leader-elect-lease-duration,
+  ## a minute) when the leader's node goes away; with one, nothing reconciles
+  ## until Kubernetes starts the pod again elsewhere (#124). Spread them over
+  ## nodes with topologySpreadConstraints or affinity below. Only the leader
+  ## listens on gitEvents.port, while Service <release>-git-events sends to
+  ## every replica: a delivery that reaches the standby is refused. Polling is
+  ## the contract, so a missed Git event only makes a wait longer; an alert
+  ## sender that retries (Alertmanager does) delivers on a later try.
+  ##
   replicas: 1
 
   image:
@@ -385,6 +395,15 @@ networkPolicy:
 ui:
   enabled: true
 
+  ## How many UI pods (#124). Above 1 they spread over nodes, with a
+  ## PodDisruptionBudget keeping one up through a drain, so one node's loss
+  ## leaves the UI serving. Each pod samples the health view on its own, so
+  ## its last hour starts again on a pod that is new. The chart refuses more
+  ## than 1 with ui.auth.oidc's sign-in on: a pod keeps who is signed in in its
+  ## memory, and another pod would not know them.
+  ##
+  replicas: 1
+
   image:
     repository: ghcr.io/jairjosafath/thopus/ui
     ## Image tag (defaults to Chart.appVersion if not set): a released chart
@@ -678,10 +697,40 @@ gitea:
     username: c4admin
     email: c4admin@factory.thopus.io
     # existingSecret: ""
+  ## Gitea's volume, ReadWriteOnce: every repository, package, image and CI
+  ## log of the install, and with database.type sqlite3 the database too. One
+  ## Gitea pod uses it at a time. With the default StorageClass of Kind or k3s
+  ## (node-local) the volume, and so Gitea, can never leave its node; with a
+  ## network StorageClass (a cloud's block storage, Longhorn, Ceph) a drained
+  ## or lost node's Gitea starts again on another node once the volume
+  ## detaches (docs/getting-started.md, "When a node goes away").
+  ##
   persistence:
     ## Empty: the cluster's default StorageClass.
     storageClassName: ""
     size: 1Gi
+  ## Gitea's database (#124). sqlite3, the default, keeps it in a file on the
+  ## volume above. postgres or mysql use a server you run, such as a cloud's
+  ## managed database with its own failover, so the database outlives the
+  ## volume's node and Gitea's own restarts; the repositories stay on the
+  ## volume. The password comes from existingSecret, a Secret you make in
+  ## Gitea's namespace, never from values. A database server does not make
+  ## the chart's Gitea run more than one pod: that needs shared storage, a
+  ## shared cache and queue, which the chart doesn't set up. For a Git host
+  ## that survives any one node, bring your own (gitProviders).
+  ##
+  database:
+    ## sqlite3, postgres or mysql.
+    type: sqlite3
+    ## With postgres or mysql: host:port (required).
+    host: ""
+    name: gitea
+    user: gitea
+    ## postgres and mysql: disable, require or verify-full.
+    sslMode: disable
+    ## With postgres or mysql: the Secret holding the user's password (required).
+    existingSecret: ""
+    existingSecretKey: password
   ## Its share of a busy node: at less CPU a CI build left it too little to
   ## answer its probes (docs/dev/devices.md, "CPU on the cluster device").
   ##
