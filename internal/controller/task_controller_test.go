@@ -866,7 +866,10 @@ var _ = Describe("Task", func() {
 		var pod corev1.PodSpec
 		Expect(runtime.DefaultUnstructuredConverter.FromUnstructured(spec, &pod)).To(Succeed())
 		for _, v := range pod.Volumes {
-			Expect(v.Secret).To(BeNil(), "volume %s", v.Name)
+			// #418: the agent Git Secret is the one Secret mounted.
+			if v.Secret != nil {
+				Expect(v.Secret.SecretName).To(Equal(agentGitSecret("orders-api")), "volume %s", v.Name)
+			}
 		}
 		for _, c := range append(pod.Containers, pod.InitContainers...) {
 			Expect(c.EnvFrom).To(BeEmpty(), "container %s", c.Name)
