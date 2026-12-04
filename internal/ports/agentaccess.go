@@ -64,6 +64,29 @@ type AgentAccessChecker interface {
 	CheckAgentAccess() error
 }
 
+// ReadAccess is an optional capability of AgentAccess, of a host whose agent
+// credential reaches one repository, such as a GitHub App's installation
+// token: a second credential that reads repos and does nothing else, so a
+// run or a CI job can fetch a Go module or clone a related repository of the
+// project from another private repository (#418). A host whose agents read
+// the owner's repositories already, as the in-cluster host's bots do, has no
+// need of it.
+// Find it with a type assertion.
+type ReadAccess interface {
+	// EnsureReadAccess returns a fresh credential, named user, that reads
+	// the contents of repos and nothing else. Its Expires says when it runs
+	// out; it is not revoked.
+	EnsureReadAccess(ctx context.Context, repos []Repository, user string) (Credentials, error)
+}
+
+// RepositoryActions is an optional capability of the CI port: the Actions
+// secrets of one repository, which only its own workflows read (#418). A
+// CI that has it implements it too; find it with a type assertion.
+type RepositoryActions interface {
+	// SetRepositoryActionsSecret creates or updates repo's secret name.
+	SetRepositoryActionsSecret(ctx context.Context, repo Repository, name, value string) error
+}
+
 // The reasons of a provider's agent access that every host shares; a host
 // that lacks something of its own names it in an AgentAccessUnavailable.
 const (

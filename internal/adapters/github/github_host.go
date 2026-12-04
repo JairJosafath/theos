@@ -86,6 +86,8 @@ type Host interface {
 	ports.Events
 	ports.Registry
 	ports.OwnerActions
+	ports.ReadAccess
+	ports.RepositoryActions
 }
 
 // Provider returns the Provider of cfg's owner, as Host does: what

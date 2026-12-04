@@ -203,3 +203,71 @@ func TestReadCredentials418(t *testing.T) {
 		t.Errorf("ReadCredentials = %q, %q, %v", user, token, ok)
 	}
 }
+
+// TestReadAccess418 covers #418: with a read credential, git fetches the
+// owner's other repositories with it and the job's own repository with
+// .netrc's, the agent's; a read credential minted again replaces it.
+func TestReadAccess418(t *testing.T) {
+	gh := newGitHost(t)
+	ctx := context.Background()
+	repos := map[string]string{"shop": gh.repository(t, "acme", "shop"), "lib": gh.repository(t, "acme", "lib")}
+	gh.take("agent-token")
+	gh.take("read-token")
+
+	home, creds, read := t.TempDir(), t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	writeCredentials(t, creds, "shop-agent", "agent-token")
+	writeCredentials(t, read, "shop-reader", "read-token")
+	job := Job{Role: RoleImplement, RepoURL: repos["shop"], Branch: "task/x", Base: "main",
+		Username: "shop-agent", Token: "agent-token", CredentialsDir: creds, ReadDir: read}
+	if err := WriteNetrc(home, job); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		// A second call, as a resumed run makes, includes the file once.
+		if err := SetUpReadAccess(ctx, home, job); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitOut := func(args ...string) string {
+		t.Helper()
+		out, err := exec.CommandContext(ctx, "git", args...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	if got := gitOut("config", "--global", "--get-all", "include.path"); got != readConfigPath(home) {
+		t.Errorf("include.path = %q, want the read config once", got)
+	}
+	if got := gitOut("ls-remote", "--get-url", repos["lib"]); !strings.Contains(got, "shop-reader:read-token@") {
+		t.Errorf("lib is fetched from %q, want with the read credential", got)
+	}
+	if got := gitOut("ls-remote", "--get-url", repos["shop"]); got != repos["shop"] {
+		t.Errorf("the job's own repository is fetched from %q, want its plain URL, with .netrc's credential", got)
+	}
+
+	watchCtx, stop := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		WatchCredentials(watchCtx, job, home, 10*time.Millisecond)
+		close(done)
+	}()
+	gh.take("read-token-2")
+	writeCredentials(t, read, "shop-reader", "read-token-2")
+	deadline := time.Now().Add(10 * time.Second)
+	for !strings.Contains(gitOut("ls-remote", "--get-url", repos["lib"]), "read-token-2@") {
+		if time.Now().After(deadline) {
+			t.Fatal("the read config never took up the second read token")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	stop()
+	<-done
+	gh.forget("read-token")
+	gh.forget("agent-token")
+	// Neither token in .netrc nor the first read token works: only the read
+	// config's second token clones lib.
+	gitOut("clone", "-q", repos["lib"], filepath.Join(t.TempDir(), "lib"))
+}

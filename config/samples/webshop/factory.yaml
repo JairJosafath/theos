@@ -86,7 +86,7 @@ spec:
   checksBeforeRelease: true
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/ts-standard
-    ref: v1.13.0
+    ref: v1.14.0
 ---
 apiVersion: factory.thopus.io/v1beta1
 kind: Standard
@@ -101,7 +101,7 @@ spec:
   checksBeforeRelease: true
   template:
     url: http://gitea.gitea.svc.cluster.local:3000/templates/python-standard
-    ref: v1.13.0
+    ref: v1.14.0
   # Upkeep the Standard proposes to the Crews of its Containers (docs/design.md,
   # "Schedules"). Nothing here runs: a Crew takes a proposal by adding it to
   # its own spec.schedules, and may change the time and the words there.

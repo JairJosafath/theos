@@ -551,8 +551,8 @@ func widerTokens(t *testing.T) {
 			"may write issues, which was not asked for"},
 		{"administration", map[string]string{"administration": "read"}, "selected", 1,
 			"may read administration, which was not asked for"},
-		{"every repository of the installation", agentPermissions(), "all", 0, "reaches more than the one repository"},
-		{"two repositories", agentPermissions(), "selected", 2, "reaches more than the one repository"},
+		{"every repository of the installation", agentPermissions(), "all", 0, "reaches more than the repositories"},
+		{"two repositories", agentPermissions(), "selected", 2, "reaches more than the repositories"},
 	} {
 		if got := wider(asked, tt.permissions, tt.selection, tt.repositories); got != tt.want &&
 			(tt.want == "" || !strings.Contains(got, tt.want)) {

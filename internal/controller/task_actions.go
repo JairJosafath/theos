@@ -229,7 +229,11 @@ type runInput struct {
 	repo      ports.Repository
 	protected []string
 	gitSecret string
-	goal      string
+	// readSecret holds the credential that reads the project's other
+	// repositories, on a host whose agent token reaches one (#418); "" on
+	// any other host.
+	readSecret string
+	goal       string
 	// labels are the issue's, which may ask for test environments.
 	labels []string
 }
@@ -280,7 +284,12 @@ func (r *TaskReconciler) runInputs(ctx context.Context, task *c4v1beta1.Task, st
 	if err != nil {
 		return nil, ctrl.Result{}, err
 	}
-	in := &runInput{provider: provider, repo: repo, protected: protected, gitSecret: gitSecret, goal: task.Spec.Goal}
+	readSecret, err := r.ensureReadGit(ctx, container, provider)
+	if err != nil {
+		return nil, ctrl.Result{}, err
+	}
+	in := &runInput{provider: provider, repo: repo, protected: protected, gitSecret: gitSecret, readSecret: readSecret,
+		goal: task.Spec.Goal}
 	if task.Spec.Issue > 0 {
 		// Read before every run: a person may have clarified the issue since.
 		issue, err := provider.GetIssue(protectCtx, repo, int(task.Spec.Issue))
@@ -312,7 +321,7 @@ func (r *TaskReconciler) sandboxRunOf(ctx context.Context, task *c4v1beta1.Task,
 	repo := in.repo
 	return sandboxRun{
 		task: task, status: status, container: container, agent: agent, name: name, role: role,
-		repoURL: repo.CloneURL, gitSecret: in.gitSecret, context: story.Text(), goal: in.goal,
+		repoURL: repo.CloneURL, gitSecret: in.gitSecret, readSecret: in.readSecret, context: story.Text(), goal: in.goal,
 		maxRounds: agents.implementer.Spec.MaxRounds, related: story.RelatedRepositories(),
 		protectedPaths: in.protected, allowedPaths: task.Spec.AllowedProtectedPaths, resumed: resumedRun(status),
 		workspaceMemory: r.WorkspaceMemory, checkpointClass: r.CheckpointClass,

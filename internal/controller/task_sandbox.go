@@ -79,7 +79,10 @@ type sandboxRun struct {
 	role      string
 	repoURL   string
 	gitSecret string
-	context   string
+	// readSecret is the Secret of the credential that reads the project's
+	// other repositories (#418), "" for none.
+	readSecret string
+	context    string
 	// goal is the written goal, or the issue's title and body as read now.
 	goal string
 	// maxRounds is the Task's round limit, from its implementing Agent.
@@ -312,8 +315,9 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 	// pause guard reads the pause the operator asks for there.
 	mounts = append(mounts, corev1.VolumeMount{Name: podInfoVolume, MountPath: agentrunner.PodInfoDir, ReadOnly: true})
 	volumes = append(volumes, podInfo())
-	credMounts, credVolumes := credentialVolumes(run)
+	credMounts, credVolumes, credEnv := credentialVolumes(run)
 	mounts, volumes = append(mounts, credMounts...), append(volumes, credVolumes...)
+	env = append(env, credEnv...)
 	var initContainers []corev1.Container
 	if run.goCache {
 		// Compiled packages outlive the pod, so the next round, reviewer and Task
@@ -676,6 +680,10 @@ func relatedEnv(repos map[string]string) string {
 // gitCredentialsVolume is the volume of the agent Git Secret's credentials.
 const gitCredentialsVolume = "git-credentials"
 
+// gitReadVolume is the volume of the credential that reads the project's
+// other repositories.
+const gitReadVolume = "git-read"
+
 // The keys of a Git credential Secret: its user name and its token.
 const (
 	gitSecretUsernameKey = "username"
@@ -685,20 +693,36 @@ const (
 // credentialVolumes are the run's credential Secrets as files, which the
 // kubelet keeps up to date: the agent Git Secret's username and token,
 // which thopus-agent takes up when the operator mints the token again
-// during the run, where the environment keeps the one it started with
-// (#418).
-func credentialVolumes(run sandboxRun) ([]corev1.VolumeMount, []corev1.Volume) {
-	if run.gitSecret == "" {
-		return nil, nil
+// during the run, where the environment keeps the one it started with; and
+// the credential that reads the project's other repositories, with the
+// variable that names its folder (#418).
+func credentialVolumes(run sandboxRun) ([]corev1.VolumeMount, []corev1.Volume, []corev1.EnvVar) {
+	var mounts []corev1.VolumeMount
+	var volumes []corev1.Volume
+	var env []corev1.EnvVar
+	if run.gitSecret != "" {
+		mounts = append(mounts, corev1.VolumeMount{Name: gitCredentialsVolume, MountPath: agentrunner.GitCredentialsDir,
+			ReadOnly: true})
+		volumes = append(volumes, gitCredentials(run.gitSecret))
 	}
-	return []corev1.VolumeMount{{Name: gitCredentialsVolume, MountPath: agentrunner.GitCredentialsDir, ReadOnly: true}},
-		[]corev1.Volume{gitCredentials(run.gitSecret)}
+	if run.readSecret != "" {
+		mounts = append(mounts, corev1.VolumeMount{Name: gitReadVolume, MountPath: agentrunner.GitReadDir, ReadOnly: true})
+		volumes = append(volumes, secretFiles(gitReadVolume, run.readSecret))
+		env = append(env, corev1.EnvVar{Name: agentrunner.EnvGitReadDir, Value: agentrunner.GitReadDir})
+	}
+	return mounts, volumes, env
 }
 
 // gitCredentials is the volume of Secret secret's username and token, and no
 // other key of it.
 func gitCredentials(secret string) corev1.Volume {
-	return corev1.Volume{Name: gitCredentialsVolume, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
+	return secretFiles(gitCredentialsVolume, secret)
+}
+
+// secretFiles is the volume name of Secret secret's username and token, and
+// no other key of it.
+func secretFiles(name, secret string) corev1.Volume {
+	return corev1.Volume{Name: name, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
 		SecretName: secret,
 		Items: []corev1.KeyToPath{{Key: gitSecretUsernameKey, Path: gitSecretUsernameKey},
 			{Key: gitSecretTokenKey, Path: gitSecretTokenKey}},

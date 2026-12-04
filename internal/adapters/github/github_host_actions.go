@@ -171,12 +171,46 @@ func (h *host) sealForOwner(ctx context.Context, what, value string) (string, st
 	if err != nil {
 		return "", "", err
 	}
-	switch status {
-	case http.StatusOK:
-	case http.StatusNotFound:
+	if status == http.StatusNotFound {
 		return "", "", h.noOwnerActions(ctx, what)
-	default:
-		return "", "", failed(what+": reading the organization's public key", status, data)
+	}
+	return sealWith(what, value, status, data)
+}
+
+var _ ports.RepositoryActions = (*host)(nil)
+
+// SetRepositoryActionsSecret creates or updates repo's own Actions secret
+// name, sealed with the repository's public key (#418): what only that
+// repository's workflows read, such as the credential its jobs read the
+// project's other repositories with.
+func (h *host) SetRepositoryActionsSecret(ctx context.Context, repo ports.Repository, name, value string) error {
+	what := "setting the Actions secret " + name + " of " + repo.Owner + "/" + repo.Name
+	at := h.repoPath(repo) + "/actions/secrets/"
+	status, data, err := h.do(ctx, http.MethodGet, at+"public-key", nil)
+	if err != nil {
+		return err
+	}
+	keyID, sealed, err := sealWith(what, value, status, data)
+	if err != nil {
+		return err
+	}
+	status, data, err = h.do(ctx, http.MethodPut, at+url.PathEscape(name), map[string]string{
+		"encrypted_value": sealed, "key_id": keyID})
+	if err != nil {
+		return err
+	}
+	switch status {
+	case http.StatusCreated, http.StatusNoContent, http.StatusOK:
+		return nil
+	}
+	return failed(what, status, data)
+}
+
+// sealWith seals value with the public key a public-key call answered,
+// status and data: base64 of a sealed box, and the key's id.
+func sealWith(what, value string, status int, data []byte) (string, string, error) {
+	if status != http.StatusOK {
+		return "", "", failed(what+": reading the public key", status, data)
 	}
 	var key struct {
 		KeyID string `json:"key_id"`
