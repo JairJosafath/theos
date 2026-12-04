@@ -437,3 +437,112 @@ func TestAWSStandardGuidesAgreeOnStaleFiles282(t *testing.T) {
 		})
 	}
 }
+
+// operatorOnly is wording that holds only when thopus's operator runs the
+// repository's agents: its Git host, its Tasks' workspace, its Crews and the
+// labels and verdict keys it reads (#277).
+var operatorOnly = regexp.MustCompile("\\bGitea\\b|/workspace/related|\\bCrew\\b|taskBudgetUSD|" +
+	"status/ready|status/proposed|proposal branch|Git host|`\"introduced\"`|`\"holes\"`")
+
+// guideSentences splits a Markdown guide into sentences, each on one line: a
+// heading, a list item and a paragraph start a new block, and a block splits
+// after each '.', '!' or '?' followed by a space.
+func guideSentences(doc string) []string {
+	var blocks []string
+	var cur []string
+	flush := func() {
+		if len(cur) > 0 {
+			blocks = append(blocks, strings.Join(cur, " "))
+			cur = nil
+		}
+	}
+	item := regexp.MustCompile(`^(- |\* |\d+\. |#|\||<!--)`)
+	for _, line := range strings.Split(doc, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || item.MatchString(line) {
+			flush()
+		}
+		if line != "" {
+			cur = append(cur, line)
+		}
+	}
+	flush()
+	end := regexp.MustCompile(`[.!?]\s+`)
+	var sentences []string
+	for _, b := range blocks {
+		sentences = append(sentences, end.Split(b, -1)...)
+	}
+	return sentences
+}
+
+// aws-standard's guides hold for a repository worked without thopus's
+// operator: every sentence with wording only the operator makes true names
+// the operator; both role guides say where the issue and its context come
+// from and what happens to a protected edit without it; AGENTS.md says which
+// review rules a package that isn't the entry point is held to, and the
+// reviewer guide points there; the pull request template's stack sections
+// apply only when the change touches the stack (#277).
+func TestAWSStandardGuidesHoldWithoutTheOperator277(t *testing.T) {
+	guideSays := map[string][]string{
+		"AGENTS.md": {
+			"Without thopus's operator nothing moves it",
+			"**A package that isn't the", "The pull request says which rules don't apply and why",
+		},
+		"docs/agents/implementer.md": {
+			"**Where the work comes from.**", "Without the operator (a person, or an agent they run",
+			"the Standard change rides in your pull request",
+		},
+		"docs/agents/reviewer.md": {
+			"**Where the work comes from.**", "Without the operator (a person, or an agent they run",
+			"a Standard change rides in the same pull request",
+			"**A package that isn't the", "review rules `AGENTS.md` says apply to it (after rule 14)",
+		},
+	}
+	templates := []string{
+		".thopus/ci/githubActions/.github/PULL_REQUEST_TEMPLATE.md.tmpl",
+		".thopus/ci/giteaActions/.gitea/PULL_REQUEST_TEMPLATE.md.tmpl",
+		".thopus/ci/gitlabCI/.gitlab/merge_request_templates/Default.md.tmpl",
+	}
+	var first []byte
+	for _, p := range templates {
+		data, err := os.ReadFile(filepath.Join("..", "..", "templates", "aws-standard", p))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if first == nil {
+			first = data
+		} else if !slices.Equal(data, first) {
+			t.Errorf("%s differs from %s", p, templates[0])
+		}
+	}
+	for _, f := range awsFrameworks {
+		t.Run(f.Name, func(t *testing.T) {
+			r := renderAWS(t, f.Side, f.Name)
+			for path, says := range guideSays {
+				doc := string(r.Files[path].Data)
+				for _, s := range guideSentences(doc) {
+					if operatorOnly.MatchString(s) && !strings.Contains(s, "operator") {
+						t.Errorf("%s says, without naming the operator: %q", path, s)
+					}
+				}
+				oneLine := strings.Join(strings.Fields(doc), " ")
+				for _, w := range says {
+					if !strings.Contains(oneLine, w) {
+						t.Errorf("%s lacks %q", path, w)
+					}
+				}
+			}
+			var template string
+			for p, file := range r.Files {
+				if strings.Contains(p, "PULL_REQUEST_TEMPLATE") || strings.Contains(p, "merge_request_templates") {
+					template = string(file.Data)
+				}
+			}
+			for _, w := range []string{"If this changes the stack", `"No change to the stack."`, "which of AGENTS.md's review rules don't apply"} {
+				if !strings.Contains(template, w) {
+					t.Errorf("the pull request template lacks %q", w)
+				}
+			}
+		})
+	}
+}
