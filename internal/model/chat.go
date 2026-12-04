@@ -93,7 +93,7 @@ const (
 	// for: it is left alone before its Secret is read or a host called.
 	ChatHostNotSupported = "HostNotSupported"
 	// ChatScopeMissing is a bot token the host takes but that lacks a scope
-	// a call needs (docs/plans/requests-and-chat.md, decision 9).
+	// a call needs (docs/plans/done/requests-and-chat.md, decision 9).
 	ChatScopeMissing = "ScopeMissing"
 )
 

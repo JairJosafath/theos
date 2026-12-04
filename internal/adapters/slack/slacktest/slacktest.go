@@ -16,7 +16,7 @@ limitations under the License.
 
 // Package slacktest is a fake Slack workspace with one app: the Web API
 // calls the slack adapter makes, over httptest, and Socket Mode on the same
-// server, as Slack's reference describes them (docs/plans/requests-and-chat.md,
+// server, as Slack's reference describes them (docs/plans/done/requests-and-chat.md,
 // "Step 5 as built"). Each method asks for the scope Slack's reference names
 // (Scopes), so a token without it gets missing_scope with the scope needed.
 // A message event goes to the newest open socket and waits for its

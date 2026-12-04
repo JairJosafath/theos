@@ -152,6 +152,24 @@ spec:
         # the in-cluster one).
         - --chat-homeserver={{ . }}
         {{- end }}
+        {{- $chatSlack := (.Values.chat | default dict).slack | default dict }}
+        {{- with include "thopus.hostAddress" (dict "name" "chat.slack.apiURL" "url" $chatSlack.apiURL) }}
+        # Slack's Web API, where a Chat with host: slack is made and read
+        # (chat.slack.apiURL, docs/chat-slack.md).
+        - --chat-slack-api-url={{ . }}
+        {{- end }}
+        {{- $requests := .Values.requests | default dict }}
+        {{- with include "thopus.hostAddress" (dict "name" "requests.linear.apiURL" "url" (($requests.linear | default dict).apiURL)) }}
+        # Linear's GraphQL API, where a Brief's Linear request source is read
+        # and answered (requests.linear.apiURL, docs/requests-linear.md).
+        - --linear-api-url={{ . }}
+        {{- end }}
+        {{- with include "thopus.hostAddress" (dict "name" "requests.jira.apiURL" "url" (($requests.jira | default dict).apiURL) "https" true) }}
+        # Atlassian's API gateway, where a Brief's Jira request source is read
+        # and answered at <url>/ex/jira/<cloudID> (requests.jira.apiURL,
+        # docs/requests-jira.md).
+        - --jira-api-url={{ . }}
+        {{- end }}
         {{- if .Values.gitEvents.enabled }}
         # The receiver of the Git host's deliveries, and where each
         # GitProvider's hook delivers: Service <release>-git-events, unless

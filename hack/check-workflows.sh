@@ -57,7 +57,10 @@
 # reusable workflow, uses:) sets timeout-minutes, a few times its normal
 # duration: without one GitHub lets a hung job run 6 hours, and a hung Lint
 # job on main held its concurrency group, so every later run on main waited
-# behind it and nothing said whether main was green (#1655).
+# behind it and nothing said whether main was green (#1655). The one
+# exception to vars.RUNS_ON is a job that must run on macOS (runs-on:
+# macos-latest, or another macos- label): it runs on GitHub's hosted runner,
+# which no device stands in for, and makes no Kind cluster (#54).
 # Prints each job or workflow that doesn't and exits 1.
 # hack/check-workflows_test.sh runs it in make check.
 #
@@ -129,6 +132,14 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
     if [ "$runs_on" = - ]; then
       echo "$f: job $job has no runs-on" >&2
       fail=1
+    elif [[ $runs_on =~ ^macos-[0-9a-z.-]+$ ]]; then
+      # #54: the devices are Linux, so a job that must run on macOS runs on
+      # GitHub's hosted macOS runner, a fork's pull request's too; it makes
+      # no Kind cluster, since that runner has no Docker.
+      if [ "$kind" = kind ]; then
+        echo "$f: job $job makes a Kind cluster on $runs_on, which has no Docker" >&2
+        fail=1
+      fi
     elif [ "$runs_on" != uses ] && [[ $runs_on != *vars.RUNS_ON* ]]; then
       echo "$f: job $job runs on $runs_on, not \${{ vars.RUNS_ON || ... }}" >&2
       fail=1

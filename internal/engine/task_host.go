@@ -210,15 +210,14 @@ type Pulls interface {
 	UpdatePullRequest(ctx context.Context, repo ports.Repository, number int) error
 }
 
-// ReadPull reads, for an approved change, whether its pull request misses
-// what merged into main since its checks ran and whether the Git host says
-// it merges: an approved change merges only on checks that ran against the
-// main it merges into. facts holds the Task's phase, run and checks;
-// mergeWhenChecksPass that its branch took in main and merges once its
-// checks pass. pull 0 reads nothing.
-func ReadPull(ctx context.Context, pulls Pulls, repo ports.Repository, pull int, mergeWhenChecksPass bool,
-	facts *model.TaskFacts) error {
-	if !PullWanted(pull, mergeWhenChecksPass, *facts) {
+// ReadPull reads, for an approved change or one whose checks passed,
+// whether its pull request misses what merged into main since its branch
+// took main in and whether the Git host says it merges: an approved change
+// merges only on checks that ran against the main it merges into, and a
+// review starts only on a branch that has main (#303). facts holds the
+// Task's phase, run and checks. pull 0 reads nothing.
+func ReadPull(ctx context.Context, pulls Pulls, repo ports.Repository, pull int, facts *model.TaskFacts) error {
+	if !PullWanted(pull, *facts) {
 		return nil
 	}
 	pr, err := pulls.GetPullRequest(ctx, repo, pull)
@@ -231,14 +230,15 @@ func ReadPull(ctx context.Context, pulls Pulls, repo ports.Repository, pull int,
 }
 
 // PullWanted reports whether ReadPull reads the pull request: for a change
-// approved, or one that merges on its checks once they passed.
-func PullWanted(pull int, mergeWhenChecksPass bool, facts model.TaskFacts) bool {
+// approved, or one whose checks passed, which merges on them or, behind
+// main, takes main in before its review starts (#303).
+func PullWanted(pull int, facts model.TaskFacts) bool {
 	run := facts.Run
 	judging := facts.Phase == model.TaskReviewing || facts.Phase == model.TaskVerifying
 	approved := judging && run.Done && run.Result != nil && run.Result.Verdict == model.VerdictApprove
-	// A change its Crew's approval rules ask no review of merges on its checks.
-	updated := facts.Phase == model.TaskChecking && facts.Checks == ports.CheckSuccess &&
-		(mergeWhenChecksPass || model.MergesUnreviewed(facts))
+	// Passed checks lead to a merge (with main merged in, or no review asked
+	// for) or to a review: each first takes main in when main moved.
+	updated := facts.Phase == model.TaskChecking && facts.Checks == ports.CheckSuccess
 	return (approved || updated) && pull != 0
 }
 

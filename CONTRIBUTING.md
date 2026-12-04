@@ -25,8 +25,8 @@ Not sure whether thopus does what you need?
    needs no issue.
 2. **Fork and set up.** `./dev setup --lite` downloads Go, Node and the other
    tools into `.dev/` in the checkout and needs no Docker and no cluster
-   ([DEVELOPMENT.md](DEVELOPMENT.md)). Linux and WSL work today; macOS is
-   #54.
+   ([DEVELOPMENT.md](DEVELOPMENT.md)). Linux, WSL and macOS (with
+   Homebrew) work; DEVELOPMENT.md says what doesn't run on a Mac.
 3. **Read the rules.** [AGENTS.md](AGENTS.md) is short and holds for people
    too: the layering, the files that are generated and never edited, and
    that [docs/design.md](docs/design.md) is the spec. A change in behaviour
