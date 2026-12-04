@@ -69,7 +69,8 @@ type AgentAccessChecker interface {
 // token: a second credential that reads repos and does nothing else, so a
 // run or a CI job can fetch a Go module or clone a related repository of the
 // project from another private repository (#418). A host whose agents read
-// the owner's repositories already, as Gitea's bots do, has no need of it.
+// the owner's repositories already, as the in-cluster host's bots do, has no
+// need of it.
 // Find it with a type assertion.
 type ReadAccess interface {
 	// EnsureReadAccess returns a fresh credential, named user, that reads

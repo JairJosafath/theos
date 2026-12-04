@@ -62,7 +62,11 @@ func (h *host) orgActionsPath(kind, name string) string {
 // for a variable it doesn't have, which POST then makes.
 func (h *host) SetActionsVariable(ctx context.Context, name, value string) error {
 	what := "setting the Actions variable " + name + " of " + h.owner
-	body := map[string]string{"name": name, "value": value, "visibility": actionsVisibility}
+	body := struct {
+		Name       string `json:"name"`
+		Value      string `json:"value"`
+		Visibility string `json:"visibility"`
+	}{name, value, actionsVisibility}
 	status, data, err := h.do(ctx, http.MethodPatch, h.orgActionsPath("variables", name), body)
 	if err != nil {
 		return err
