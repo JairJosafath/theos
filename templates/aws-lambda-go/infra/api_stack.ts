@@ -56,40 +56,52 @@ export const ACCESS_LOG_FIELDS = {
 };
 
 /**
- * The function's code: `src/` built by the installed Go for Lambda's arm64
- * Linux into one `bootstrap` binary, the file the provided.al2023 runtime
- * runs. Never Docker, which CI doesn't have: a failed build fails synth.
+ * The `go build` arguments that build `pkg` into the binary `out`, for
+ * Lambda's arm64 Linux. -trimpath and -buildvcs=false keep the binary the
+ * same from one build to the next, so its hash is too.
  */
-function goFunctionCode(): Code {
-  return Code.fromAsset(SRC, {
-    // The hash of the binary, what the source builds to: -trimpath and
-    // -buildvcs=false keep it the same from one build to the next.
+function goBuildArgs(pkg: string, out: string): string[] {
+  return [
+    'build',
+    '-trimpath',
+    '-buildvcs=false',
+    '-tags',
+    'lambda.norpc',
+    '-ldflags',
+    '-s -w',
+    '-o',
+    out,
+    pkg,
+  ];
+}
+
+/**
+ * A function's code: the Go package `pkg` of the module in `src` (`src/`
+ * unless a test names another), `.` for the module's root or `./cmd/<name>`
+ * for another, built by the installed Go for Lambda's arm64 Linux into one
+ * `bootstrap` binary, the file the provided.al2023 runtime runs. Never Docker,
+ * which CI doesn't have: a failed build fails synth. A function built from
+ * another package of the same module gets its own binary (#274).
+ */
+export function goFunctionCode(pkg = '.', src: string = SRC): Code {
+  return Code.fromAsset(src, {
+    // The hash of the binary, what the package builds to.
     assetHashType: AssetHashType.OUTPUT,
     bundling: {
       // Required by the type, never pulled: local bundling always succeeds or throws.
       image: DockerImage.fromRegistry('public.ecr.aws/docker/library/golang'),
+      // Never run either, but it names the package: CDK keys its bundling
+      // cache on the source path and these options, and can't see into the
+      // local bundler, so without it every function of `src` would get the
+      // first one's binary (#274).
+      command: ['go', ...goBuildArgs(pkg, '/asset-output/bootstrap')],
       local: {
         tryBundle(outputDir: string): boolean {
-          execFileSync(
-            'go',
-            [
-              'build',
-              '-trimpath',
-              '-buildvcs=false',
-              '-tags',
-              'lambda.norpc',
-              '-ldflags',
-              '-s -w',
-              '-o',
-              path.join(outputDir, 'bootstrap'),
-              '.',
-            ],
-            {
-              cwd: SRC,
-              env: { ...process.env, GOOS: 'linux', GOARCH: 'arm64', CGO_ENABLED: '0' },
-              stdio: ['ignore', 'inherit', 'inherit'],
-            },
-          );
+          execFileSync('go', goBuildArgs(pkg, path.join(outputDir, 'bootstrap')), {
+            cwd: src,
+            env: { ...process.env, GOOS: 'linux', GOARCH: 'arm64', CGO_ENABLED: '0' },
+            stdio: ['ignore', 'inherit', 'inherit'],
+          });
           return true;
         },
       },

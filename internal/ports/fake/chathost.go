@@ -37,7 +37,7 @@ import (
 // For gives the ports.ChatHost one bot speaks through; the other methods
 // are the host's people and the host itself, as a test drives them.
 //
-// Its shape is given as options (docs/plans/requests-and-chat.md, step 3):
+// Its shape is given as options (docs/plans/done/requests-and-chat.md, step 3):
 // WithoutSpaces and OneNamePerRoom make it a host shaped like Slack, with
 // no Space and a channel's one name. In every shape it gives no more than
 // the port promises, so a caller that relies on more fails on it: a

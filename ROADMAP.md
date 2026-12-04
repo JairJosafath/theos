@@ -86,10 +86,12 @@ its user-visible steps join an existing milestone or none.
 | 1.0: a stable API | the criteria below hold; it holds only those, and the work towards them comes in the milestones above | when they hold |
 
 Under *The open alternative to Warp's factory*, chat on Slack and requests
-from Linear and Jira (#61) are planned in
-[docs/plans/requests-and-chat.md](docs/plans/requests-and-chat.md) and not
-built: of its thirteen steps none is filed or started, and only the two
-ports' contract suites are merged (#131).
+from Linear and Jira (#61) are built: the thirteen steps of
+[docs/plans/done/requests-and-chat.md](docs/plans/done/requests-and-chat.md)
+are merged, with a guide page for each ([Slack](docs/chat-slack.md),
+[Linear](docs/requests-linear.md), [Jira](docs/requests-jira.md)). What only
+the real services show is a person's check, tracked in #227, #254, #368 and
+#370. Teams is not planned until someone asks.
 
 ## What 1.0 means
 

@@ -11,10 +11,13 @@ metadata:
   labels:
     {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
 data:
+  {{- /* DOMAIN and ROOT_URL follow gitea.externalURL when it is set (#121). */}}
+  {{- $domain := printf "gitea.%s.svc.cluster.local" $ns }}
+  {{- with include "thopus.giteaExternalHost" . }}{{ $domain = regexReplaceAll ":[0-9]+$" . "" }}{{ end }}
   {{- $env := dict
-    "GITEA__server__DOMAIN" (printf "gitea.%s.svc.cluster.local" $ns)
+    "GITEA__server__DOMAIN" $domain
     "GITEA__server__HTTP_PORT" "3000"
-    "GITEA__server__ROOT_URL" (printf "%s/" (include "thopus.giteaURL" .))
+    "GITEA__server__ROOT_URL" (printf "%s/" (include "thopus.giteaRootURL" .))
     "GITEA__server__DISABLE_SSH" "true"
     "GITEA__server__START_SSH_SERVER" "false"
     "GITEA__server__OFFLINE_MODE" "true"

@@ -18,6 +18,7 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 
@@ -25,6 +26,7 @@ import (
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
+	"github.com/JairJosafath/thopus/internal/model"
 	"github.com/JairJosafath/thopus/internal/ports"
 )
 
@@ -40,15 +42,29 @@ const (
 	ActionsSecretPyPIToken = "THOPUS_PYPI_TOKEN" //nolint:gosec // the name of an Actions secret
 )
 
+// The owner's Actions variables a scaffolded GitHub workflow runs by: the
+// runner label and the two toolchain images, which the GitProvider's
+// spec.ci.githubActions names (#418).
+const (
+	ActionsVarCIRunsOn    = "THOPUS_CI_RUNS_ON"
+	ActionsVarCIImageGo   = "THOPUS_CI_IMAGE_GO"
+	ActionsVarCIImageBase = "THOPUS_CI_IMAGE_BASE"
+)
+
 // packagesActions is what the owner's Actions hold for its package
-// registries: the variables and the secrets, each empty for none.
+// registries, and for its CI when ci is set: the variables and the secrets,
+// each empty for none.
 type packagesActions struct {
 	variables map[string]string
 	secrets   map[string]string
+	// ci is whether the operator keeps the THOPUS_CI_* variables: only for
+	// a GitProvider with spec.ci.githubActions; without it they are the
+	// owner's own.
+	ci bool
 }
 
 func (a packagesActions) equal(b packagesActions) bool {
-	return maps.Equal(a.variables, b.variables) && maps.Equal(a.secrets, b.secrets)
+	return a.ci == b.ci && maps.Equal(a.variables, b.variables) && maps.Equal(a.secrets, b.secrets)
 }
 
 // ensurePackagesActions keeps, for every GitProvider of the project's
@@ -87,7 +103,14 @@ func (r *ProjectReconciler) ensurePackagesActions(ctx context.Context, project *
 		if last, ok := r.packagesApplied.Load(memoKey); ok && last.(packagesActions).equal(want) {
 			continue
 		}
-		if err := applyPackagesActions(ctx, actions, want); err != nil {
+		if err := applyPackagesActions(ctx, actions, want); errors.Is(err, ports.ErrNoOwnerActions) {
+			// A personal account: its repositories' workflows read their
+			// defaults, and nothing is sent again until the spec changes.
+			r.packagesApplied.Store(memoKey, want)
+			log.Info("Left the owner's Actions variables and secrets alone: the owner has none of its own",
+				"gitProvider", gp.Name, "reason", err.Error())
+			continue
+		} else if err != nil {
 			return fmt.Errorf("package registries of GitProvider %s: %w", gp.Name, err)
 		}
 		r.packagesApplied.Store(memoKey, want)
@@ -99,10 +122,12 @@ func (r *ProjectReconciler) ensurePackagesActions(ctx context.Context, project *
 
 // packagesActionsOf is what gp's owner Actions should hold: nothing for the
 // default spec.packages, else the three variables from the provider's
-// addresses and each token secret whose Secret has a readToken.
+// addresses and each token secret whose Secret has a readToken; and, with
+// spec.ci.githubActions, the THOPUS_CI_* variables it names (ciActionsOf).
 func (r *ProjectReconciler) packagesActionsOf(ctx context.Context, gp *c4v1beta1.GitProvider,
 	provider ports.GitHost) (packagesActions, error) {
 	want := packagesActions{variables: map[string]string{}, secrets: map[string]string{}}
+	want.ci = ciActionsOf(ctx, gp, want.variables)
 	npmSecret, pypiSecret := packagesSecrets(gp)
 	if packagesOf(gp) == (ports.Packages{}) && npmSecret == "" && pypiSecret == "" {
 		return want, nil
@@ -129,10 +154,46 @@ func (r *ProjectReconciler) readToken(ctx context.Context, ns, name string) (str
 	return secretKey(ctx, r.APIReader, ns, name, packagesReadTokenKey)
 }
 
+// ciActionsOf puts into variables the THOPUS_CI_* variables gp's
+// spec.ci.githubActions names, and says whether it has one: without it the
+// operator keeps none of them. An image that isn't pinned is left out, so
+// its variable is deleted and the workflow's own pinned image applies, and
+// the log says why.
+func ciActionsOf(ctx context.Context, gp *c4v1beta1.GitProvider, variables map[string]string) bool {
+	if gp.Spec.CI == nil || gp.Spec.CI.GitHubActions == nil {
+		return false
+	}
+	spec := gp.Spec.CI.GitHubActions
+	if spec.RunsOn != "" {
+		variables[ActionsVarCIRunsOn] = spec.RunsOn
+	}
+	if spec.Images == nil {
+		return true
+	}
+	for name, image := range map[string]string{ActionsVarCIImageGo: spec.Images.Go,
+		ActionsVarCIImageBase: spec.Images.Base} {
+		if image == "" {
+			continue
+		}
+		if problem := model.PinnedImageProblem(image); problem != "" {
+			logf.FromContext(ctx).Info("Left a CI image of the GitProvider out of the owner's Actions variables",
+				"gitProvider", gp.Name, "variable", name, "reason", problem)
+			continue
+		}
+		variables[name] = image
+	}
+	return true
+}
+
 // applyPackagesActions sets want's variables and secrets on the owner and
-// deletes the rest of the five.
+// deletes the rest of the five, and of the three CI variables when want
+// keeps them.
 func applyPackagesActions(ctx context.Context, actions ports.OwnerActions, want packagesActions) error {
-	for _, name := range []string{ActionsVarNpmScope, ActionsVarNpmRegistry, ActionsVarPyPIIndex} {
+	names := []string{ActionsVarNpmScope, ActionsVarNpmRegistry, ActionsVarPyPIIndex}
+	if want.ci {
+		names = append(names, ActionsVarCIRunsOn, ActionsVarCIImageGo, ActionsVarCIImageBase)
+	}
+	for _, name := range names {
 		var err error
 		if value, ok := want.variables[name]; ok {
 			err = actions.SetActionsVariable(ctx, name, value)

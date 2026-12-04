@@ -595,7 +595,7 @@ for GitLab CI as well.
 
 ### The AWS Frameworks
 
-aws-lambda-ts (v1.6.0), aws-lambda-go (v1.8.0) and aws-lambda-py (v1.6.0): an
+aws-lambda-ts (v1.6.0), aws-lambda-go (v1.9.0) and aws-lambda-py (v1.6.0): an
 HTTP API on Lambda with a DynamoDB table. aws-ec2-ts (v1.5.0) and
 aws-fargate-ts (v2.3.0): a Node service behind an HTTPS load balancer.
 aws-queue-ts, aws-schedule-ts and aws-event-ts (v1.4.0): an SQS, EventBridge
@@ -609,7 +609,11 @@ none (#73); so do react-vite v1.0.1, node-cli v1.1.2 and vscode-extension
 v1.1.1. Since aws-lambda-go v1.6.0 its `engines.node` is `>=24`, the
 toolchain image's Node, and its README names golangci-lint 2.14 (#278).
 aws-lambda-go v1.7.0 wraps its lines at 120 characters for aws-standard
-v1.30.0's lint (#262).
+v1.30.0's lint (#262). Since aws-lambda-go v1.9.0 `goFunctionCode(pkg)` in
+`infra/api_stack.ts` names the Go package it builds (`.` or `./cmd/<name>`)
+in its bundling options, which CDK keys its bundling cache on, so a second
+function built from another package of `src/` gets its own binary instead
+of the first one's (#274); a stack test builds two and compares them.
 
 - CI: `make test-templates` runs each one's combo's `make check` (combos
   "aws lambda function", "aws lambda function in go", "aws python lambda
@@ -720,7 +724,7 @@ durable functions, and to run what was built offline
   and `make dist` only writes the assembly the `cloudFormation` DeployTarget
   ships.
 
-### dynamodb (v1.4.0)
+### dynamodb (v1.5.0)
 
 A Connector: a CDK construct (`infra/connector_dynamodb.ts`) making one
 on-demand, encrypted table for a function Container. Since v1.1.0
@@ -734,7 +738,12 @@ Framework and the Connector instead of getting a file nothing calls (#1739,
 supports `service` too, for aws-fargate-ts (the task role and the App
 container's environment) and aws-ec2-ts (the instance role and the unit's
 environment) (#1742), and since v1.3.0 `worker` and `job`, for aws-queue-ts,
-aws-event-ts and aws-schedule-ts (#1741).
+aws-event-ts and aws-schedule-ts (#1741). Since v1.5.0 the grants can be
+given per function: `connectDynamoDB` takes the item calls its user may
+make (every one in `DYNAMODB_ACTIONS` unless it names fewer), and
+`grantDynamoDB(table, user, actions)` lets another function use the same
+table with only its own calls, so a stack of two functions keeps least
+privilege without dropping the Connector (#274).
 
 - CI: `make test-templates`, combos "aws lambda function with dynamodb",
   "aws lambda function in go with dynamodb", "aws python lambda function
@@ -742,7 +751,8 @@ aws-event-ts and aws-schedule-ts (#1741).
   with dynamodb", "aws queue consumer with dynamodb", "aws event consumer
   with dynamodb" and "aws scheduled job with dynamodb": their `make check`.
 - Tests: `infra/connector_dynamodb.test.ts`, in the Frameworks' vitest
-  include, a non-Lambda grantee included;
+  include, a non-Lambda grantee and two functions with their own calls
+  included;
   `TestDynamoDBConnectorConnectsToAWSLambdaTS`,
   `TestDynamoDBConnectorConnectsToOtherAWSLambdas`,
   `TestDynamoDBConnectorConnectsToAWSServices`,
@@ -757,7 +767,8 @@ aws-event-ts and aws-schedule-ts (#1741).
   (#1393, #1740), aws-fargate-ts and aws-ec2-ts (#1742), and aws-queue-ts,
   aws-event-ts and aws-schedule-ts (#1741); the other AWS Frameworks fail
   the Container until their step of the plan.
-- Auth: `table.grant(fn, ...)` grants the item calls on that table only.
+- Auth: `table.grant(fn, ...)` grants the item calls on that table only, and
+  only those each function is given.
 - README, Logging: n/a: it writes no README and has no runtime code.
 
 ### rds (v1.1.0)

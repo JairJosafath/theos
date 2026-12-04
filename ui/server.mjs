@@ -261,6 +261,36 @@ export function allowedHostsFromEnv(env = process.env) {
 }
 
 /**
+ * Where the Git hosts' in-cluster addresses open from a browser (#121):
+ * GIT_PUBLIC_URLS holds comma-separated in-cluster=public pairs of
+ * scheme://host[:port], such as
+ * http://gitea.gitea.svc.cluster.local:3000=https://git.example.com. A pair
+ * that isn't two http(s) addresses is left out, and said so.
+ * @returns {{ from: string, to: string }[]}
+ */
+export function gitLinksFromEnv(env = process.env, log = (msg) => console.log(msg)) {
+  const links = []
+  for (const pair of (env.GIT_PUBLIC_URLS ?? '').split(',')) {
+    if (!pair.trim()) continue
+    const [from, to, extra] = pair.split('=').map((s) => s.trim().replace(/\/+$/, ''))
+    if (extra === undefined && isOrigin(from) && isOrigin(to)) links.push({ from, to })
+    else log(`GIT_PUBLIC_URLS: ignored ${JSON.stringify(pair)}, not in-cluster=public addresses`)
+  }
+  return links
+}
+
+/** True for scheme://host[:port] with an http or https scheme and nothing else. */
+function isOrigin(value) {
+  if (!value) return false
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value
+  } catch {
+    return false
+  }
+}
+
+/**
  * True when the request's Host is one the server answers. A page on another
  * site that rebinds its name to this address (DNS rebinding) sends its own name
  * in Host, and in a matching Origin, so only the Host tells it apart.
@@ -909,12 +939,13 @@ const by = (as) => (as ? ` as ${as.user}` : '')
  * signed in (with OIDC: the names the writes impersonate, and where to sign
  * in and out), and the writes the table takes. Never a token.
  */
-function session(actions, table, person) {
+function session(actions, table, person, gitLinks) {
   const answer = {
     actions: Boolean(actions),
     mode: actions || 'off',
     user: person ? { name: person.user, groups: person.groups } : null,
     writes: table.map((entry) => ({ method: entry.method, type: entry.type, what: entry.what })),
+    gitLinks,
   }
   if (actions === 'oidc') Object.assign(answer, { login: '/ui/login', logout: '/ui/logout' })
   return answer
@@ -1086,6 +1117,7 @@ export function createApiHandler({
   sampleEveryMs = 0,
   actions = actionsFromEnv(),
   oidc = oidcFromEnv(),
+  gitLinks = gitLinksFromEnv(process.env, log),
   fetch: fetchIssuer = fetch,
 } = {}) {
   const table = actionTable(actions)
@@ -1133,7 +1165,7 @@ export function createApiHandler({
         sendStatus(res, 405, 'MethodNotAllowed', 'Only GET is allowed here', { allow: 'GET' })
         return true
       }
-      send(res, 200, `${JSON.stringify(session(actions, table, signIn?.who(req)))}\n`, JSON_TYPE)
+      send(res, 200, `${JSON.stringify(session(actions, table, signIn?.who(req), gitLinks))}\n`, JSON_TYPE)
       return true
     }
     const isProxy = url.pathname === '/k8s' || url.pathname.startsWith('/k8s/')

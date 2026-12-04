@@ -308,3 +308,69 @@ func TestTaskTickDeclinesASpecWhosePullRequestClosed336(t *testing.T) {
 		t.Fatalf("step %+v, record %+v; want the spec declined", res.Step, res.Record)
 	}
 }
+
+// checked plays round 1 to its passed checks on the world's own runtime
+// and returns its pull request and commit: the next tick starts the review,
+// or takes main in first.
+func (w *taskWorld) checked() (int, string) {
+	w.t.Helper()
+	w.tick()
+	commit := w.implement(1)
+	pr := w.tick().Record.PullRequest
+	w.checksPass(commit)
+	return pr, commit
+}
+
+// #303: a change whose checks passed while main moved takes main in before
+// its review starts, in the same round, and is reviewed once the new head's
+// checks pass: no review round starts on a branch behind main.
+func TestTaskTickTakesMainInBeforeTheReview303(t *testing.T) {
+	w := newTaskWorld(t)
+	pr, commit := w.checked()
+	w.g.FallBehind(owner, container, pr)
+	res := w.tick()
+	w.want(res, model.ActionUpdateBranch, model.TaskChecking)
+	p := res.Record.Progress
+	if !res.Step.BeforeReview || p.Round != 1 || p.MergeWhenChecksPass || p.Commit == commit {
+		t.Fatalf("step %+v, progress %+v; want round 1's branch updated, its new head checked for the review",
+			res.Step, p)
+	}
+	if got, _ := w.g.GetPullRequest(context.Background(), w.repo, pr); got.HeadSHA != p.Commit || got.Behind {
+		t.Errorf("pull request head %s (behind %v), want the update's %s", got.HeadSHA, got.Behind, p.Commit)
+	}
+	w.want(w.tick(), model.ActionWait, model.TaskChecking)
+	w.checksPass(p.Commit)
+	res = w.tick()
+	w.want(res, model.ActionStartReview, model.TaskReviewing)
+	if res.Record.Progress.Round != 1 || res.Record.Progress.Commit != p.Commit {
+		t.Errorf("progress %+v, want round 1 reviewing %s", res.Record.Progress, p.Commit)
+	}
+}
+
+// #303: a conflict the update before the review finds goes back to the
+// implementer, in the same round: no reviewer runs on it, and it costs no
+// round.
+func TestTaskTickSendsAConflictBeforeTheReviewToTheImplementer303(t *testing.T) {
+	w := newTaskWorld(t)
+	pr, _ := w.checked()
+	w.g.Conflict(owner, container, pr, true)
+	res := w.tick()
+	w.want(res, model.ActionResolveConflicts, model.TaskImplementing)
+	p := res.Record.Progress
+	if p.Round != 1 || p.Restarts != 1 || p.Feedback != model.ReviewConflictFeedback {
+		t.Fatalf("progress %+v; want round 1 restarted with the conflict's feedback", p)
+	}
+	for _, o := range w.rt.Work.Offers() {
+		if o.Role == model.RoleReviewer {
+			t.Errorf("offers %+v, want no review before the conflict is resolved", w.rt.Work.Offers())
+		}
+	}
+	if offers := w.rt.Work.Offers(); offers[len(offers)-1].Role != model.RoleImplementer ||
+		offers[len(offers)-1].Round != 1 {
+		t.Errorf("offers %+v, want round 1 offered to the implementer again", offers)
+	}
+	if comments := w.g.PullComments(owner, container, pr); len(comments) != 1 ||
+		!strings.Contains(comments[0], "before the review, which costs no round") {
+		t.Errorf("pull request comments %q, want the conflict's", comments)
+	}
+}

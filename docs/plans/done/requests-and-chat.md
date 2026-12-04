@@ -1,9 +1,14 @@
 # Requests and chat where teams already are: Slack, Linear and Jira
 
-GitHub issue #61, a step of [open-source-launch.md](open-source-launch.md)
+GitHub issue #61, a step of [open-source-launch.md](../open-source-launch.md)
 (#46). Written 2026-11-13 in a session the owner ran. The plan only: no code
 is changed by it. The contract suites it builds on were merged in pull
 request #131.
+
+**Done** on 2026-12-04: all thirteen steps are merged, the last (#164) the
+guide's pages ([Slack](../../chat-slack.md), [Linear](../../requests-linear.md),
+[Jira](../../requests-jira.md)) and the chart's three addresses. What only
+the real services show is a person's check: #227, #254, #368 and #370.
 
 ## Goal
 
@@ -409,7 +414,7 @@ corrects this plan where it differs.
 | The ChatHost port names Matrix | `internal/ports/chathost.go:25-31`, `:61-65`, `:95-110`, `:134-135`; `internal/model/chat_word.go:167-177` | Step 2. `ChatConfig{Address, Token, AppToken}`, still comparable since it is a map key (`internal/chatbot/bot.go:75`); `ChatMessage.Formatted`; `model.ChatPerson.ID`; comments and the error's text. |
 | No ChatHost fake in `internal/ports/fake` | `internal/ports/fake/contracts_test.go:37-84` | Step 3: do it, and an IssueTracker fake with it. The ChatHost fake takes its shape as options (no Spaces, one name per channel) and runs the suite in both, which commits the Slack-shaped host #131 tried and did not commit. The Slack specs of the Chat controller and `thopus-chat` run on it; the Matrix specs stay on `matrixtest`. |
 | Does `internal/chatbot` assume event IDs are unique? | `internal/chatbot/state.go:71-81` matches an event with its room; `commands.go:99-105` answers with the event's room; `bot.go:219`, `:240`, `:259`, `:268` keep and use the room beside each ID; `commands.go:63-71` dedupes nothing and relies on `Sync`'s "each once" | No change: every use pairs an ID with its room, which is what Slack gives (a `ts` is unique in its channel, and an edit carries the edited message's own, which `Amend` in the suite already allows). Step 3 pins it: a spec on the fake where two rooms hold a message of one ID. Deliveries sent twice are the adapter's to drop (decision 8). |
-| Three fake GitHubs for intake | `internal/controller/fakegithub_issues_test.go:33-58`; `internal/adapters/github/github_issues_test.go:40-80`; `internal/adapters/github/githubtest/issues.go:57-70` | Two become one, the third stays. Step 4 moves the Brief's request specs to the port's fake tracker and deletes the controller's fake; the client's own stays, since it holds GitHub's paging, ETag and status codes. `githubtest` models another slice (labels, milestones, dependencies, no author, no ETag) for GitHub as a Git host, and #57's unmerged steps edit it: folding the client's fake into it is left to [github-host.md](github-host.md), not done here. |
+| Three fake GitHubs for intake | `internal/controller/fakegithub_issues_test.go:33-58`; `internal/adapters/github/github_issues_test.go:40-80`; `internal/adapters/github/githubtest/issues.go:57-70` | Two become one, the third stays. Step 4 moves the Brief's request specs to the port's fake tracker and deletes the controller's fake; the client's own stays, since it holds GitHub's paging, ETag and status codes. `githubtest` models another slice (labels, milestones, dependencies, no author, no ETag) for GitHub as a Git host, and #57's unmerged steps edit it: folding the client's fake into it is left to [github-host.md](../github-host.md), not done here. |
 
 ## Steps
 
@@ -1662,6 +1667,46 @@ person's, in #370, and was not done here.
     added.
 - **Not done:** `status.requests[].shipped` is still not in the UI's type,
   because no page reads it yet.
+
+## Step 13 as built (#164)
+
+What the step chose where the plan says nothing:
+
+- **Three values, each with the default its flag has:** `chat.slack.apiURL`
+  (`https://slack.com/api`), `requests.linear.apiURL`
+  (`https://api.linear.app/graphql`) and `requests.jira.apiURL`
+  (`https://api.atlassian.com`). `requests` is a new top-level section,
+  since a request source is a Brief's, not a Chat's. Each is rendered as the
+  operator's flag whether or not `chat.enabled` is on: the operator makes a
+  Slack Chat's channels and reads a Brief's sources without `thopus-chat`,
+  and a value equal to the flag's default changes nothing. An empty value
+  leaves the flag out, so the operator's own default holds. A test holds
+  that the chart's defaults are the adapters' constants
+  (`test/chart/host_addresses_test.go`).
+- **The chart refuses what the adapters would,** at `helm install`: an
+  address that is not http(s) with a host, or has a user, a query or a
+  fragment, and for Jira anything but https, since the Jira adapter sends
+  its basic auth over http only to a loopback address, which an operator
+  pod never calls. One helper, `thopus.hostAddress`
+  (`dist/chart/templates/manager/_hosts.tpl`), holds the rule for the three.
+- **Nothing new in `HELM_ALL_ON`.** The three values render by default, so
+  `make validate-yaml`'s every-option render already holds them, and they
+  carry no credential.
+- **The scopes, read side by side.** Slack's page lists the five bot scopes
+  and `connections:write`, the values of `slacktest.Scopes`; Jira's the
+  three of `jiratest` (`ScopeRead`, `ScopeWrite`, `ScopeUser`). Linear's key
+  has no scopes the fake checks: `lineartest` takes the key as it is, and
+  the page asks for read and write, limited to the team where Linear offers
+  it, which is from Linear's settings and not its reference (#227).
+- **The cloud ID:** Atlassian's support page *Retrieve my Atlassian site's
+  Cloud ID* gives `https://<site>/_edge/tenant_info` and the address bar of
+  admin.atlassian.com, read on 2026-12-04. Neither is an API the token may
+  call, so `cloudID` stays required (decision 20).
+- **The Secrets are made without argv:** each page pipes `printf` (the
+  shell's own) into `kubectl create secret --from-env-file=/dev/stdin`, as
+  the `secrets` skill asks of a credential only the user has.
+- **The samples lost "not built yet":** `chat-slack.yaml` and
+  `request-sources.yaml` point at the pages instead.
 
 ## How we will know #61 is done
 
