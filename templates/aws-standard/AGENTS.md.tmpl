@@ -426,16 +426,29 @@ change here.
 {{- end }}
 14. **No dead code:** no commented-out code, speculative options or "for later"
     features; no TODO without an issue number.
+15. **Host names and what tools fetch:** a host name that decides access (an
+    allowlist, a deny list, a check before a request or a redirect) is
+    lowercased and loses one trailing dot, is accepted only as plain ASCII
+    LDH (letters, digits and hyphens, in labels of 1 to 63 characters), and
+    is compared only in that form. Anything else is refused, never mapped
+    into a match: a soft hyphen (U+00AD), an ideographic full stop (U+3002)
+    or fullwidth letters slip past a check on the raw string, and the HTTP client
+    turns them into the real host when it dials. IP literals and punycode
+    (`xn--` labels) are refused unless the code says why. The repository's
+    own tools (a dev tool, a script, a `Makefile` target, a build step)
+    fetch only over `https`, only from hosts named in the code, and follow
+    no redirect, unless the code checks what it fetched against a digest it
+    already holds.
 {{- $entry := "handler" }}{{ if $site }}{{ $entry = "page" }}{{ else if eq .Framework "aws-ec2-ts" }}{{ $entry = "server" }}{{ else if eq .Framework "aws-fargate-ts" }}{{ $entry = "service" }}{{ end }}
 
 **A package that isn't the {{ $entry }}** (a library the {{ $entry }} imports, a
 test fixture, a dev tool under `src/`) passes the same `make check`, but not
 every rule above is about it.
-{{- if $site }} Rules 4, 5, 7, 8, 9, 12, 13 and 14 hold for all
+{{- if $site }} Rules 4, 5, 7, 8, 9, 12, 13, 14 and 15 hold for all
 code, and rule 10 where the issue gives it a budget. Rules 1, 2, 3 and 6 are
 about the page, and rule 11 about the stack: they hold only where the package
 touches them.
-{{- else }} Rules 7, 8, 9, 12, 13 and 14 hold for all code.
+{{- else }} Rules 7, 8, 9, 12, 13, 14 and 15 hold for all code.
 Rule 2 holds for every input it reads that it didn't make (a file, a flag, a
 network answer, another process's output), rule 5 where it logs, and rule 10
 where the issue gives it a budget. Rules 1, 3, 4, 6 and 11 are about the

@@ -240,7 +240,7 @@ asks, such as a review on the pull request.
   version.
 - **A package that isn't the {{ if $site }}page{{ else if eq .Framework "aws-ec2-ts" }}server{{ else if eq .Framework "aws-fargate-ts" }}service{{ else }}handler{{ end }}** (a library, a test fixture, a
   dev tool) is judged by the review rules `AGENTS.md` says apply to it
-  (after rule 14), and the checklist's items by its own inputs and callers. A
+  (after rule 15), and the checklist's items by its own inputs and callers. A
   missing route, alarm, stack assertion or CDK Nag entry is no finding when
   the change touches no stack.
 - **Not every change is a handler.** An IAM policy: each statement's actions
@@ -260,6 +260,28 @@ asks, such as a review on the pull request.
   run (never built from a time, a random value or a counter that can
   change), and a step's result stays under 256 KB.
 {{- end }}
+
+## Security code, adversarially
+
+Code that authorizes, parses untrusted input, matches secrets, sandboxes,
+filters, or decides which host to reach is read as its attacker would: with
+the inputs *Code the checklist doesn't cover* lists, not only the issue's
+examples. Hold it to:
+
+- **`AGENTS.md`'s rule 15 on host names.** Give each check that decides
+  access the hosts it guards in other forms: with a soft hyphen (U+00AD),
+  ideographic full stops (U+3002), fullwidth letters, upper case, a trailing
+  dot, as an IP literal and as an `xn--` label. Each is refused, or fails
+  the comparison, in a test; one that reaches the real host is blocking.
+- **Rule 15 on what tools fetch.** A tool of the repository that fetches
+  over plain `http`, from a host a list, a flag or a file names, or follows
+  a redirect, is blocking unless the code checks what it fetched against a
+  digest it already holds.
+- **The domain's common mistakes,** when this guide has a section *The
+  domains*: each domain's *Common mistakes* name what this kind of system
+  gets wrong, and which inputs to try first.
+
+Name the input that gets through, as for any finding.
 
 ## Running what was built
 
@@ -284,7 +306,7 @@ part the change touches:
 A change that makes one is blocking: name the mistake and where, as for any
 finding. Where a domain lists a choice, the change makes its choice unless the
 issue says otherwise.
-Security code (*Code the checklist doesn't cover*, above) starts from these
+Security code (*Security code, adversarially*, above) starts from these
 mistakes: they name what this system's code gets wrong, and which inputs to
 try first.
 
