@@ -4,11 +4,10 @@
 #
 # The official runner image, plus what the workflows take for granted on
 # ubuntu-latest and don't install themselves. The runner updates itself when
-# GitHub asks for a newer version; bump RUNNER_VERSION to
-# `gh api repos/actions/runner/releases/latest --jq .tag_name` (without the v)
-# now and then, so a recreated container doesn't start too far behind.
-ARG RUNNER_VERSION=2.337.0
-FROM ghcr.io/actions/actions-runner:${RUNNER_VERSION}
+# GitHub asks for a newer version; Dependabot moves the tag and its digest
+# together (hack/check-pinned-images.sh, Scorecard Pinned-Dependencies), so a
+# recreated container doesn't start too far behind.
+FROM ghcr.io/actions/actions-runner:2.337.0@sha256:e5496277be5d09bc968b3d64911b74e219ac4a3f2edce956a3ecf9271bea1ef4
 
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
