@@ -8,8 +8,8 @@
 #
 # GHCR connects a new package to the repository that label names, whoever
 # pushes it first. An image without it, pushed by hand, is a package under
-# the owner that no repository can write to until its admin grants the access
-# (the v0.32.0 release was denied on two such packages). The label is in the
+# the owner that no repository's GITHUB_TOKEN can write to until its admin
+# grants the access, and Release is denied it. The label is in the
 # Dockerfile, not on Release's command line, so every way of building it
 # carries it; Release passes --build-arg IMAGE_SOURCE with its own repository
 # and checks the label on each image it built.

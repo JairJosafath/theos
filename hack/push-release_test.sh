@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Tests for hack/push-release.sh, on a fake docker and helm: Release pushes
-# every image and the chart even when GHCR denies some, and fails at the end
+# Tests for hack/push-release.sh, on a fake docker and helm: Release retries a
+# push GHCR denies (v0.32.0's gitea-runner-base was denied in the second its
+# own push created the package), pushes every image and the chart even when
+# GHCR keeps denying some, and fails at the end
 # with one ::error:: per denied package naming its settings page, where the
 # owner gives this repository write access (v0.32.0 was denied one package
 # per 20-minute build). pushed.txt and the pushed output hold exactly what
@@ -15,7 +17,8 @@ check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got [$2] 
 
 mkdir -p "$T/bin" "$T/work"
 # FAKE_DENY and FAKE_FAIL: the names (an image's, or charts/thopus) the
-# registry denies, or that fail some other way.
+# registry denies, or that fail some other way; FAKE_DENY_ONCE: those it
+# denies on the first try only. $FAKE_PUSHED.tries counts the tries.
 cat >"$T/bin/docker" <<'SH'
 #!/usr/bin/env bash
 ref=${!#}
@@ -24,6 +27,10 @@ case "$1 $2" in
   "push "*)
     echo "The push refers to repository [${ref%:*}]"
     echo "8e93cd662c78: Pushed"
+    echo "$name" >>"$FAKE_PUSHED.tries"
+    case " $FAKE_DENY_ONCE " in *" $name "*)
+      [ "$(grep -cx "$name" "$FAKE_PUSHED.tries")" -gt 1 ] || { echo "error from registry: denied"; exit 1; } ;;
+    esac
     case " $FAKE_DENY " in *" $name "*) echo "error from registry: denied"; echo denied; exit 1 ;; esac
     case " $FAKE_FAIL " in *" $name "*) echo "connection reset by peer"; exit 1 ;; esac
     echo "$name" >>"$FAKE_PUSHED"
@@ -50,8 +57,8 @@ chmod +x "$T/bin/docker" "$T/bin/helm"
 
 # run: hack/push-release.sh in $T/work with the fakes, its output in $T/out.
 run() {
-  rm -f "$T/work/pushed.txt" "$T/pushed" "$T/output"
-  (cd "$T/work" && PATH="$T/bin:$PATH" FAKE_PUSHED="$T/pushed" GITHUB_OUTPUT="$T/output" \
+  rm -f "$T/work/pushed.txt" "$T/pushed" "$T/pushed.tries" "$T/output"
+  (cd "$T/work" && PATH="$T/bin:$PATH" FAKE_PUSHED="$T/pushed" GITHUB_OUTPUT="$T/output" PUSH_WAIT=0 \
     REGISTRY=ghcr.io/acme/app VERSION=0.0.1 IMAGES="operator ui gitea-runner-base" OWNER=Acme \
     REPOSITORY=Acme/App CHART=thopus-0.0.1.tgz "$PUSH") >"$T/out" 2>&1
 }
@@ -67,9 +74,17 @@ check "the pushed output is the same as JSON" "$(cat "$T/output")" \
   'pushed=[{"name":"operator","digest":"sha256:operator"},{"name":"ui","digest":"sha256:ui"},{"name":"gitea-runner-base","digest":"sha256:gitea-runner-base"},{"name":"charts/thopus","digest":"sha256:chart"}]'
 check "and no error" "$(grep -c '::error' "$T/out")" 0
 
+# v0.32.0: the denial on a new package's first push passes on a retry.
+FAKE_DENY= FAKE_FAIL= FAKE_DENY_ONCE=gitea-runner-base run
+check "a push denied once passes on its retry" "$?" 0
+check "it is in pushed.txt" "$(grep -c '^gitea-runner-base sha256:gitea-runner-base$' "$T/work/pushed.txt")" 1
+check "and the retry is a warning, not an error" "$(grep -c '^::warning::the push of ghcr.io/acme/app/gitea-runner-base failed (try 1 of 4)' "$T/out")" 1
+check "with no error" "$(grep -c '::error' "$T/out")" 0
+
 export FAKE_DENY="operator gitea-runner-base charts/thopus"
 run
 check "a denied push fails the step" "$?" 1
+check "each denied image was tried 4 times, the rest once" "$(sort "$T/pushed.tries" | uniq -c | awk '{ printf "%s:%s ", $2, $1 }')" "gitea-runner-base:4 operator:4 ui:1 "
 check "after every push was tried: the one that wasn't denied is in pushed.txt alone" "$(cat "$T/work/pushed.txt")" "ui sha256:ui"
 check "and in the output" "$(cat "$T/output")" 'pushed=[{"name":"ui","digest":"sha256:ui"}]'
 check "one ::error:: per denied package" "$(grep -c '^::error' "$T/out")" 3

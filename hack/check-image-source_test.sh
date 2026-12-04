@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests for hack/check-image-source.sh: every Dockerfile Release builds labels
 # its image org.opencontainers.image.source in its last stage, so GHCR
-# connects a package pushed from it to the repository (v0.32.0's release was
-# denied on packages that weren't). A Dockerfile without the label, with it
+# connects a package pushed from it to the repository, and Release isn't
+# denied a package someone else pushed first. A Dockerfile without the label, with it
 # only in an earlier stage, or one release.yml names that doesn't exist fails,
 # naming the file.
 # Run: hack/check-image-source_test.sh
