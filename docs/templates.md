@@ -638,7 +638,7 @@ v1.30.0's lint (#262).
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.31.0)
+### aws-standard (v1.32.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -685,6 +685,15 @@ function's `.golangci.yml` and `docs/style/go.md` are go-standard v1.11.0's,
 with the `*_fakesecrets.go` files and the `nilerr` exception (#279). Since
 v1.30.0 they are go-standard v1.12.0's, with its size and complexity limits
 (#262).
+Since v1.32.0 the protected `docs/runbook.md` names none of the stack's own
+resources: what the stacks keep, their alarms and the steps particular to
+them (the dead-letter queues, the schedule, the rule, the traces, the
+network, what production costs) are in `docs/runbook-resources.md`, which
+the Standard writes but doesn't protect, so a real stack's first change,
+which replaces the scaffold's `Items` table, edits the Container's file and
+no Standard file. The guides say a change to what the stacks keep or alarm
+on updates that file in the same pull request
+(`TestAWSStandardRunbookNamesNoScaffoldResource276`, #276).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by
