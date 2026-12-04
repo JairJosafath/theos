@@ -79,7 +79,10 @@ type sandboxRun struct {
 	role      string
 	repoURL   string
 	gitSecret string
-	context   string
+	// readSecret is the Secret of the credential that reads the project's
+	// other repositories (#418), "" for none.
+	readSecret string
+	context    string
 	// goal is the written goal, or the issue's title and body as read now.
 	goal string
 	// maxRounds is the Task's round limit, from its implementing Agent.
@@ -320,6 +323,14 @@ func buildSandbox(run sandboxRun, scheme *runtime.Scheme, now time.Time) (*unstr
 		mounts = append(mounts, corev1.VolumeMount{Name: gitCredentialsVolume, MountPath: agentrunner.GitCredentialsDir,
 			ReadOnly: true})
 		volumes = append(volumes, gitCredentials(run.gitSecret))
+	}
+	if run.readSecret != "" {
+		// The credential that reads the project's other repositories, kept
+		// up to date as the agent's own is: thopus-agent has git and go use
+		// it for those repositories and the agent's own for its repository.
+		mounts = append(mounts, corev1.VolumeMount{Name: gitReadVolume, MountPath: agentrunner.GitReadDir, ReadOnly: true})
+		volumes = append(volumes, secretFiles(gitReadVolume, run.readSecret))
+		env = append(env, corev1.EnvVar{Name: agentrunner.EnvGitReadDir, Value: agentrunner.GitReadDir})
 	}
 	var initContainers []corev1.Container
 	if run.goCache != "" {
@@ -682,10 +693,20 @@ func relatedEnv(repos map[string]string) string {
 // gitCredentialsVolume is the volume of the agent Git Secret's credentials.
 const gitCredentialsVolume = "git-credentials"
 
+// gitReadVolume is the volume of the credential that reads the project's
+// other repositories.
+const gitReadVolume = "git-read"
+
 // gitCredentials is the volume of Secret secret's username and token, and no
 // other key of it.
 func gitCredentials(secret string) corev1.Volume {
-	return corev1.Volume{Name: gitCredentialsVolume, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
+	return secretFiles(gitCredentialsVolume, secret)
+}
+
+// secretFiles is the volume name of Secret secret's username and token, and
+// no other key of it.
+func secretFiles(name, secret string) corev1.Volume {
+	return corev1.Volume{Name: name, VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{
 		SecretName: secret,
 		Items:      []corev1.KeyToPath{{Key: "username", Path: "username"}, {Key: "token", Path: "token"}},
 	}}}

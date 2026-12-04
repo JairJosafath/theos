@@ -122,14 +122,15 @@ func ownersPackagesScript(t *testing.T) string {
 // what it writes is read back: Git's credential and GOPRIVATE for the
 // owner's Go modules, ~/.npmrc for the owner's npm scope, and a login for a
 // Python index only when the GitProvider names one. The job's token goes
-// to GitHub and nowhere else.
+// to GitHub and nowhere else; the project's read credential, where there
+// is one, is Git's (#418).
 func TestGitHubJobsFindTheOwnersPackages(t *testing.T) {
 	sh, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skipf("no sh on PATH: %v", err)
 	}
 	script := ownersPackagesScript(t)
-	job, npm, pypi := rand.Text(), rand.Text(), rand.Text()
+	job, npm, pypi, read := rand.Text(), rand.Text(), rand.Text(), rand.Text()
 	const enterprise = "https://github.example.com:8443"
 	netrc := func(host string) string { return "machine " + host + "\nlogin x-access-token\npassword " + job + "\n" }
 	for _, c := range []struct {
@@ -170,6 +171,11 @@ func TestGitHubJobsFindTheOwnersPackages(t *testing.T) {
 			netrc: netrc("github.com") + "machine pypi.example.com\nlogin __token__\npassword " + pypi + "\n",
 			npmrc: "@acme:registry=https://npm.pkg.github.com/\n//npm.pkg.github.com/:_authToken=" + job + "\n",
 			goTo:  "github.com/acme"},
+		{name: "#418 the project's read credential, where the operator sets one, is Git's; npm keeps the job's",
+			env:   map[string]string{"SERVER": "https://github.com", "OWNER": "acme", "READ_TOKEN": read},
+			netrc: "machine github.com\nlogin x-access-token\npassword " + read + "\n",
+			npmrc: "@acme:registry=https://npm.pkg.github.com/\n//npm.pkg.github.com/:_authToken=" + job + "\n",
+			goTo:  "github.com/acme"},
 		{name: "a Python index with no token has no login",
 			env: map[string]string{"SERVER": "https://github.com", "OWNER": "acme",
 				"PYPI_INDEX": "https://pypi.example.com/simple"},
@@ -182,7 +188,7 @@ func TestGitHubJobsFindTheOwnersPackages(t *testing.T) {
 			exported := filepath.Join(home, "github-env")
 			// GitHub gives a variable or a secret that isn't set as "".
 			env := map[string]string{"NPM_SCOPE": "", "NPM_REGISTRY": "", "NPM_TOKEN": "", "PYPI_INDEX": "",
-				"PYPI_TOKEN": "", "TOKEN": job, "HOME": home, "GITHUB_ENV": exported, "PATH": os.Getenv("PATH")}
+				"PYPI_TOKEN": "", "READ_TOKEN": "", "TOKEN": job, "HOME": home, "GITHUB_ENV": exported, "PATH": os.Getenv("PATH")}
 			maps.Copy(env, c.env)
 			//nolint:gosec // the script of the repository's own template, run in a temporary home
 			cmd := exec.Command(sh, "-eu", "-c", script)

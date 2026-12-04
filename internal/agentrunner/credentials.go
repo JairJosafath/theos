@@ -18,8 +18,12 @@ package agentrunner
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"net/url"
 	"os"
+	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -47,16 +51,90 @@ func ReadCredentials(dir string) (username, token string, ok bool) {
 	return username, token, username != "" && token != ""
 }
 
+// readConfigPath is the Git config file, included from the user's own,
+// that sends the project's other repositories to the read credential.
+func readConfigPath(home string) string {
+	return filepath.Join(home, ".config", "thopus", "read.gitconfig")
+}
+
+// readConfig is the Git config that has git fetch the owner's repositories
+// with the read credential, username and token, and the job's own
+// repository with .netrc's, the agent's (#418): every URL below the owner's
+// is rewritten to carry the read credential, and the job's own to itself,
+// the longer match, which git then sends .netrc's credential for.
+func readConfig(job Job, username, token string) (string, error) {
+	own, err := url.Parse(job.RepoURL)
+	if err != nil || own.Host == "" || own.Scheme != "http" && own.Scheme != "https" {
+		return "", fmt.Errorf("repository URL %q is no http(s) URL", job.RepoURL)
+	}
+	owner := *own
+	owner.User, owner.RawQuery, owner.Fragment = nil, "", ""
+	owner.Path = path.Dir(strings.TrimSuffix(own.Path, "/")) + "/"
+	reader := owner
+	reader.User = url.UserPassword(username, token)
+	for _, v := range []string{owner.String(), reader.String(), job.RepoURL} {
+		if strings.ContainsAny(v, "\"\\\n") {
+			return "", fmt.Errorf("URL %q can't be written to a Git config", v)
+		}
+	}
+	return fmt.Sprintf("[url %q]\n\tinsteadOf = %s\n[url %q]\n\tinsteadOf = %s\n",
+		reader.String(), owner.String(), job.RepoURL, job.RepoURL), nil
+}
+
+// SetUpReadAccess has git, and go through it, fetch the project's other
+// repositories with the credential in job.ReadDir, when there is one: it
+// writes readConfig to its own file and includes that from home's Git
+// config, once. WatchCredentials keeps the file at the credential the
+// operator mints again.
+func SetUpReadAccess(ctx context.Context, home string, job Job) error {
+	if job.ReadDir == "" {
+		return nil
+	}
+	username, token, ok := ReadCredentials(job.ReadDir)
+	if !ok {
+		return fmt.Errorf("no read credential in %s", job.ReadDir)
+	}
+	if err := writeReadConfig(home, job, username, token); err != nil {
+		return err
+	}
+	file := readConfigPath(home)
+	global := filepath.Join(home, ".gitconfig")
+	out, _ := exec.CommandContext(ctx, "git", "config", "--file", global, "--get-all", "include.path").Output()
+	for _, included := range strings.Split(string(out), "\n") {
+		if strings.TrimSpace(included) == file {
+			return nil
+		}
+	}
+	if out, err := exec.CommandContext(ctx, "git", "config", "--file", global, "--add", "include.path",
+		file).CombinedOutput(); err != nil {
+		return fmt.Errorf("including %s in %s: %w: %s", file, global, err, out)
+	}
+	return nil
+}
+
+func writeReadConfig(home string, job Job, username, token string) error {
+	config, err := readConfig(job, username, token)
+	if err != nil {
+		return err
+	}
+	file := readConfigPath(home)
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		return err
+	}
+	return replaceFile(file, []byte(config))
+}
+
 // WatchCredentials keeps home/.netrc at the Git credentials in
-// job.CredentialsDir while ctx lives, reading them every interval: a token
-// the operator minted again during the run, such as a GitHub App's
-// installation token that lives an hour, reaches git, go and uv, which read
-// .netrc for each request (#418). The clone's remote names no credential
-// (clone), so .netrc is the one place it is kept. It returns at once
-// without a CredentialsDir. A failed read or write is logged and tried at
-// the next interval.
+// job.CredentialsDir, and the read credential's Git config at the one in
+// job.ReadDir, while ctx lives, reading them every interval: a token the
+// operator minted again during the run, such as a GitHub App's installation
+// token that lives an hour, reaches git, go and uv, which read the files
+// for each request (#418). The clone's remote names no credential (clone),
+// so .netrc is the one place the agent's is kept. It returns at once
+// without either folder. A failed read or write is logged and tried at the
+// next interval.
 func WatchCredentials(ctx context.Context, job Job, home string, interval time.Duration) {
-	if job.CredentialsDir == "" {
+	if job.CredentialsDir == "" && job.ReadDir == "" {
 		return
 	}
 	ticker := time.NewTicker(interval)
@@ -67,17 +145,51 @@ func WatchCredentials(ctx context.Context, job Job, home string, interval time.D
 			return
 		case <-ticker.C:
 		}
-		username, token, ok := ReadCredentials(job.CredentialsDir)
-		if !ok || token == job.Token && username == job.Username {
+		if job.CredentialsDir != "" {
+			job = renewNetrc(job, home)
+		}
+		if job.ReadDir == "" {
 			continue
 		}
-		next := job
-		next.Username, next.Token = username, token
-		if err := WriteNetrc(home, next); err != nil {
-			slog.Error("Failed to write the new Git credentials to .netrc; trying again", "error", err.Error())
-			continue
-		}
-		job = next
-		slog.Info("Took up the Git credentials the factory minted again")
+		renewReadConfig(job, home)
 	}
+}
+
+// renewReadConfig writes the read credential in job.ReadDir to its Git
+// config when the file holds another.
+func renewReadConfig(job Job, home string) {
+	username, token, ok := ReadCredentials(job.ReadDir)
+	if !ok {
+		return
+	}
+	want, err := readConfig(job, username, token)
+	if err != nil {
+		slog.Error("Failed to write the new read credential", "error", err.Error())
+		return
+	}
+	if have, err := os.ReadFile(readConfigPath(home)); err == nil && string(have) == want {
+		return
+	}
+	if err := writeReadConfig(home, job, username, token); err != nil {
+		slog.Error("Failed to write the new read credential; trying again", "error", err.Error())
+		return
+	}
+	slog.Info("Took up the read credential the factory minted again")
+}
+
+// renewNetrc writes the credentials in job.CredentialsDir to .netrc when
+// they changed, and returns the job with them.
+func renewNetrc(job Job, home string) Job {
+	username, token, ok := ReadCredentials(job.CredentialsDir)
+	if !ok || token == job.Token && username == job.Username {
+		return job
+	}
+	next := job
+	next.Username, next.Token = username, token
+	if err := WriteNetrc(home, next); err != nil {
+		slog.Error("Failed to write the new Git credentials to .netrc; trying again", "error", err.Error())
+		return job
+	}
+	slog.Info("Took up the Git credentials the factory minted again")
+	return next
 }

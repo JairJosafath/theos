@@ -125,6 +125,9 @@ type Server struct {
 	// (orgactions.go).
 	orgActions                    map[string]*orgActions
 	actionsPublic, actionsPrivate *[32]byte
+	// repoSecrets are the repositories' own Actions secrets, opened, by
+	// owner/name (orgactions.go).
+	repoSecrets map[string]map[string]string
 }
 
 // repo is what the fake keeps of a repository beside its Git.
@@ -295,6 +298,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == http.MethodDelete && r.URL.Path == revokePath:
 		s.revokeToken(w, token)
+	case repoSecretsPath.MatchString(r.URL.Path):
+		s.serveRepoSecrets(w, r)
 	case s.grant != nil && !repoPath.MatchString(r.URL.Path):
 		// An installation token is no person: it has no account of its own
 		// and makes no repository.

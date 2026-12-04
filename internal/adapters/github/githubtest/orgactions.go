@@ -241,3 +241,72 @@ func (s *Server) orgSecretsAPI(w http.ResponseWriter, r *http.Request, a *orgAct
 		s.notServed(w, r)
 	}
 }
+
+// A repository's own Actions secrets (#418), as /rest/actions/secrets
+// documents them:
+//
+//	GET    /repos/{owner}/{repo}/actions/secrets/public-key    the key a secret is sealed with
+//	PUT    /repos/{owner}/{repo}/actions/secrets/{name}        make one (201) or replace it (204)
+//
+// to the repository's administrator; 403 to an installation token, 404 for
+// a repository that isn't there.
+var repoSecretsPath = regexp.MustCompile(`^/api/v3/repos/([^/]+)/([^/]+)/actions/secrets/([^/]+)$`)
+
+// RepoSecret returns the repository's own secret name, opened, and whether
+// it has one.
+func (s *Server) RepoSecret(owner, repo, name string) (string, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	value, ok := s.repoSecrets[owner+"/"+repo][strings.ToUpper(name)]
+	return value, ok
+}
+
+// serveRepoSecrets serves a repository's own Actions secrets.
+func (s *Server) serveRepoSecrets(w http.ResponseWriter, r *http.Request) {
+	m := repoSecretsPath.FindStringSubmatch(r.URL.Path)
+	key := m[1] + "/" + m[2]
+	public, private := s.actionsKeys()
+	switch {
+	case s.repos[key] == nil:
+		reply(w, http.StatusNotFound, message("Not Found"))
+	case s.grant != nil || s.acting != s.admin:
+		reply(w, http.StatusForbidden, message("Resource not accessible by integration"))
+	case m[3] == "public-key" && r.Method == http.MethodGet:
+		reply(w, http.StatusOK, struct {
+			KeyID string `json:"key_id"`
+			Key   string `json:"key"`
+		}{actionsKeyID, base64.StdEncoding.EncodeToString(public[:])})
+	case r.Method == http.MethodPut:
+		var b orgActionsBody
+		if err := json.NewDecoder(r.Body).Decode(&b); err != nil {
+			reply(w, http.StatusUnprocessableEntity, message("Validation Failed"))
+			return
+		}
+		name := strings.ToUpper(m[3])
+		sealed, err := base64.StdEncoding.DecodeString(b.EncryptedValue)
+		var opened []byte
+		ok := err == nil && b.KeyID == actionsKeyID && variableName.MatchString(name)
+		if ok {
+			opened, ok = box.OpenAnonymous(nil, sealed, public, private)
+		}
+		if !ok {
+			reply(w, http.StatusUnprocessableEntity, message("Bad request - the secret is not sealed with the key key_id names"))
+			return
+		}
+		if s.repoSecrets == nil {
+			s.repoSecrets = map[string]map[string]string{}
+		}
+		if s.repoSecrets[key] == nil {
+			s.repoSecrets[key] = map[string]string{}
+		}
+		_, exists := s.repoSecrets[key][name]
+		s.repoSecrets[key][name] = string(opened)
+		if exists {
+			reply(w, http.StatusNoContent, nil)
+		} else {
+			reply(w, http.StatusCreated, nil)
+		}
+	default:
+		s.notServed(w, r)
+	}
+}

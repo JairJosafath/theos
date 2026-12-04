@@ -153,7 +153,11 @@ jobs:
         # of the user __token__. The scope, the registry, the index and their
         # tokens are Actions variables and secrets the operator sets from the
         # GitProvider; empty ones mean GitHub's own. The job's token goes to
-        # GitHub alone, never to a registry that is not GitHub's.
+        # GitHub alone, never to a registry that is not GitHub's. Git reads
+        # the project's other repositories, a Go module of a sibling private
+        # repository among them, with THOPUS_READ_TOKEN, the repository's
+        # own secret the operator keeps where the GitProvider has a GitHub
+        # App (#418).
         env:
           NPM_SCOPE: {{`${{ vars.THOPUS_NPM_SCOPE }}`}}
           NPM_REGISTRY: {{`${{ vars.THOPUS_NPM_REGISTRY }}`}}
@@ -162,6 +166,7 @@ jobs:
           PYPI_TOKEN: {{`${{ secrets.THOPUS_PYPI_TOKEN }}`}}
           SERVER: {{`${{ github.server_url }}`}}
           OWNER: {{`${{ github.repository_owner }}`}}
+          READ_TOKEN: {{`${{ secrets.THOPUS_READ_TOKEN }}`}}
         run: |
           host=${SERVER#*://}
           host=${host%%/*}
@@ -177,7 +182,7 @@ jobs:
             token=$NPM_TOKEN
           fi
           umask 077
-          printf 'machine %s\nlogin x-access-token\npassword %s\n' "$name" "$TOKEN" > "$HOME/.netrc"
+          printf 'machine %s\nlogin x-access-token\npassword %s\n' "$name" "${READ_TOKEN:-$TOKEN}" > "$HOME/.netrc"
           if [ -n "$PYPI_INDEX" ] && [ -n "$PYPI_TOKEN" ]; then
             index=${PYPI_INDEX#*://}
             index=${index%%/*}
