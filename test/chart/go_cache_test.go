@@ -39,7 +39,8 @@ var (
 // renderChart renders the whole chart with the values sets.
 func renderChart(t *testing.T, sets ...string) (string, error) {
 	t.Helper()
-	args := []string{"template", release, chartDir, "--namespace", releaseNS}
+	args := make([]string, 0, 5+2*len(sets))
+	args = append(args, "template", release, chartDir, "--namespace", releaseNS)
 	for _, s := range sets {
 		args = append(args, "--set", s)
 	}

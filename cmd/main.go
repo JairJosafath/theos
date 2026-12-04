@@ -302,7 +302,8 @@ func main() {
 	}
 
 	var workspaceQuantity *resource.Quantity
-	for name, value := range map[string]string{"sandbox-go-cache": retiredSandboxGoCache, "ci-go-cache": retiredCIGoCache} {
+	retired := map[string]string{"sandbox-go-cache": retiredSandboxGoCache, "ci-go-cache": retiredCIGoCache}
+	for name, value := range retired {
 		if value != "" {
 			setupLog.Info("Ignored a retired flag: a Go build cache on the node's disk is gone (#120); "+
 				"--go-cache-storage-class gives each project claims instead", "flag", "--"+name, "value", value)
