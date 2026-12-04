@@ -1,6 +1,6 @@
 apiVersion: v2
-name: theos
-description: A Helm chart to distribute theos
+name: thopus
+description: A Helm chart to distribute thopus
 type: application
 
 # The newest release. hack/release.sh bumps it, and docs/getting-started.md's

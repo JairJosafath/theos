@@ -4,36 +4,36 @@ posts in each Chat's Matrix rooms and runs its people's commands as them, and
 an in-cluster Matrix homeserver. Hand-written, as templates/ui: config/chat is
 not in config/default, so the helm plugin generates none of it.
 */}}
-{{- define "theos.chatName" -}}
-{{- include "theos.resourceName" (dict "suffix" "chat" "context" .) }}
+{{- define "thopus.chatName" -}}
+{{- include "thopus.resourceName" (dict "suffix" "chat" "context" .) }}
 {{- end }}
 
-{{- define "theos.chatSelectorLabels" -}}
-app.kubernetes.io/name: {{ include "theos.name" . }}-chat
+{{- define "thopus.chatSelectorLabels" -}}
+app.kubernetes.io/name: {{ include "thopus.name" . }}-chat
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "theos.chatLabels" -}}
-{{ include "theos.chatSelectorLabels" . }}
+{{- define "thopus.chatLabels" -}}
+{{ include "thopus.chatSelectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: {{ include "theos.name" . }}
+app.kubernetes.io/part-of: {{ include "thopus.name" . }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 {{- end }}
 
 {{/* The in-cluster homeserver: its StatefulSet, Service and the names of its Secrets. */}}
-{{- define "theos.matrixName" -}}
-{{- include "theos.resourceName" (dict "suffix" "matrix" "context" .) }}
+{{- define "thopus.matrixName" -}}
+{{- include "thopus.resourceName" (dict "suffix" "matrix" "context" .) }}
 {{- end }}
 
-{{- define "theos.matrixSelectorLabels" -}}
-app.kubernetes.io/name: {{ include "theos.name" . }}-matrix
+{{- define "thopus.matrixSelectorLabels" -}}
+app.kubernetes.io/name: {{ include "thopus.name" . }}-matrix
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "theos.matrixLabels" -}}
-{{ include "theos.matrixSelectorLabels" . }}
+{{- define "thopus.matrixLabels" -}}
+{{ include "thopus.matrixSelectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: {{ include "theos.name" . }}
+app.kubernetes.io/part-of: {{ include "thopus.name" . }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 {{- end }}
 
@@ -41,7 +41,7 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 Whether the in-cluster homeserver is installed: chat.homeserver.enabled, which
 needs chat.enabled. "true" or empty.
 */}}
-{{- define "theos.matrixEnabled" -}}
+{{- define "thopus.matrixEnabled" -}}
 {{- $chat := .Values.chat | default dict }}
 {{- if dig "homeserver" "enabled" false $chat }}
 {{- if not $chat.enabled }}
@@ -51,8 +51,8 @@ needs chat.enabled. "true" or empty.
 {{- end }}
 
 {{/* The in-cluster homeserver's address inside the cluster. */}}
-{{- define "theos.matrixURL" -}}
-http://{{ include "theos.matrixName" . }}.{{ .Release.Namespace }}.svc:8008
+{{- define "thopus.matrixURL" -}}
+http://{{ include "thopus.matrixName" . }}.{{ .Release.Namespace }}.svc:8008
 {{- end }}
 
 {{/*
@@ -60,7 +60,7 @@ The operator's --chat-homeserver, the homeserver of a Chat that names none:
 chat.homeserverURL, else the in-cluster one with chat.homeserver.enabled, else
 none. Only with chat.enabled.
 */}}
-{{- define "theos.chatHomeserver" -}}
+{{- define "thopus.chatHomeserver" -}}
 {{- $chat := .Values.chat | default dict }}
 {{- if $chat.enabled }}
 {{- $url := $chat.homeserverURL }}
@@ -69,8 +69,8 @@ none. Only with chat.enabled.
 {{- fail (printf "chat.homeserverURL %q must be an http or https address, with no query or fragment" $url) }}
 {{- end }}
 {{- $url }}
-{{- else if include "theos.matrixEnabled" . }}
-{{- include "theos.matrixURL" . }}
+{{- else if include "thopus.matrixEnabled" . }}
+{{- include "thopus.matrixURL" . }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -78,11 +78,11 @@ none. Only with chat.enabled.
 {{/*
 thopus-chat's --ui-url, the UI's address its posts link each object's page
 under: chat.uiURL, else the UI's own as the default sessionBinaryURL finds it
-(theos.sessionBinaryURL): behind an Ingress (ui.allowedHosts) its first host
+(thopus.sessionBinaryURL): behind an Ingress (ui.allowedHosts) its first host
 over ui.sessionBinaryScheme, else the port-forward's localhost and the UI's
 port; with the UI off, none.
 */}}
-{{- define "theos.chatUIURL" -}}
+{{- define "thopus.chatUIURL" -}}
 {{- $url := .Values.chat.uiURL }}
 {{- if $url }}
 {{- if not (regexMatch "^https?://[^/?#@[:space:]]+(/[^?#[:space:]]*)?$" $url) }}
@@ -101,7 +101,7 @@ http://localhost:{{ .Values.ui.service.port }}
 The homeserver's image: repository:tag@digest, pinned by digest unless the
 digest is set empty.
 */}}
-{{- define "theos.matrixImage" -}}
+{{- define "thopus.matrixImage" -}}
 {{- $img := .Values.chat.homeserver.image }}
 {{- $ref := printf "%s:%s" $img.repository (required "chat.homeserver.image.tag is required" $img.tag) }}
 {{- with $img.digest }}
@@ -118,7 +118,7 @@ The kubectl image the homeserver's credentials container and the accounts Job
 run on: the seed's (gitea.seed.image), which has bash, curl, jq, kubectl and
 openssl.
 */}}
-{{- define "theos.chatToolsImage" -}}
+{{- define "thopus.chatToolsImage" -}}
 {{- $seed := .Values.gitea.seed.image }}
 {{- printf "%s:%s" $seed.repository ($seed.tag | default .Chart.AppVersion) }}
 {{- end }}
@@ -127,8 +127,8 @@ openssl.
 The namespaces the accounts Job puts the bot's token Secret in: each of
 gitea.projects and chat.homeserver.bot.namespaces, once. A JSON list.
 */}}
-{{- define "theos.chatBotNamespaces" -}}
-{{- $out := include "theos.projectNames" . | fromJsonArray }}
+{{- define "thopus.chatBotNamespaces" -}}
+{{- $out := include "thopus.projectNames" . | fromJsonArray }}
 {{- range .Values.chat.homeserver.bot.namespaces }}
 {{- $out = append $out . }}
 {{- end }}
@@ -139,7 +139,7 @@ gitea.projects and chat.homeserver.bot.namespaces, once. A JSON list.
 chat.homeserver.accounts, each checked: a Matrix localpart that is also a
 Secret name's suffix. A JSON list.
 */}}
-{{- define "theos.matrixAccounts" -}}
+{{- define "thopus.matrixAccounts" -}}
 {{- $out := list }}
 {{- range .Values.chat.homeserver.accounts }}
 {{- if not (regexMatch "^[a-z0-9]([a-z0-9.-]{0,40}[a-z0-9])?$" .) }}

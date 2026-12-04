@@ -637,7 +637,7 @@ chart: ## Regenerate the Helm chart in dist/chart from the kustomize output, kee
 ## Every option of the chart on, for the check that it renders no Secret.
 HELM_ALL_ON ?= gitea.projects={apps},chat.enabled=true,chat.homeserver.enabled=true,chat.homeserver.accounts={ada},gitea.admin.existingSecret=gitea-admin,global.imagePullSecrets[0].name=ghcr,manager.imagePullSecrets[0].name=ghcr,gitProviders[0].namespace=default,gitProviders[0].url=http://git.example:3000,gitProviders[0].owner=apps,gitProviders[0].existingSecret=git-credentials,rbac.helpers.enabled=true,certManager.enabled=true,webhook.enabled=true,prometheus.enabled=true,prometheus.dashboard.enabled=true,prometheus.rules.enabled=true,networkPolicy.enabled=true,ui.allowedHosts={factory.example.com},$(HELM_ALERTS_ON)
 ## The alert Ingress on, with the NetworkPolicy peer it needs (docs/alerts.md).
-HELM_ALERTS_ON ?= alerts.from[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress-nginx,alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com,alerts.ingress.tlsSecretName=theos-alerts-tls
+HELM_ALERTS_ON ?= alerts.from[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=ingress-nginx,alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com,alerts.ingress.tlsSecretName=thopus-alerts-tls
 ## Secrets the chart may render: none; a pod makes each in the cluster.
 HELM_SECRETS_ALLOWED ?=
 
@@ -680,7 +680,7 @@ HELM ?= $(LOCALBIN)/helm-$(HELM_VERSION)
 ## Namespace to deploy the Helm release
 HELM_NAMESPACE ?= thopus-system
 ## Name of the Helm release
-HELM_RELEASE ?= theos
+HELM_RELEASE ?= thopus
 ## Path to the Helm chart directory
 HELM_CHART_DIR ?= dist/chart
 ## Additional arguments to pass to helm commands

@@ -47,7 +47,7 @@ import (
 // Labels and annotations on a lease's pod and Secret.
 const (
 	// LabelComponent is app.kubernetes.io/component, model.TestEnvComponent
-	// on every lease pod: the project's theos-test-environment policy
+	// on every lease pod: the project's thopus-test-environment policy
 	// selects it.
 	LabelComponent = "app.kubernetes.io/component"
 	// LabelEnvironment names the TestEnvironment a lease is of; Leases lists

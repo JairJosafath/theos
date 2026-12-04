@@ -5,10 +5,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.chatLabels" . | nindent 4 }}
+    {{- include "thopus.chatLabels" . | nindent 4 }}
 spec:
   replicas: 1
   # Never two at once: both would answer the same command.
@@ -16,13 +16,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      {{- include "theos.chatSelectorLabels" . | nindent 6 }}
+      {{- include "thopus.chatSelectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "theos.chatLabels" . | nindent 8 }}
+        {{- include "thopus.chatLabels" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "theos.chatName" . }}
+      serviceAccountName: {{ include "thopus.chatName" . }}
       {{- with .Values.manager.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: chat
-        image: {{ include "theos.modelProxyImage" . | quote }}
+        image: {{ include "thopus.modelProxyImage" . | quote }}
         {{- with .Values.manager.image.pullPolicy }}
         imagePullPolicy: {{ . }}
         {{- end }}
@@ -44,7 +44,7 @@ spec:
         args:
         - --health-probe-bind-address=:8081
         - --interval={{ .Values.chat.interval }}
-        {{- with include "theos.chatUIURL" . }}
+        {{- with include "thopus.chatUIURL" . }}
         - --ui-url={{ . }}
         {{- end }}
         ports:

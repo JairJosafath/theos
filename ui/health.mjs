@@ -54,8 +54,8 @@ export const DEFAULT_COMPONENTS = [
     key: 'ui',
     name: 'UI',
     role: 'This page',
-    namespace: 'theos-ui',
-    selector: 'app.kubernetes.io/name=theos-ui',
+    namespace: 'thopus-ui',
+    selector: 'app.kubernetes.io/name=thopus-ui',
     optional: true,
   },
   {

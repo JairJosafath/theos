@@ -49,7 +49,7 @@ export const LIB_PACKAGES = {
 /** Where the unpacked libraries live: the XDG cache, which ./dev keeps in .dev/cache. */
 export function libsDir(env = process.env) {
   const cache = env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache')
-  return path.join(cache, 'theos', 'chromium-libs')
+  return path.join(cache, 'thopus', 'chromium-libs')
 }
 
 /** The executable a loader error names, or undefined when the error is something else. */

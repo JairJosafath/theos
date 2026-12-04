@@ -1,10 +1,10 @@
-{{- if include "theos.matrixEnabled" . }}
+{{- if include "thopus.matrixEnabled" . }}
 {{- $hs := .Values.chat.homeserver }}
-{{- $name := include "theos.matrixName" . }}
+{{- $name := include "thopus.matrixName" . }}
 {{- $bot := printf "%s-bot" $name }}
 {{- $accountPrefix := printf "%s-account-" $name }}
-{{- $namespaces := include "theos.chatBotNamespaces" . | fromJsonArray }}
-{{- $accounts := include "theos.matrixAccounts" . | fromJsonArray }}
+{{- $namespaces := include "thopus.chatBotNamespaces" . | fromJsonArray }}
+{{- $accounts := include "thopus.matrixAccounts" . | fromJsonArray }}
 {{- if not (regexMatch "^[a-z0-9._=/-]+$" (toString $hs.bot.localpart)) }}
 {{- fail (printf "chat.homeserver.bot.localpart %q must be a Matrix localpart: lowercase letters, digits and ._=/-" $hs.bot.localpart) }}
 {{- end }}
@@ -21,7 +21,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -29,7 +29,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 rules:
   - apiGroups: [""]
     resources: [secrets]
@@ -49,7 +49,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -67,7 +67,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ . }}
   labels:
-    {{- include "theos.matrixLabels" $ | nindent 4 }}
+    {{- include "thopus.matrixLabels" $ | nindent 4 }}
 rules:
   - apiGroups: [""]
     resources: [secrets]
@@ -83,7 +83,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ . }}
   labels:
-    {{- include "theos.matrixLabels" $ | nindent 4 }}
+    {{- include "thopus.matrixLabels" $ | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -106,7 +106,7 @@ metadata:
   name: {{ $name }}-accounts
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
   annotations:
     helm.sh/hook: post-install,post-upgrade
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
@@ -116,11 +116,11 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "theos.matrixLabels" . | nindent 8 }}
+        {{- include "thopus.matrixLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ $name }}-accounts
       restartPolicy: Never
-      {{- include "theos.imagePullSecrets" . | nindent 6 }}
+      {{- include "thopus.imagePullSecrets" . | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -129,7 +129,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: accounts
-          image: {{ include "theos.chatToolsImage" . | quote }}
+          image: {{ include "thopus.chatToolsImage" . | quote }}
           imagePullPolicy: {{ .Values.gitea.seed.image.pullPolicy }}
           command: [bash, -c]
           args:
@@ -139,7 +139,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: HOMESERVER
-              value: {{ include "theos.matrixURL" . | quote }}
+              value: {{ include "thopus.matrixURL" . | quote }}
             - name: SERVER_NAME
               value: {{ $hs.serverName | quote }}
             - name: WAIT

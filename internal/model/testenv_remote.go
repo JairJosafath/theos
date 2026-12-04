@@ -170,6 +170,12 @@ func lastOf(p netip.Prefix) netip.Addr {
 // testEnvCertInfo binds the key derived from a lease's token to its use.
 const testEnvCertInfo = "thopus-env tls certificate v1"
 
+// TestEnvServerName is the one host name TestEnvCertificate names: not the
+// machine's address, which comes later, but a fixed name a client verifies
+// the certificate for, setting it as the TLS server name whatever address it
+// dials.
+const TestEnvServerName = "thopus-env"
+
 // TestEnvCertificate is the certificate and key a remote environment serves
 // thopus-env with, both derived from its lease's token, so the operator and
 // the machine make the same pair and no key travels: the operator gives the
@@ -177,7 +183,8 @@ const testEnvCertInfo = "thopus-env tls certificate v1"
 // the token alone, serves with the key (`thopus-env serve --tls`). Whoever
 // can make the key holds the token already, and so the lease (T4, T5). The
 // certificate names no host, since a machine's public address comes after
-// its user data is written: the run pins the certificate itself.
+// its user data is written: the run pins the certificate itself, and a
+// client that holds only the key verifies it for TestEnvServerName.
 func TestEnvCertificate(token string) (certPEM string, key ed25519.PrivateKey, err error) {
 	if token == "" {
 		return "", nil, fmt.Errorf("a lease with no token has no certificate")
@@ -191,7 +198,8 @@ func TestEnvCertificate(token string) (certPEM string, key ed25519.PrivateKey, e
 	serial.Add(serial, big.NewInt(1))
 	template := &x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "thopus-env"},
+		Subject:      pkix.Name{CommonName: TestEnvServerName},
+		DNSNames:     []string{TestEnvServerName},
 		// Fixed, so both sides make the same bytes; the lease's deadline,
 		// not the certificate, bounds how long it is used.
 		NotBefore:             time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC),

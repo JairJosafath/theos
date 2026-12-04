@@ -160,8 +160,8 @@ m6_readonly() {
     printf '  %-7s -> %s\n' GET \
         "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8088/k8s/api/v1/namespaces/webshop/secrets/gitea-credentials)"
     echo
-    p 'kubectl auth can-i --list --as=system:serviceaccount:theos-ui:theos-ui'
-    kubectl auth can-i --list --as=system:serviceaccount:theos-ui:theos-ui | grep -E 'Resources|factory.thopus.io'
+    p 'kubectl auth can-i --list --as=system:serviceaccount:thopus-ui:thopus-ui'
+    kubectl auth can-i --list --as=system:serviceaccount:thopus-ui:thopus-ui | grep -E 'Resources|factory.thopus.io'
 }
 
 # --- Run ---------------------------------------------------------------------
@@ -238,7 +238,7 @@ kubectl -n webshop wait pod/session-orders-api --for=condition=Ready --timeout=1
 sleep 5
 
 echo "==> Milestone 6: UI"
-kubectl -n theos-ui port-forward svc/theos-ui 8088:8080 >/dev/null 2>&1 &
+kubectl -n thopus-ui port-forward svc/thopus-ui 8088:8080 >/dev/null 2>&1 &
 sleep 3
 ui="http://localhost:8088/?project=webshop"
 containers="view=containers&system=webshop-core"

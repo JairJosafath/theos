@@ -72,7 +72,7 @@ quick() {
 # and a line it logged late would land in the next run's log.
 forwarded() {
   local n=0
-  until grep -q "port-forward svc/theos-ui $1:8080$" "$T/log" || [ $n -ge 50 ]; do
+  until grep -q "port-forward svc/thopus-ui $1:8080$" "$T/log" || [ $n -ge 50 ]; do
     sleep 0.1
     n=$((n + 1))
   done
@@ -85,7 +85,7 @@ check "up exits 0" "$?" 0
 forwarded 8080
 check "it asks for the chart first, before anything is made (#53)" \
   "$(grep -v '^docker info$' "$T/log" | sed -n 1p)" \
-  "helm $kubeconfig show chart oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version"
+  "helm $kubeconfig show chart oci://ghcr.io/jairjosafath/thopus/charts/thopus --version $chart_version"
 check "it makes a cluster of its own, with its own kubeconfig" \
   "$(grep -c "^kind create cluster --name thopus-quickstart $kubeconfig --wait 120s$" "$T/log")" 1
 check "it installs Agent Sandbox at the guide's version" \
@@ -95,10 +95,10 @@ check "and turns its leader election off, as the guide does" \
 check "it makes the release's and Gitea's namespaces" \
   "$(grep -c "^kubectl $kubeconfig create namespace \(thopus-system\|gitea\) --dry-run=client -o yaml$" "$T/log")" 2
 check "it installs the chart's own version from GHCR, with the project" \
-  "$(grep -c "^helm $kubeconfig upgrade --install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version $chart_version -n thopus-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
+  "$(grep -c "^helm $kubeconfig upgrade --install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version $chart_version -n thopus-system --wait --timeout 15m --set gitea.createNamespace=false,gitea.projects={webshop}$" "$T/log")" 1
 check "it waits for the Brief's plan" \
   "$(grep -c "^kubectl $kubeconfig -n webshop wait brief/stand-in-demo --for=jsonpath={.status.phase}=Planned --timeout=15m$" "$T/log")" 1
-check "it forwards the UI" "$(grep -c "^kubectl $kubeconfig -n thopus-system port-forward svc/theos-ui 8080:8080$" "$T/log")" 1
+check "it forwards the UI" "$(grep -c "^kubectl $kubeconfig -n thopus-system port-forward svc/thopus-ui 8080:8080$" "$T/log")" 1
 check "every kubectl and helm call names its own kubeconfig" \
   "$(grep '^\(kubectl\|helm\) ' "$T/log" | grep -vc -- "$kubeconfig")" 0
 check "no login and no pull secret without GHCR_USER" "$(grep -c 'registry login\|docker-registry' "$T/log")" 0
@@ -141,7 +141,7 @@ rm -f "$T/nochart"
 env THOPUS_PROJECT=shop THOPUS_UI_PORT=9090 THOPUS_VERSION=9.9.9 PATH="$T/fakes:$PATH" THOPUS_HOME="$T/home" "$QUICK" >"$T/out" 2>&1
 forwarded 9090
 check "THOPUS_PROJECT, THOPUS_VERSION and THOPUS_UI_PORT are used" \
-  "$(grep -c -- '--version 9.9.9 .*gitea.projects={shop}$\|-n shop wait brief\|port-forward svc/theos-ui 9090:8080$' "$T/log")" 3
+  "$(grep -c -- '--version 9.9.9 .*gitea.projects={shop}$\|-n shop wait brief\|port-forward svc/thopus-ui 9090:8080$' "$T/log")" 3
 
 quick --down
 check "--down removes the cluster" "$(cat "$T/log")" "kind delete cluster --name thopus-quickstart"
@@ -150,8 +150,8 @@ check "and its kubeconfig" "$([ -e "$T/home/kubeconfig" ] && echo there)" ""
 quick --dry-run
 check "--dry-run exits 0" "$?" 0
 check "--dry-run runs nothing" "$(grep -vc '^$' "$T/log")" 0
-check "and prints the install" "$(grep -c '^+ .*upgrade --install theos oci://' "$T/out")" 1
-check "and the question for the chart" "$(grep -c '^+ .* show chart oci://ghcr.io/jairjosafath/thopus/charts/theos --version ' "$T/out")" 1
+check "and prints the install" "$(grep -c '^+ .*upgrade --install thopus oci://' "$T/out")" 1
+check "and the question for the chart" "$(grep -c '^+ .* show chart oci://ghcr.io/jairjosafath/thopus/charts/thopus --version ' "$T/out")" 1
 
 quick --nope
 check "an unknown argument is refused" "$?" 1

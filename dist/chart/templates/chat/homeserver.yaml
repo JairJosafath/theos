@@ -1,6 +1,6 @@
-{{- if include "theos.matrixEnabled" . }}
+{{- if include "thopus.matrixEnabled" . }}
 {{- $hs := .Values.chat.homeserver }}
-{{- $name := include "theos.matrixName" . }}
+{{- $name := include "thopus.matrixName" . }}
 {{- $registration := printf "%s-registration" $name }}
 {{- /* The chart's settings, then chat.homeserver.config over them. */}}
 {{- $env := dict
@@ -29,7 +29,7 @@ metadata:
   name: {{ $name }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 automountServiceAccountToken: false
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -38,7 +38,7 @@ metadata:
   name: {{ $name }}-credentials
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 rules:
   - apiGroups: [""]
     resources: [secrets]
@@ -54,7 +54,7 @@ metadata:
   name: {{ $name }}-credentials
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -70,11 +70,11 @@ metadata:
   name: {{ $name }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 spec:
   type: ClusterIP
   selector:
-    {{- include "theos.matrixSelectorLabels" . | nindent 4 }}
+    {{- include "thopus.matrixSelectorLabels" . | nindent 4 }}
   ports:
     - name: http
       port: 8008
@@ -87,20 +87,20 @@ metadata:
   name: {{ $name }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.matrixLabels" . | nindent 4 }}
+    {{- include "thopus.matrixLabels" . | nindent 4 }}
 spec:
   replicas: 1
   serviceName: {{ $name }}
   selector:
     matchLabels:
-      {{- include "theos.matrixSelectorLabels" . | nindent 6 }}
+      {{- include "thopus.matrixSelectorLabels" . | nindent 6 }}
   # The volume outlives the release (the default Retain): an uninstall keeps
   # the accounts and rooms; delete the PersistentVolumeClaim to drop them.
   volumeClaimTemplates:
     - metadata:
         name: data
         labels:
-          {{- include "theos.matrixSelectorLabels" . | nindent 10 }}
+          {{- include "thopus.matrixSelectorLabels" . | nindent 10 }}
       spec:
         accessModes: [ReadWriteOnce]
         {{- with $hs.persistence.storageClassName }}
@@ -112,13 +112,13 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "theos.matrixLabels" . | nindent 8 }}
+        {{- include "thopus.matrixLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ $name }}
       # The homeserver gets no API access; only the credentials container
       # mounts a token.
       automountServiceAccountToken: false
-      {{- include "theos.imagePullSecrets" . | nindent 6 }}
+      {{- include "thopus.imagePullSecrets" . | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -129,7 +129,7 @@ spec:
       initContainers:
         # First, and never overwrites.
         - name: credentials
-          image: {{ include "theos.chatToolsImage" . | quote }}
+          image: {{ include "thopus.chatToolsImage" . | quote }}
           imagePullPolicy: {{ .Values.gitea.seed.image.pullPolicy }}
           command: [sh, -ec]
           args:
@@ -156,7 +156,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: homeserver
-          image: {{ include "theos.matrixImage" . | quote }}
+          image: {{ include "thopus.matrixImage" . | quote }}
           imagePullPolicy: {{ $hs.image.pullPolicy }}
           env:
             {{- range $k := keys $env | sortAlpha }}

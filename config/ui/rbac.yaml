@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: theos-ui
+  name: thopus-ui
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 ---
 # Read-only access to the story, the Sessions, the catalog and the factory's
 # work (Agents, Tasks, Crews), in every namespace (one Project per namespace, so
@@ -14,9 +14,9 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: theos-ui-reader
+  name: thopus-ui-reader
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 rules:
 - apiGroups: [factory.thopus.io]
   resources:
@@ -47,17 +47,17 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: theos-ui-reader
+  name: thopus-ui-reader
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-reader
+  name: thopus-ui-reader
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 # For GET /factory/health, read by server.mjs itself: the nodes, and their CPU
 # and memory from metrics-server. The server sends the browser only a summary
@@ -66,9 +66,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: theos-ui-health
+  name: thopus-ui-health
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 rules:
 - apiGroups: [""]
   resources: [nodes]
@@ -80,17 +80,17 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: theos-ui-health
+  name: thopus-ui-health
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-health
+  name: thopus-ui-health
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 # The pods and their metrics, for the same summary: only in the namespaces of
 # ui/health.mjs's components, bound below. The operator lets the UI read them
@@ -98,9 +98,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: theos-ui-pods
+  name: thopus-ui-pods
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 rules:
 - apiGroups: [""]
   resources: [pods]
@@ -112,82 +112,82 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: theos-ui-pods
+  name: thopus-ui-pods
   namespace: thopus-system
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-pods
+  name: thopus-ui-pods
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: theos-ui-pods
+  name: thopus-ui-pods
   namespace: gitea
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-pods
+  name: thopus-ui-pods
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: theos-ui-pods
+  name: thopus-ui-pods
   namespace: agent-sandbox-system
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-pods
+  name: thopus-ui-pods
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: theos-ui-pods
-  namespace: theos-ui
+  name: thopus-ui-pods
+  namespace: thopus-ui
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-pods
+  name: thopus-ui-pods
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: theos-ui-pods
+  name: thopus-ui-pods
   namespace: kube-system
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-pods
+  name: thopus-ui-pods
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui
 ---
 # The UI's only three writes (ui/server.mjs checks them first): create a
 # Brief, the box for an idea, and patch one to append a follow-up prompt or to
@@ -195,9 +195,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: theos-ui-brief-writer
+  name: thopus-ui-brief-writer
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 rules:
 - apiGroups: [factory.thopus.io]
   resources: [briefs]
@@ -206,14 +206,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: theos-ui-brief-writer
+  name: thopus-ui-brief-writer
   labels:
-    app.kubernetes.io/name: theos-ui
+    app.kubernetes.io/name: thopus-ui
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: theos-ui-brief-writer
+  name: thopus-ui-brief-writer
 subjects:
 - kind: ServiceAccount
-  name: theos-ui
-  namespace: theos-ui
+  name: thopus-ui
+  namespace: thopus-ui

@@ -2,19 +2,19 @@
 The read-only UI. Hand-written: the helm plugin generates only from
 dist/install.yaml, which holds config/default, not config/ui.
 */}}
-{{- define "theos.uiName" -}}
-{{- include "theos.resourceName" (dict "suffix" "ui" "context" .) }}
+{{- define "thopus.uiName" -}}
+{{- include "thopus.resourceName" (dict "suffix" "ui" "context" .) }}
 {{- end }}
 
-{{- define "theos.uiSelectorLabels" -}}
-app.kubernetes.io/name: {{ include "theos.name" . }}-ui
+{{- define "thopus.uiSelectorLabels" -}}
+app.kubernetes.io/name: {{ include "thopus.name" . }}-ui
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "theos.uiLabels" -}}
-{{ include "theos.uiSelectorLabels" . }}
+{{- define "thopus.uiLabels" -}}
+{{ include "thopus.uiSelectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: {{ include "theos.name" . }}
+app.kubernetes.io/part-of: {{ include "thopus.name" . }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 {{- end }}
 
@@ -24,7 +24,7 @@ empty selector is the UI's own selector labels. With gitea.enabled, Gitea and th
 CI runners follow; the UI sums the runners' CPU as CI's (key runner). With
 chat.enabled, thopus-chat and the in-cluster homeserver.
 */}}
-{{- define "theos.uiComponents" -}}
+{{- define "thopus.uiComponents" -}}
 {{- $out := list }}
 {{- range .Values.ui.components }}
 {{- $c := deepCopy . }}
@@ -32,21 +32,21 @@ chat.enabled, thopus-chat and the in-cluster homeserver.
 {{- $_ := set $c "namespace" $.Release.Namespace }}
 {{- end }}
 {{- if and (eq $c.key "ui") (not $c.selector) }}
-{{- $_ := set $c "selector" (printf "app.kubernetes.io/name=%s-ui,app.kubernetes.io/instance=%s" (include "theos.name" $) $.Release.Name) }}
+{{- $_ := set $c "selector" (printf "app.kubernetes.io/name=%s-ui,app.kubernetes.io/instance=%s" (include "thopus.name" $) $.Release.Name) }}
 {{- end }}
 {{- $out = append $out $c }}
 {{- end }}
 {{- if .Values.gitea.enabled }}
-{{- $ns := include "theos.giteaNamespace" . }}
+{{- $ns := include "thopus.giteaNamespace" . }}
 {{- $sel := printf "app.kubernetes.io/instance=%s" .Release.Name }}
 {{- $out = append $out (dict "key" "gitea" "name" "Gitea" "role" "Holds the templates and the Container repositories" "namespace" $ns "selector" (printf "app.kubernetes.io/name=gitea,%s" $sel)) }}
 {{- $out = append $out (dict "key" "runner" "name" "CI runners" "role" "Run Container CI jobs" "namespace" $ns "selector" (printf "app.kubernetes.io/component=ci-runner,%s" $sel)) }}
 {{- end }}
 {{- if .Values.chat.enabled }}
 {{- $sel := printf "app.kubernetes.io/instance=%s" .Release.Name }}
-{{- $out = append $out (dict "key" "chat" "name" "thopus-chat" "role" "Posts in the Chats' Matrix rooms and runs their commands" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-chat,%s" (include "theos.name" .) $sel)) }}
-{{- if include "theos.matrixEnabled" . }}
-{{- $out = append $out (dict "key" "matrix" "name" "Matrix homeserver" "role" "Holds the Chats' rooms" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-matrix,%s" (include "theos.name" .) $sel)) }}
+{{- $out = append $out (dict "key" "chat" "name" "thopus-chat" "role" "Posts in the Chats' Matrix rooms and runs their commands" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-chat,%s" (include "thopus.name" .) $sel)) }}
+{{- if include "thopus.matrixEnabled" . }}
+{{- $out = append $out (dict "key" "matrix" "name" "Matrix homeserver" "role" "Holds the Chats' rooms" "namespace" .Release.Namespace "selector" (printf "app.kubernetes.io/name=%s-matrix,%s" (include "thopus.name" .) $sel)) }}
 {{- end }}
 {{- end }}
 {{- toJson $out }}
@@ -59,7 +59,7 @@ signed in; else service-account, over port-forward. Behind an Ingress
 (ui.allowedHosts) the ServiceAccount never acts: anything else that reaches
 the pod could act through it.
 */}}
-{{- define "theos.uiActions" -}}
+{{- define "thopus.uiActions" -}}
 {{- if dig "actions" "enabled" false .Values.ui }}
 {{- if kindIs "map" (dig "auth" "oidc" nil .Values.ui) }}
 {{- $oidc := .Values.ui.auth.oidc }}
@@ -82,7 +82,7 @@ the pod could act through it.
 A ui.auth.oidc setting, or its default when unset: "" is a setting, so an
 empty prefix stays empty. Takes (list $oidc key default).
 */}}
-{{- define "theos.uiOIDC" -}}
+{{- define "thopus.uiOIDC" -}}
 {{- $oidc := index . 0 }}{{- $key := index . 1 }}
 {{- if hasKey $oidc $key }}{{ get $oidc $key }}{{ else }}{{ index . 2 }}{{ end }}
 {{- end }}
@@ -97,7 +97,7 @@ ui.sessionBinaryScheme (https unless set, #1704), else the port-forward's
 localhost and the UI's port. With the UI off, the binaries
 attached to this chart's GitHub release.
 */}}
-{{- define "theos.sessionBinaryURL" -}}
+{{- define "thopus.sessionBinaryURL" -}}
 {{- if not .Values.ui.enabled -}}
 https://github.com/JairJosafath/thopus/releases/download/v{{ .Chart.AppVersion }}/thopus-session-linux-${arch}
 {{- else if .Values.ui.allowedHosts -}}

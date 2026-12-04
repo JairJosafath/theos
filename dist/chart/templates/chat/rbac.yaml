@@ -2,10 +2,10 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.chatLabels" . | nindent 4 }}
+    {{- include "thopus.chatLabels" . | nindent 4 }}
 ---
 # The same access as config/chat/rbac.yaml (test/chart/chat_test.go compares
 # them): thopus-chat reads what it posts about in every namespace a Chat may be
@@ -24,9 +24,9 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
   labels:
-    {{- include "theos.chatLabels" . | nindent 4 }}
+    {{- include "thopus.chatLabels" . | nindent 4 }}
 rules:
 - apiGroups: [factory.thopus.io]
   resources: [chats, tasks, containers, briefs]
@@ -48,15 +48,15 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
   labels:
-    {{- include "theos.chatLabels" . | nindent 4 }}
+    {{- include "thopus.chatLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.chatName" . }}
+  name: {{ include "thopus.chatName" . }}
   namespace: {{ .Release.Namespace }}
 {{- end }}

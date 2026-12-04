@@ -5,7 +5,7 @@
 #   make ui-forward  open it on http://localhost:8080
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# Everything without a namespace goes in theos-ui; the RoleBindings that
+# Everything without a namespace goes in thopus-ui; the RoleBindings that
 # let the UI read pods keep theirs (rbac.yaml).
 transformers:
 - |-
@@ -13,11 +13,11 @@ transformers:
   kind: NamespaceTransformer
   metadata:
     name: ui-namespace
-    namespace: theos-ui
+    namespace: thopus-ui
   unsetOnly: true
 labels:
 - pairs:
-    app.kubernetes.io/part-of: theos
+    app.kubernetes.io/part-of: thopus
     app.kubernetes.io/managed-by: kustomize
   includeSelectors: false
 resources:

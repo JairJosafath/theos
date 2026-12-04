@@ -58,7 +58,7 @@ function pod(
 }
 
 const node = {
-  metadata: { name: 'theos-control-plane' },
+  metadata: { name: 'thopus-control-plane' },
   status: {
     allocatable: { cpu: '12', memory: '15000000Ki' },
     conditions: [
@@ -218,13 +218,13 @@ describe('summarizeHealth', () => {
       components,
       pods: [],
       nodes: [node],
-      nodeMetrics: [{ metadata: { name: 'theos-control-plane' }, usage: { cpu: '163m', memory: '1084Mi' } }],
+      nodeMetrics: [{ metadata: { name: 'thopus-control-plane' }, usage: { cpu: '163m', memory: '1084Mi' } }],
       podMetrics: [],
       now: NOW,
     })
     assert.equal(health.metrics, true)
     assert.deepEqual(health.nodes[0], {
-      name: 'theos-control-plane',
+      name: 'thopus-control-plane',
       ready: true,
       pressure: [],
       cpuAllocatableMilli: 12000,
@@ -392,7 +392,7 @@ describe('history', () => {
         { metadata: { namespace: 'apps', name: 'sb' }, containers: [{ usage: { cpu: '2500m', memory: '2Gi' } }] },
       ],
       nodes: [node],
-      nodeMetrics: [{ metadata: { name: 'theos-control-plane' }, usage: { cpu: '7', memory: '8Gi' } }],
+      nodeMetrics: [{ metadata: { name: 'thopus-control-plane' }, usage: { cpu: '7', memory: '8Gi' } }],
       now: NOW,
     })
     assert.deepEqual(sampleOf(health, 1234.4, true), {
@@ -401,10 +401,10 @@ describe('history', () => {
       apiFailed: true,
       cpuMilli: 7000,
       cpuAllocatableMilli: 12000,
-      cpuFullest: { node: 'theos-control-plane', share: 0.5833 },
+      cpuFullest: { node: 'thopus-control-plane', share: 0.5833 },
       memoryBytes: 8 * 2 ** 30,
       memoryAllocatableBytes: 15000000 * 1024,
-      memoryFullest: { node: 'theos-control-plane', share: 0.5592 },
+      memoryFullest: { node: 'thopus-control-plane', share: 0.5592 },
       ciCpuMilli: 4000,
       agentCpuMilli: 2500,
     })

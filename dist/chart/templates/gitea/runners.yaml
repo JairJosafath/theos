@@ -1,5 +1,5 @@
 {{- if .Values.gitea.enabled }}
-{{- $ns := include "theos.giteaNamespace" . }}
+{{- $ns := include "thopus.giteaNamespace" . }}
 {{- $enabled := list }}
 {{- range $label, $r := .Values.runners }}{{ if $r.enabled }}{{ $enabled = append $enabled $label }}{{ end }}{{ end }}
 {{- if $enabled }}
@@ -17,7 +17,7 @@ metadata:
   name: ci-runner
   namespace: {{ $ns }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "ci-runner" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "ci-runner" "context" $) | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
@@ -25,7 +25,7 @@ spec:
   policyTypes: [Ingress, Egress]
   egress:
     - to:
-        {{- include "theos.clusterDNSPeers" $ | trim | nindent 8 }}
+        {{- include "thopus.clusterDNSPeers" $ | trim | nindent 8 }}
       ports:
         - {protocol: UDP, port: 53}
         - {protocol: TCP, port: 53}
@@ -55,7 +55,7 @@ metadata:
   name: {{ $name }}-env
   namespace: {{ $ns }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" $name "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" $name "context" $) | nindent 4 }}
 data:
   # Read by the runner for every job (env_file in hack/runner/config.yaml).
   job.env: |
@@ -79,7 +79,7 @@ metadata:
   name: {{ $name }}
   namespace: {{ $ns }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" $name "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" $name "context" $) | nindent 4 }}
 spec:
   replicas: {{ hasKey $r "replicas" | ternary $r.replicas 1 }}
   progressDeadlineSeconds: {{ add $.Values.gitea.seed.waitSeconds 600 }}
@@ -92,11 +92,11 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "theos.giteaLabels" (dict "name" $name "context" $) | nindent 8 }}
+        {{- include "thopus.giteaLabels" (dict "name" $name "context" $) | nindent 8 }}
         app.kubernetes.io/component: ci-runner
     spec:
       automountServiceAccountToken: false
-      {{- include "theos.imagePullSecrets" $ | nindent 6 }}
+      {{- include "thopus.imagePullSecrets" $ | nindent 6 }}
       initContainers:
         # Registers the runner, writing /data/.runner: the only container given
         # the registration token, which the jobs in the runner container must
@@ -107,7 +107,7 @@ spec:
           command: [c4-runner-register]
           env:
             - name: GITEA_INSTANCE
-              value: {{ include "theos.giteaURL" $ | quote }}
+              value: {{ include "thopus.giteaURL" $ | quote }}
             - name: RUNNER_TOKEN
               valueFrom: {secretKeyRef: {name: gitea-runner, key: token}}
             - name: RUNNER_LABELS

@@ -1,6 +1,6 @@
 {{- if and .Values.gitea.enabled .Values.projectNamespaces.create }}
-{{- $skip := list .Release.Namespace (include "theos.giteaNamespace" .) }}
-{{- range include "theos.projectNames" . | fromJsonArray }}
+{{- $skip := list .Release.Namespace (include "thopus.giteaNamespace" .) }}
+{{- range include "thopus.projectNames" . | fromJsonArray }}
 {{- if not (has . $skip) }}
 {{- $existing := lookup "v1" "Namespace" "" . }}
 {{- $annotations := dig "metadata" "annotations" (dict) $existing }}
@@ -16,7 +16,7 @@ kind: Namespace
 metadata:
   name: {{ . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "project" "context" $) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "project" "context" $) | nindent 4 }}
     factory.thopus.io/shared-secrets: "true"
   annotations:
     helm.sh/resource-policy: keep

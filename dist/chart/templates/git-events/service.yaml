@@ -9,11 +9,11 @@ kind: Service
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
     control-plane: controller-manager
-  name: {{ include "theos.gitEventsName" . }}
+  name: {{ include "thopus.gitEventsName" . }}
   namespace: {{ .Release.Namespace }}
 spec:
   ports:
@@ -22,6 +22,6 @@ spec:
     protocol: TCP
     targetPort: git-events
   selector:
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     control-plane: controller-manager
 {{- end }}

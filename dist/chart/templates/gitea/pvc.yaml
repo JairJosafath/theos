@@ -5,9 +5,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: gitea-data
-  namespace: {{ include "theos.giteaNamespace" . }}
+  namespace: {{ include "thopus.giteaNamespace" . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
 spec:

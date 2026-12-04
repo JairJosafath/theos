@@ -42,13 +42,13 @@ const (
 const TestEnvPort = 7070
 
 // TestEnvComponent is the app.kubernetes.io/component of a local
-// environment's pods, which the project's theos-test-environment policy
+// environment's pods, which the project's thopus-test-environment policy
 // selects.
 const TestEnvComponent = "test-environment"
 
 // TestEnvNetworkPolicy is the NetworkPolicy that fences a project's local
 // environment pods (T5).
-const TestEnvNetworkPolicy = "theos-test-environment"
+const TestEnvNetworkPolicy = "thopus-test-environment"
 
 // TestEnvMaxTree is how many bytes of files `thopus-env run` sends at most:
 // the working tree's tracked and untracked, not ignored, files (T4).

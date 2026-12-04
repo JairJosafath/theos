@@ -1,6 +1,6 @@
-# theos UI
+# thopus UI
 
-A view of a theos project, drawn live from the custom resources.
+A view of a thopus project, drawn live from the custom resources.
 Milestone 6 in [the MVP plan](../docs/plans/done/mvp-v1.md): someone who has
 never used kubectl can read the story in a browser. It reads everything and,
 with actions off, changes only three things: it creates a Brief from an app
@@ -196,7 +196,7 @@ rewrites the address to the area's.
 ## Read-only but for three writes
 
 The UI enforces nothing; the rules live in the CRDs and the operator. It reads
-every theos kind and writes only three things: it creates a Brief, it
+every thopus kind and writes only three things: it creates a Brief, it
 appends a prompt to one, and it pauses or resumes one or its running Tasks.
 Three layers keep it that way:
 
@@ -231,7 +231,7 @@ application/json-patch+json`: a patch whose one operation is `add` at
    `get` and `list` on nodes and their `metrics.k8s.io` figures for the health
    summary below, cluster-wide. Pods and theirs it may read only where the
    factory runs: a RoleBinding in each component's namespace, and one the
-   operator makes in each project namespace (`--ui-service-account`). A separate ClusterRole, `theos-ui-brief-writer`, grants only
+   operator makes in each project namespace (`--ui-service-account`). A separate ClusterRole, `thopus-ui-brief-writer`, grants only
    `create` and `patch` on `briefs`. No Secrets, no other writes.
 
 ### Actions: `ui.actions.enabled`
@@ -260,12 +260,12 @@ back as-is. The chart sets `UI_ACTIONS` from the values:
 
 - over port-forward (`ui.allowedHosts` empty), `service-account`: the UI's
   ServiceAccount makes the writes, bound to ClusterRole
-  `theos-ui-actions` (`create` on briefs and tasks, `patch` on briefs,
+  `thopus-ui-actions` (`create` on briefs and tasks, `patch` on briefs,
   crews, containers and standards) in place of the brief writer;
 - with `ui.auth.oidc`, `oidc`: each write is made as the person signed in
   (below), and the ServiceAccount has no write binding, only `impersonate`
   on users and groups; `ui.auth.oidc.actionGroups` binds
-  `theos-ui-actions` to those groups, prefixed;
+  `thopus-ui-actions` to those groups, prefixed;
 - with `ui.allowedHosts` and no `ui.auth.oidc`, the chart refuses to render.
 
 `GET /ui/session` tells the page whether actions are on, the mode (`off`,
@@ -422,7 +422,7 @@ libnss3, libasound2). `sudo npx playwright install-deps chromium` installs them;
 without root (a headless agent), the scripts fetch them themselves: on the first
 launch that fails for a missing library, `scripts/browser.mjs` downloads the
 packages with `apt-get download`, unpacks them into
-`$XDG_CACHE_HOME/theos/chromium-libs` (`.dev/cache/` in the project shell) and
+`$XDG_CACHE_HOME/thopus/chromium-libs` (`.dev/cache/` in the project shell) and
 launches again with `LD_LIBRARY_PATH` set. Where it can't (no `apt-get`, or a
 library it doesn't know), it exits saying which libraries are missing and the
 command that installs them.

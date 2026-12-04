@@ -8,7 +8,7 @@ kind: Service
 metadata:
   labels:
     control-plane: controller-manager
-    app.kubernetes.io/name: theos
+    app.kubernetes.io/name: thopus
     app.kubernetes.io/managed-by: kustomize
   name: git-events
   namespace: system
@@ -20,4 +20,4 @@ spec:
     targetPort: git-events
   selector:
     control-plane: controller-manager
-    app.kubernetes.io/name: theos
+    app.kubernetes.io/name: thopus

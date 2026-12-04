@@ -2,10 +2,10 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 ---
 # The same access as config/ui/rbac.yaml: reading the story, the Sessions, the
 # catalog, the factory's work, the Chats and the test environments in every namespace, and for the health view
@@ -14,9 +14,9 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-reader
+  name: {{ include "thopus.uiName" . }}-reader
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [factory.thopus.io]
   resources:
@@ -47,24 +47,24 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" . }}-reader
+  name: {{ include "thopus.uiName" . }}-reader
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" . }}-reader
+  name: {{ include "thopus.uiName" . }}-reader
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-health
+  name: {{ include "thopus.uiName" . }}-health
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [""]
   resources: [nodes]
@@ -76,16 +76,16 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" . }}-health
+  name: {{ include "thopus.uiName" . }}-health
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" . }}-health
+  name: {{ include "thopus.uiName" . }}-health
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
 ---
 # Pods and their metrics, bound only in the namespaces of ui.components (and
@@ -94,9 +94,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-pods
+  name: {{ include "thopus.uiName" . }}-pods
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [""]
   resources: [pods]
@@ -105,7 +105,7 @@ rules:
   resources: [pods]
   verbs: [get, list]
 {{- $namespaces := list }}
-{{- range include "theos.uiComponents" . | fromJsonArray }}
+{{- range include "thopus.uiComponents" . | fromJsonArray }}
 {{- $namespaces = append $namespaces .namespace }}
 {{- end }}
 {{- range $namespaces | uniq | sortAlpha }}
@@ -113,20 +113,20 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ include "theos.uiName" $ }}-pods
+  name: {{ include "thopus.uiName" $ }}-pods
   namespace: {{ . }}
   labels:
-    {{- include "theos.uiLabels" $ | nindent 4 }}
+    {{- include "thopus.uiLabels" $ | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" $ }}-pods
+  name: {{ include "thopus.uiName" $ }}-pods
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" $ }}
+  name: {{ include "thopus.uiName" $ }}
   namespace: {{ $.Release.Namespace }}
 {{- end }}
-{{- $actions := include "theos.uiActions" . }}
+{{- $actions := include "thopus.uiActions" . }}
 {{- if not $actions }}
 ---
 # With ui.actions.enabled off, the UI's only three writes (ui/server.mjs
@@ -136,9 +136,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-brief-writer
+  name: {{ include "thopus.uiName" . }}-brief-writer
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [factory.thopus.io]
   resources: [briefs]
@@ -147,16 +147,16 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" . }}-brief-writer
+  name: {{ include "thopus.uiName" . }}-brief-writer
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" . }}-brief-writer
+  name: {{ include "thopus.uiName" . }}-brief-writer
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
 {{- else }}
 ---
@@ -167,9 +167,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-actions
+  name: {{ include "thopus.uiName" . }}-actions
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [factory.thopus.io]
   resources: [briefs, tasks]
@@ -185,16 +185,16 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" . }}-actions
+  name: {{ include "thopus.uiName" . }}-actions
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" . }}-actions
+  name: {{ include "thopus.uiName" . }}-actions
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
 {{- else }}
 {{- $oidc := .Values.ui.auth.oidc }}
@@ -206,9 +206,9 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "theos.uiName" . }}-impersonator
+  name: {{ include "thopus.uiName" . }}-impersonator
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 rules:
 - apiGroups: [""]
   resources: [users, groups]
@@ -217,32 +217,32 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" . }}-impersonator
+  name: {{ include "thopus.uiName" . }}-impersonator
   labels:
-    {{- include "theos.uiLabels" . | nindent 4 }}
+    {{- include "thopus.uiLabels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" . }}-impersonator
+  name: {{ include "thopus.uiName" . }}-impersonator
 subjects:
 - kind: ServiceAccount
-  name: {{ include "theos.uiName" . }}
+  name: {{ include "thopus.uiName" . }}
   namespace: {{ .Release.Namespace }}
 {{- with $oidc.actionGroups }}
-{{- $prefix := include "theos.uiOIDC" (list $oidc "groupsPrefix" "oidc:") }}
+{{- $prefix := include "thopus.uiOIDC" (list $oidc "groupsPrefix" "oidc:") }}
 ---
 # The people in ui.auth.oidc.actionGroups may take every action; grant others
-# with your own bindings to ClusterRole {{ include "theos.uiName" $ }}-actions.
+# with your own bindings to ClusterRole {{ include "thopus.uiName" $ }}-actions.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "theos.uiName" $ }}-actions
+  name: {{ include "thopus.uiName" $ }}-actions
   labels:
-    {{- include "theos.uiLabels" $ | nindent 4 }}
+    {{- include "thopus.uiLabels" $ | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: {{ include "theos.uiName" $ }}-actions
+  name: {{ include "thopus.uiName" $ }}-actions
 subjects:
 {{- range . }}
 - apiGroup: rbac.authorization.k8s.io

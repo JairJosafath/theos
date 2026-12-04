@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
     control-plane: controller-manager
@@ -13,7 +13,7 @@ metadata:
     {{- toYaml . | nindent 4 }}
     {{- end }}
     {{- end }}
-  name: {{ include "theos.resourceName" (dict "suffix" "controller-manager" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "controller-manager" "context" $) }}
   namespace: {{ .Release.Namespace }}
   {{- if .Values.manager.annotations }}
   annotations:
@@ -26,7 +26,7 @@ spec:
   replicas: {{ .Values.manager.replicas }}
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "theos.name" . }}
+      app.kubernetes.io/name: {{ include "thopus.name" . }}
       control-plane: controller-manager
   template:
     metadata:
@@ -40,7 +40,7 @@ spec:
         {{- end }}
         {{- end }}
       labels:
-        app.kubernetes.io/name: {{ include "theos.name" . }}
+        app.kubernetes.io/name: {{ include "thopus.name" . }}
         helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/managed-by: {{ .Release.Service }}
@@ -88,7 +88,7 @@ spec:
         # The operator issues the webhook certificate into this Secret and
         # patches its CA into the CRDs (docs/plans/done/api-versions.md, decision 3).
         - --webhook-port={{ .Values.webhook.port }}
-        - --webhook-service={{ include "theos.resourceName" (dict "suffix" "webhook-service" "context" $) }}
+        - --webhook-service={{ include "thopus.resourceName" (dict "suffix" "webhook-service" "context" $) }}
         - --webhook-cert-secret={{ .Release.Name }}-webhook-cert
         {{- end }}
         {{- range .Values.manager.args }}
@@ -108,7 +108,7 @@ spec:
         {{- end }}
         {{- if .Values.agents.enabled }}
         - --shared-secret={{ .Values.agents.credentialsSecret }}
-        - --model-proxy-url=http://{{ include "theos.modelProxyName" . }}.{{ .Release.Namespace }}.svc:8080
+        - --model-proxy-url=http://{{ include "thopus.modelProxyName" . }}.{{ .Release.Namespace }}.svc:8080
         {{- end }}
         {{- /* A run that reports tokens and no cost gets one from these prices (docs/plans/harnesses.md, decision 7). */}}
         {{- range $model, $p := .Values.manager.modelPrices }}
@@ -145,9 +145,9 @@ spec:
         # (externalAgents.recheck, docs/plans/external-agents.md, decision 10).
         - --external-recheck={{ .Values.externalAgents.recheck | default "30s" }}
         {{- if .Values.ui.enabled }}
-        - --ui-service-account={{ .Release.Namespace }}/{{ include "theos.uiName" . }}
+        - --ui-service-account={{ .Release.Namespace }}/{{ include "thopus.uiName" . }}
         {{- end }}
-        {{- with include "theos.chatHomeserver" . }}
+        {{- with include "thopus.chatHomeserver" . }}
         # The homeserver of a Chat that names none (chat.homeserverURL, else
         # the in-cluster one).
         - --chat-homeserver={{ . }}
@@ -157,11 +157,11 @@ spec:
         # GitProvider's hook delivers: Service <release>-git-events, unless
         # gitEvents.url says otherwise (docs/plans/done/git-events.md, decision 10).
         - --git-events-bind-address=:{{ .Values.gitEvents.port }}
-        - --git-events-url={{ include "theos.gitEventsURL" . }}
+        - --git-events-url={{ include "thopus.gitEventsURL" . }}
         # The same listener takes alerts; stopped by a signal, the operator
         # files what it took for this long (alerts.drainTimeout, docs/alerts.md).
-        - --alert-drain-timeout={{ include "theos.alertDrainTimeout" . }}
-        {{- with include "theos.alertsURL" . }}
+        - --alert-drain-timeout={{ include "thopus.alertDrainTimeout" . }}
+        {{- with include "thopus.alertsURL" . }}
         # Where senders outside the cluster deliver alerts, which each
         # AlertSource's status.url shows (alerts.url, else the alert Ingress).
         - --alerts-url={{ . }}
@@ -241,7 +241,7 @@ spec:
         {{- else }}
         {}
         {{- end }}
-      serviceAccountName: {{ include "theos.serviceAccountName" . }}
+      serviceAccountName: {{ include "thopus.serviceAccountName" . }}
       {{- if and (hasKey .Values.manager "terminationGracePeriodSeconds") (ne .Values.manager.terminationGracePeriodSeconds nil) }}
       terminationGracePeriodSeconds: {{ .Values.manager.terminationGracePeriodSeconds }}
       {{- end }}

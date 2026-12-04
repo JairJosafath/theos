@@ -1,5 +1,5 @@
 {{- if .Values.gitea.enabled }}
-{{- $ns := include "theos.giteaNamespace" . }}
+{{- $ns := include "thopus.giteaNamespace" . }}
 # Gitea's settings as GITEA__<section>__<KEY> variables, applied to app.ini on
 # every start; the same as config/gitea/gitea.env, with gitea.config on top.
 # Reference: https://docs.gitea.com/administration/config-cheat-sheet
@@ -9,12 +9,12 @@ metadata:
   name: gitea-env
   namespace: {{ $ns }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "gitea" "context" .) | nindent 4 }}
 data:
   {{- $env := dict
     "GITEA__server__DOMAIN" (printf "gitea.%s.svc.cluster.local" $ns)
     "GITEA__server__HTTP_PORT" "3000"
-    "GITEA__server__ROOT_URL" (printf "%s/" (include "theos.giteaURL" .))
+    "GITEA__server__ROOT_URL" (printf "%s/" (include "thopus.giteaURL" .))
     "GITEA__server__DISABLE_SSH" "true"
     "GITEA__server__START_SSH_SERVER" "false"
     "GITEA__server__OFFLINE_MODE" "true"
@@ -31,7 +31,7 @@ data:
     "GITEA__actions__ENABLED" "true" }}
   {{- if .Values.gitEvents.enabled }}
   {{- /* Webhooks reach the operator's receiver and no other host (docs/plans/done/git-events.md, decision 10). */}}
-  {{- $_ := set $env "GITEA__webhook__ALLOWED_HOST_LIST" (include "theos.gitEventsHost" .) }}
+  {{- $_ := set $env "GITEA__webhook__ALLOWED_HOST_LIST" (include "thopus.gitEventsHost" .) }}
   {{- end }}
   {{- range $k, $v := mergeOverwrite $env (.Values.gitea.config | default dict) }}
   {{ $k }}: {{ $v | toString | quote }}

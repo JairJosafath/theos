@@ -7,7 +7,7 @@ kind: PrometheusRule
 metadata:
   labels:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
-    app.kubernetes.io/name: {{ include "theos.name" . }}
+    app.kubernetes.io/name: {{ include "thopus.name" . }}
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
     app.kubernetes.io/instance: {{ .Release.Name }}
     {{- with .Values.prometheus.labels }}
@@ -15,7 +15,7 @@ metadata:
     {{- toYaml . | nindent 4 }}
     {{- end }}
     {{- end }}
-  name: {{ include "theos.resourceName" (dict "suffix" "factory-rules" "context" $) }}
+  name: {{ include "thopus.resourceName" (dict "suffix" "factory-rules" "context" $) }}
   namespace: {{ .Release.Namespace }}
 spec:
   groups:

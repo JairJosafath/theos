@@ -88,7 +88,7 @@ describe('the theme choice', () => {
     expect(readPrefs().theme).toBe('dark')
 
     setPref('density', 'compact')
-    expect(localStorage.getItem('theos.density')).toBe('compact')
+    expect(localStorage.getItem('thopus.density')).toBe('compact')
     expect(document.documentElement.getAttribute('data-density')).toBe('compact')
   })
 

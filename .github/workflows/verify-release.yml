@@ -14,7 +14,7 @@ name: Verify Release
 # Both follow the same steps: Agent Sandbox, the ghcr pull secret made from
 # GITHUB_TOKEN (packages: read reads the private packages Release pushed), the
 # agent images pulled and loaded into Kind, then `helm install` of
-# oci://ghcr.io/<owner>/<repository>/charts/theos with project webshop. They
+# oci://ghcr.io/<owner>/<repository>/charts/thopus with project webshop. They
 # wait for the seed's repositories, the runners, the manager and the UI, then
 # apply the installed release's own webshop sample and wait for orders-api's
 # repository. Then they follow docs/getting-started.md for the first app: the
@@ -290,13 +290,13 @@ jobs:
               resources:
                 requests: {cpu: 100m, memory: 128Mi}
           EOF
-          helm install theos "oci://$REGISTRY/charts/theos" --version "$FROM_VERSION" \
+          helm install thopus "oci://$REGISTRY/charts/thopus" --version "$FROM_VERSION" \
             --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system --wait --timeout 15m -f "$VALUES"
 
       - name: Wait for the seed, the runners, the manager and the UI
         run: |
-          $KUBECTL -n thopus-system rollout status deployment/theos-controller-manager --timeout=300s
-          $KUBECTL -n thopus-system rollout status deployment/theos-ui --timeout=300s
+          $KUBECTL -n thopus-system rollout status deployment/thopus-controller-manager --timeout=300s
+          $KUBECTL -n thopus-system rollout status deployment/thopus-ui --timeout=300s
           $KUBECTL -n gitea port-forward service/gitea "$GITEA_PORT:3000" >/dev/null 2>&1 &
           user=$($KUBECTL -n gitea get secret gitea-admin -o jsonpath='{.data.username}' | base64 -d)
           pass=$($KUBECTL -n gitea get secret gitea-admin -o jsonpath='{.data.password}' | base64 -d)
@@ -553,28 +553,28 @@ jobs:
         if: matrix.check == 'upgrade'
         run: |
           # Pulled once: the CRD check renders the same chart.
-          helm pull "oci://$REGISTRY/charts/theos" --version "$VERSION" --untar -d "$RUNNER_TEMP/chart"
-          helm upgrade theos "$RUNNER_TEMP/chart/theos" \
+          helm pull "oci://$REGISTRY/charts/thopus" --version "$VERSION" --untar -d "$RUNNER_TEMP/chart"
+          helm upgrade thopus "$RUNNER_TEMP/chart/thopus" \
             --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system --wait --timeout 15m -f "$VALUES"
-          $KUBECTL -n thopus-system rollout status deployment/theos-controller-manager --timeout=300s
-          $KUBECTL -n thopus-system rollout status deployment/theos-ui --timeout=300s
+          $KUBECTL -n thopus-system rollout status deployment/thopus-controller-manager --timeout=300s
+          $KUBECTL -n thopus-system rollout status deployment/thopus-ui --timeout=300s
           $KUBECTL -n gitea rollout status deployment/gitea --timeout=300s
           date -u +%s >"$RUNNER_TEMP/upgraded-at"
           # Gitea's pod may have rolled, and the earlier port-forward with it.
           echo "GITEA_PORT=3001" >>"$GITHUB_ENV"
           $KUBECTL -n gitea port-forward service/gitea 3001:3000 >/dev/null 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/api/v1/version >/dev/null 2>&1 && break; sleep 2; done
-          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system history theos
+          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system history thopus
 
       # What the release's chart renders, not its config/crd/bases: v0.3.0's
       # chart shipped a crews CRD older than its bases.
       - name: "Upgrade: the CRDs are the release's"
         if: matrix.check == 'upgrade'
         run: |
-          chart=$RUNNER_TEMP/chart/theos
+          chart=$RUNNER_TEMP/chart/thopus
           only=()
           for f in "$chart"/templates/crd/*.yaml; do only+=(--show-only "templates/crd/${f##*/}"); done
-          helm template theos "$chart" -n thopus-system -f "$VALUES" "${only[@]}" >"$EVIDENCE/crds.yaml"
+          helm template thopus "$chart" -n thopus-system -f "$VALUES" "${only[@]}" >"$EVIDENCE/crds.yaml"
           echo "$(grep -c '^kind: CustomResourceDefinition' "$EVIDENCE/crds.yaml") CRDs in $TAG's chart"
           # kubectl diff exits 1 when applying them would change what the
           # cluster has.
@@ -594,7 +594,7 @@ jobs:
         run: |
           left=$(( $(cat "$RUNNER_TEMP/upgraded-at") + 120 - $(date -u +%s) ))
           [ "$left" -gt 0 ] && sleep "$left"
-          $KUBECTL -n thopus-system logs deployment/theos-controller-manager --all-containers \
+          $KUBECTL -n thopus-system logs deployment/thopus-controller-manager --all-containers \
             >"$EVIDENCE/manager.log" 2>&1
           bash "$RUNNER_TEMP/snapshot.sh" "$EVIDENCE/after"
           fail=0
@@ -680,8 +680,8 @@ jobs:
             $KUBECTL -n webshop get crew stand-in-demo -o yaml >crew-stand-in-demo.yaml 2>&1 || true
             cp "$RUNNER_TEMP/brief-release.json" brief-release.json 2>/dev/null || true
           fi
-          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system status theos >helm-status.txt 2>&1 || true
-          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system history theos >helm-history.txt 2>&1 || true
+          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system status thopus >helm-status.txt 2>&1 || true
+          helm --kube-context "kind-$KIND_CLUSTER_NAME" -n thopus-system history thopus >helm-history.txt 2>&1 || true
           user=$($KUBECTL -n gitea get secret gitea-admin -o jsonpath='{.data.username}' 2>/dev/null | base64 -d || true)
           pass=$($KUBECTL -n gitea get secret gitea-admin -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || true)
           curl -fsS -u "$user:$pass" "http://localhost:$GITEA_PORT/api/v1/repos/search?limit=50" 2>/dev/null |
@@ -706,7 +706,7 @@ jobs:
             if [ "$CHECK" = upgrade ]; then
               echo "## Release $TAG, upgraded from $FROM: ${{ job.status }}"
               echo
-              echo "Chart \`oci://$REGISTRY/charts/theos\` $FROM_VERSION on Kind, then \`helm upgrade\` to $VERSION" \
+              echo "Chart \`oci://$REGISTRY/charts/thopus\` $FROM_VERSION on Kind, then \`helm upgrade\` to $VERSION" \
                 "with the same values. $(cat pressure.txt)"
               echo
               echo "### Before and after the upgrade"
@@ -717,7 +717,7 @@ jobs:
             else
               echo "## Release $TAG: ${{ job.status }}"
               echo
-              echo "Chart \`oci://$REGISTRY/charts/theos\` $VERSION on Kind. $(cat pressure.txt)"
+              echo "Chart \`oci://$REGISTRY/charts/thopus\` $VERSION on Kind. $(cat pressure.txt)"
             fi
             echo
             echo "### Gitea repositories"; echo '```'; cat gitea-repos.txt; echo '```'

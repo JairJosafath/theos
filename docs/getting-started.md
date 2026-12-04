@@ -138,7 +138,7 @@ leave them out ([the chart's README](../dist/chart/README.md#values)). On a fres
 when the seed starts, so give `helm install` time:
 
 ```bash
-helm install theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
+helm install thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version "$VERSION" \
   -n thopus-system --wait --timeout 10m \
   --set gitea.createNamespace=false \
   --set 'gitea.projects={webshop}' \
@@ -239,7 +239,7 @@ makes Project `cel-lens`, so the UI offers the project.
 Open the UI:
 
 ```bash
-kubectl -n thopus-system port-forward svc/theos-ui 8080 &   # http://localhost:8080
+kubectl -n thopus-system port-forward svc/thopus-ui 8080 &   # http://localhost:8080
 ```
 
 The UI also serves the Session client, `thopus-session`, under `/downloads/`: a
@@ -1508,7 +1508,7 @@ install (`--reuse-values` keeps them):
 
 ```bash
 VERSION=0.32.0
-helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --version "$VERSION" \
+helm upgrade thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --version "$VERSION" \
   -n thopus-system --reuse-values --wait --timeout 10m
 ```
 
@@ -1587,7 +1587,7 @@ as them, so your cluster's RBAC decides who does what.
    Ingress host, and keep its client secret in a Secret:
 
    ```bash
-   kubectl -n thopus-system create secret generic theos-ui-oidc \
+   kubectl -n thopus-system create secret generic thopus-ui-oidc \
      --from-file=client-secret=./client-secret   # a file holding the secret, mode 0600
    ```
 
@@ -1601,25 +1601,25 @@ as them, so your cluster's RBAC decides who does what.
      auth:
        oidc:
          issuerURL: https://dex.example.com   # exactly as the ID tokens name it
-         clientID: theos-ui
-         existingSecret: theos-ui-oidc
+         clientID: thopus-ui
+         existingSecret: thopus-ui-oidc
          scopes: [openid, email, profile, groups]   # groups only if the issuer has it
          actionGroups: [factory-actors]            # may take every action
    ```
 
-   Then put your Ingress in front of Service `theos-ui`, port 8080, with
+   Then put your Ingress in front of Service `thopus-ui`, port 8080, with
    TLS: the session cookie is `Secure`, so sign-in needs `https`.
 
 3. Grant the people. The UI acts as `oidc:` + their verified email and as
    `oidc:` + each of their groups (`usernamePrefix` and `groupsPrefix` change
    the prefixes), so no one signed in becomes a cluster user or a `system:`
-   group. `actionGroups` binds ClusterRole `theos-ui-actions` (exactly
+   group. `actionGroups` binds ClusterRole `thopus-ui-actions` (exactly
    the UI's writes) to those groups; grant anyone else with your own binding,
    in one namespace if you like:
 
    ```bash
    kubectl -n webshop create rolebinding ui-actions-alice \
-     --clusterrole=theos-ui-actions --user=oidc:alice@example.com
+     --clusterrole=thopus-ui-actions --user=oidc:alice@example.com
    ```
 
 4. Sign in. With OIDC on, the UI's top bar shows **Sign in** (it opens

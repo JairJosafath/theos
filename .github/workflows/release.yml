@@ -234,7 +234,7 @@ jobs:
         run: |
           make helm-lint
           helm package dist/chart --version "$VERSION" --app-version "$VERSION" --destination .
-          helm template theos "theos-$VERSION.tgz" >rendered.yaml
+          helm template thopus "thopus-$VERSION.tgz" >rendered.yaml
           grep "image: \"$REGISTRY/operator:$VERSION\"" rendered.yaml
           grep "image: \"$REGISTRY/ui:$VERSION\"" rendered.yaml
           grep -F -- "--session-binary-url=http://localhost:8080/downloads/thopus-session-linux-\${arch}" rendered.yaml
@@ -250,8 +250,8 @@ jobs:
           for name in $IMAGES; do
             docker push "$REGISTRY/$name:$VERSION"
           done
-          helm push "theos-$VERSION.tgz" "oci://$REGISTRY/charts"
-          helm show chart "oci://$REGISTRY/charts/theos" --version "$VERSION"
+          helm push "thopus-$VERSION.tgz" "oci://$REGISTRY/charts"
+          helm show chart "oci://$REGISTRY/charts/thopus" --version "$VERSION"
 
       - name: Create the GitHub release
         if: env.PUBLISH == 'true'
@@ -263,7 +263,7 @@ jobs:
           echo "The notes list what merged since ${prev:-the start of history}."
           REPO=$GITHUB_REPOSITORY hack/release-notes.sh "$GITHUB_REF_NAME" "$prev" >notes.md
           cat notes.md
-          gh release create "$GITHUB_REF_NAME" "theos-$VERSION.tgz" thopus-session-linux-amd64 thopus-session-linux-arm64 \
+          gh release create "$GITHUB_REF_NAME" "thopus-$VERSION.tgz" thopus-session-linux-amd64 thopus-session-linux-arm64 \
             thopus-env-linux-amd64 thopus-env-linux-arm64 thopus-env-darwin-amd64 thopus-env-darwin-arm64 \
             thopus-linux-amd64 thopus-linux-arm64 thopus-darwin-amd64 thopus-darwin-arm64 \
             gitea-runner-linux-amd64 gitea-runner-linux-arm64 \

@@ -113,7 +113,7 @@ jobs:
         run: |
           make helm-status
           kubectl -n thopus-system get deployments,pods
-          kubectl -n thopus-system rollout status deployment/theos-ui --timeout=120s
+          kubectl -n thopus-system rollout status deployment/thopus-ui --timeout=120s
           kubectl -n gitea get deployments,pods
           kubectl -n gitea rollout status deployment/gitea-runner-base --timeout=120s
           kubectl -n gitea rollout status deployment/gitea-runner-go --timeout=120s
@@ -157,7 +157,7 @@ jobs:
       - name: Show the logs
         if: failure()
         run: |
-          kubectl -n thopus-system logs deployment/theos-controller-manager --tail=100 || true
+          kubectl -n thopus-system logs deployment/thopus-controller-manager --tail=100 || true
           kubectl -n gitea get events --sort-by=.lastTimestamp | tail -30 || true
           kubectl -n gitea logs -l app.kubernetes.io/name=seed --tail=50 || true
           kubectl -n gitea logs deployment/gitea-runner-base --tail=30 || true

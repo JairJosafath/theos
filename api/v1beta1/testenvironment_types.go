@@ -307,7 +307,7 @@ type TestEnvironmentLimits struct {
 const (
 	// ConditionTestEnvironmentReady says whether runs can lease the
 	// environment: its image is pinned and the project's NetworkPolicy
-	// theos-test-environment, which fences its pods, exists. Its reasons are
+	// thopus-test-environment, which fences its pods, exists. Its reasons are
 	// Ready, ImageNotPinned, FenceMissing and CredentialsInvalid.
 	ConditionTestEnvironmentReady = "Ready"
 	// ConditionTestEnvironmentCredentialsValid says whether a remote

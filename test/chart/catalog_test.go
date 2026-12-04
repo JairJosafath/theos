@@ -42,14 +42,14 @@ import (
 )
 
 const (
-	catalogConfigMap = "theos-catalog"
+	catalogConfigMap = "thopus-catalog"
 	catalogSource    = "templates/gitea/catalog-configmap.yaml"
 	seedSource       = "templates/gitea/seed.yaml"
 	project          = "apps"
 )
 
 // TestSeedAppliesTheCatalogInPlace renders the chart as two releases apart,
-// and applies ConfigMap theos-catalog's objects with the seed's
+// and applies ConfigMap thopus-catalog's objects with the seed's
 // hack/seed/catalog.sh, as the seed's ServiceAccount under the rendered RBAC,
 // against envtest's API server: the second apply keeps every object's UID,
 // changes the Agents' image in place and keeps a field a person set that the

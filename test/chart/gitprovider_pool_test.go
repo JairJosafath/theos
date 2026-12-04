@@ -41,7 +41,7 @@ const runnersSource = "templates/gitea/runners.yaml"
 // register for the templates organization only, a project's checks run on
 // the per-project pool its GitProvider's spec.ci.giteaActions.runners names.
 // Every GitProvider the chart renders, the Gitea projects' in ConfigMap
-// theos-catalog and the user's in theos-gitproviders, carries a pool
+// thopus-catalog and the user's in thopus-gitproviders, carries a pool
 // with a runner for each runs-on label of the templates' check workflows, on
 // the image the shared runner of that label runs, and the go one with the
 // Go cache.

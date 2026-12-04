@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# The theos UI: the built React app plus server.mjs, which serves it and
+# The thopus UI: the built React app plus server.mjs, which serves it and
 # proxies GET requests to the Kubernetes API, and the Session client thopus-session
 # for linux amd64 and arm64 with its SHA256SUMS under /downloads/, which
 # scaffolded devcontainers fetch from the chart's default sessionBinaryURL

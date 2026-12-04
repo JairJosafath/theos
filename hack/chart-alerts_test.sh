@@ -22,11 +22,11 @@ INGRESS='alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com'
 # render SET: the chart with gitea.projects={apps} and SET; its output and
 # errors in $T/out.
 render() {
-	"$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	"$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}${1:+,$1}" >"$T/out" 2>&1
 }
 # doc SOURCE: the rendered documents of template SOURCE.
-doc() { awk -v s="# Source: theos/templates/$1" '/^---/ { p = 0 } $0 == s { p = 1 } p' "$T/out"; }
+doc() { awk -v s="# Source: thopus/templates/$1" '/^---/ { p = 0 } $0 == s { p = 1 } p' "$T/out"; }
 ok() { echo "ok   $1"; }
 bad() {
 	echo "FAIL $1"
@@ -74,10 +74,10 @@ if grep -q '^kind: Ingress$' <<<"$ing" &&
 	grep -q '^      secretName: alerts-tls$' <<<"$ing" &&
 	[ "$(grep -c '^ *- path: ' <<<"$ing")" = 1 ] &&
 	grep -q '^          - path: /alerts/$' <<<"$ing" &&
-	grep -q '^                name: theos-git-events$' <<<"$ing"; then
+	grep -q '^                name: thopus-git-events$' <<<"$ing"; then
 	ok "the Ingress serves /alerts/ alone, with TLS for its host, to the git-events Service"
 else
-	bad "the Ingress is not /alerts/ alone with TLS to theos-git-events:"
+	bad "the Ingress is not /alerts/ alone with TLS to thopus-git-events:"
 	echo "$ing" | sed 's/^/     /'
 fi
 if ! render "$PEER,alerts.ingress.enabled=true,alerts.ingress.host=alerts.example.com"; then
@@ -144,14 +144,14 @@ refuses "is not under manager.terminationGracePeriodSeconds" "alerts.drainTimeou
 refuses "is not under manager.terminationGracePeriodSeconds" "alerts.drainTimeout=0s,manager.terminationGracePeriodSeconds=3"
 # The same through --set-string.
 for v in 0 0s 00s 0ms; do
-	if "$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	if "$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}" --set-string "alerts.drainTimeout=$v" >"$T/out" 2>&1; then
 		ok "--set-string alerts.drainTimeout=$v renders"
 	else
 		bad "--set-string alerts.drainTimeout=$v does not render:"
 		head -3 "$T/out"
 	fi
-	if "$HELM" template theos "$ROOT/dist/chart" --namespace thopus-system \
+	if "$HELM" template thopus "$ROOT/dist/chart" --namespace thopus-system \
 		--set "gitea.projects={apps}" --set-string "alerts.drainTimeout=$v" \
 		--set manager.terminationGracePeriodSeconds=3 >"$T/out" 2>&1 ||
 		! grep -q "is not under" "$T/out"; then

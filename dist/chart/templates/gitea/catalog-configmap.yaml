@@ -6,11 +6,11 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: theos-catalog
-  namespace: {{ include "theos.giteaNamespace" . }}
+  name: thopus-catalog
+  namespace: {{ include "thopus.giteaNamespace" . }}
   labels:
-    {{- include "theos.giteaLabels" (dict "name" "seed" "context" .) | nindent 4 }}
+    {{- include "thopus.giteaLabels" (dict "name" "seed" "context" .) | nindent 4 }}
 data:
   objects.yaml: |
-    {{- include "theos.catalogObjects" . | trim | nindent 4 }}
+    {{- include "thopus.catalogObjects" . | trim | nindent 4 }}
 {{- end }}

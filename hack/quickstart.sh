@@ -180,10 +180,10 @@ stop_forward() {
 published() {
   local helm=$1 why
   if [ -n "$DRY" ]; then
-    printf '+ %s show chart oci://%s/charts/theos --version %s\n' "$helm" "$REGISTRY" "$VERSION"
+    printf '+ %s show chart oci://%s/charts/thopus --version %s\n' "$helm" "$REGISTRY" "$VERSION"
     return 0
   fi
-  why=$($helm show chart "oci://$REGISTRY/charts/theos" --version "$VERSION" 2>&1 >/dev/null) && return 0
+  why=$($helm show chart "oci://$REGISTRY/charts/thopus" --version "$VERSION" 2>&1 >/dev/null) && return 0
   printf '%s\n' "$why" | tail -n 3 >&2
   die "can't pull the chart of theos $VERSION from $REGISTRY, and nothing was made. Either that release isn't published there (THOPUS_VERSION picks another), or its packages are private: then GHCR_USER and GHCR_TOKEN, a GitHub user and a token that may read them, log this in"
 }
@@ -255,7 +255,7 @@ up() {
   fi
 
   say "theos $VERSION: the operator, the UI, Gitea and its runners (a few minutes on a first run)"
-  run $helm upgrade --install theos "oci://$REGISTRY/charts/theos" --version "$VERSION" \
+  run $helm upgrade --install thopus "oci://$REGISTRY/charts/thopus" --version "$VERSION" \
     -n thopus-system --wait --timeout 15m --set "$sets"
 
   say "A Brief for the stand-in Agent, which needs no model and no token"
@@ -269,7 +269,7 @@ up() {
   say "The UI on http://localhost:$UI_PORT"
   if [ -z "$DRY" ]; then
     stop_forward
-    nohup $kubectl -n thopus-system port-forward svc/theos-ui "$UI_PORT:8080" >"$THOPUS_HOME/ui-forward.log" 2>&1 &
+    nohup $kubectl -n thopus-system port-forward svc/thopus-ui "$UI_PORT:8080" >"$THOPUS_HOME/ui-forward.log" 2>&1 &
     echo $! >"$PID_FILE"
   fi
 

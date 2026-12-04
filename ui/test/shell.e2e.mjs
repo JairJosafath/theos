@@ -96,7 +96,7 @@ describe('the shell', () => {
       await heading(title).waitFor({ timeout: 10000 })
       assert.equal(areaOf(), area)
       assert.equal(await currentLabel(), label)
-      assert.match(await page.title(), new RegExp(`^${label} · theos$`))
+      assert.match(await page.title(), new RegExp(`^${label} · thopus$`))
       if (process.env.THOPUS_UI_SHOTS) {
         await page.waitForTimeout(300)
         await page.screenshot({ path: path.join(process.env.THOPUS_UI_SHOTS, `ui-shell-${area}.png`) })
@@ -189,7 +189,7 @@ describe('the shell', () => {
     await header.waitFor({ timeout: 10000 })
     let params = new URL(page.url()).searchParams
     assert.deepEqual([params.get('ns'), params.get('kind'), params.get('name')], [namespace, 'Brief', 'webshop'])
-    assert.match(await page.title(), /^Brief webshop · theos$/)
+    assert.match(await page.title(), /^Brief webshop · thopus$/)
     // The lifecycle with Planned current, the rounds, and its writes: pause and prompt.
     assert.equal(await header.locator('[aria-current="step"]').textContent(), 'Planned')
     await header.getByRole('button', { name: /^(Pause|Resume) brief webshop$/ }).waitFor({ timeout: 5000 })
@@ -256,7 +256,7 @@ describe('the shell', () => {
     const drawer = page.getByRole('dialog')
     let params = new URL(page.url()).searchParams
     assert.deepEqual([params.get('ns'), params.get('kind'), params.get('name')], [namespace, 'Crew', 'orders-api'])
-    assert.match(await page.title(), /^Crew orders-api · theos$/)
+    assert.match(await page.title(), /^Crew orders-api · thopus$/)
     // Working, its Tasks, the places in use and its last release.
     assert.equal(await crew.locator('[aria-current="step"]').textContent(), 'Working')
     await drawer.getByText('2 of 2 busy').waitFor({ timeout: 5000 })
@@ -394,7 +394,7 @@ describe('the shell', () => {
       await page.goto(`${base}/?ns=${namespace}&kind=${kind}&name=${name}${tab ? `&otab=${tab}` : ''}`)
       await page.getByRole('region', { name: `${kind} ${name}`, exact: true }).waitFor({ timeout: 10000 })
       await page.getByRole('heading', { name: section }).first().waitFor({ timeout: 5000 })
-      assert.match(await page.title(), new RegExp(`^${kind} ${name} · theos$`))
+      assert.match(await page.title(), new RegExp(`^${kind} ${name} · thopus$`))
       if (process.env.THOPUS_UI_SHOTS) {
         await page.waitForTimeout(300)
         await page.screenshot({

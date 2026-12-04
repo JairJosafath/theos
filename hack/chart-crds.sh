@@ -42,7 +42,7 @@ guarded() {
 			print "    webhook:"
 			print "      clientConfig:"
 			print "        service:"
-			print "          name: {{ include \"theos.resourceName\" (dict \"suffix\" \"webhook-service\" \"context\" $) }}"
+			print "          name: {{ include \"thopus.resourceName\" (dict \"suffix\" \"webhook-service\" \"context\" $) }}"
 			print "          namespace: {{ .Release.Namespace }}"
 			print "          path: /convert"
 			print "      conversionReviewVersions:"

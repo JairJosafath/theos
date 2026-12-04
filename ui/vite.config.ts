@@ -11,7 +11,7 @@ const k8sApi = process.env.K8S_API ?? 'http://127.0.0.1:8001'
 // development is read-only and multiplexes watches exactly like production.
 function k8sGateway(): Plugin {
   return {
-    name: 'theos-k8s-gateway',
+    name: 'thopus-k8s-gateway',
     configureServer(server) {
       const api = createApiHandler({
         upstream: resolveUpstream({ K8S_API: k8sApi }),

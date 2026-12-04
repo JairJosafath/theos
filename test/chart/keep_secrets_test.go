@@ -55,7 +55,7 @@ import (
 )
 
 const (
-	release    = "theos"
+	release    = "thopus"
 	releaseNS  = "thopus-system"
 	giteaNS    = "gitea"
 	hookName   = "gitea-keep-secrets"
@@ -243,7 +243,7 @@ func helmOwner(release string) map[string]string {
 func keepDocs(out string) string {
 	var docs []string
 	for doc := range strings.SplitSeq(out, "\n---\n") {
-		if strings.Contains(doc, "# Source: theos/"+keepSource+"\n") {
+		if strings.Contains(doc, "# Source: thopus/"+keepSource+"\n") {
 			docs = append(docs, doc)
 		}
 	}

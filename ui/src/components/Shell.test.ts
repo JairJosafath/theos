@@ -39,7 +39,7 @@ const chat: Chat = {
   metadata: { name: 'webshop', namespace: 'webshop' },
   spec: { credentialsSecretRef: { name: 'matrix-bot' } },
   status: {
-    homeserver: 'http://theos-matrix.thopus-system.svc:8008',
+    homeserver: 'http://thopus-matrix.thopus-system.svc:8008',
     rooms: [{ purpose: 'general', id: '!g:theos.internal', alias: '#theos-webshop-general:theos.internal' }],
     conditions: [{ type: 'Ready', status: 'True', reason: 'Ready', message: 'The Space and its 6 rooms are there' }],
   },
@@ -276,7 +276,7 @@ describe('About', () => {
   it('says what the footer said: what the page reads and the three things it changes', async () => {
     const html = await render(props({ area: 'about' }))
     const about = html.querySelector('.about')!
-    expect(about.textContent).toContain('This page reads the theos resources in the cluster')
+    expect(about.textContent).toContain('This page reads the thopus resources in the cluster')
     expect(about.textContent).toContain(
       'It can change only three things: create a Brief from an app idea, add a prompt to a Brief, and pause or resume a Brief.',
     )
@@ -289,7 +289,7 @@ describe('About', () => {
     await act(async () => root!.unmount())
     html = await render(props({ area: 'about' }, { chat }))
     const panel = html.querySelector('.about .chat-panel')!
-    expect(panel.textContent).toContain('http://theos-matrix.thopus-system.svc:8008')
+    expect(panel.textContent).toContain('http://thopus-matrix.thopus-system.svc:8008')
     expect(
       panel.querySelector('a[href="https://matrix.to/#/%23theos-webshop-general%3Atheos.internal"]'),
     ).not.toBeNull()

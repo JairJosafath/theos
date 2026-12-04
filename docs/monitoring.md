@@ -13,7 +13,7 @@ prometheus-operator in the cluster, `prometheus.enabled=true` adds the
 ServiceMonitor:
 
 ```bash
-helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --reuse-values --set prometheus.enabled=true
+helm upgrade thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --reuse-values --set prometheus.enabled=true
 ```
 
 Without the operator, point a scrape job at the `…-controller-manager-metrics-service`
@@ -71,7 +71,7 @@ sum(thopus_tasks_merged{kind="Implement",approved="person"})
 The chart installs both, each behind a value:
 
 ```bash
-helm upgrade theos oci://ghcr.io/jairjosafath/thopus/charts/theos --reuse-values \
+helm upgrade thopus oci://ghcr.io/jairjosafath/thopus/charts/thopus --reuse-values \
   --set prometheus.dashboard.enabled=true \
   --set prometheus.rules.enabled=true --set prometheus.rules.dailyBudgetUSD=50
 ```

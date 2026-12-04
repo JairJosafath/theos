@@ -238,6 +238,53 @@ plan left open, and why:
   namespace it is installed into. Prometheus series and alerts start anew
   under `thopus_*` and `Thopus*`.
 
+### Step 5, as built (#399)
+
+`PROJECT`'s `projectName` is `thopus` (decision 6's word), so `make chart`
+regenerates the chart as `thopus` with `thopus.*` helpers (`thopus.name`,
+`thopus.resourceName`, `thopus.uiName`, ...: all 47 renamed in the
+templates kept by hand too). The release is `thopus` (`HELM_RELEASE`, every
+`helm install` in the docs, hack and the workflows), so a chart install's
+objects are `thopus-controller-manager`, `thopus-ui`, `thopus-chat`,
+`thopus-matrix`, `thopus-git-events`, ..., the same names config/default's
+`namePrefix` gives a kustomize install since step 4. The chart is pushed as
+`oci://ghcr.io/<repo>/charts/thopus` and packed as `thopus-<version>.tgz`.
+The UI is package `thopus-ui`, its title, brand and page titles say thopus,
+its own names follow (config/ui's namespace, ServiceAccount and ClusterRoles
+`thopus-ui*`, `--ui-service-account=thopus-ui/thopus-ui`,
+`UIPodReaderName`), and so does its cache (`$XDG_CACHE_HOME/thopus/chromium-libs`).
+Choices the plan left open, and why:
+
+- **Names the chart renders follow the chart, wherever they are read.** The
+  ConfigMaps `thopus-catalog` and `thopus-gitproviders`, the field manager
+  `thopus-chart`, the label `app.kubernetes.io/name: thopus` (also in
+  `config/`, where kubebuilder scaffolded it from `projectName`), and the
+  project's NetworkPolicy `thopus-test-environment`
+  (`model.TestEnvNetworkPolicy`), which the chart and the UI name and the
+  operator makes: one name in one place.
+- **The UI's preferences start anew.** Its localStorage keys are
+  `thopus.theme`, `thopus.density`, ... (decision 2: nothing reads the old
+  keys), so a browser forgets its theme once.
+- **The chat bot is `@thopus`.** `chat.homeserver.bot.localpart` defaults to
+  `thopus`; only the chart names it.
+- **What other steps own stays,** in the chart's and the UI's files too,
+  which keeps those files on the list: `.theos.yaml` (step 6), the hosts
+  `theos.internal` and `theos.local`, the room alias prefix `theos-<namespace>`
+  (`model.ChatAliasPrefix`, which the UI mirrors), the npm scope default
+  `@theos`, the local image tags `theos/<image>:dev`, `/var/cache/theos`, the
+  fixtures' `theos-webshop`, and the CRD category `theos`.
+- **`make chart` writes four templates the chart keeps elsewhere**
+  (`templates/extras/` and `templates/network-policy/` copies of git-events and
+  model-proxy, which `templates/git-events/` and `templates/model-proxy/` hold
+  by hand); they were deleted after it, as before this step.
+- **Upgrading a running install** (step 8): the chart's name and its
+  release's both change, so `helm upgrade theos` cannot carry it over.
+  Uninstall release `theos`, install `oci://ghcr.io/<repo>/charts/thopus` as
+  release `thopus`; every object the chart makes has a new name (decision 2,
+  and step 8's checklist already reinstalls). A kustomize install of the UI
+  moves from namespace `theos-ui` to `thopus-ui`: delete the old namespace
+  and its ClusterRoles `theos-ui*`. Each browser picks its theme again.
+
 ### Step 8: what a person does
 
 No agent does this ("Agents Never Touch a Cluster", AGENTS.md). The session
