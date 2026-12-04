@@ -232,6 +232,7 @@ config/runner/network-policy.yaml
 config/samples/adopt/story.yaml
 config/samples/no-cluster-export/webshop.yaml
 config/samples/webshop/alertsource.yaml
+config/samples/webshop/benchmark-harnesses.yaml
 config/samples/webshop/chat-slack.yaml
 config/samples/webshop/crew.yaml
 config/samples/webshop/factory.yaml

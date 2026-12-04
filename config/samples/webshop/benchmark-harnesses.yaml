@@ -1,0 +1,56 @@
+# A Benchmark of two harnesses (docs/plans/harnesses.md, step 8): orders-api
+# builds the same goals from one commit with the chart's implementer, Claude
+# Code, and with implementer-codex, OpenAI's Codex CLI on the same agent
+# image, three times each; the chart's reviewer reviews both, so only the
+# implementer's harness and model differ. Codex is experimental until a
+# person records a real run (hack/record-harness.sh codex). Its Agent is on
+# the shared Secret: add OPENAI_API_KEY to it, and the model proxy's openai
+# upstream sends the key. Codex reports tokens and no dollars, so its
+# variant's cost is known only with a price for its model in the chart's
+# manager.modelPrices; without one its runs count as runs without a cost.
+# Set base to a commit of orders-api's main. Not in kustomization.yaml:
+# apply it on its own with
+#   kubectl apply -n webshop -f config/samples/webshop/benchmark-harnesses.yaml
+apiVersion: factory.thopus.io/v1beta1
+kind: Agent
+metadata:
+  name: implementer-codex
+spec:
+  description: Implements one issue at a time on Codex, test first, until make check passes.
+  image: ghcr.io/jairjosafath/theos/agent-go:0.9.0
+  harness: codex
+  model: gpt-5.1-codex
+  credentialsSecretRef:
+    name: claude-credentials
+  maxRounds: 3
+  timeoutMinutes: 90
+---
+apiVersion: factory.thopus.io/v1beta1
+kind: Benchmark
+metadata:
+  name: implementer-harnesses
+spec:
+  containerRef:
+    name: orders-api
+  base: "0000000000000000000000000000000000000000"
+  goals:
+    - goal: |-
+        Add GET /orders/{id}/receipt, returning the order's lines, totals and
+        payment as JSON, with a test for an order that doesn't exist.
+    - issue: 12
+  variants:
+    - name: claude-code
+      implementerRef:
+        name: implementer
+      reviewerRef:
+        name: reviewer
+    - name: codex
+      implementerRef:
+        name: implementer-codex
+      reviewerRef:
+        name: reviewer
+  repetitions: 3
+  scorerRefs:
+    - name: tests-and-why
+  parallel: 2
+  budgetUSD: 30
