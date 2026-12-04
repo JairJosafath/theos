@@ -80,9 +80,9 @@ const testStaleAfter = 3 * time.Second
 const (
 	testOperatorVersion = "1.2.3"
 	testChartVersion    = "0.9.0"
-	// testCIGoCache is the node root of the CI runner pools' Go caches, and
-	// testRunnerRecordKept how long an ended pool pod stays readable, in tests.
-	testCIGoCache        = "/var/cache/thopus/go/ci"
+	// testGoCacheClass provisions the projects' Go cache claims, and
+	// testRunnerRecordKept is how long an ended pool pod stays readable, in tests.
+	testGoCacheClass     = "shared-rwx"
 	testRunnerRecordKept = 3 * time.Second
 	// testRunnerBackoff is a pool's first wait after a pod failed, in tests.
 	testRunnerBackoff = 500 * time.Millisecond
@@ -522,7 +522,7 @@ func setupReconcilers(mgr ctrl.Manager) error {
 			ModelProxyURL:   testModelProxyURL,
 			OperatorVersion: testOperatorVersion, ChartVersion: testChartVersion,
 			UIServiceAccount: k8stypes.NamespacedName{Namespace: operatorNamespace, Name: testUIAccount},
-			Git:              fakeGitClient{gitFake}, CIGoCache: testCIGoCache, RunnerRecordKept: testRunnerRecordKept,
+			Git:              fakeGitClient{gitFake}, GoCache: GoCacheClaims{StorageClass: testGoCacheClass}, RunnerRecordKept: testRunnerRecordKept,
 			RunnerBackoff: testRunnerBackoff},
 		&SoftwareSystemReconciler{Client: c, Scheme: s},
 		&ContainerReconciler{Client: crewListFaults.wrap(c), Scheme: s, APIReader: mgr.GetAPIReader(), Git: fakeGitClient{gitFake}, ChecksRecheck: time.Second, SecretRecheck: time.Second,

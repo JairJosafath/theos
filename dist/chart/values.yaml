@@ -37,16 +37,12 @@ manager:
 
   ## Arguments (go run ./cmd --help lists them). These are the Kind test
   ## rig's, one node's (#123): four agent sandboxes at once, each workspace
-  ## in memory up to 3Gi, and a Go build cache the sandboxes share on the node (#120).
+  ## in memory up to 3Gi. The Go build caches are goCache's, below (#120).
   ##
   args:
     - --leader-elect
     - --sandbox-workspace-memory=3Gi
     - --max-agent-sandboxes=4
-    - --sandbox-go-cache=/var/cache/thopus/go/sandbox
-    # Each project's CI runner pool mounts its own directory under this one, a
-    # sibling of the shared runners' cache (runners.go.goCache).
-    - --ci-go-cache=/var/cache/thopus/go/projects
 
   ## Health probes.
   ## The manager serves the liveness (/healthz) and readiness (/readyz) endpoints on this port.
@@ -338,6 +334,26 @@ goProxy: https://proxy.golang.org
 ## volume, and an interrupted run runs again from the start.
 ##
 checkpointStorageClass: ""
+
+## The Go build caches (#120, docs/architecture.md, "Go build caches"). Empty
+## storageClass, the default: no persistent caches. Agent sandboxes and the
+## projects' CI pods build on their image's warm cache (the Kubernetes
+## libraries) and compile a project's own packages again every time; the
+## shared go runner keeps its cache in an emptyDir for as long as its pod
+## lives. That works on any cluster, Pod Security enforced or not.
+## A storageClass gives each project two claims of size in it, made and owned
+## by the operator (--go-cache-storage-class), one its sandboxes share and one
+## its go CI pods share, deleted with the Project; and the shared go runner a
+## claim of its own. ReadWriteMany (an NFS, CephFS, EFS or Filestore class)
+## lets every node use the same cache, so a round compiles only what changed
+## wherever it lands; ReadWriteOnce does on a cluster of one node only, where
+## a claim of the node's local-path class does. A class that retains its
+## volumes keeps a deleted project's caches: use one that deletes them.
+##
+goCache:
+  storageClass: ""
+  size: 10Gi
+  accessMode: ReadWriteMany
 
 ## Where cluster DNS runs: the peers the agent and CI fences let port 53 out
 ## to (the operator's --cluster-dns, and the CI runners' NetworkPolicy). Each
@@ -703,8 +719,9 @@ runners:
     pool:
       size: 1
   ## The Go and Node toolchain. A job takes at most 4 cores, so a build can't
-  ## starve the API server and Gitea. goCache: the node directory holding its
-  ## Go build cache (empty: none).
+  ## starve the API server and Gitea. goCache: whether its jobs, and the
+  ## projects' go pools, keep a Go build cache: an emptyDir for the shared
+  ## runner's pod, or a claim in goCache.storageClass (above) when set (#120).
   go:
     enabled: true
     image:
@@ -716,7 +733,7 @@ runners:
       limits: {cpu: "4", memory: 6Gi}
     workSize: 2Gi
     tmpSize: 1Gi
-    goCache: /var/cache/thopus/go/ci
+    goCache: true
     pool:
       size: 1
   ## The gitea-release Deployment's release job (runs-on: go-release), on the

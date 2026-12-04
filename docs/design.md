@@ -744,11 +744,13 @@ answers (#1699). The pods
 sit under the project's own CI NetworkPolicy (no ingress; DNS, the Git host's
 namespace and public HTTPS out), hold no ServiceAccount token, get the
 registration token only in an init container, and the `go` label's pods
-mount a Go build cache of the project's own on the node. Releases get no
+mount a Go build cache of the project's own: a claim the operator keeps in
+the project's namespace when it has a StorageClass for the caches, owned by
+the Project, and none otherwise (#120). Releases get no
 cache a job wrote: a release builds signed artifacts, so gitea-release's
 release job runs on `go-release`, whose pods (`freshGoCache`) start from the
-image's warm Go cache copied into an emptyDir of their own, mount nothing
-from the node and keep nothing (#1141). The shared runners
+image's warm Go cache copied into an emptyDir of their own, mount no
+shared cache and keep nothing (#1141). The shared runners
 Helm installs register to the templates organization and serve the
 templates' checks only; the GitProviders the chart renders carry a pool of a
 `base`, a `go` and a `go-release` runner, the labels the templates' checks
@@ -2454,8 +2456,7 @@ The Kind environment, the `config/samples/webshop/` story and the e2e fixture
   [The CI fence](#the-ci-fence) close, one install is one trust domain.
 - **One node assumed.** The factory is meant for a cluster of many nodes
   ([Why Kubernetes](#why-kubernetes)) and was built on a rig of one. What
-  still assumes one node: the Go build caches are hostPath directories, one
-  per node, and refused where Pod Security is enforced (#120); the chart's
+  still assumes one node: the chart's
   Gitea has no address outside the cluster, so nodes can't pull the images
   it holds (#121); the chart's defaults are the rig's, and an Agent's
   sandboxes can't be placed on nodes (#123); the chart's Gitea is one pod

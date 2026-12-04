@@ -34,6 +34,7 @@ import (
 	// to ensure that exec-entrypoint and run can make use of them.
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
 
+	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -104,8 +105,8 @@ func main() {
 	var leaseDuration time.Duration
 	var workspaceMemory string
 	var checkpointStorageClass string
-	var sandboxGoCache string
-	var ciGoCache string
+	var retiredSandboxGoCache, retiredCIGoCache string
+	var goCacheClass, goCacheSize, goCacheAccessMode string
 	var goProxy string
 	var clusterDNS stringList
 	var sessionFeature, sessionBinaryURL string
@@ -163,14 +164,23 @@ func main() {
 			"to resume in place; empty means the cluster's default class. "+controller.NoCheckpointClass+
 			" gives sandboxes no checkpoint volume, for a cluster without a class to provision one: an "+
 			"interrupted run then runs again.")
-	flag.StringVar(&sandboxGoCache, "sandbox-go-cache", "",
-		"When set, a directory on the node, such as /var/cache/thopus/go/sandbox, that agent sandboxes "+
-			"share as their Go and golangci-lint build cache, so a round doesn't compile what an earlier one did. "+
-			"Never the CI runner's cache: agents run untrusted code, and Go trusts its cache.")
-	flag.StringVar(&ciGoCache, "ci-go-cache", "",
-		"When set, a directory on the node, such as /var/cache/thopus/go/ci, under which each project's "+
-			"CI runner pods get their own Go and golangci-lint build cache, <dir>/<project namespace>; a job "+
-			"compiles only what changed. Never shared with the agent sandboxes' cache.")
+	flag.StringVar(&goCacheClass, "go-cache-storage-class", "",
+		"When set, the StorageClass of each project's two Go build cache claims: one its agent sandboxes share, "+
+			"one its CI runner pods share, so a round or a job compiles only what changed, whichever node it lands "+
+			"on. They are the Project's, deleted with it. Empty: no claims, and pods build on their image's warm "+
+			"cache. Never one claim for both: agents run untrusted code, and Go trusts its cache.")
+	flag.StringVar(&goCacheSize, "go-cache-size", controller.DefaultGoCacheSize,
+		"The size of each Go build cache claim (--go-cache-storage-class).")
+	flag.StringVar(&goCacheAccessMode, "go-cache-access-mode", string(corev1.ReadWriteMany),
+		"The access mode of each Go build cache claim: ReadWriteMany, so pods on every node share it, or "+
+			"ReadWriteOnce, for a cluster of one node.")
+	// Retired with #120: hostPath caches lived on one node and a cluster that
+	// enforces Pod Security refuses them. Still parsed, so an install whose
+	// values carry them starts; the operator says it ignores them.
+	flag.StringVar(&retiredSandboxGoCache, "sandbox-go-cache", "",
+		"Retired (#120) and ignored: see --go-cache-storage-class.")
+	flag.StringVar(&retiredCIGoCache, "ci-go-cache", "",
+		"Retired (#120) and ignored: see --go-cache-storage-class.")
 	flag.Var(&clusterDNS, "cluster-dns",
 		"Where cluster DNS runs, which the agent and CI fences let port 53 out to: namespace/key=value[,key=value] "+
 			"(a namespace and pod labels) or an address block inside the private ranges (169.254.20.10/32 for "+
@@ -292,6 +302,26 @@ func main() {
 	}
 
 	var workspaceQuantity *resource.Quantity
+	for name, value := range map[string]string{"sandbox-go-cache": retiredSandboxGoCache, "ci-go-cache": retiredCIGoCache} {
+		if value != "" {
+			setupLog.Info("Ignored a retired flag: a Go build cache on the node's disk is gone (#120); "+
+				"--go-cache-storage-class gives each project claims instead", "flag", "--"+name, "value", value)
+		}
+	}
+	goCache := controller.GoCacheClaims{StorageClass: goCacheClass}
+	if goCacheClass != "" {
+		size, err := resource.ParseQuantity(goCacheSize)
+		if err != nil || size.Sign() <= 0 {
+			setupLog.Error(err, "Invalid --go-cache-size: want a positive quantity", "value", goCacheSize)
+			os.Exit(1)
+		}
+		mode, err := controller.ParseGoCacheAccessMode(goCacheAccessMode)
+		if err != nil {
+			setupLog.Error(err, "Invalid --go-cache-access-mode")
+			os.Exit(1)
+		}
+		goCache.Size, goCache.AccessMode = size, mode
+	}
 	if workspaceMemory != "" {
 		q, err := resource.ParseQuantity(workspaceMemory)
 		if err != nil {
@@ -479,7 +509,7 @@ func main() {
 		ChartVersion:      os.Getenv("THOPUS_CHART_VERSION"),
 		UIServiceAccount:  uiAccount,
 		Git:               gitClient{},
-		CIGoCache:         ciGoCache,
+		GoCache:           goCache,
 		ClusterDNS:        clusterDNSPeers,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "Failed to create controller", "controller", "project")
@@ -560,7 +590,7 @@ func main() {
 		MaxSandboxes:      maxAgentSandboxes,
 		WorkspaceMemory:   workspaceQuantity,
 		CheckpointClass:   checkpointStorageClass,
-		SandboxGoCache:    sandboxGoCache,
+		SandboxGoCache:    goCache.Enabled(),
 		SharedPullSecrets: sharedPullSecrets,
 		SharedSecrets:     sharedSecrets,
 		SourceNamespace:   podNamespace,

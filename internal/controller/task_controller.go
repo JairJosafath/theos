@@ -130,9 +130,10 @@ type TaskReconciler struct {
 	// empty is the cluster's default class, NoCheckpointClass none, so an
 	// interrupted run is rerun.
 	CheckpointClass string
-	// SandboxGoCache, when set, is a directory on the node that sandboxes share as
-	// their Go build cache.
-	SandboxGoCache string
+	// SandboxGoCache mounts each project's sandbox Go build cache, the claim
+	// SandboxGoCacheClaim the Project reconciler keeps when the operator has a
+	// --go-cache-storage-class; false, sandboxes build on the image's warm cache.
+	SandboxGoCache bool
 	// SharedPullSecrets name the pull Secrets the Project reconciler shares into
 	// project namespaces; every sandbox pod lists them, so pulling a private image
 	// needs no patched default ServiceAccount.

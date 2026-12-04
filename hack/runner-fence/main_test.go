@@ -218,10 +218,10 @@ func TestCheck(t *testing.T) {
 		{"the image runner registering another label too", func(o *objects) {
 			imageRunner(o).Spec.InitContainers[0].Env[1].Value = "base:host, image:host"
 		}, ""},
-		{"the go runner's Go cache on the node", func(o *objects) {
+		{"the go runner's Go cache claim", func(o *objects) {
 			spec := &runner(o).Spec.Template.Spec
 			spec.Volumes = append(spec.Volumes, corev1.Volume{Name: "go-cache", VolumeSource: corev1.VolumeSource{
-				HostPath: &corev1.HostPathVolumeSource{Path: "/var/cache/thopus/go/ci"}}})
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: "gitea-runner-go-cache"}}})
 		}, ""},
 		{"Unconfined on another runner's job container", func(o *objects) {
 			runnerContainer(o).SecurityContext = &corev1.SecurityContext{SeccompProfile: unconfinedSeccomp()}

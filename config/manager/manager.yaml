@@ -70,14 +70,13 @@ spec:
           # disk I/O, not CPU, was the limit, and moved it to memory; the sample
           # Agents cap CPU so one agent's tests can't take every core.
           - --max-agent-sandboxes=4
-          # Sandboxes share a Go build cache on the node, so a round, its reviewer
-          # and the next Task don't compile again what an earlier one did. CI's
-          # cache is a sibling no sandbox mounts (config/runner/go.yaml).
-          - --sandbox-go-cache=/var/cache/thopus/go/sandbox
-          # Each project's CI runner pool mounts its own directory under this
-          # one; the shared runners' cache is a sibling (config/runner/go.yaml),
-          # so no shared runner mounts a project's.
-          - --ci-go-cache=/var/cache/thopus/go/projects
+          # Each project gets two Go build cache claims of the Kind node's
+          # local-path class, one its sandboxes share and one its CI pool shares,
+          # so a round, its reviewer and the next Task don't compile again what
+          # an earlier one did; no sandbox mounts CI's (#120). ReadWriteOnce:
+          # the rig has one node, and local-path provisions no other mode.
+          - --go-cache-storage-class=standard
+          - --go-cache-access-mode=ReadWriteOnce
           # The agents' Claude token, made once in this namespace by make
           # claude-secret, read there by the model proxy and never copied into
           # a project namespace (docs/dev/devices.md).

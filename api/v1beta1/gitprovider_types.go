@@ -270,9 +270,10 @@ type CIRunnerSpec struct {
 	// +optional
 	Resources corev1.ResourceRequirements `json:"resources,omitempty"`
 
-	// goCache mounts the project's Go build cache from the node, under the
-	// operator's --ci-go-cache, so a job compiles only what changed. Only for
-	// an image with the Go toolchain.
+	// goCache mounts the project's CI Go build cache, the claim the operator
+	// keeps in the project's namespace when it has a --go-cache-storage-class,
+	// so a job compiles only what changed; without one, the pods build on the
+	// image's warm cache. Only for an image with the Go toolchain.
 	// +optional
 	GoCache bool `json:"goCache,omitempty"`
 
