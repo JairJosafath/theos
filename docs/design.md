@@ -1504,7 +1504,11 @@ tools and envtest) run every check without a cluster.
   no `OperationsApplied` until the block is set, and then
   `False`/`NotReadByFramework`, naming the Framework, and a Brief's planner
   refuses `operations` on it. Each has `docs/runbook.md`
-  ([plans/aws-production.md](plans/aws-production.md)).
+  ([plans/aws-production.md](plans/aws-production.md)), the Standard's,
+  which names none of the stack's own resources, and beside it
+  `docs/runbook-resources.md`, the Container's: what the stacks keep, their
+  alarms and the steps particular to them, which a change to the stack
+  updates in the same pull request (#276).
 
 ## Briefs: an idea in plain words
 
