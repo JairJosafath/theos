@@ -77,7 +77,9 @@ say() { echo "make test: $*" >&2; }
 #
 # internal/ports reads every Go file of the repository: its TestHostNeutral
 # counts what names Gitea outside the Gitea adapter. cmd reads every
-# Dockerfile and .dockerignore: its TestDockerContextHasEmbeddedFiles. The
+# Dockerfile and .dockerignore: its TestDockerContextHasEmbeddedFiles, and
+# the agent image's harness lockfile its Dockerfile copies:
+# TestDockerContextHasCopiedFiles. The
 # tests of test/chart read the Release and Verify Release workflows, the
 # guide and the UI's Dockerfile; those of internal/model the CloudFormation
 # adapter's testdata and the report fixture the UI's tests share with them
@@ -101,6 +103,7 @@ declare -A readers=(
   ['*.Dockerfile']="cmd"
   [.dockerignore]="cmd"
   ['*.dockerignore']="cmd"
+  [hack/agent/harnesses]="cmd"
   [ui/Dockerfile]="test/chart"
   [.github/workflows]="test/chart"
   [docs/getting-started.md]="test/chart"

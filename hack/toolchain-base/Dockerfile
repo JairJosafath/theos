@@ -1,6 +1,6 @@
 # The minimal toolchain: Node, uv and nothing else the factory itself needs, for
 # the e2e hello-world Container and Python projects. Node is there for `npm
-# install` of Claude Code in hack/agent/Dockerfile and for JavaScript actions on
+# ci` of the harness CLIs in hack/agent/Dockerfile and for JavaScript actions on
 # a host-mode runner; bash, curl, git, make and TLS are what the runner
 # entrypoint, the runner and agent Dockerfiles, the stand-in agent and its
 # `make check` use. uv checks, builds and releases a Python project, with the

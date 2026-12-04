@@ -221,7 +221,7 @@ func TestDockerContextHasCopiedFiles(t *testing.T) {
 		}
 		rel, _ := filepath.Rel(root, dockerfile)
 		pm := readIgnore(t, ignore)
-		for _, line := range strings.Split(strings.ReplaceAll(string(data), "\\\n", " "), "\n") {
+		for line := range strings.SplitSeq(strings.ReplaceAll(string(data), "\\\n", " "), "\n") {
 			fields := strings.Fields(line)
 			if len(fields) < 3 || !strings.EqualFold(fields[0], "COPY") {
 				continue
