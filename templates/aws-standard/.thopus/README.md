@@ -466,6 +466,18 @@ byte for byte.
   `*_fakesecrets_test.go`, where gosec's G101 alone is off.
 - **Size and complexity** (since v1.30.0, #262): go-standard v1.12.0's
   limits on functions, lines and files apply to the Go function.
+- **Stale files and review steps** (since v1.33.0, #282): `AGENTS.md`, the
+  implementer guide and the reviewer guide say one rule, word for word, on
+  a file a change makes stale: a protected one is edited in a commit of its
+  own and moved to a Standard change, never a reason to block a normal pull
+  request; one the Container owns (`docs/runbook-resources.md`, `README.md`,
+  `CHANGELOG.md`) is updated in the same pull request. The reviewer guide
+  says which checks count as CI, how to review a stacked or older-based
+  branch, to revert the code and see each test fail, how to judge security
+  code, code that runs untrusted code, the supply chain, non-API code and
+  Lambda durable functions, how to run what was built without a network,
+  and how findings carry across rounds. For `aws-lambda-go`, both say Go
+  runs in `src/`.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the

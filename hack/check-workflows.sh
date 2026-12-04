@@ -61,6 +61,8 @@
 # exception to vars.RUNS_ON is a job that must run on macOS (runs-on:
 # macos-latest, or another macos- label): it runs on GitHub's hosted runner,
 # which no device stands in for, and makes no Kind cluster (#54).
+# The other exception is Scorecard's job (scorecard.yml), which publishes its
+# result only from a GitHub-hosted runner, named literally (#51).
 # Prints each job or workflow that doesn't and exits 1.
 # hack/check-workflows_test.sh runs it in make check.
 #
@@ -98,6 +100,17 @@ trigger() {
 # request from a fork gets GitHub's hosted runner whatever vars.RUNS_ON says,
 # so nobody's fork runs code on the owner's devices (#49).
 FORK_HOSTED="github.event.pull_request.head.repo.fork && 'ubuntu-latest' ||"
+
+# scorecard_hosted FILE RUNS_ON PR: whether the job is Scorecard's one
+# exception to vars.RUNS_ON (#51). Scorecard's API takes a published result
+# only from a job on a GitHub-hosted runner, so scorecard.yml's job runs on the
+# literal ubuntu-latest. It holds only for scorecard.yml, only for a workflow
+# that runs ossf/scorecard-action, and never on pull requests, so no other
+# job leaves the devices and no fork's code runs on its runner.
+scorecard_hosted() {
+  [ "${1##*/}" = scorecard.yml ] && [ "$2" = ubuntu-latest ] && [ "$3" = none ] &&
+    grep -q '^        uses: ossf/scorecard-action@' "$1"
+}
 
 DIR=${1:-$(cd "$(dirname "$0")/.." && pwd)/.github/workflows}
 LIST=$(dirname "$DIR")/required-checks
@@ -140,7 +153,7 @@ for f in "$DIR"/*.yml "$DIR"/*.yaml; do
         echo "$f: job $job makes a Kind cluster on $runs_on, which has no Docker" >&2
         fail=1
       fi
-    elif [ "$runs_on" != uses ] && [[ $runs_on != *vars.RUNS_ON* ]]; then
+    elif [ "$runs_on" != uses ] && [[ $runs_on != *vars.RUNS_ON* ]] && ! scorecard_hosted "$f" "$runs_on" "$pr"; then
       echo "$f: job $job runs on $runs_on, not \${{ vars.RUNS_ON || ... }}" >&2
       fail=1
     elif [ "$pr" != none ] && [[ $runs_on != *"$FORK_HOSTED"* ]]; then

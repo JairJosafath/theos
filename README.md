@@ -1,5 +1,7 @@
 # thopus
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/JairJosafath/thopus/badge)](https://scorecard.dev/viewer/?uri=github.com/JairJosafath/thopus)
+
 **THE Open Software-factory. Tell the story first; the factory builds the workspace.**
 
 thopus turns an idea into working, scaffolded repositories. You describe your
@@ -58,8 +60,11 @@ One install is one cluster and one trust domain: no multi-cluster, and no
 high availability of the Git host the chart brings. The test rig has one
 node, so parts of the factory still assume one; each is an issue: the Go
 build caches (#120), the chart's Gitea as a registry and an address (#121),
-the chart's defaults and where agents are placed (#123), what one node's
-loss stops (#124), and a release check on more than one node (#125).
+the chart's defaults and where agents are placed (#123), the chart's Gitea
+as one pod on one volume, whose node's loss stops the factory (#124; what
+each part's loss costs and what to set is in
+[docs/getting-started.md](docs/getting-started.md#when-a-node-goes-away)),
+and a release check on more than one node (#125).
 
 ## Quickstart
 

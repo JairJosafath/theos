@@ -29,8 +29,10 @@ One install is one cluster. The test rig has one node, so parts of
 the chart still assume one, and each is an issue: the Go build caches are
 directories on a node (#120), the Gitea the chart brings has no address
 outside the cluster (#121), `manager.args`' defaults are the test
-rig's (#123), and Gitea is one pod, so one node's loss stops the
-factory (#124). No release is checked on more than one node (#125).
+rig's (#123), and Gitea is one pod on one volume, so its node's loss stops
+the factory (#124): `gitea.persistence.storageClassName`, `gitea.database`,
+`manager.replicas` and `ui.replicas` make a node's loss cost less
+([When a node goes away](../../docs/getting-started.md#when-a-node-goes-away)). No release is checked on more than one node (#125).
 [docs/design.md](../../docs/design.md#why-kubernetes) says more.
 
 ## What the factory trusts
@@ -356,10 +358,94 @@ result is on the repository's Actions page (Verify Release, with the evidence
 as the run's artifact); a failing release gets an issue titled
 `Release vX.Y.Z fails its check`.
 
+### Signed images
+
+*Release* signs every image it pushes and the chart, by digest, keyless with
+cosign: the signature's certificate names the workflow that made it,
+`https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/vX.Y.Z`,
+and Sigstore's public log, Rekor, records it. Each image also carries an SPDX
+SBOM attestation signed the same way, and build provenance
+(`gh attestation verify oci://<image>@<digest> --repo JairJosafath/thopus`).
+Check a release before you install it:
+
+```bash
+cosign verify ghcr.io/jairjosafath/thopus/operator:X.Y.Z \
+  --certificate-identity https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+hack/verify-signatures.sh vX.Y.Z   # every image, its SBOM, and the chart
+```
+
+**Optional: make the cluster refuse an unsigned image.** An admission policy
+checks each pod's thopus images when it is created, so an image nobody's
+*Release* signed (a tag pushed by hand, a mirror's copy) never runs. It
+names only this release's registry, so Gitea, Agent Sandbox and the
+templates' own images are untouched. A fork's releases are signed by its own
+repository's workflow: put its owner and name in the image glob and the
+identity. Pick the controller your cluster already runs.
+
+With [Kyverno](https://kyverno.io/docs/writing-policies/verify-images/sigstore/)
+1.13 or later:
+
+```yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: thopus-signed-images
+spec:
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: thopus-release
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/jairjosafath/thopus/*"
+          failureAction: Enforce
+          # The chart names images by tag; Kyverno resolves the tag, checks the
+          # digest's signature and pins the pod to that digest.
+          mutateDigest: true
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/JairJosafath/thopus/.github/workflows/release.yml@refs/tags/v*"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev
+```
+
+With the [sigstore policy-controller](https://docs.sigstore.dev/policy-controller/overview/),
+which checks only namespaces labeled `policy.sigstore.dev/include=true`: label
+`thopus-system`, `gitea` and each project's namespace.
+
+```yaml
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: thopus-signed-images
+spec:
+  images:
+    - glob: "ghcr.io/jairjosafath/thopus/**"
+  authorities:
+    - keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subjectRegExp: '^https://github\.com/JairJosafath/thopus/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
+
+While the images are private the controller pulls their signatures with the
+same credentials as the pods: give it the `ghcr` pull secret (Kyverno's
+`verifyImages[].imageRegistryCredentials.secrets`, the policy-controller's
+`authorities[].source[].signaturePullSecrets`). A release from before signing began (#51)
+has no signature, and the policy refuses it: upgrade first.
+
 ## Values
 
 | Value | What it sets |
 | --- | --- |
+| `manager.replicas` | operator pods (default 1); it elects a leader, so a second is a standby that leads within the lease, a minute, when the leader's node goes away. Spread them with `manager.topologySpreadConstraints` or `manager.affinity`. Only the leader listens on `gitEvents.port`, so a delivery that reaches a standby is refused and the operator's polling catches up |
 | `manager.image`, `ui.image` | repository, tag (default `Chart.appVersion`), pullPolicy |
 | `manager.modelPrices` | models' prices, by the name an Agent's `spec.model` gives, each `input`, `output`, `cacheRead` and `cacheWrite` in US dollars per million tokens (a missing one is 0): a run whose agent reports tokens and no cost, on a listed model, gets a cost worked out from them, marked estimated on the run; on another model it counts as a run without a cost. Default none: the chart ships no prices ([the plan](../../docs/plans/harnesses.md), decision 7) |
 | `manager.args` | the operator's flags (`go run ./cmd --help`); the defaults are the Kind test rig's, one node's (#123). The chart adds the ones its values decide: with `agents.enabled`, `--shared-secret=<agents.credentialsSecret>` and `--model-proxy-url=http://c4-model-proxy.<release namespace>.svc:8080`, the `agents.modelProxy` Service that a sandbox whose Agent names the shared Secret reaches Claude through, holding no token itself (the operator refuses `--shared-secret` without it); and one `--model-price` per `manager.modelPrices` entry |
@@ -367,6 +453,7 @@ as the run's artifact); a failing release gets an issue titled
 | `checkpointStorageClass` | the StorageClass of each agent sandbox's 1Gi checkpoint volume, where an interrupted run is saved to resume in place (`--sandbox-checkpoint-storage-class`). Empty (the default) uses the cluster's default class; on a cluster without one the claim never binds and no sandbox pod schedules, so name a class there, or set `none`: sandboxes then get no checkpoint volume, and an interrupted run runs again from the start |
 | `clusterDNS` | where cluster DNS runs: the peers the agent and CI fences let port 53 out to (the operator's `--cluster-dns`, one per entry, and the CI runners' NetworkPolicy). Each entry is `namespace/key=value[,key=value]` (a namespace and pod labels) or an address block inside the private ranges (a bare address means `/32`). Default `kube-system/k8s-app=kube-dns`, which fits kube-dns or CoreDNS in `kube-system`. A cluster whose pods resolve through NodeLocal DNSCache needs its link-local address (`169.254.20.10/32`; keep the default too when some pods still use the Service), and one with DNS in another namespace its pods' labels (OpenShift: `openshift-dns/dns.operator.openshift.io/daemonset-dns=default`). Without the right entry, sandboxes and CI runners resolve nothing. The UI's `ui.components` dns entry is separate: set it too when DNS runs elsewhere |
 | `ui.enabled` | install the UI (default true); `ui.service` and `ui.resources` |
+| `ui.replicas` | UI pods (default 1); above 1 they prefer different nodes and get a PodDisruptionBudget of one, so a node's loss leaves the UI serving. Refused with `ui.auth.oidc`'s sign-in, which a pod keeps in its memory ([when a node goes away](../../docs/getting-started.md#when-a-node-goes-away)) |
 | `ui.allowedHosts` | host names the UI answers besides localhost, for an Ingress in front of it; any other Host is refused |
 | `ui.sessionBinaryScheme` | the scheme of the default `sessionBinaryURL` behind an Ingress, `https` by default; set `http` when the Ingress serves no TLS |
 | `ui.actions.enabled` | off by default; on, the UI also sets Brief and Crew settings, re-runs a failed release, retries a scaffold, makes a Task from a goal and bumps a Standard's ref (design.md, *UI actions*). Over port-forward its ServiceAccount makes them; with `ui.allowedHosts` the chart needs `ui.auth.oidc` |
@@ -377,7 +464,8 @@ as the run's artifact); a failing release gets an issue titled
 | `gitea.externalURL` | Gitea's address outside the cluster, `http(s)://host[:port]` with no path (#121): its `ROOT_URL` and `DOMAIN`, so the links Gitea makes and its registry's sign-in use it; the UI links repositories there (`GIT_PUBLIC_URLS`); an `https://` one on 443 is the chart's GitProviders' `ci.giteaActions.publicURL`. The operator, seed and agents keep the in-cluster URL. It must reach Gitea from the cluster's pods too: CI jobs fetch from it, and their fence lets out HTTPS to public addresses only. Nodes pull a Container's image there with an `argoCD` DeployTarget's `imageRegistry` set to its host. Empty (the default): the in-cluster URL only ([getting started](../../docs/getting-started.md#gitea-outside-the-cluster)) |
 | `gitea.service.type`, `gitea.service.nodePort`, `gitea.service.annotations` | Service `gitea`'s type, `ClusterIP` (default), `NodePort` or `LoadBalancer`, on port 3000, its node port and annotations |
 | `gitea.ingress.enabled`, `gitea.ingress.className`, `gitea.ingress.annotations`, `gitea.ingress.tlsSecretName` | an Ingress `gitea` for `gitea.externalURL`'s host, every path, to Service `gitea` (default off; needs `externalURL`), with TLS when the address is `https://`; lift the controller's body size limit in `annotations` for image pushes |
-| `gitea.image`, `gitea.resources`, `gitea.persistence`, `gitea.config` | Gitea's image, its share of a node, its volume and extra `GITEA__section__KEY` settings |
+| `gitea.image`, `gitea.resources`, `gitea.persistence`, `gitea.config` | Gitea's image, its share of a node, its volume (ReadWriteOnce: on a node-local StorageClass Gitea never leaves its node; a network one lets it start on another) and extra `GITEA__section__KEY` settings |
+| `gitea.database` | Gitea's database: `type` `sqlite3` (default, a file on the volume), `postgres` or `mysql`, with `host` (`host:port`), `name`, `user`, `sslMode` (`disable`, `require`, `verify-full`) and `existingSecret`, a Secret you make in Gitea's namespace with the password under `existingSecretKey` (`password`). Gitea stays one pod either way ([when a node goes away](../../docs/getting-started.md#when-a-node-goes-away)) |
 | `gitea.admin` | the admin's name and email; `existingSecret` for one of your own, else the password is generated |
 | `gitea.projects` | project names, or objects `{name, packages}` (`packages` as `gitProviders[].packages`): a namespace each (see `projectNamespaces.create`), labeled `factory.thopus.io/shared-secrets=true` by the chart or the seed, with an organization, Secret `gitea-credentials`, GitProvider `gitea` and, when there is none, Project `<name>` |
 | `projectNamespaces.create` | make each of `gitea.projects`' namespaces, kept on uninstall, unless it exists and isn't the release's (default on); off, you make them and the seed labels them |
