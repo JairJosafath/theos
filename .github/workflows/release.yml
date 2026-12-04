@@ -173,11 +173,14 @@ jobs:
       # Each Dockerfile labels its image org.opencontainers.image.source
       # (hack/check-image-source.sh); IMAGE_SOURCE makes it this repository,
       # and the last command checks every image carries it, so no push makes
-      # a package that isn't connected to the repository.
+      # a package that isn't connected to the repository. GHCR reads the
+      # label from a single image's config, not from inside an index, so no
+      # build adds the provenance or SBOM attestations that would make its
+      # push one (the SBOMs and provenance are attested after the push).
       - name: Build the images
         run: |
           set -x
-          src=(--build-arg IMAGE_SOURCE="$SOURCE")
+          src=(--build-arg IMAGE_SOURCE="$SOURCE" --provenance=false --sbom=false)
           docker build -t "$REGISTRY/operator:$VERSION" "${src[@]}" --build-arg VERSION="$VERSION" .
           docker build -t "$REGISTRY/ui:$VERSION" "${src[@]}" --build-arg VERSION="$VERSION" -f ui/Dockerfile .
           docker build -t "$REGISTRY/seed:$VERSION" "${src[@]}" -f hack/seed/Dockerfile .

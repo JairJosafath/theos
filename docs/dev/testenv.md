@@ -672,12 +672,29 @@ image `org.opencontainers.image.source` with the repository (`ARG
 IMAGE_SOURCE`, defaulting to `https://github.com/JairJosafath/thopus`;
 *Release* passes its own repository, so a fork's images name the fork, and
 checks each image's label before it pushes), and GHCR connects a new package
-to the repository its label names, whoever pushes it first: a person's
-`docker push` with their own token makes a package this repository can
-find, not an orphan under the owner. The chart's first `sources` entry is its
-label: `helm push` writes it as the same annotation, and *Release* sets it to
-its own repository before packaging. `hack/check-image-source.sh` (in `make
-check`) fails on a Dockerfile *Release* builds that lacks the label.
+to the repository its label names, whoever pushes it first. The chart's
+first `sources` entry is its label: `helm push` writes it as the same
+annotation, and *Release* sets it to its own repository before packaging.
+`hack/check-image-source.sh` (in `make check`) fails on a Dockerfile
+*Release* builds that lacks the label.
+
+GHCR reads the label only from a single image's config, never from inside an
+index. The owner pushed a labelled image with `docker buildx` and its default
+attestations, which push an index, and the packages came out unconnected. So
+*Release* builds with `--provenance=false --sbom=false` and pushes one
+manifest per image (its SBOMs and provenance are attested separately, after
+the push), and `make docker-buildx`, which pushes a multi-platform index,
+sets the source as an annotation on the index and on each manifest too
+(`--annotation "index,manifest:org.opencontainers.image.source=..."`). Do the
+same in any push of your own: a single-platform `docker build
+--provenance=false` and `docker push`, or that annotation.
+
+**A package made by hand needs the access granted.** A package someone
+creates outside *Release* (a person's push with their own token, or a push
+whose label GHCR didn't read) is not writable by this repository's
+`GITHUB_TOKEN` until its *Manage Actions access* lists this repository with
+the *Write* role. Add it there before the next release, or *Release* is
+denied the package and names it.
 
 **Why there is no preflight.** A check before the hour-long build would have
 to tell, for each package, whether this run's token may write to it, and

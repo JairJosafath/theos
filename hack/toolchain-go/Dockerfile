@@ -103,7 +103,9 @@ COPY --chmod=0755 go-cache.sh /usr/local/bin/c4-go-cache
 
 # The repository the image comes from. GHCR connects a new package to the
 # repository this names, whoever pushes it first, a person included, rather
-# than leaving it unconnected under the owner (docs/dev/testenv.md, "The GHCR
+# than leaving it unconnected under the owner, when the push is this image
+# alone: from inside an index (a multi-platform push, or buildx's default
+# attestations) GHCR doesn't read it (docs/dev/testenv.md, "The GHCR
 # packages"). Release passes its own repository, so a fork's names the fork.
 ARG IMAGE_SOURCE=https://github.com/JairJosafath/thopus
 LABEL org.opencontainers.image.source=$IMAGE_SOURCE
