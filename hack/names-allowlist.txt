@@ -270,7 +270,6 @@ features/features.go
 features/features_test.go
 features/src/thopus-session/README.md
 hack/agent/Dockerfile
-hack/chart-alerts_test.sh
 hack/chart-crds_test.sh
 hack/chart-dns_test.sh
 hack/chart-manager_test.sh
