@@ -125,5 +125,50 @@ out=$(setup_main "$T/ident")
 check "identity (#1362): ./dev setup finishes" "$?" 0
 check "identity (#1362): says nothing of it" "$(grep -c "Git identity\|can't commit" <<<"$out")" 0
 
+# macOS (#54), faked on any system: uname says Darwin, Apple's command line
+# tools are there, and Homebrew at $T/brew has some of the formulae. ./dev
+# setup installs the missing ones with brew, never apt or sudo, and the project
+# environment puts the GNU tools before the system's on PATH.
+mkdir -p "$T/mac" "$T/brew/bin" "$T/brew/opt/bash" "$T/brew/opt/coreutils/libexec/gnubin" "$T/brew/opt/gnu-sed/libexec/gnubin"
+printf '#!/bin/sh\ncase $1 in -s) echo Darwin ;; -m) echo arm64 ;; *) echo Darwin ;; esac\n' >"$T/mac/uname"
+printf '#!/bin/sh\necho /Library/Developer/CommandLineTools\n' >"$T/mac/xcode-select"
+cat >"$T/brew/bin/brew" <<EOF
+#!/bin/sh
+case \$1 in
+  --prefix) echo "$T/brew" ;;
+  install) shift; echo "brew install \$*" >>"$T/brew-called"; for f in "\$@"; do mkdir -p "$T/brew/opt/\$f"; done ;;
+esac
+EOF
+chmod +x "$T/mac/"* "$T/brew/bin/brew"
+mac() { # DIR ARGS...: DIR/dev ARGS on the faked Mac
+  local dir=$1
+  shift
+  (cd "$dir" && env -i HOME="$T/home" PATH="$T/mac:$T/fake:/usr/bin:/bin:$T/brew/bin" HOMEBREW_PREFIX="$T/brew" \
+    GIT_CONFIG_GLOBAL="$T/ident" GIT_CONFIG_NOSYSTEM=1 ./dev "$@" 2>&1)
+}
+out=$(mac "$T/main" setup)
+check "#54 macOS: ./dev setup finishes" "$?" 0
+check "#54 macOS: brew installs the missing formulae" "$(cat "$T/brew-called" 2>/dev/null)" \
+  "brew install findutils gnu-tar grep gawk make diffutils flock"
+check "#54 macOS: awk is GNU awk, where gawk has no gnubin" "$(readlink "$T/main/.dev/gnubin/awk")" "$T/brew/bin/gawk"
+out=$(mac "$T/main" setup)
+check "#54 macOS: a second setup installs nothing" "$(grep -c 'brew install' "$T/brew-called")" 1
+first=$(mac "$T/main" run sh -c 'echo "$PATH"' | tr ':' '\n' | grep -v "$T/main/.dev/" | sed -n 1,3p | tr '\n' ' ')
+check "#54 macOS: the GNU tools come first on PATH, then Homebrew's bin" "$first" \
+  "$T/brew/opt/coreutils/libexec/gnubin $T/brew/opt/gnu-sed/libexec/gnubin $T/brew/bin "
+check "#54 macOS: Homebrew's bin moves before /usr/bin" \
+  "$(mac "$T/main" run sh -c 'echo "$PATH"' | tr ':' '\n' | grep -nx "$T/brew/bin\|/usr/bin" | cut -d: -f2 | tr '\n' ' ')" \
+  "$T/brew/bin /usr/bin "
+# Only where no real Homebrew is at its usual places, which ./dev would find.
+if [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ]; then
+  echo "skip #54 macOS without Homebrew: this device has Homebrew"
+else
+  mv "$T/brew/bin/brew" "$T/brew/bin/brew.off"
+  out=$(mac "$T/main" setup)
+  check "#54 macOS without Homebrew: setup fails" "$?" 1
+  check "#54 macOS without Homebrew: says to install it" "$(grep -c 'install Homebrew (https://brew.sh)' <<<"$out")" 1
+  mv "$T/brew/bin/brew.off" "$T/brew/bin/brew"
+fi
+
 check "nothing downloaded or touched a cluster" "$(cat "$T/called" 2>/dev/null)" ""
 exit $fail

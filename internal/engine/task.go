@@ -482,8 +482,12 @@ func (t *taskTick) facts(ctx context.Context) (model.TaskFacts, error) {
 			return facts, &HostError{Err: err}
 		}
 	}
-	if err := ReadPull(hostCtx, t.host, in.Repo, t.rec.PullRequest, p.MergeWhenChecksPass, &facts); err != nil {
-		return facts, &HostError{Err: err}
+	// A Benchmark's Task stays on its pinned base and never merges: whether
+	// main moved, or would conflict, is nothing to it.
+	if !in.Benchmark {
+		if err := ReadPull(hostCtx, t.host, in.Repo, t.rec.PullRequest, &facts); err != nil {
+			return facts, &HostError{Err: err}
+		}
 	}
 	if err := t.specFacts(hostCtx, &facts); err != nil {
 		return facts, &HostError{Err: err}

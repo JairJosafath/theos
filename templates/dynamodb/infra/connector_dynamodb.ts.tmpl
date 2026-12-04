@@ -24,6 +24,9 @@ export const DYNAMODB_ACTIONS = [
   'dynamodb:UpdateItem',
 ] as const;
 
+/** One of the item calls `DYNAMODB_ACTIONS` names. */
+export type DynamoDBAction = (typeof DYNAMODB_ACTIONS)[number];
+
 /**
  * What uses a data store: something the table can grant to, which takes the
  * table's name from its environment. A Lambda `Function` is one; a Fargate
@@ -33,16 +36,40 @@ export const DYNAMODB_ACTIONS = [
 export type DataStoreUser = IGrantable & { addEnvironment(key: string, value: string): unknown };
 
 /**
+ * Lets `user` make `actions` on `table`, every item call unless it names
+ * fewer, and hands it the table's name in `DYNAMODB_TABLE_NAME`. A stack with
+ * more than one function gives each only the calls it makes (#274): the
+ * first through `connectDynamoDB`, every other through this.
+ */
+export function grantDynamoDB(
+  table: Table,
+  user: DataStoreUser,
+  actions: readonly DynamoDBAction[] = DYNAMODB_ACTIONS,
+): void {
+  if (actions.length === 0) {
+    throw new Error('grantDynamoDB: name at least one of DYNAMODB_ACTIONS');
+  }
+  table.grant(user, ...actions);
+  user.addEnvironment(DYNAMODB_TABLE_NAME, table.tableName);
+}
+
+/**
  * The DataStore on the `dynamodb` Connector: one on-demand table, keyed by a
  * partition key `pk` and a sort key `sk`, both strings, so one table holds
  * every kind of item the Container keeps. It is kept, protected and
  * recoverable where the tier keeps data and thrown away with the stack where
  * it doesn't, like the Framework's own tables; the stack's backup plan
  * selects it by the stack's tag. `user` gets its name in `DYNAMODB_TABLE_NAME`
- * and may make only `DYNAMODB_ACTIONS` on it. The Framework's
- * `infra/connectors.ts` calls this and alarms on the table it returns.
+ * and may make `actions` on it: every item call in `DYNAMODB_ACTIONS` unless
+ * it names fewer. The Framework's `infra/connectors.ts` calls this and alarms
+ * on the table it returns; `grantDynamoDB` lets another function use it.
  */
-export function connectDynamoDB(scope: Construct, user: DataStoreUser, rules: TierRules): Table {
+export function connectDynamoDB(
+  scope: Construct,
+  user: DataStoreUser,
+  rules: TierRules,
+  actions: readonly DynamoDBAction[] = DYNAMODB_ACTIONS,
+): Table {
   const table = new Table(scope, 'DynamoDB', {
     billingMode: BillingMode.PAY_PER_REQUEST,
     encryption: TableEncryption.AWS_MANAGED,
@@ -54,7 +81,6 @@ export function connectDynamoDB(scope: Construct, user: DataStoreUser, rules: Ti
     deletionProtection: rules.keepData,
     removalPolicy: rules.keepData ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
   });
-  table.grant(user, ...DYNAMODB_ACTIONS);
-  user.addEnvironment(DYNAMODB_TABLE_NAME, table.tableName);
+  grantDynamoDB(table, user, actions);
   return table;
 }

@@ -180,7 +180,7 @@ func TestAWSStandardWritesTheRunbookForTheFrameworksWithOperations(t *testing.T)
 			r := renderOperations(t, f.Side, f.Name, model.OperationsChoices{
 				CopyToRegion: "eu-west-1", RPO: "15m", RTO: "2h", Email: "ops@example.com",
 			})
-			runbook, ok := r.Files["docs/runbook.md"]
+			_, ok := r.Files["docs/runbook.md"]
 			wanted, has := runbookSays[f.Name]
 			if has != hasOperations(f.Name) {
 				t.Fatalf("runbookSays and awsOperationsFrameworks disagree on %s", f.Name)
@@ -189,6 +189,9 @@ func TestAWSStandardWritesTheRunbookForTheFrameworksWithOperations(t *testing.T)
 				// The other Frameworks' branches come with their own steps.
 				if ok {
 					t.Errorf("aws-standard writes docs/runbook.md for %s, which has no operations yet", f.Name)
+				}
+				if _, ok := r.Files[runbookResources]; ok {
+					t.Errorf("aws-standard writes %s for %s, which has no operations yet", runbookResources, f.Name)
 				}
 				return
 			}
@@ -202,15 +205,18 @@ func TestAWSStandardWritesTheRunbookForTheFrameworksWithOperations(t *testing.T)
 					own, idempotency = o.runbook, o.idempotency
 				}
 			}
-			doc := string(runbook.Data)
+			if _, ok := r.Files[runbookResources]; !ok {
+				t.Fatalf("aws-standard writes no %s for %s", runbookResources, f.Name)
+			}
+			doc := runbookOf(r)
 			for _, w := range append(append([]string{}, wanted...), own...) {
 				if !strings.Contains(doc, w) {
-					t.Errorf("docs/runbook.md lacks %q", w)
+					t.Errorf("docs/runbook.md and %s lack %q", runbookResources, w)
 				}
 			}
-			for _, w := range []string{"| `Idempotency` table", "`Idempotency-...`", "for the `Idempotency` table"} {
+			for _, w := range []string{"| `Idempotency` table", "`Idempotency-...`", "time to\nlive (`expiration`)"} {
 				if strings.Contains(doc, w) != idempotency {
-					t.Errorf("docs/runbook.md for %s says %q: %t, want %t", f.Name, w, !idempotency, idempotency)
+					t.Errorf("the runbook for %s says %q: %t, want %t", f.Name, w, !idempotency, idempotency)
 				}
 			}
 			if _, ok := r.Files["infra/operations.ts"]; !ok {
@@ -246,7 +252,7 @@ func TestAWSStandardRunbookSaysWhenThereAreNoBackups(t *testing.T) {
 		}
 		t.Run(f.Name, func(t *testing.T) {
 			r := renderOperations(t, f.Side, f.Name, model.OperationsChoices{RetentionDays: &none})
-			runbook := string(r.Files["docs/runbook.md"].Data)
+			runbook := runbookOf(r)
 			if !strings.Contains(runbook, "point-in-time recovery only") {
 				t.Error("docs/runbook.md doesn't say that retentionDays 0 keeps point-in-time recovery only")
 			}
@@ -508,5 +514,73 @@ func TestAWSStandardWritesNoEC2SignalRulesForAFrameworkWithoutOperations(t *test
 				t.Errorf("docs/style/aws.md says the rolling update sends no resource signals: %t, want %t", got, !operations)
 			}
 		})
+	}
+}
+
+// runbookResources is the file that lists an AWS stack's own resources, its
+// alarms and the steps particular to them: the Container's, beside the
+// Standard's docs/runbook.md (#276).
+const runbookResources = "docs/runbook-resources.md"
+
+// runbookOf is r's docs/runbook.md and docs/runbook-resources.md, one after
+// the other: everything a person answering an incident reads.
+func runbookOf(r Result) string {
+	return string(r.Files["docs/runbook.md"].Data) + "\n" + string(r.Files[runbookResources].Data)
+}
+
+// scaffoldResourceNames are names of the resources, alarms and files the AWS
+// Frameworks scaffold, which a real stack replaces: the Items table and its
+// alarms, the Handler function's, the queues, the rule, the site's buckets.
+var scaffoldResourceNames = []string{
+	"`Items`", "Items-", "`Runs`", "Runs-", "`Idempotency`", "Idempotency-", "`Messages`", "Messages-",
+	"`DeadLetters`", "DeadLetters-", "Handler-", "Api-", "Schedule-", "Rule-", "LoadBalancer-", "Service-",
+	"Instances-", "Site-", "Deploy-", "`Site`", "`Logs`", "`Distribution`", "`Firewall`", "`DeployLogs`",
+	"`CollectorLogs`", "`Events`", "ItemSubmitted", "_stack.ts", "<items table>", "`RDS`", "`RDSKey`",
+}
+
+// The runbook aws-standard protects names none of the stack's own resources,
+// so a real stack's first change, which replaces the sample's, changes no
+// Standard file: the resources, their alarms and the steps particular to
+// them are in docs/runbook-resources.md, which no Standard protects and the
+// scaffold still fills (#276).
+func TestAWSStandardRunbookNamesNoScaffoldResource276(t *testing.T) {
+	protected := standardProtectedPaths(t)["aws-standard"]
+	if len(model.ProtectedTouched([]string{"docs/runbook.md"}, protected)) == 0 {
+		t.Errorf("aws-standard's protectedPaths %v leave out docs/runbook.md", protected)
+	}
+	if touched := model.ProtectedTouched([]string{runbookResources}, protected); len(touched) > 0 {
+		t.Errorf("aws-standard's protectedPaths %v protect %s, the Container's", protected, runbookResources)
+	}
+	week := int32(7)
+	for _, f := range awsOperationsFrameworks {
+		for _, c := range []struct {
+			name   string
+			choice model.OperationsChoices
+		}{
+			{"the defaults", model.OperationsChoices{}},
+			{"a copy", model.OperationsChoices{RetentionDays: &week, CopyToRegion: "eu-west-1"}},
+		} {
+			t.Run(f.Name+"/"+c.name, func(t *testing.T) {
+				r := renderOperations(t, f.Side, f.Name, c.choice)
+				runbook := string(r.Files["docs/runbook.md"].Data)
+				for _, name := range scaffoldResourceNames {
+					if strings.Contains(runbook, name) {
+						t.Errorf("docs/runbook.md for %s names %q, a resource of the scaffold", f.Name, name)
+					}
+				}
+				resources, ok := r.Files[runbookResources]
+				if !ok {
+					t.Fatalf("aws-standard writes no %s for %s", runbookResources, f.Name)
+				}
+				for _, w := range append([]string{"## What the stack keeps", "## Alarms"}, f.runbook[:2]...) {
+					if !strings.Contains(string(resources.Data), w) {
+						t.Errorf("%s for %s lacks %q", runbookResources, f.Name, w)
+					}
+				}
+				if !strings.Contains(runbook, "(runbook-resources.md") {
+					t.Errorf("docs/runbook.md for %s doesn't point at %s", f.Name, runbookResources)
+				}
+			})
+		}
 	}
 }

@@ -15,6 +15,39 @@ if [ -f "$THOPUS_ROOT/.git" ]; then
 fi
 export THOPUS_DEV
 
+# macOS (#54): the scripts under hack/ and the Makefile are written for bash 4
+# or later, GNU make 4 and the GNU userland (sed -i, readlink -f, date -d,
+# grep -P, sort -V, xargs -r, ...) and lock with flock. ./dev setup installs
+# them with Homebrew (BREW_FORMULAE in ./dev); here they come before the
+# system's on PATH: Homebrew's bin/ (bash, flock, diff), then the GNU tools
+# under their plain names (each formula's gnubin/, and .dev/gnubin/ for awk),
+# moved to the front when PATH already holds them further back.
+if [ "$(uname -s 2>/dev/null)" = Darwin ]; then
+  _c4_brew=${HOMEBREW_PREFIX:-}
+  [ -n "$_c4_brew" ] && [ -x "$_c4_brew/bin/brew" ] || _c4_brew=
+  for _c4_dir in /opt/homebrew /usr/local; do
+    [ -z "$_c4_brew" ] && [ -x "$_c4_dir/bin/brew" ] && _c4_brew=$_c4_dir
+  done
+  if [ -z "$_c4_brew" ] && _c4_dir=$(command -v brew 2>/dev/null); then
+    _c4_brew=${_c4_dir%/bin/brew}
+  fi
+  if [ -n "$_c4_brew" ]; then
+    for _c4_dir in "$_c4_brew/bin" "$_c4_brew/opt/make/libexec/gnubin" \
+      "$_c4_brew/opt/gawk/libexec/gnubin" "$_c4_brew/opt/gnu-tar/libexec/gnubin" \
+      "$_c4_brew/opt/grep/libexec/gnubin" "$_c4_brew/opt/gnu-sed/libexec/gnubin" \
+      "$_c4_brew/opt/findutils/libexec/gnubin" "$_c4_brew/opt/coreutils/libexec/gnubin" \
+      "$THOPUS_DEV/gnubin"; do
+      [ -d "$_c4_dir" ] || continue
+      PATH=":$PATH:"
+      PATH=${PATH//:"$_c4_dir":/:}
+      PATH=${PATH#:}
+      PATH=${PATH%:}
+      PATH="$_c4_dir${PATH:+:$PATH}"
+    done
+  fi
+  unset _c4_brew _c4_dir
+fi
+
 # Tools downloaded by ./dev setup, then the Makefile's (versioned names), first
 # on PATH.
 for _c4_dir in "$THOPUS_DEV/tools/node/bin" "$THOPUS_DEV/tools/go/bin" "$THOPUS_DEV/go/bin" \

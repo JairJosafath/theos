@@ -76,7 +76,11 @@ func TestDynamoDBConnectorConnectsToAWSLambdaTS(t *testing.T) {
 	for _, want := range []string{
 		"rules.pointInTimeRecovery",
 		"deletionProtection: rules.keepData",
-		"table.grant(user, ...DYNAMODB_ACTIONS)",
+		// Every item call by default, fewer when the stack names them, and
+		// another function through grantDynamoDB with its own (#274).
+		"actions: readonly DynamoDBAction[] = DYNAMODB_ACTIONS,",
+		"table.grant(user, ...actions);",
+		"grantDynamoDB(table, user, actions);",
 		"export type DataStoreUser = IGrantable & { addEnvironment(key: string, value: string): unknown };",
 	} {
 		if !strings.Contains(table, want) {

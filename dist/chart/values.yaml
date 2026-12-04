@@ -612,6 +612,51 @@ gitea:
   ##
   namespace: gitea
   createNamespace: true
+  ## Gitea's address outside the cluster (#121), scheme://host[:port] with no
+  ## path, such as https://git.example.com: the one address people, remote
+  ## test environments and the cluster's nodes reach it at. Set, it is Gitea's
+  ## ROOT_URL and its host DOMAIN, so the links Gitea makes (issues, pull
+  ## requests, clone URLs) and its container registry's sign-in use it; the
+  ## UI links repositories there (ui's GIT_PUBLIC_URLS); and, https on 443,
+  ## it is the publicURL of the chart's GitProviders' CI block, so remote CI
+  ## runs. The operator, the seed and the agents still talk to Gitea at its
+  ## in-cluster URL. Gitea gives the address to every CI job, which fetches
+  ## from it, and its registry sends the operator there to sign in, so it
+  ## must reach Gitea from the cluster's pods too: the CI fence lets a job out
+  ## to HTTPS on 443 at public addresses only.
+  ## Something must serve it: gitea.ingress below, gitea.service's type, or
+  ## your own proxy. Nodes pull a Container's image by this host only when a
+  ## DeployTarget's argoCD.imageRegistry names it (docs/getting-started.md,
+  ## "Gitea outside the cluster"). Empty, the default: Gitea has only its
+  ## in-cluster URL, http://gitea.<namespace>.svc.cluster.local:3000.
+  ##
+  externalURL: ""
+  ## Gitea's Service, gitea, on port 3000. ClusterIP is the default; NodePort
+  ## or LoadBalancer serve it outside the cluster without an Ingress, over
+  ## plain HTTP unless something in front adds TLS.
+  ##
+  service:
+    type: ClusterIP
+    ## With type NodePort or LoadBalancer: the node port; empty, Kubernetes
+    ## picks one.
+    nodePort: null
+    ## Such as a cloud's load balancer settings.
+    annotations: {}
+  ## An Ingress for externalURL's host, to Service gitea, every path. It needs
+  ## externalURL. A container registry push sends layers of hundreds of MB in
+  ## one request: lift the controller's body size limit in annotations (with
+  ## ingress-nginx, nginx.ingress.kubernetes.io/proxy-body-size: "0").
+  ##
+  ingress:
+    enabled: false
+    # The IngressClass; empty: the cluster's default class.
+    className: ""
+    # The Ingress's annotations, such as cert-manager.io/cluster-issuer.
+    annotations: {}
+    # The kubernetes.io/tls Secret with the host's certificate, which you or
+    # cert-manager make; with an https externalURL and none, the controller's
+    # default certificate.
+    tlsSecretName: ""
   image:
     repository: gitea/gitea
     tag: 1.27.3-rootless
@@ -842,7 +887,7 @@ catalog:
         readsOperations: true
     - kind: Framework
       name: aws-lambda-go
-      ref: v1.8.0
+      ref: v1.9.0
       spec:
         displayName: Serverless API on AWS (Lambda, Go)
         description: "A serverless HTTP API on AWS: a Go Lambda on provided.al2023, built with go build, behind an API Gateway HTTP API with IAM auth, items in DynamoDB through the AWS SDK for Go v2, slog's JSON logs, alarms and a dashboard, and its CDK stack in TypeScript in infra/, which is its deployment, built for production (backups, tracing, data kept) or development. Connects the function to the table of a DataStore on the dynamodb Connector, or the Aurora PostgreSQL cluster of one on the rds Connector."
@@ -994,7 +1039,7 @@ catalog:
               them. One pull request. Say what you updated, and what you left and why.
     - kind: Standard
       name: aws-standard
-      ref: v1.31.0
+      ref: v1.32.0
       spec:
         displayName: AWS quality standard
         description: "ts-standard's lint and Prettier, go-standard's golangci-lint, go vet and go test for a Go function, and python-standard's ruff, mypy and pytest for a Python function, plus cdk synth under CDK Nag's AwsSolutions and Serverless packs, cfn-lint, the Standard's stack assertions, Well-Architected and AWS digests per Framework, role guides for agents and the make check CI. Nothing deploys."
@@ -1052,7 +1097,7 @@ catalog:
         supportedTypes: [service, worker, job]
     - kind: Connector
       name: dynamodb
-      ref: v1.4.0
+      ref: v1.5.0
       spec:
         displayName: Amazon DynamoDB
         description: "An on-demand DynamoDB table in the Container's CDK stack, kept, protected and backed up in production like the Framework's own, with its name in DYNAMODB_TABLE_NAME and grants for the item calls to whatever the Framework connects (a function's role, a task's, an instance's). aws-lambda-ts, aws-lambda-py, aws-lambda-go, aws-fargate-ts, aws-ec2-ts, aws-queue-ts, aws-event-ts and aws-schedule-ts wire it; a Framework that doesn't fails the Container."
