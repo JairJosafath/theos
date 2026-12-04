@@ -459,24 +459,26 @@ func (s *Server) dir(owner, name string) string {
 // Each argument is one of the fake's options, a value that can't start like
 // one, or -m's message; it refuses anything else.
 func (s *Server) gitIn(owner, name string, args ...string) (string, error) {
-	argv := make([]string, 0, len(args)+2)
-	argv = append(argv, "-C", s.dir(owner, name))
+	argv := make([]string, 0, len(args))
 	prev := ""
 	for _, a := range args {
-		switch {
-		case prev == "-m" && gitMessage.MatchString(a):
+		if prev == "-m" {
+			if !gitMessage.MatchString(a) {
+				return "", fmt.Errorf("githubtest: git message %q refused", a)
+			}
 			argv = append(argv, a)
-		case gitOption.MatchString(a):
+		} else if gitOption.MatchString(a) {
 			argv = append(argv, a)
-		case gitValue.MatchString(a):
+		} else if gitValue.MatchString(a) {
 			argv = append(argv, a)
-		default:
+		} else {
 			return "", fmt.Errorf("githubtest: git argument %q refused", a)
 		}
 		prev = a
 	}
 	//nolint:gosec // a test fake running git on its own temporary repositories, its arguments checked above
 	cmd := exec.Command("git", argv...)
+	cmd.Dir = s.dir(owner, name)
 	cmd.Env = append(os.Environ(), "GIT_COMMITTER_NAME=github", "GIT_COMMITTER_EMAIL=noreply@github.test",
 		"GIT_AUTHOR_NAME=github", "GIT_AUTHOR_EMAIL=noreply@github.test",
 		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null")
