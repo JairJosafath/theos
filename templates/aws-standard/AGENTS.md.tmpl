@@ -134,6 +134,16 @@ change here.
    ruff and mypy read their own files first, so a `[tool.ruff]` or
    `[tool.mypy]` table in `pyproject.toml` changes nothing.
 {{- end }}
+7. **A file the change makes stale.** A protected file the change makes
+   wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}a step in `docs/runbook.md`, {{ end }}a rule in a digest) never blocks a
+   normal pull request: the implementer makes the edit in the same work, in a
+   commit of its own that touches only protected files, and ends the summary
+   with a `Standard change:` line, and the factory moves that edit to a
+   Standard change of its own. A reviewer who finds a protected file the
+   change makes stale, without that line, names it as a follow-up. A file the
+   Container owns that the change makes wrong ({{ if has .FrameworkFiles "infra/operations.ts" }}`docs/runbook-resources.md`,
+   {{ end }}`README.md`, `CHANGELOG.md`) is updated in the same pull request, and
+   is blocking when it isn't.
 
 ## Lints
 
@@ -150,6 +160,8 @@ change here.
 - `make fmt` formats; never hand-format.
 {{- if $go }}
 - The function is its own Go module in `src/`, apart from `node_modules/`.
+  Run Go commands there (`cd src && go test ./...`) or through `make`: from
+  the repository root, `go` fails with "cannot find main module".
   Add a module with `go get` in `src/`, then `go mod tidy`, and commit
   `src/go.mod` and `src/go.sum`. `go build` compiles the function into one
   `bootstrap` binary, so nothing else ships. Prefer Go's standard library and

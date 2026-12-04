@@ -642,7 +642,7 @@ of the first one's (#274); a stack test builds two and compares them.
   `infra/user_pool.ts`, #1479). n/a for the queue, schedule and event consumers (no users) and the
   static site (public by design).
 
-### aws-standard (v1.32.0)
+### aws-standard (v1.33.0)
 
 The AWS rulebook: AGENTS.md, the style and Well-Architected digests, a
 runbook, `infra/standard.ts` with CDK Nag. Since v1.18.0 the check workflow
@@ -697,7 +697,17 @@ the Standard writes but doesn't protect, so a real stack's first change,
 which replaces the scaffold's `Items` table, edits the Container's file and
 no Standard file. The guides say a change to what the stacks keep or alarm
 on updates that file in the same pull request
-(`TestAWSStandardRunbookNamesNoScaffoldResource276`, #276).
+(`TestAWSStandardRunbookNamesNoScaffoldResource276`, #276). Since v1.33.0
+`AGENTS.md` and both role guides say one rule, word for word, on a file a
+change makes stale: a protected one goes to a Standard change, in a commit
+of its own, and never blocks a normal pull request; one the Container owns
+is updated in the same pull request. The reviewer guide says which checks
+count as CI (the Standard's `check`, others only when the repository names
+them), how to diff a stacked or older-based branch, to revert the code and
+see each test fail, how to judge security code, code that runs untrusted
+code, the supply chain, IAM policies, images, SDK clients and Lambda
+durable functions, and to run what was built offline
+(`TestAWSStandardGuidesAgreeOnStaleFiles282`, #282).
 
 - CI: its `make check` in every AWS combo of `make test-templates`.
 - Tests: `Makefile.tmpl`, target `test` (vitest; pytest or `go test` by
