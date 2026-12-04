@@ -151,12 +151,41 @@ this table holds what this plan needs from it.
 | --- | --- | --- |
 | 1. This plan, and the note on the launch plan's decision 8 | | merged |
 | 2. The rename to thopus, plan [rename-thopus.md](rename-thopus.md), #394 | the owner's steps 1 and 2: the domain the API group goes under, and where the repository lives | see *The rename* below |
-| 3. The ontology engine | step 2; its own plan, after the discussion the owner asked for | the C4 kinds are gone from main, and the webshop, the reference app, is built through the engine |
-| 4. A first run in five minutes | step 3; the launch plan's steps for the owner that a stranger's install waits on (the release tag, the public packages) | one command on a machine with Docker that never ran thopus ends, within five minutes, in a running thopus that has taken an idea to a merged change on the stand-in agent, with no key; the same command with a model key does it with a real agent. It takes over what is open of #53, whose ten minutes it replaces |
+| 3. The ontology engine | step 2; its own plan, after the discussion the owner asked for | the C4 kinds are gone from main, the webshop, the reference app, is built through the engine, and several units of one system can share a repository (#270, below) |
+| 4. A first run in five minutes | step 3; the launch plan's steps for the owner that a stranger's install waits on (the release tag, the public packages) | one command on a machine with Docker that never ran thopus ends, within five minutes, in a running thopus that has taken an idea to a merged change on the stand-in agent, with no key; the same command with a model key does it with a real agent. It takes over what is open of #53, whose ten minutes it replaces; see below |
 | 5. What is open and what is paid, written down | step 2 | README and GOVERNANCE.md say decisions 1 and 2 in a few lines, and `TRADEMARK.md` says who may use the name thopus for what; an owner's session writes them (licensing, trade marks and governance are reserved) |
 | 6. A cluster for one customer, plan `hosted-dedicated.md` | steps 3 and 4; the owner's steps 1 to 3 | one command and a values file make a customer's install; an upgrade, a backup and a restore are written procedures; single sign-on works with the customer's provider; what one customer costs a month is measured |
 | 7. The launch | steps 4 and 5 | the comparison rechecked, a recorded run of an idea becoming an application, a public page that names the hosted offer and takes a request for it (the price joins it when step 6 has measured the cost), the posts out |
 | 8. The shared service, its own plan | step 6 has a paying customer | that plan's |
+
+### Issues the steps take over
+
+Closed into this plan on 2026-12-04, by the owner's word; what they ask
+for is kept here so the steps' plans start from it.
+
+- **#270, a small system's units in one repository, into step 3.** Found
+  building MCP Customs: three Containers (a durable function, a MicroVM
+  sandbox, a web function) that the owner wanted in one repository, one
+  CDK app deploying all three, the contracts between them in one place,
+  and no issue waiting on another repository. The model had no way to say
+  it, so two of the three lived only in the diagram. The issue offered a
+  system setting that puts its units each in a folder of one repository,
+  under one Standard and one check, or a unit type for "several functions
+  in one CDK app" that still names each one. Step 3 already decides that
+  a unit's repository or directory is chosen per project; its plan says
+  how and why, a table test renders a repository holding several units,
+  and envtest shows each unit's status.
+- **#53, a first run in ten minutes, into step 4.** In: `hack/quickstart.sh`
+  (Docker only, pinned `kind`, `kubectl` and `helm` with checksums, the
+  stand-in Brief, the UI forwarded, `--down`) and README's first screen.
+  Open, and step 4's to finish: `docs/getting-started.md` cut into pages
+  (quickstart, a first real app with a model, Briefs, deploys, chat,
+  operations, troubleshooting) with `hack/release.sh` checking the version
+  where it moves; *Verify Release* running the script for each minor; the
+  time from the command to the UI measured on a hosted runner and stated
+  in README; the script working on Linux, macOS and WSL with 8 GiB free,
+  and the second command that swaps the stand-in for a real agent. The
+  run on a real machine stays a person's check, #365.
 
 ### The rename
 
