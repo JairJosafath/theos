@@ -56,6 +56,12 @@ var _ = Describe("Brief", func() {
 
 	It("waits for its planner Agent, with the default Agents and GitProvider", func() {
 		createFactory(ns)
+		// The default GitProvider, named after the default kind as the chart
+		// names it: the suite's own forge, under that name.
+		var forge c4v1beta1.GitProvider
+		Expect(k8sClient.Get(ctx, key(ns, "forge"), &forge)).To(Succeed())
+		mustCreate(&c4v1beta1.GitProvider{ObjectMeta: objectMeta(ns, string(c4v1beta1.GitProviderDefault)),
+			Spec: forge.Spec})
 		brief := newBrief(ns, "cel-lens")
 		brief.Spec.GitProviderRef = c4v1beta1.LocalRef{}
 		mustCreate(brief)
@@ -65,7 +71,6 @@ var _ = Describe("Brief", func() {
 			Reviewer:    c4v1beta1.LocalRef{Name: "reviewer"},
 			Designer:    c4v1beta1.LocalRef{Name: "designer"},
 		}))
-		// The default GitProvider is named after the default kind, as the chart names it.
 		Expect(brief.Spec.GitProviderRef.Name).To(Equal(string(c4v1beta1.GitProviderDefault)))
 		Eventually(func(g Gomega) {
 			g.Expect(k8sClient.Get(ctx, key(ns, "cel-lens"), brief)).To(Succeed())
