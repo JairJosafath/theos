@@ -486,6 +486,15 @@ byte for byte.
   operator's labels names the operator. `AGENTS.md` says which review rules
   hold for a package that isn't the entry point, and the pull request
   template's stack sections apply only when the change touches the stack.
+- **Host names and fetches** (since v1.35.0, #320): `AGENTS.md`'s review
+  rule 15 says a host name that decides access is lowercased, loses one
+  trailing dot and is accepted and compared only as plain ASCII LDH (IP
+  literals and punycode refused unless the code says why), and the
+  repository's own tools fetch only over https, from hosts named in the
+  code, and follow no redirect, unless a digest the code already holds
+  checks what they fetched. The reviewer guide's *Security code,
+  adversarially* gives the Unicode forms to try and points at the domain's
+  common mistakes.
 - **Role subagents** (since v1.26.0, #259): `.claude/agents/` holds the Claude
   Code subagents the role guides name: the reviewer's three read-only lenses
   (`review-correctness`, `review-security`, `review-style`) and the
