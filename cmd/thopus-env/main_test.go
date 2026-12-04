@@ -216,6 +216,9 @@ func TestRunPinsARemoteEnvironmentsCertificate(t *testing.T) {
 				stdout, stderr)
 		}
 	}
+	if _, _, stderr := run(other); !strings.Contains(stderr, "isn't the one THOPUS_ENV_GPU_CA pins") {
+		t.Errorf("a run pinning another certificate: stderr %q; want it to name the variable that pins it", stderr)
+	}
 	if _, err := os.Stat(filepath.Join(repo, "made.txt")); err == nil {
 		t.Error("a run that pinned the wrong certificate ran")
 	}

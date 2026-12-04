@@ -115,6 +115,11 @@ func (c *caller) run(ctx context.Context, argv []string) (int, error) {
 	req.Header.Set(headerDir, strings.TrimSuffix(prefix, "/"))
 	resp, err := client.Do(req)
 	if err != nil {
+		var unverified *tls.CertificateVerificationError
+		if c.ca != "" && errors.As(err, &unverified) {
+			return 0, fmt.Errorf("environment %s's certificate isn't the one %s pins: %w", c.name,
+				model.TestEnvVar(c.name, model.TestEnvCA), err)
+		}
 		return 0, fmt.Errorf("reaching environment %s: %w", c.name, err)
 	}
 	defer func() { _ = resp.Body.Close() }()

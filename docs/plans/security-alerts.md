@@ -8,11 +8,16 @@ dismissed alerts carry the reasons here.
 The session's token can't read or dismiss code scanning alerts (403), so the
 list came from a screenshot of the Security tab, and the owner dismisses.
 
+CodeQL is verified by the repository's own CodeQL workflow on the pull
+request: the session that fixed alert 27 couldn't run a downloaded CodeQL
+bundle locally. The evidence is in
+[docs/screenshots/security-alerts-27.txt](../screenshots/security-alerts-27.txt).
+
 ## CodeQL
 
 | Alert | Rule | Where | Answer |
 | --- | --- | --- | --- |
-| 27 | go/disabled-certificate-check | cmd/thopus-env/run.go | **Fixed.** The client verified the pinned certificate by hand under `InsecureSkipVerify`; it now leaves verification on, the pinned certificate the only root, for `model.TestEnvServerName`, the one name `model.TestEnvCertificate` gives it (as `internal/adapters/awsenv/probe.go` already did). `TestClientVerifiesThePinnedCertificate`; `TestRunPinsARemoteEnvironmentsCertificate` still passes. |
+| 27 | go/disabled-certificate-check | cmd/thopus-env/run.go | **Fixed.** The client verified the pinned certificate by hand under `InsecureSkipVerify`; it now leaves verification on, the pinned certificate the only root, for `model.TestEnvServerName`, the one name `model.TestEnvCertificate` gives it (as `internal/adapters/awsenv/probe.go` already did). A failed verification still names the `THOPUS_ENV_<NAME>_CA` that pins the certificate. `TestClientVerifiesThePinnedCertificate`; `TestRunPinsARemoteEnvironmentsCertificate` checks a wrong certificate is refused with that message. |
 | 28 | go/command-injection | cmd/thopus-env/serve.go | **Dismiss: won't fix.** Text for the dismissal: *thopus-env serve exists to run the lease holder's command in a test environment (docs/design.md, test environments). It runs only for a request carrying the lease's token (constant-time compared), in the run's own folder, without the token in its environment. The command being the caller's is the feature, not an injection.* |
 
 ## Scorecard
