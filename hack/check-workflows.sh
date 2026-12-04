@@ -423,6 +423,22 @@ if [ -e "$rel" ]; then
     fail=1
   fi
 fi
+# Every action is pinned to a full commit SHA, not a tag that can move, and no
+# step pipes a download into a shell; both are Scorecard's Pinned-Dependencies
+# (alerts 34, 35, 46). A local action or reusable workflow (./...) is the
+# repository's own.
+for f in "$DIR"/*.yml "$DIR"/*.yaml; do
+  [ -e "$f" ] || continue
+  while IFS= read -r line; do
+    echo "$f:${line%%:*}: an action not pinned to a commit SHA:${line#*:}" >&2
+    fail=1
+  done < <(grep -nE '^[[:space:]]*(- )?uses:[[:space:]]' "$f" |
+    grep -vE 'uses:[[:space:]]+(\./|[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}([[:space:]]|$))')
+  while IFS= read -r line; do
+    echo "$f:${line%%:*}: pipes a download into a shell; fetch a pinned version and check its sha256:${line#*:}" >&2
+    fail=1
+  done < <(grep -nE '(curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z)?sh\b' "$f")
+done
 ver=$DIR/verify-release.yml
 if [ -e "$ver" ]; then
   IFS=$'\t' read -r found _ < <(removal "$ver")
