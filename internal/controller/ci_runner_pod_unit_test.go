@@ -23,6 +23,7 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	c4v1beta1 "github.com/JairJosafath/thopus/api/v1beta1"
@@ -171,6 +172,16 @@ func TestBuildRunnerPodGoReleaseMountsNoNodeCache(t *testing.T) {
 		!reflect.DeepEqual(pod.Spec.InitContainers[1].Command, []string{"c4-go-cache", ciGoCacheMount}) {
 		t.Errorf("init containers %v, want register and go-cache seeding %s from the image", pod.Spec.InitContainers,
 			ciGoCacheMount)
+	}
+
+	// The cache's init container copies about 3 GB, so it takes the label's
+	// resources, not the register container's 128Mi, which OOMKilled it (#466).
+	in.runner.Resources = corev1.ResourceRequirements{
+		Requests: corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("1Gi")},
+		Limits:   corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("6Gi")},
+	}
+	if got := buildRunnerPod(in).Spec.InitContainers[1].Resources; !reflect.DeepEqual(got, in.runner.Resources) {
+		t.Errorf("go-cache init container's resources %+v, want the label's %+v (#466)", got, in.runner.Resources)
 	}
 
 	// Without --go-cache-storage-class the release pod still gets its fresh

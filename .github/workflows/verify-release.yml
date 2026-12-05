@@ -331,16 +331,22 @@ jobs:
           done
           echo "templates: $(api orgs/templates/repos | jq -r '[.[].name] | sort | join(" ")')"
           api orgs/webshop >/dev/null
-          # A release before the image runner's has two.
-          want="base go"
-          if $KUBECTL -n gitea get deployment gitea-runner-image >/dev/null 2>&1; then want="base go image"; fi
+          # The shared runners, and webshop's pool, which the instance's list
+          # holds too, a label with a runner per waiting pod (#466): the
+          # guide's hack/check-runners.sh tells them apart. A release before
+          # the image runner's has two shared runners; the pool's labels are
+          # its GitProvider's, none for a release without pools.
+          shared="base go"
+          if $KUBECTL -n gitea get deployment gitea-runner-image >/dev/null 2>&1; then shared="base go image"; fi
+          pool=$($KUBECTL -n webshop get gitprovider gitea -o json 2>/dev/null |
+            jq -r '[.spec.ci.giteaActions.runners[]?.label] | join(" ")' || true)
           for i in $(seq 1 60); do
-            runners=$(api admin/actions/runners | jq -r '[.runners[] | select(.status != "offline") | .labels[].name] | sort | join(" ")')
-            [ "$runners" = "$want" ] && break
+            api "admin/actions/runners?limit=50" >"$RUNNER_TEMP/runners.json" 2>/dev/null || true
+            api "orgs/webshop/actions/runners?limit=50" >"$RUNNER_TEMP/pool.json" 2>/dev/null || true
+            guide/hack/check-runners.sh "$shared" "$pool" "$RUNNER_TEMP/runners.json" "$RUNNER_TEMP/pool.json" >/dev/null && break
             sleep 5
           done
-          echo "runners: $runners (want $want)"
-          [ "$runners" = "$want" ]
+          guide/hack/check-runners.sh "$shared" "$pool" "$RUNNER_TEMP/runners.json" "$RUNNER_TEMP/pool.json"
 
       - name: Scaffold orders-api
         run: |

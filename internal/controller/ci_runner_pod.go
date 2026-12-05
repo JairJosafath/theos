@@ -146,9 +146,14 @@ func buildRunnerPod(in runnerPodInput) *corev1.Pod {
 	fresh := in.runner.FreshGoCache && !goCache
 	if goCache || fresh {
 		cache := corev1.VolumeMount{Name: goCacheVolume, MountPath: ciGoCacheMount}
+		// c4-go-cache copies the image's warm cache, about 3 GB, and the
+		// pages it writes count against its memory limit until written back:
+		// under small's 128Mi it was OOMKilled (#466). It takes the label's
+		// resources, as the runner does; an init container's resources don't
+		// add to the runner's, so the pod asks for no more.
 		inits = append(inits, corev1.Container{
 			Name: goCacheVolume, Image: in.runner.Image, Command: []string{"c4-go-cache", ciGoCacheMount},
-			Resources: small, VolumeMounts: []corev1.VolumeMount{cache},
+			Resources: in.runner.Resources, VolumeMounts: []corev1.VolumeMount{cache},
 		})
 		mounts = append(mounts, cache,
 			corev1.VolumeMount{Name: "job-env", MountPath: model.RunnerJobEnvPath, SubPath: "job.env"})

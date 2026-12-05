@@ -4,12 +4,14 @@ name: Test Chart
 # user does: Agent Sandbox, then `helm install` with Gitea and project webshop, on
 # images built here, since the code isn't published yet. Checks
 # that the seed made its organizations and webshop's credentials, the chart made
-# GitProvider webshop/gitea, the three runners registered, the manager and UI are
+# GitProvider webshop/gitea, the three shared runners and webshop's pool registered, the manager and UI are
 # ready, and the admission policy refuses a Project named unlike its namespace.
 # The go runner runs on the base runner image without its Go cache and with
 # the base runner's requests: the Go toolchain is several GB, Release builds
 # it, and a hosted runner's two-CPU node has no room for its 500m. The image
-# runner runs with the same small requests, for the same node.
+# runner runs with the same small requests, for the same node. webshop's pool
+# has no go-release pod (pool.size 0): its pods seed a Go cache from the Go
+# image, which isn't built here; Verify Release checks it on the release's.
 # A Kind cluster and the image builds take minutes, so like every workflow that
 # needs Kind it runs only on demand (Actions → Test Chart → Run workflow). The
 # chart stays checked offline by `make validate-yaml` (helm lint) in `make check`.
@@ -104,6 +106,7 @@ jobs:
             --set runners.go.goCache= \
             --set runners.go.resources.requests.cpu=100m \
             --set runners.go.resources.requests.memory=128Mi \
+            --set runners.go-release.pool.size=0 \
             --set runners.image.image.repository=${RUNNER_IMAGE_IMG%:*} --set runners.image.image.tag=${RUNNER_IMAGE_IMG##*:} \
             --set runners.image.resources.requests.cpu=100m \
             --set runners.image.resources.requests.memory=128Mi \
@@ -129,13 +132,16 @@ jobs:
           for i in $(seq 1 30); do api version >/dev/null 2>&1 && break; sleep 1; done
           api orgs/templates | jq -r .username
           api orgs/webshop | jq -r .username
+          # The shared runners, and webshop's pool, which the instance's list
+          # holds too, a label with a runner per waiting pod (#466).
+          pool=$(kubectl -n webshop get gitprovider gitea -o json | jq -r '[.spec.ci.giteaActions.runners[]?.label] | join(" ")')
           for i in $(seq 1 24); do
-            runners=$(api admin/actions/runners | jq -r '[.runners[] | select(.status != "offline") | .labels[].name] | sort | join(" ")')
-            echo "runners: $runners"
-            [ "$runners" = "base go image" ] && break
+            api "admin/actions/runners?limit=50" >runners.json 2>/dev/null || true
+            api "orgs/webshop/actions/runners?limit=50" >pool.json 2>/dev/null || true
+            hack/check-runners.sh "base go image" "$pool" runners.json pool.json && break
             sleep 5
           done
-          [ "$runners" = "base go image" ]
+          hack/check-runners.sh "base go image" "$pool" runners.json pool.json
           # A new admission policy takes a few seconds to apply; until then a
           # misnamed Project gets in, so delete it and try again.
           for i in $(seq 1 12); do
